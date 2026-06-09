@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="TFTMTB036" description="Event for inbound TFMTB036 feed" GUID="193138CB-54F9-0FE6-95DC-7CD9CB6B8064" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:TFMTB036&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInTFMTB036" destinationName="InboundTFMTB036Update">
+  <extendedProperties/>
+  <properties name="serviceCenter" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="timeZone" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="gmtOffset" ownerProjectName="DockOperations" type="double" ownerPath="/Events/OTP/Calender"/>
+  <properties name="centerState" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="centerCountry" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/TFMTB036"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\TFMTB036.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/TFMTB036"/>
+  <expiryAction name="ObDoorDefinition_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="obdoordefinition" type="/Events/OTP/ObDoorDefinition"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

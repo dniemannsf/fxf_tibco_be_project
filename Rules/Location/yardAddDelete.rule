@@ -1,0 +1,41 @@
+/**
+ * @description Sends an add or delete yard message
+ * @author Robert Bryant
+ */
+rule Rules.Location.yardAddDelete {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.Yard yardEvent;
+		//Concepts.Location.Yard yardInstance;
+	}
+	when {
+		//yardInstance.serviceCenterID == yardEvent.serviceCenterID;
+		//yardInstance.yardZoneID == yardEvent.yardZoneID;
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.yardAddDelete - processing Yard Update/Delete event for Yard Id-"+yardEvent.yardZoneID+" , SC Id-"+yardEvent.toServiceCenterId+" , action-"+yardEvent.FX_subEventCode);
+		// search for yard concept in cache & load it 
+		String locationExternalID = RuleFunctions.Location.generateDoorBayYardExtId(yardEvent.toServiceCenterId, 
+						yardEvent.FX_eventCode,yardEvent.yardZoneID);						
+		Concepts.Location.Yard yardInstance = Instance.getByExtId(locationExternalID);	
+					
+		if(yardInstance != null && yardEvent.FX_subEventCode == "DELETE"){
+			RuleFunctions.FdxAppLogger.info("Rules.yardAddDelete - prePocLocationDeleteEvent, Found Yard in cache for delete. Yard Ext ID: (" + locationExternalID + ") ");			
+			if(yardInstance != null){
+				Instance.deleteInstance(yardInstance);
+				ASFunctions.removeConcept(yardInstance);
+			}
+		}else if(yardInstance != null && yardEvent.FX_subEventCode == "UPDATE"){
+			//Need to set the updated description in the Yard instance in BE Cache
+			yardInstance.description = yardEvent.FX_Description;
+		}		
+		
+	    RuleFunctions.FdxAppLogger.debug("Rules.yardAddDelete - Sending yard event to MT with payload: (" + yardEvent@payload + ") ");
+		RuleFunctions.FdxAppLogger.info("Rules.yardAddDelete - SENDING ..yardEvent@payload.."+yardEvent@payload);
+		Event.sendEvent(yardEvent);
+		RuleFunctions.FdxAppLogger.info("Rules.yardAddDelete - AFTER SENDING ..yardEvent@payload.."+yardEvent@payload);
+	}
+}

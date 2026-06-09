@@ -1,0 +1,74 @@
+/**
+ * @description 
+ * @author LALIT751894LT3
+ */
+rule Rules.OTP.setDelayStatCodes {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.OTP.setDelayStatusCodes inSetDelayStatusCds;
+		
+	}
+	when {
+	//	inSetDelayStatusCds.serviceCenterID == obDoorDef.serviceCenter;
+	//	inSetDelayStatusCds.doorID == obDoorDef.doorID;
+//		inSetDelayStatusCds.routeID == obDoorDef.lineDest;
+//		inSetDelayStatusCds.routeType == obDoorDef.lineDestType;
+	}
+	then {
+		try{
+			Concepts.OTP.DoorRoute doorRoute = Instance.getByExtId(inSetDelayStatusCds.doorRouteExtId);
+			if(doorRoute == null){
+				doorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", inSetDelayStatusCds.doorRouteExtId);
+						RuleFunctions.AS.safeAssertObject(doorRoute);
+			}
+								
+			/*String queryString = "select c" +
+    					" from /Concepts/OTP/OBDoorDefinition as c" +
+    					" where c.serviceCenter = \"" +inSetDelayStatusCds.serviceCenterID+ "\""+
+    					" and c.typeCode = \"SD\""+
+    					" and c.doorID = \"" +inSetDelayStatusCds.doorID+ "\";";
+						
+    		Object OBDoorDefConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+    		//Object OBDoorDefConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = '" + inSetDelayStatusCds.serviceCenterID + "' and typeCode = 'SD' and doorID = '" + inSetDelayStatusCds.doorID + "'",-1);
+    		Object OBDoorDefConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inSetDelayStatusCds.serviceCenterID + "\" and typeCode = \"SD\" and doorID = \"" + inSetDelayStatusCds.doorID + "\"",-1);
+    		
+				
+			int codeCount = 0;	
+			if(Query.Util.sizeOfList(OBDoorDefConcepts) > 0){
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.setDelayStatCodes- Found "+ Query.Util.sizeOfList(OBDoorDefConcepts) +" OBDoorDefs for doorRoute "+inSetDelayStatusCds.doorRouteExtId);
+				
+				while(Query.Util.sizeOfList(OBDoorDefConcepts) > 0){
+					Concepts.OTP.OBDoorDefinition obDoorDef =Query.Util.removeFromList(OBDoorDefConcepts, 0);
+					//String obDefExtId = obDoorDef@extId;
+					
+					//Concepts.OTP.OBDoorDefinition
+					//RuleFunctions.FdxAppLogger.info("Rules.OTP.setDelayStatCodes- OBDoorDefInstance.lineDest: "+ OBDoorDefInstance.lineDest +" doorRoute.routeID:"+  doorRoute.routeID +" OB-lineDestType:" +OBDoorDefInstance.lineDestType +" doorRoute.routeType:" +doorRoute.routeType);
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.setDelayStatCodes- doorRoute:" +inSetDelayStatusCds.doorRouteExtId + " obDoorDef.lineDest/type: "+ obDoorDef.lineDest +"/" + obDoorDef.lineDestType + " doorRoute.routeID/type: " + doorRoute.routeID +"/"+ doorRoute.routeType);
+					
+					
+					//if instance route id is not already in the array then add it. 
+					if(RuleFunctions.Utils.myTrim(obDoorDef.lineDest) == RuleFunctions.Utils.myTrim(doorRoute.routeID) && RuleFunctions.Utils.myTrim(obDoorDef.lineDestType) == RuleFunctions.Utils.myTrim(doorRoute.routeType)){
+						if(-1 == Instance.PropertyArray.indexOfString(doorRoute.delayCodes,RuleFunctions.Utils.myTrim(obDoorDef.routeID ))){
+							doorRoute.delayCodes[doorRoute.delayCodes@length] = obDoorDef.routeID;
+							codeCount = doorRoute.delayCodes@length;
+							doorRoute.delayCodeCount = codeCount;
+						}
+					}
+					//doorRoute.delayCodeCount = doorRoute.delayCodes@length;
+				}
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.setDelayStatCodes- doorRoute.delayCodeCount "+ doorRoute.delayCodes@length +" for doorRoute "+inSetDelayStatusCds.doorRouteExtId);
+								
+			}
+			else{
+				//No OBDoorDefs found for given door route
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.setDelayStatCodes- No OBDoorDefs found for doorRoute  " + inSetDelayStatusCds.doorRouteExtId);
+			}
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.OTP.setDelayStatCodes-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}

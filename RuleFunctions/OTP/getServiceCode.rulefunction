@@ -1,0 +1,68 @@
+/**
+ * @description Given serviceCenter and routeID, this function returns serviceCode property for the matching ServiceAdjustment concept 
+ */
+String rulefunction RuleFunctions.OTP.getServiceCode {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String routeID;
+		String routeType;
+		String trackingId;
+		String trackingSuffixId;
+	}
+	body {
+		String shipmentExtId = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(trackingId),RuleFunctions.Utils.myTrim(trackingSuffixId));
+		String serviceCode = null;
+		try{
+		/*String queryString = "select c" +
+		    					" from /Concepts/OTP/ServiceAdjustment as c" +
+		    					" where c.currentServiceCenter = \"" +serviceCenterID+"\"" +
+		    					" and c.destinationServiceCenter = \"" +routeID+"\";";
+		    
+		Object serviceAdjustmentInstances = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		*/
+		Object serviceAdjustmentInstances = ASFunctions.executeQuery("/Concepts/OTP/ServiceAdjustment","currentServiceCenter = \"" + serviceCenterID + "\" and destinationServiceCenter = \"" + routeID + "\"",-1);
+		
+		if(routeType == "P" && Query.Util.sizeOfList(serviceAdjustmentInstances) > 0){ // If serviceAdjustmentInstances is found set serviceCode from that  
+			Concepts.OTP.ServiceAdjustment serviceAdjustmentInstance = Query.Util.removeFromList(serviceAdjustmentInstances,0);
+			if(serviceAdjustmentInstance.serviceCode != null){
+				serviceCode = String.trim(serviceAdjustmentInstance.serviceCode);
+			}
+						
+			//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getServiceCode - Returning Service Code from Service Adjustment:"+serviceCode);
+			return serviceCode;
+		}else{ // Query for the shipment instance ...and get service Code from Shipment
+		
+			Concepts.Shipment.Shipment shipmentInstance = Instance.getByExtId(shipmentExtId);
+			// If not found, load the shipment instance from Cache
+			if(shipmentInstance == null){
+				shipmentInstance = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtId);
+				//RuleFunctions.AS.safeAssertObject(shipmentInstance);
+			}
+			
+			if(shipmentInstance != null){
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getServiceCode - Found "+shipmentExtId + " serviceCode " + shipmentInstance.serviceLevel);
+				
+				serviceCode = shipmentInstance.serviceLevel;
+			//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getServiceCode - service code for shipment "+ shipmentExtId +" is "+ serviceCode);
+			  //  RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getServiceCode - Shipment Details are "+Instance.serializeUsingDefaults(shipmentInstance));
+				if(shipmentInstance.serviceLevel != null){
+					serviceCode = String.trim(shipmentInstance.serviceLevel);
+				}
+						
+				//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getServiceCode - Returning Service Code "+serviceCode+" from Shipment:"+trackingId+"-"+trackingSuffixId);
+				return serviceCode;
+			}else{
+//				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getServiceCode - Shipment with trackingID "+trackingId+" not found in Cache. Returning Blank Service Code.");
+			}
+		}
+		
+		return serviceCode;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.getServiceCode Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace + " : event is : (" + shipmentExtId + ") ");
+			return serviceCode;
+		}
+	}
+}

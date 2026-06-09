@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns="http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/NMFC" 
+xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+xmlns:nfmc="http://www.fedex.com/xmlns/fdfr/fxfops/NMFC" elementFormDefault="unqualified">
+
+    <xsd:complexType name="NMFCType">
+    	<xsd:sequence>
+    		<xsd:element name="action" type="string" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="code" type="string" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="groupCd" type="string" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="subClassNm" type="string"
+    			maxOccurs="1" minOccurs="1" />
+    		<xsd:element name="userId" type="string" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="activityTmstp" type="dateTime"
+    			maxOccurs="1" minOccurs="1" />
+    		
+    	</xsd:sequence>
+    </xsd:complexType>
+
+    <xsd:element name="nMFC" type="nfmc:NMFCType" />
+
+</xsd:schema>

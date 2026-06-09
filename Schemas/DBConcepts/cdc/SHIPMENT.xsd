@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+    xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/shipment" 
+    targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/shipment" 
+    elementFormDefault="unqualified" 
+    attributeFormDefault="unqualified">
+    <xs:complexType name="SHIPMENT" final="" block="extension">
+        <xs:sequence>
+            <xs:element name="PRO_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="SUFFIX_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="PPDCL_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="TYPE_HAUL_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="BILLING_DATE" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="TOTAL_WEIGHT_QTY" type="xs:integer" minOccurs="0"/>
+            <xs:element name="TOTAL_PIECES_QTY" type="xs:integer" minOccurs="0"/>
+            <xs:element name="HANDLING_UNIT_CNT" type="xs:integer" minOccurs="0"/>
+            <xs:element name="APPT_FLAG" type="xs:string" minOccurs="0"/>
+            <xs:element name="POISON_FLAG" type="xs:string" minOccurs="0"/>
+            <xs:element name="HAZ_MATERIAL_FLAG" type="xs:string" minOccurs="0"/>
+            <xs:element name="FREEZABLE_FLAG" type="xs:string" minOccurs="0"/>
+            <xs:element name="FOOD_STUFF_FLAG" type="xs:string" minOccurs="0"/>
+            <xs:element name="COD_AMOUNT" type="xs:double" minOccurs="0"/>
+            <xs:element name="PREPD_COD_FEE_AMT" type="xs:double" minOccurs="0"/>
+            <xs:element name="ORIGIN_TERMINAL_ID" type="xs:string" minOccurs="0"/>
+            <xs:element name="DEST_TERMINAL_ID" type="xs:string" minOccurs="0"/>
+            <xs:element name="STD_SERVC_DAYS_CNT" type="xs:integer" minOccurs="0"/>
+            <xs:element name="DELIVERY_DATE" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="ADV_CARR_SCAC_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="ADV_CARR_PRO_NUMBE" type="xs:string" minOccurs="0"/>
+            <xs:element name="ADV_CARR_PICKUP_DT" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="BEYND_CARR_SCAC_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="BEYOND_CARR_PRO_NO" type="xs:string" minOccurs="0"/>
+            <xs:element name="BILL_TO_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="BILL_TO_NAME" type="xs:string" minOccurs="0"/>
+            <xs:element name="BILL_TO_ADDR1_TEXT" type="xs:string" minOccurs="0"/>
+            <xs:element name="BILL_TO_ADDR2_TEXT" type="xs:string" minOccurs="0"/>
+            <xs:element name="BILL_TO_CITY" type="xs:string" minOccurs="0"/>
+            <xs:element name="BILL_TO_STATE" type="xs:string" minOccurs="0"/>
+            <xs:element name="BILL_TO_ZIP_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="BILL_TO_COUNTRY_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="SHIPPER_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="SHIPPER_NAME" type="xs:string" minOccurs="0"/>
+            <xs:element name="SHIPPER_ADDR1_TEXT" type="xs:string" minOccurs="0"/>
+            <xs:element name="SHIPPER_ADDR2_TEXT" type="xs:string" minOccurs="0"/>
+            <xs:element name="SHIPPER_CITY" type="xs:string" minOccurs="0"/>
+            <xs:element name="SHIPPER_STATE" type="xs:string" minOccurs="0"/>
+            <xs:element name="SHIPPER_ZIP_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="SHIPPER_COUNTRY_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="BOL_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="CONS_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="CONS_NAME" type="xs:string" minOccurs="0"/>
+            <xs:element name="CONS_ADDR1_TEXT" type="xs:string" minOccurs="0"/>
+            <xs:element name="CONS_ADDR2_TEXT" type="xs:string" minOccurs="0"/>
+            <xs:element name="CONS_CITY" type="xs:string" minOccurs="0"/>
+            <xs:element name="CONS_STATE" type="xs:string" minOccurs="0"/>
+            <xs:element name="CONS_ZIP_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="CONS_COUNTRY_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="PO1_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="PO2_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="QUOTE_TYPE_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="CARRIER_SCAC_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="SERVICE_TYPE_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="SVC_LEVEL_DESC" type="xs:string" minOccurs="0"/>
+            <xs:element name="ACT_DELIVERY_TSP" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="ACT_SERVC_DAYS_QTY" type="xs:integer" minOccurs="0"/>
+            <xs:element name="VOID_FLG" type="xs:string" minOccurs="0"/>
+            <xs:element name="PRODUCT_TYPE_CD" type="xs:string" minOccurs="0"/>
+            <!-- 7 Feb 2013, SXJ2820, Added for US 419 --> 
+            <xs:element name="PALLET_CNT" type="xs:integer" minOccurs="0"/>
+            <xs:element name="SVC_LEVEL_CD" type="xs:string" minOccurs="0"/>
+            <!--  JUN 26 2013 RLB0506, Add for US317 -->
+            <xs:element name="HOT_FLAG" type="xs:string" minOccurs="0"/> 
+            <xs:element name="DOUBLE_STACK_FLAG" type="xs:string" minOccurs="0"/>
+            <xs:element name="SHRINK_WRAP_FLAG" type="xs:string" minOccurs="0"/> 
+            <!--  AUG 8 2013 RLB0506, Add for to support Shipment Fusion only. We share same Informatica schema -->  
+            <xs:element name="FGN_CURRENCY_ID" type="xs:string" minOccurs="0"/>
+            <xs:element name="TOT_FB_CHARGES_AMT" type="xs:double"
+            	minOccurs="0"  />
+            <xs:element name="DELAY_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>
+        </xs:sequence>            
+    </xs:complexType>
+    <xs:element name="SHIPMENT" type="tns:SHIPMENT"/>
+</xs:schema>

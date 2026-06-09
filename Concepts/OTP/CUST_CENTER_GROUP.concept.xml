@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="CUST_CENTER_GROUP" description="In order to handle the impact of CUST_CENTER_GROUP updates on the Service Adjustment concept, BE will need to retain a record of all the data in the CUST_CENTER_GROUP table." GUID="B0F6AE64-2AC7-AABD-377E-D7DC32B6550A" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="FFTA"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="CUST_CENTER_GROUP"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[GROUP_ID,CUST_CENTER_ID,SVC_LEVEL_CD]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/ACCOPS.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="GROUP_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/CUST_CENTER_GROUP">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="GROUP_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CUST_CENTER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/CUST_CENTER_GROUP">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CUST_CENTER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CHANGE_USERID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/CUST_CENTER_GROUP">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CHANGE_USERID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CHANGE_DATE" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/CUST_CENTER_GROUP">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CHANGE_DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CHANGE_TIME" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/CUST_CENTER_GROUP">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CHANGE_TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SVC_LEVEL_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/CUST_CENTER_GROUP" defaultValue="'PRTY'">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SVC_LEVEL_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/CUST_CENTER_GROUP"/>
+</element:Concept>

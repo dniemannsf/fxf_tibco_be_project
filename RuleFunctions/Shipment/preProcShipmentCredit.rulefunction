@@ -1,0 +1,216 @@
+/**
+ * @description Receives ShipmentCredit events trigger by a ShipmentLocation update and assigns credit to WorkerShift concept for associated worker
+ */
+void rulefunction RuleFunctions.Shipment.preProcShipmentCredit {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.LocalEvents.ShipmentCredit inShipmentCredit;
+		
+	}
+	body {
+		
+		try
+		{
+			
+			
+				String unloadTimestamp,loadTimestamp = null;
+			    if (inShipmentCredit.unloadTimestamp != null)
+			    {
+			    	DateTime tempTimestamp = RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTTime(inShipmentCredit.serviceCenterID,inShipmentCredit.unloadTimestamp);
+					inShipmentCredit.unloadTimestamp = tempTimestamp;
+					unloadTimestamp = DateTime.format(inShipmentCredit.unloadTimestamp,"yyyy-MM-dd HH:mm");
+				}
+				if (inShipmentCredit.loadTimestamp != null)
+				{
+					DateTime tempTimestamp = RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTTime(inShipmentCredit.serviceCenterID,inShipmentCredit.loadTimestamp);
+					inShipmentCredit.loadTimestamp = tempTimestamp;
+					loadTimestamp = DateTime.format(inShipmentCredit.loadTimestamp,"yyyy-MM-dd HH:mm");
+				}
+				
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShipmentCredit-- RTC Shipment: "+ inShipmentCredit.trackingID +"-"+ inShipmentCredit.trackingSuffixID + " unloadContainer: " + inShipmentCredit.unloadContainer + " unloaderID:" + inShipmentCredit.unloadRACFID + " unloadTimestamp:" +unloadTimestamp +" loadContainer:" +inShipmentCredit.loadContainer + " loaderID:" +inShipmentCredit.loadRACFID + " loadTimestamp:" + loadTimestamp);
+			
+				if(inShipmentCredit.unloadRACFID == inShipmentCredit.loadRACFID && inShipmentCredit.unloadRACFID != null && inShipmentCredit.loadRACFID != null){
+					//unloader and loader is the same person
+					//Get workerShiftExternalID to lock concept for updating
+					String workerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(RuleFunctions.Utils.myTrim(inShipmentCredit.loadRACFID));
+					
+					//Concepts.People.WorkerShift workerShift;
+					// modified for AS Lock by 3822215
+					boolean gotLock = false;
+					if(RuleFunctions.Utils.lockConcept(workerShiftExternalID,false))
+					{ // attempt local lock
+						//workerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", workerShiftExternalID);
+						gotLock = ASFunctions.ASLock(workerShiftExternalID,1,"WorkerShift"); //attempt remote AS lock
+					}
+					
+					//boolean gotLock = RuleFunctions.Utils.lockConcept(workerShiftExternalID,false);
+				
+					if(gotLock){
+						//lock and load WorkerShift concept into memory
+						Concepts.People.WorkerShift workerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", workerShiftExternalID);
+						
+						
+						//RuleFunctions.AS.safeAssertObject(workerShift);	
+						if(workerShift == null){
+							
+							ASFunctions.ASUnlockWithConceptType(workerShiftExternalID,"WorkerShift");
+							RuleFunctions.Utils.unlockConcept(workerShiftExternalID,false);
+							//WorkerShift concept should always exist. Print error message if its not in cache
+						   RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCredit- WorkShift not in cache for: " + inShipmentCredit.loadRACFID);
+						   Event.consumeEvent(inShipmentCredit);
+						}
+						else
+						{
+							RuleFunctions.AS.safeAssertObject(workerShift);
+							 RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCredit- Locked unloader/loaderWorkerShiftExternalID: " + workerShift);
+						}
+					}
+					else{
+						//Reroute inShipmentCredit event to inbound queue for processing
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCredit- Lock failed on workerShiftExternalID: (" + workerShiftExternalID + ") ");
+						if(Event.routeTo(inShipmentCredit,"/Channels/Local/InboundShipmentCredit",null) == null){
+							RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCredit- REROUTING EVENT FAILED FOR: (" + workerShiftExternalID + ") ");
+						}
+						Event.consumeEvent(inShipmentCredit);
+					}	
+				}
+				else if(inShipmentCredit.unloadRACFID != inShipmentCredit.loadRACFID && inShipmentCredit.unloadRACFID != null && inShipmentCredit.loadRACFID != null){
+					//unloader and loader is not the same person
+					String unloaderWorkerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(RuleFunctions.Utils.myTrim(inShipmentCredit.unloadRACFID));
+					
+					// modified for AS Lock by 3822215
+					//Concepts.People.WorkerShift unloaderWorkerShift;
+					boolean gotUnloaderLock = false;
+					if(RuleFunctions.Utils.lockConcept(unloaderWorkerShiftExternalID,false))
+					{ // attempt local lock
+						//unloaderWorkerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", unloaderWorkerShiftExternalID);
+						gotUnloaderLock = ASFunctions.ASLock(unloaderWorkerShiftExternalID,1,"WorkerShift"); //attempt remote AS lock
+					}
+					
+					//boolean gotUnloaderLock = RuleFunctions.Utils.lockConcept(unloaderWorkerShiftExternalID,false);
+					
+					String loaderWorkerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(RuleFunctions.Utils.myTrim(inShipmentCredit.loadRACFID));
+					
+					// modified for AS Lock by 3822215
+					//Concepts.People.WorkerShift loaderWorkerShift;
+					boolean gotLoaderLock = false;
+					if(RuleFunctions.Utils.lockConcept(loaderWorkerShiftExternalID,false))
+					{ // attempt local lock
+					//loaderWorkerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", loaderWorkerShiftExternalID);
+						gotLoaderLock = ASFunctions.ASLock(loaderWorkerShiftExternalID,1,"WorkerShift"); //attempt remote AS lock
+					}
+					
+					//boolean gotLoaderLock = RuleFunctions.Utils.lockConcept(loaderWorkerShiftExternalID,false);
+					
+					
+					
+					
+					if(gotUnloaderLock && gotLoaderLock){
+						
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCredit ..gotUnloaderLock && gotLoaderLock BOTH LOCKS RELEASE");
+						//got locks on both WorkerShift concepts
+						Concepts.People.WorkerShift unloaderWorkerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", unloaderWorkerShiftExternalID);
+						
+						//RuleFunctions.AS.safeAssertObject(unloaderWorkerShift);	
+						Concepts.People.WorkerShift loaderWorkerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", loaderWorkerShiftExternalID);
+						
+						//RuleFunctions.AS.safeAssertObject(loaderWorkerShift);	
+						
+						if(unloaderWorkerShiftExternalID == null)
+						{
+							//WorkerShift concept should always exist. Send error message if its not in cache
+							
+							ASFunctions.ASUnlockWithConceptType(unloaderWorkerShiftExternalID,"WorkerShift");
+							RuleFunctions.Utils.unlockConcept(unloaderWorkerShiftExternalID,false);
+						   RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCredit- WorkShift not in cache for: " + inShipmentCredit.unloadRACFID);
+						  // Event.consumeEvent(inShipmentCredit);
+						}
+						else{
+							RuleFunctions.AS.safeAssertObject(unloaderWorkerShift);
+							
+							//WorkerShift concept should always exist. Send error message if its not in cache
+						   RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCredit- Locked unloaderWorkerShiftExternalID: " + unloaderWorkerShiftExternalID);
+						 //  Event.consumeEvent(inShipmentCredit);
+							
+						}
+						
+						if(loaderWorkerShiftExternalID == null){
+							//WorkerShift concept should always exist. Send error message if its not in cache
+							ASFunctions.ASUnlockWithConceptType(loaderWorkerShiftExternalID,"WorkerShift");
+							RuleFunctions.Utils.unlockConcept(loaderWorkerShiftExternalID,false);
+						   RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCredit- WorkShift not in cache for: " + inShipmentCredit.loadRACFID);
+						  // Event.consumeEvent(inShipmentCredit);
+						}
+						else
+						{
+							//
+							RuleFunctions.AS.safeAssertObject(loaderWorkerShift);	
+						   RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCredit- Locked loaderWorkerShiftExternalID: " + loaderWorkerShiftExternalID);
+						 //  Event.consumeEvent(inShipmentCredit);
+							
+						}
+					}
+					else{
+						//Reroute inShipmentCredit event to inbound queue for processing
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCredit- Lock failed on workerShiftExternalID: (" + unloaderWorkerShiftExternalID + ") or (" + loaderWorkerShiftExternalID + ")");
+						if(Event.routeTo(inShipmentCredit,"/Channels/Local/InboundShipmentCredit",null) == null){
+							RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCredit- REROUTING EVENT FAILED FOR: (" + loaderWorkerShiftExternalID + ") ");
+						}
+						Event.consumeEvent(inShipmentCredit);
+					}	
+				}
+				else if(inShipmentCredit.unloadRACFID != inShipmentCredit.loadRACFID && inShipmentCredit.unloadRACFID == null && inShipmentCredit.loadRACFID != null){
+					//Don't have RACFID for unloader
+					String loaderWorkerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(RuleFunctions.Utils.myTrim(inShipmentCredit.loadRACFID));
+					
+					// modified for AS Lock by 3822215
+					boolean gotLoaderLock = false;
+					//Concepts.People.WorkerShift loaderWorkerShift;
+					if(RuleFunctions.Utils.lockConcept(loaderWorkerShiftExternalID,false))
+					{ // attempt local lock
+						//loaderWorkerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", loaderWorkerShiftExternalID);
+						gotLoaderLock = ASFunctions.ASLock(loaderWorkerShiftExternalID,1,"WorkerShift"); //attempt remote AS lock
+					}
+					
+					//boolean gotLoaderLock = RuleFunctions.Utils.lockConcept(loaderWorkerShiftExternalID,false);
+					
+					if( gotLoaderLock){
+						Concepts.People.WorkerShift loaderWorkerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", loaderWorkerShiftExternalID);
+						
+						//RuleFunctions.AS.safeAssertObject(loaderWorkerShift);
+						if(loaderWorkerShift != null)
+						{
+							RuleFunctions.AS.safeAssertObject(loaderWorkerShift);
+						}
+						else
+						{
+							ASFunctions.ASUnlockWithConceptType(loaderWorkerShiftExternalID,"WorkerShift");
+							RuleFunctions.Utils.unlockConcept(loaderWorkerShiftExternalID,false);
+						}	
+					}
+					else{
+						//Reroute inShipmentCredit event to inbound queue for processing
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCredit- Lock failed on workerShiftExternalID: ("+ loaderWorkerShiftExternalID + ")");
+						if(Event.routeTo(inShipmentCredit,"/Channels/Local/InboundShipmentCredit",null) == null){
+							RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCredit- REROUTING EVENT FAILED FOR: (" + loaderWorkerShiftExternalID + ") ");
+						}
+						Event.consumeEvent(inShipmentCredit);
+					}	
+					
+				}
+				else{
+					//Bad event. Report and consume.
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCredit- Bad ShipmentCredit event. unloadEmployeeID:" + inShipmentCredit.unloadRACFID + "loadEmployeeID:" + inShipmentCredit.loadRACFID);
+					Event.consumeEvent(inShipmentCredit);
+					
+				}
+				
+				
+			}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("#####RuleFunctions.Shipment.preProcShipmentCredit"  + e@message +  "StackTrace="+e@stackTrace + " : event payoad is : (" + inShipmentCredit@payload + ") ");
+			}		
+		}
+		
+}

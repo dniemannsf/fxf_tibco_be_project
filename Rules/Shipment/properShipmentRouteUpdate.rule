@@ -1,0 +1,80 @@
+/**
+ * @description update shipment routes already in cache
+ * @author LAOIT751894LT
+ */
+rule Rules.Shipment.properShipmentRouteUpdate {
+	attribute {
+		priority = 1;
+		forwardChain = true;
+	}
+	declare {
+		Events.LocalEvents.ProperShipmentRoute inShipmentRoute;
+		Concepts.Shipment.ShipmentRoute shipmentRoute;
+	}
+	when {
+		inShipmentRoute.trackingID == shipmentRoute.trackingID;
+		inShipmentRoute.trackingSuffixID == shipmentRoute.trackingIDSuffix;
+		inShipmentRoute.dispatchOriginServiceCenterID == shipmentRoute.dispatchServiceCenterID;
+		inShipmentRoute.routeType == "P";
+		// below condition added craig and siva
+		inShipmentRoute.routeType == shipmentRoute.routeType;
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.properShipmentRouteUpdate - processing ShipmentRoute event. Updating route ExtID -"+shipmentRoute.asID);
+		
+		//String updateTimeStamp1 = XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_ROUTE/DB_LOAD_TSP/text()",inShipmentRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentRoute");
+		//DateTime updateTimeStamp = DateTime.parseString(updateTimeStamp1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+		DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentRoute/payload/xsd3:SHIPMENT_ROUTE/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentRoute\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentRoute</variable>\n    </variables>\n</xpath>");
+		long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentRoute/payload/xsd3:SHIPMENT_ROUTE/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentRoute\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentRoute</variable>\n    </variables>\n</xpath>");
+		
+
+		
+		//make sure we are not over writing current data in cache with old data
+		if (shipmentRoute.DBUpdateTimestamp == null
+					|| shipmentRoute.DBUpdateTimestamp < updateTimeStamp
+					|| (shipmentRoute.DBUpdateTimestamp == updateTimeStamp
+						&& shipmentRoute.DBUpdateSequenceNumber < updateSequenceNumber)){
+			//add to simplfy queries. create earliest cut time timestamp during this process instead of in query.				 
+			int year = DateTime.getYear(inShipmentRoute.cutDate);
+			int month = DateTime.getMonth(inShipmentRoute.cutDate);
+			int day = DateTime.getDate(inShipmentRoute.cutDate);
+			int hour = DateTime.getHour(inShipmentRoute.cutTime);
+			int minute = DateTime.getMinute(inShipmentRoute.cutTime);
+			DateTime cutTimestamp = DateTime.createTime(year,month,day,hour,minute,0,null);
+			DateTime ect = DateTime.parseString(DateTime.format(cutTimestamp,"yyyy-MM-dd HH:mm"),"yyyy-MM-dd HH:mm");
+			RuleFunctions.FdxAppLogger.info("Rules.properShipmentRouteUpdate- Updating ShipmentRoute in cache with TrackingID: ( " +inShipmentRoute.trackingID+ " " +inShipmentRoute.trackingSuffixID+ " ) Service Center: ( " +inShipmentRoute.dispatchOriginServiceCenterID+ " )");
+			shipmentRoute.groupDestinationServiceCenterID = inShipmentRoute.groupDestinationServiceCenterID;
+			shipmentRoute.properDestinationServiceCenterID = inShipmentRoute.properDestinationServiceCenterID;
+			shipmentRoute.hubDestinationServiceCenterID = inShipmentRoute.hubDestinationServiceCenterID;
+			shipmentRoute.cutDate = ect;
+			shipmentRoute.cutTime = inShipmentRoute.cutTime;
+			shipmentRoute.earliestCutTimestamp = ect;
+			shipmentRoute.DBUpdateSequenceNumber = updateSequenceNumber;
+			shipmentRoute.DBUpdateTimestamp = updateTimeStamp;
+			shipmentRoute.routeID = inShipmentRoute.properDestinationServiceCenterID;
+
+
+			
+			//11June2012
+			shipmentRoute.departTimestamp = inShipmentRoute.departDateTime;
+			
+			// 12 APr 2013, SXJ2820 GET the serviceCode from  shipment and set it on ShipmentRoute
+			// 6 AUG 2013, Setting service Code using function getServiceCode 
+			// Send local event to update serviceCOde property in a rule Rules.Shipment.shipmentRouteServiceCodeUpdate
+			
+			
+			Events.LocalEvents.ShipmentRouteServiceCodeUpdate shipmentRouteServiceCodeUpdate = Event.createEvent("xslt://{{/Events/LocalEvents/ShipmentRouteServiceCodeUpdate}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRoute\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$shipmentRoute/trackingID\">\n                    <shipmentTrackingID>\n                        <xsl:value-of select=\"$shipmentRoute/trackingID\"/>\n                    </shipmentTrackingID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRoute/trackingIDSuffix\">\n                    <shipmentTrackingSuffixID>\n                        <xsl:value-of select=\"$shipmentRoute/trackingIDSuffix\"/>\n                    </shipmentTrackingSuffixID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRoute/asID\">\n                    <shipmentRouteExtID>\n                        <xsl:value-of select=\"$shipmentRoute/asID\"/>\n                    </shipmentRouteExtID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRoute/dispatchServiceCenterID\">\n                    <currentServiceCenter>\n                        <xsl:value-of select=\"$shipmentRoute/dispatchServiceCenterID\"/>\n                    </currentServiceCenter>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRoute/properDestinationServiceCenterID\">\n                    <destinationServiceCenter>\n                        <xsl:value-of select=\"$shipmentRoute/properDestinationServiceCenterID\"/>\n                    </destinationServiceCenter>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			
+			RuleFunctions.FdxAppLogger.info("Rules.Shipment.properShipmentRouteUpdate-..SENDING..shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate.currentServiceCenter);
+			RuleFunctions.FdxAppLogger.info("Rules.Shipment.properShipmentRouteUpdate-..SENDING..shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate.destinationServiceCenter);
+			RuleFunctions.FdxAppLogger.info("Rules.Shipment.properShipmentRouteUpdate-..SENDING..shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate.shipmentRouteExtID);
+			RuleFunctions.FdxAppLogger.info("Rules.Shipment.properShipmentRouteUpdate-..SENDING..shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate.shipmentTrackingID);
+			RuleFunctions.FdxAppLogger.info("Rules.Shipment.properShipmentRouteUpdate-..SENDING..shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate.shipmentTrackingSuffixID);
+			
+			Event.sendEvent(shipmentRouteServiceCodeUpdate);
+			
+			RuleFunctions.FdxAppLogger.info("Rules.Shipment.properShipmentRouteUpdate-..AFTER SENDING..shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate@payload);
+
+		}
+	}
+}

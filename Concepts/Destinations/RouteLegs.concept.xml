@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Destinations/" folder="/Concepts/Destinations/" name="RouteLegs" description="concept that contains the Proper destinations with an array list of Group and Hub  destinations it may travel under" GUID="4E671709-0663-4E75-1028-B4247931C6D8" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Destinations/RouteLegs"/>
+  <properties name="destinationServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Destinations/RouteLegs"/>
+  <properties name="groupAndHubRoutes" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Destinations/RouteLegs"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Destinations/RouteLegs"/>
+</element:Concept>

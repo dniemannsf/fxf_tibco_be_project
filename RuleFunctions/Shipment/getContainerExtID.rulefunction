@@ -1,0 +1,30 @@
+/**
+ * @description Creates external IDs for all containers in which shipments can be loaded on.
+ */
+String rulefunction RuleFunctions.Shipment.getContainerExtID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String containerType;
+		String unitID;
+		String unitOwnerID;
+	}
+	body {
+		if(containerType == "DK"){
+			return RuleFunctions.Location.generateDockExtId(serviceCenterID,"DOCK");
+		}
+		else if(containerType == "BY" ){
+			String bayID = String.substringAfter(unitID,"B");
+			return RuleFunctions.Location.generateDoorBayYardExtId(serviceCenterID,"BAY",bayID);	
+		}
+		else if(containerType == "TR" || containerType == "TK"){
+			return RuleFunctions.Equipment.generateEquipmentId(containerType,unitID,unitOwnerID);
+		}
+		else{
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.getContainerExtID - unable to create container id serviceCenterID: (" +serviceCenterID + ") containerType: (" +containerType + ") unitID: (" +unitID + ") unitOwnerID: (" +unitOwnerID + ") ");
+			return "";
+		}
+	}
+}

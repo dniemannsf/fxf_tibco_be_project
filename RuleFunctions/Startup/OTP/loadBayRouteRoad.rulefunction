@@ -1,0 +1,157 @@
+/**
+ * @description Loads current Bay route information from DB2 for RoadRouting
+ * @author SXJ2820, 3 JAN 2013
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadBayRouteRoad {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+			
+	}
+	body {
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference2CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf2loadStats&quot;\"/>\n                </xsl:attribute>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.getByExtId("inf2loadStats");
+		 
+		RuleFunctions.FdxAppLogger.info("BayRouteRoad load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//cacheStats.loadStartTime = DateTime.now();
+		
+		DateTime loadBayRouteStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadBayRoute for Road Routing *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentRouteDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	
+			Concept[] records = null;
+//		if(dbOwner == "PROD"){
+			//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			records = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER",
+				" select LM.cust_center_id,  LM.location_type_code, LM.location_code, LM.road_dest1_id, LM.road_dest1_code, "+
+				" LM.rd_dest1_svc_lv_cd as svc_level_cd, '1' as STATIC_ROUTE_FLAG "+
+				" from location_master LM	 "+
+				" where LM.location_type_code = 'BAY' "+
+				" and LM.road_dest1_id > '  '  "+
+				" and LM.cust_center_id in (select tf_trmid from tfmtb036 "+
+				" where tf_cmpny = '1' "+
+				" and tf_pdfg = 'Y' "+
+				" and tf_datea < current date "+
+				" and tf_dateb > current date) "+
+				" and substr(LM.location_code,2,3) not in (select DD2.door_nbr from ob_door_definition DD2 "+
+				" where DD2.door_cc_id = LM.cust_center_id "+
+				" and DD2.def_type_cd in ('ER', 'ED') )	"+
+				" and LM.cust_center_id  "+ serviceCenters +" "+  
+				" UNION "+
+				" select LM.cust_center_id,  LM.location_type_code, LM.location_code, LM.road_dest2_id, LM.road_dest2_code, "+
+				" LM.rd_dest2_svc_lv_cd as svc_level_cd, '2' as STATIC_ROUTE_FLAG "+
+				" from location_master LM "+
+				" where LM.location_type_code = 'BAY' "+
+				" and LM.road_dest2_id > '  ' "+
+				" and LM.cust_center_id in (select tf_trmid from tfmtb036 "+
+				" where tf_cmpny = '1' "+
+				" and tf_pdfg = 'Y' "+
+				" and tf_datea < current date "+
+				" and tf_dateb > current date) "+
+				" and substr(LM.location_code,2,3) not in (select DD2.door_nbr from ob_door_definition DD2 "+
+				" where DD2.door_cc_id = LM.cust_center_id "+
+				" and DD2.def_type_cd in ('ER', 'ED') ) "+
+				" and LM.cust_center_id  "+ serviceCenters +" "+
+				" UNION	"+
+				" select LM.cust_center_id,  LM.location_type_code, LM.location_code, LM.road_dest3_id, LM.road_dest3_code, "+
+				" LM.rd_dest3_svc_lv_cd as svc_level_cd, '3' as STATIC_ROUTE_FLAG "+
+				" from location_master LM	"+
+				" where LM.location_type_code = 'BAY' "+
+				" and LM.road_dest3_id > '  ' "+
+				" and LM.cust_center_id in (select tf_trmid from tfmtb036 "+
+				" where tf_cmpny = '1' "+
+				" and tf_pdfg = 'Y' "+
+				" and tf_datea < current date "+
+				" and tf_dateb > current date)	"+
+				" and substr(LM.location_code,2,3) not in (select DD2.door_nbr from ob_door_definition DD2 "+
+				" where DD2.door_cc_id = LM.cust_center_id "+
+				" and DD2.def_type_cd in ('ER', 'ED') )	"+
+				" and LM.cust_center_id  "+ serviceCenters +" ", false);
+				
+			if(records != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+					records@length);
+
+				int bayRouteCount = 0;
+				String bayRouteExtID;
+				for (int i = 0; i < records@length; i++) {
+					Concepts.HRO_DBT2.FFTA.LOCATION_MASTER temp  = records[i];
+					
+					String scID = RuleFunctions.Utils.myTrim(temp.CUST_CENTER_ID);
+					String bayID = String.substringAfter(RuleFunctions.Utils.myTrim(temp.LOCATION_CODE),"B");
+					String locationType = RuleFunctions.Utils.myTrim(temp.LOCATION_TYPE_CODE);
+					String typeCode = "ROAD";
+					String routeID = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_ID);
+					String routeType = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_CODE);
+					String serviceLevelCode = RuleFunctions.Utils.myTrim(temp.SVC_LEVEL_CD);
+					String positionSequence = RuleFunctions.Utils.myTrim(temp.STATIC_ROUTE_FLAG);
+					
+					if(scID != null && (bayID!= null && bayID != "") && routeID != null && routeID != "" && serviceLevelCode!= null ){
+						bayRouteCount++;
+						bayRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(scID), 
+						RuleFunctions.Utils.myTrim(locationType), RuleFunctions.Utils.myTrim(bayID),RuleFunctions.Utils.myTrim(typeCode),RuleFunctions.Utils.myTrim(routeID), RuleFunctions.Utils.myTrim(routeType),RuleFunctions.Utils.myTrim(serviceLevelCode),"",""); //CGT-BAY-012-ROAD-POS-H-ECON/PRTY
+						Concepts.OTP.BayRoute bayRoute = RuleFunctions.Instance.getByExtIdByUri(bayRouteExtID, "/Concepts/OTP/BayRoute");
+						if(bayRoute == null){
+							//doorRouteExtID = RuleFunctions.OTP.generateDoorBayRouteROADExtID(scID, locationType, doorID, typeCode,routeID,routeType); //CGT-DOOR-012-ROAD-POS-H
+							//RuleFunctions.FdxAppLogger.debug("bayRoute : "+bayRouteExtID+ "is created");
+							 bayRoute = Instance.createInstance("xslt://{{/Concepts/OTP/BayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"bayRouteExtID\"/>\n    <xsl:param name=\"scID\"/>\n    <xsl:param name=\"bayID\"/>\n    <xsl:param name=\"typeCode\"/>\n    <xsl:param name=\"routeID\"/>\n    <xsl:param name=\"routeType\"/>\n    <xsl:param name=\"serviceLevelCode\"/>\n    <xsl:param name=\"positionSequence\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$bayRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$scID\"/>\n                </serviceCenterID>\n                <bayID>\n                    <xsl:value-of select=\"$bayID\"/>\n                </bayID>\n                <typeCode>\n                    <xsl:value-of select=\"$typeCode\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeID\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routeType\"/>\n                </routeType>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceLevelCode\"/>\n                </serviceCode>\n                <positionSequence>\n                    <xsl:value-of select=\"$positionSequence\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$bayRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							 
+							// Update the Bay Concept with Bayroutes created for that Bay
+							String bayExtId = RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(scID), RuleFunctions.Utils.myTrim(locationType),RuleFunctions.Utils.myTrim(bayID));
+							Concepts.Location.Bay bay = ASFunctions.getConceptByKey("/Concepts/Location/Bay", bayExtId);
+							RuleFunctions.AS.safeAssertObject(bay);
+							if(bay != null) {
+								
+								if(positionSequence == "1"){
+									bay.roadDestination1ID = routeID;
+									bay.roadDestination1Type = routeType;
+									bay.service1Code = serviceLevelCode;
+								}else if(positionSequence == "2"){
+									bay.roadDestination2ID = routeID;
+									bay.roadDestination2Type = routeType;
+									bay.service2Code = serviceLevelCode;
+								}else if(positionSequence == "3"){
+									bay.roadDestination3ID = routeID;
+									bay.roadDestination3Type = routeType;
+									bay.service3Code = serviceLevelCode;
+								
+								}
+								ASFunctions.saveConcept(bay,RuleFunctions.Helper.getConceptTTL(bay));
+								// changes to improve startup perf - 3822215
+							Instance.deleteInstance(bay);					
+							}							 
+						}
+						ASFunctions.saveConcept(bayRoute,RuleFunctions.Helper.getConceptTTL(bayRoute));	
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(bayRoute);						
+					}					
+					
+				}
+				DateTime loadBayRouteEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadBayRouteEndTime) - DateTime.getTimeInMillis(loadBayRouteStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("BayRouteRoad total: " + String.valueOfInt(bayRouteCount));
+				RuleFunctions.FdxAppLogger.info("BayRouteRoad load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("BayRouteRoad load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+			}
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadBayRouteRoad"  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadBayRouteRoad - Connection released to connection pool");
+			Database.unsetConnection();					
+		}
+	}
+}

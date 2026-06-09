@@ -1,0 +1,79 @@
+/**
+ * @description Given the date this function searches for next eligible CenterCycleRange instance in cache 
+ * which has holiday code of Blank or lineHaulCode of 56
+ * returns extId of eligible concept instance and number of increments required to find it from the given date
+ * 13 FEB 2013, SXJ2820
+ */
+int rulefunction RuleFunctions.OTP.getNextEligibleCenterCycleRange {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String holidayDateStr;
+	}
+	body {
+		int incrementBy = 0;
+
+// debug for nullpointer by 3822215
+
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getNextEligibleCenterCycleRange holidayDateStr is..Here 1-->"+holidayDateStr);
+		Concepts.OTP.Calender calenderInstance = ASFunctions.getConceptByKey("/Concepts/OTP/Calender", holidayDateStr);
+		RuleFunctions.AS.safeAssertObject(calenderInstance);
+		//RuleFunctions.FdxAppLogger.debug("RuleFunctions  .OTP.getNextEligibleCenterCycleRange- Received input date as "+ holidayDateStr);
+		
+		DateTime holidayDatestamp =  DateTime.parseString(holidayDateStr,"yyyy-MM-dd");
+
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getNextEligibleCenterCycleRange holidayDatestamp is..Here 2-->"+holidayDatestamp);		
+		
+		boolean eligibleDayNotFound = true;
+		DateTime nextDay = DateTime.addDay(holidayDatestamp, 1);
+		
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getNextEligibleCenterCycleRange nextDay is..Here 3-->"+nextDay);		
+		
+		while(eligibleDayNotFound)
+		{	
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getNextEligibleCenterCycleRange nextDay is..Here 4-->"+eligibleDayNotFound);		
+			
+			incrementBy ++;
+			String nextDayDateString = DateTime.format(nextDay,"yyyy-MM-dd");
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getNextEligibleCenterCycleRange ..Here 5-->nextDayDateString"+nextDayDateString);
+			//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getNextEligibleCenterCycleRange- Next incremented date is :"+nextDayDateString);
+			Concepts.OTP.Calender nextCalenderInstance = ASFunctions.getConceptByKey("/Concepts/OTP/Calender", nextDayDateString);
+			RuleFunctions.AS.safeAssertObject(nextCalenderInstance);
+
+			// added 3822215 to check
+			if(nextCalenderInstance == null)
+			{
+				//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getNextEligibleCenterCycleRange nextCalenderInstance is..Here 6");
+			}	
+			
+			//added this if and else condition for null pointer issue 3822215
+			if(nextCalenderInstance != null )
+			{
+				if(nextCalenderInstance.holidayCode == null)
+				{
+					nextCalenderInstance.holidayCode = " ";
+					//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getNextEligibleCenterCycleRange nextCalenderInstance is..Here 7..nextCalenderInstance.holidayCode"+nextCalenderInstance.holidayCode);
+				} 
+				if(String.length(String.trim(nextCalenderInstance.holidayCode)) == 0 || nextCalenderInstance.linehaulDayCode == "56")
+				{
+					eligibleDayNotFound = false; // Eligible Day FOUND...exit the Loop
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getNextEligibleCenterCycleRange- Next incremented days is eligible.ExtID="+ nextCalenderInstance@extId + " With HolidayCode="+nextCalenderInstance.holidayCode+" and lineHaulDayCode="+nextCalenderInstance.linehaulDayCode);
+					//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getNextEligibleCenterCycleRange nextCalenderInstance is..Here 8..eligibleDayNotFound"+eligibleDayNotFound);
+				}
+				else
+				{
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getNextEligibleCenterCycleRange- Next incremented days is NOT eligible.ExtID="+ nextCalenderInstance@extId + " With HolidayCode="+nextCalenderInstance.holidayCode+" and lineHaulDayCode="+nextCalenderInstance.linehaulDayCode);
+					nextDay = DateTime.addDay(nextDay, 1);
+					//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getNextEligibleCenterCycleRange nextCalenderInstance is..Here 9..nextDay"+nextDay);
+				}
+			}//added this if and else condition for null pointer issue 3822215
+			else
+			{
+				eligibleDayNotFound = false; //to exit loop nextCalenderInstance is null
+			}
+		}; // End While Loop
+		
+		return incrementBy;
+	}
+}

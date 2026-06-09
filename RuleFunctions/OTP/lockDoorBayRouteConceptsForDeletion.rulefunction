@@ -1,0 +1,219 @@
+/**
+ * @description Locks the DoorRoute Or BayRoute concept instances for deletion
+ * If event.activityCode = DLV, DoorRoutes are updated. Delete the DoorRoutes that are no longer valid. So lock the DoorRoutes that are in Cache but they are not in LocationMaster event. 
+ * if event.activityCode != DLV, means need to delete all DoorROutes for that Door as the Door is removed from DLV  
+ */
+String rulefunction RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		//Events.LocationMaster inLocationMaster;
+		String inServiceCenterID;
+		String inDoorBayID;
+		String inActivityCode;
+		String inCityRoute1IdWithPositionSeq;
+		String inCityRoute2IdWithPositionSeq;
+		String inCityRoute3IdWithPositionSeq;
+		String doorRouteORBayRoute;
+		String actionCode;
+		String typeCode;
+	}
+	body {
+			//int numberOfConceptInstancesForDeletion = 0;
+			String extIDsForDeletion="";
+			
+			if(doorRouteORBayRoute == "DoorRoute"){
+						
+				Object doorRouteConcepts = null;
+				
+				if(typeCode == "ALL"){// IF Door is deleted, DELETE all DoorRoutes 
+					//doorRouteConcepts = Coherence.Query.C_CacheOnlyMode_QueryConcepts(doorRouteCache,allDoorRoutesFilter,false);
+					
+				// New Active Spaces query code rlb0506 1/30/2014	
+				/*	String queryString = "select c" +
+	    					" from /Concepts/OTP/DoorRoute as c" +
+	    					" where c.serviceCenterID = \"" +inServiceCenterID+ "\""+
+	    					" and c.doorID = \"" +inDoorBayID+ "\";";
+	    			*/		
+	    			doorRouteConcepts = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute","serviceCenterID = \"" + inServiceCenterID + "\" and doorID = \"" + inDoorBayID + "\"",-1);
+	    			
+	    			
+				}else{
+					//doorRouteConcepts = Coherence.Query.C_CacheOnlyMode_QueryConcepts(doorRouteCache,doorRouteFilter,false);	
+					
+				// New Active Spaces query code rlb0506 1/30/2014	
+				/*	String queryString = "select c" +
+	    					" from /Concepts/OTP/DoorRoute as c" +
+	    					" where c.serviceCenterID = \"" +inServiceCenterID+ "\""+
+	    					" and c.typeCode = \"" +typeCode+ "\""+
+	    					" and c.doorID = \"" +inDoorBayID+ "\";";
+	    			doorRouteConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+	    			//doorRouteConcepts = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute","serviceCenterID = \"" + inServiceCenterID + "\" and typeCode = \"" + typeCode + "\" and doorID = \"" + inDoorBayID + "\"",-1);
+	    			doorRouteConcepts = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute","serviceCenterID = \"" + inServiceCenterID + "\" and doorID = \"" + inDoorBayID + "\" and typeCode = \"" + typeCode + "\"",-1);
+				}
+				
+				
+			    RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - Number Of DoorRoutes Found in Cache :"+Query.Util.sizeOfList(doorRouteConcepts));
+				
+				if(inActivityCode == "DLV" && actionCode == "UPDATE"){ //door goes into DLV status 
+					//Delete the DoorRoutes that are no longer valid. So lock the DoorRoutes that are in Cache but not in LocationMaster event.
+					if(Query.Util.sizeOfList(doorRouteConcepts) > 0){
+						if(Query.Util.sizeOfList(doorRouteConcepts) > 0){
+							Concepts.OTP.DoorRoute doorRouteInstance =Query.Util.removeFromList(doorRouteConcepts, 0);
+							String routeIdWithPositionSeq = doorRouteInstance.routeID + doorRouteInstance.positionSequence;
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - Update:Checking this DoorRoute valid or not :"+routeIdWithPositionSeq);
+							//String doorRouteID = doorRouteInstance.routeID;
+							if(routeIdWithPositionSeq == inCityRoute1IdWithPositionSeq){
+								//continue;								
+							}else if(routeIdWithPositionSeq == inCityRoute2IdWithPositionSeq){
+								//continue;
+							}else if(routeIdWithPositionSeq == inCityRoute3IdWithPositionSeq){
+								//continue;
+							}else{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - DoorRoute :"+ doorRouteInstance.asID +" is Nno longer valid. Locking for deletion");
+								
+								// modified for AS Lock by 3822215
+								//Concept c;
+								/*if(RuleFunctions.Utils.lockConcept(doorRouteInstance@extId,false))
+								{ // attempt local lock
+									c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", doorRouteInstance@extId);
+									ASFunctions.ASLock(doorRouteInstance@extId,1,c); //attempt remote AS lock
+								}*/
+								
+								//RuleFunctions.Utils.lockConcept(doorRouteInstance@extId, false);
+								Concept c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", doorRouteInstance.asID);
+								RuleFunctions.AS.safeAssertObject(c);
+								//String.concat(extIDsForDeletion,doorRouteInstance@extId);
+								//String.concat(extIDsForDeletion,",");
+								extIDsForDeletion = extIDsForDeletion + doorRouteInstance.asID + ",";
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - DoorRoutesDeletion String 1:"+extIDsForDeletion);
+							}							
+						}			
+					}									
+				}else if((inActivityCode != "DLV" && actionCode == "UPDATE") || actionCode=="DELETE"){ //door removed from DLV OR Door is deleted
+					//need to delete all DoorROutes for this Door as the Door is removed from DLV.
+					if(Query.Util.sizeOfList(doorRouteConcepts) > 0){
+						if(Query.Util.sizeOfList(doorRouteConcepts) > 0){
+							Concepts.OTP.DoorRoute doorRouteInstance =Query.Util.removeFromList(doorRouteConcepts, 0);
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - Found DoorInstance with extID :"+doorRouteInstance.asID+" For deletion");
+							
+							
+							// modified for AS Lock by 3822215
+							//Concept c;
+							
+							/*if(RuleFunctions.Utils.lockConcept(doorRouteInstance@extId,false))
+							{ // attempt local lock
+							//c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", doorRouteInstance@extId);
+								 ASFunctions.ASLock(doorRouteInstance@extId,1,c); //attempt remote AS lock
+							}*/
+							
+							
+							//RuleFunctions.Utils.lockConcept(doorRouteInstance@extId, false);
+							Concept c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", doorRouteInstance.asID);
+							RuleFunctions.AS.safeAssertObject(c);
+							//String.concat(extIDsForDeletion,doorRouteInstance@extId);
+							//String.concat(extIDsForDeletion,",");
+							extIDsForDeletion = extIDsForDeletion + doorRouteInstance.asID + ",";
+							//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - DoorRoutesDeletion String 2:"+extIDsForDeletion);							
+						}			
+					}														
+				}				
+			}else if(doorRouteORBayRoute == "BayRoute"){
+							
+				Object bayRouteConcepts = null;
+				
+				if(typeCode == "ALL"){// IF Bay is deleted, DELETE all BayRoutes 
+					//bayRouteConcepts = Coherence.Query.C_CacheOnlyMode_QueryConcepts(bayRouteCache,allBayRoutesFilter,false);
+				// New Active Spaces query code rlb0506 1/30/2014	
+				/*	String queryString = "select c" +
+	    					" from /Concepts/OTP/BayRoute as c" +
+	    					" where c.serviceCenterID = \"" +inServiceCenterID+ "\""+
+	    					" and c.bayID = \"" +inDoorBayID+ "\";";
+	    			bayRouteConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+	    			bayRouteConcepts = ASFunctions.executeQuery("/Concepts/OTP/BayRoute","serviceCenterID = \"" + inServiceCenterID + "\" and bayID = \"" + inDoorBayID + "\"",-1);
+				}else{
+					//bayRouteConcepts = Coherence.Query.C_CacheOnlyMode_QueryConcepts(bayRouteCache,bayRouteFilter,false);	
+				// New Active Spaces query code rlb0506 1/30/2014	
+				/*	String queryString = "select c" +
+	    					" from /Concepts/OTP/BayRoute as c" +
+	    					" where c.serviceCenterID = \"" +inServiceCenterID+ "\""+
+	    					" and c.typeCode = \"" +typeCode+ "\""+
+	    					" and c.bayID = \"" +inDoorBayID+ "\";";
+	    			bayRouteConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+	    			bayRouteConcepts = ASFunctions.executeQuery("/Concepts/OTP/BayRoute","serviceCenterID = \"" + inServiceCenterID + "\" and bayID = \"" + inDoorBayID + "\" and typeCode = \"" + typeCode + "\"",-1);
+				}
+					
+
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - Number Of BayRoutes Found in Cache :"+Query.Util.sizeOfList(bayRouteConcepts));
+				
+				if(actionCode != "DELETE"){ // updates to Bayroutes happen
+					// Bay is not deleted
+					// Delete the DoorRoutes that are no longer valid. So lock the DoorRoutes that are in Cache but not in LocationMaster event.
+					if(Query.Util.sizeOfList(bayRouteConcepts) > 0){
+						while(Query.Util.sizeOfList(bayRouteConcepts) > 0){
+							Concepts.OTP.BayRoute bayRouteInstance = Query.Util.removeFromList(bayRouteConcepts, 0);
+							String routeIdWithPositionSeq = bayRouteInstance.routeID + bayRouteInstance.positionSequence;
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - Update:Checking this BayRoute valid or not :"+routeIdWithPositionSeq);
+							//String doorRouteID = doorRouteInstance.routeID;
+							if(routeIdWithPositionSeq == inCityRoute1IdWithPositionSeq){
+								//continue;								
+							}else if(routeIdWithPositionSeq == inCityRoute2IdWithPositionSeq){
+								//continue;
+							}else if(routeIdWithPositionSeq == inCityRoute3IdWithPositionSeq){
+								//continue;
+							}else{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - BayRoute :"+ bayRouteInstance.asID +" is No longer valid. Locking for deletion");
+								
+								// modified for AS Lock by 3822215
+								/*Concept c1;
+								if(RuleFunctions.Utils.lockConcept(bayRouteInstance@extId,false))
+								{ // attempt local lock
+									c1 = ASFunctions.getConceptByKey("/Concepts/OTP/BayRoute", bayRouteInstance@extId);
+									ASFunctions.ASLock(bayRouteInstance@extId,1,bayRouteInstance); //attempt remote AS lock
+								}
+								*/
+								
+								//RuleFunctions.Utils.lockConcept(bayRouteInstance@extId, false);
+								Concept c1 = ASFunctions.getConceptByKey("/Concepts/OTP/BayRoute", bayRouteInstance.asID);
+								RuleFunctions.AS.safeAssertObject(c1);
+								//String.concat(extIDsForDeletion,bayRouteInstance@extId);
+								//String.concat(extIDsForDeletion,",");
+								extIDsForDeletion = extIDsForDeletion + bayRouteInstance.asID + ",";
+								//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - DoorRoutesDeletion String 3:"+extIDsForDeletion);
+							}
+						}			
+					}									
+				}else if (actionCode == "DELETE") { // either Bay is deleted OR for US 419 we need to always delete all BayRoutes of type ROAD...we use this if condition passing DELETE parameter  
+					//need to delete all BayRoutes for this Bay as the Bay is deleted
+					if(Query.Util.sizeOfList(bayRouteConcepts) > 0){
+						while(Query.Util.sizeOfList(bayRouteConcepts) > 0){
+							Concepts.OTP.BayRoute bayRouteInstance = Query.Util.removeFromList(bayRouteConcepts, 0);
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - Found BayInstance with extID :"+bayRouteInstance.asID+" For deletion");
+							
+							// modified for AS Lock by 3822215
+							/*Concept c1;
+							if(RuleFunctions.Utils.lockConcept(bayRouteInstance@extId,false))
+							{ // attempt local lock
+								c1 = ASFunctions.getConceptByKey("/Concepts/OTP/BayRoute", bayRouteInstance@extId);
+								 ASFunctions.ASLock(bayRouteInstance@extId,1,c1); //attempt remote AS lock
+							}*/
+							
+							// removed by 3822215
+							//RuleFunctions.Utils.lockConcept(bayRouteInstance@extId, false);
+							//Concept c1 = ASFunctions.getConceptByKey("/Concepts/OTP/BayRoute", bayRouteInstance@extId);
+							//RuleFunctions.AS.safeAssertObject(c1);
+							
+							//String.concat(extIDsForDeletion,bayRouteInstance@extId);
+							//String.concat(extIDsForDeletion,",");	
+							extIDsForDeletion = extIDsForDeletion + bayRouteInstance.asID + ",";
+							//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - DoorRoutesDeletion String 4:"+extIDsForDeletion);						
+						}			
+					}														
+				}				
+			
+			}// End if for BayRoute
+		RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion - DoorRoutes/BayRoutes ToDelete:"+extIDsForDeletion);
+		return extIDsForDeletion;
+	}
+}

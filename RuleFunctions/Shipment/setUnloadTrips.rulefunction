@@ -1,0 +1,39 @@
+/**
+ * @description this function sets the unloadTrips value for shipment based upoon PallentCount and Handling Unit Count
+ *    
+ * 
+ */
+int rulefunction RuleFunctions.Shipment.setUnloadTrips {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		int paletteCount;
+		int handlingUnitCount;
+		int totalWeight;
+	}
+	body {
+			int unloadTrips = 0;
+			// 10-July-2013, based on discussions with Keith..he confirmed that 
+			//the problem that ACCOPS had is that it never read the pallet cnt from DB2, yet is used the value in the program
+			// commenting the first if statement
+			
+//			if(paletteCount > 0){
+//				unloadTrips = paletteCount;
+//			} else
+ 			
+ 			// 12-July-2013, Updated the formula, added 0.5 as rounding factor to match the logic with ACCOPS
+			if (handlingUnitCount > 1 && (totalWeight/handlingUnitCount) < 200){
+				unloadTrips = Math.roundFraction((totalWeight/380 + 0.5),0);
+//				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.setUnloadTrips - setting unloadTrips to :"+unloadTrips);				
+			}else{
+				unloadTrips = handlingUnitCount;
+			}
+			
+			// Do not return zero
+			if(unloadTrips == 0){
+				unloadTrips = 1;
+			}			
+		return unloadTrips;
+	}
+}

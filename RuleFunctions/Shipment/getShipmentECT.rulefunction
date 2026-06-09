@@ -1,0 +1,115 @@
+/**
+ * @description Given String: trackingID and String:TrackingSuffixID queries ShipmentRoutes and returns DateTime:earliestCutTimestap
+ */
+DateTime rulefunction RuleFunctions.Shipment.getShipmentECT {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String trackingID;
+		String trackingSuffixID;
+		String dispatchServiceCenterID;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.getShipmentECT - dispatchServiceCenter: (" + dispatchServiceCenterID + ") query: shipment: (" + trackingID + ") ");
+			
+		// Old Coherence query code rlb0506 1/30/2014	
+//			String shipmentRouteCache = Cluster.DataGrid.CacheName("/Concepts/Shipment/ShipmentRoute");
+//			Object shipmentRouteFilter = Coherence.Filters.C_And(Coherence.Filters.C_And(Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("trackingID"),Coherence.Constants.C_StringConstant(trackingID)),Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("trackingIDSuffix"),Coherence.Constants.C_StringConstant(trackingSuffixID))),Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("dispatchServiceCenterID"),Coherence.Constants.C_StringConstant(dispatchServiceCenterID)));
+//			Concept[] shipmentRoutes = Coherence.Query.C_CacheOnlyMode_QueryConcepts(shipmentRouteCache, shipmentRouteFilter, false);
+			
+		// New Active Spaces query code rlb0506 1/30/2014	
+		/*	String queryString = "select c" +
+					" from /Concepts/Shipment/ShipmentRoute as c" +
+					" where c.trackingID = \"" +trackingID+ "\"" +		
+					" and c.trackingIDSuffix = \"" +trackingSuffixID+ "\""+
+					" and c.dispatchServiceCenterID = \"" +dispatchServiceCenterID+"\";";
+			
+			Object shipmentRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+			Object shipmentRoutes = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","trackingID = \"" + trackingID + "\" and trackingIDSuffix = \""+ trackingSuffixID +"\" and dispatchServiceCenterID = \"" + dispatchServiceCenterID + "\"",-1);
+			
+			Concepts.Shipment.ShipmentRoute shipmentRoute = null;
+			DateTime earliestCutTimestamp = null;
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.getShipmentECT - dispatchServiceCenter: (" + dispatchServiceCenterID + ") number of shipments routes: (" + String.valueOfInt(Query.Util.sizeOfList(shipmentRoutes)) + ") ");
+		
+			///1-30-2013 add to cover shipments with multiple ShipmentRoute records b/c of suspsense and alternate routeTypes
+			if(Query.Util.sizeOfList(shipmentRoutes) == 1){// only have one shipment route
+			  	shipmentRoute = Query.Util.removeFromList(shipmentRoutes, 0);
+			  	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.getShipmentECT Evaluate City Routes:" +shipmentRoute.asID + " ECT: " + DateTime.format(shipmentRoute.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+			  	earliestCutTimestamp = shipmentRoute.earliestCutTimestamp;
+			    return earliestCutTimestamp;
+			 
+			}
+		   	else if(Query.Util.sizeOfList(shipmentRoutes) > 1){
+			 // have more than one shipment route. check for Alternate route
+			 	Concepts.Shipment.ShipmentRoute[] shipmentRouteArray = Concepts.Shipment.ShipmentRoute[Query.Util.sizeOfList(shipmentRoutes)] {};
+			    boolean checkForOtherRoutes = true;
+			    int ndx = 0;
+			    
+			 	while(Query.Util.sizeOfList(shipmentRoutes) > 0){
+			 	 	Concepts.Shipment.ShipmentRoute shipmentRouteTemp = Query.Util.removeFromList(shipmentRoutes, 0);
+			 	 	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.getShipmentECT Evaluate City Routes:" +shipmentRouteTemp.asID + " ECT: " + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+			 	 	shipmentRouteArray[ndx] = shipmentRouteTemp;
+					ndx++;
+					
+			 	 	if(shipmentRouteTemp.routeType == "ALTERNATE"){
+			 	 		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.getShipmentECT Chose ALTERNATE Route:" +shipmentRouteTemp.routeID+ " ExtId: " +shipmentRouteTemp.asID + " ECT: "  + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+			 	 		shipmentRoute = shipmentRouteTemp;
+			 	 		checkForOtherRoutes = false;
+			 	 		
+			 	 	}
+			 	}
+			 	
+			 	if(checkForOtherRoutes){// check for suspense route types
+				 	for(int j=0;j<shipmentRouteArray@length;j++){
+				 	 	Concepts.Shipment.ShipmentRoute shipmentRouteTemp = shipmentRouteArray[j];
+				 	 	if(shipmentRouteTemp.routeType == "SUSPENSE"){
+				 	 		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.getShipmentECT Chose SUSPENSE Route:" +shipmentRouteTemp.routeID+ " ExtId: " +shipmentRouteTemp.asID + " ECT: "  + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+				 	 		shipmentRoute = shipmentRouteArray[j];
+				 	 		checkForOtherRoutes = false;
+				 	 		break;
+				 	 	}
+				 	}
+			 	}
+			 	
+			 	if(checkForOtherRoutes){// check for suspense route types
+				 	for(int j=0;j<shipmentRouteArray@length;j++){
+				 	 	Concepts.Shipment.ShipmentRoute shipmentRouteTemp = shipmentRouteArray[j];
+				 	 	if(shipmentRouteTemp.routeType == "CITY"){
+				 	 		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.getShipmentECT Chose CITY Route:" +shipmentRouteTemp.routeID+ " ExtId: " +shipmentRouteTemp.asID + " ECT: "  + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+				 	 		shipmentRoute = shipmentRouteArray[j];
+				 	 		checkForOtherRoutes = false;
+				 	 		break;
+				 	 	}
+				 	}
+			 	}
+			 	
+			 	if(checkForOtherRoutes){// check for Road Proper route types
+				 	for(int j=0;j<shipmentRouteArray@length;j++){
+				 	 	Concepts.Shipment.ShipmentRoute shipmentRouteTemp = shipmentRouteArray[j];
+				 	 	if(shipmentRouteTemp.routeType == "P"){
+				 	 		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.getShipmentECT Chose PROPER Route:" +shipmentRouteTemp.routeID+ " ExtId: " +shipmentRouteTemp.asID + " ECT: "  + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+				 	 		shipmentRoute = shipmentRouteArray[j];
+				 	 		break;
+				 	 	}
+				 	}
+			 	}
+			}
+			
+			if(shipmentRoute != null){ //Get earliestCut time from shipmentRoute and return it.
+				earliestCutTimestamp = shipmentRoute.earliestCutTimestamp;
+			    return earliestCutTimestamp;
+				
+			}
+			else{
+			   //No shipmentRoute found so return null
+				return null;
+			}
+			
+		}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.getShipmentECT -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+		return null;
+	}
+}

@@ -1,0 +1,14 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.logDIMDebug {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		
+	}
+}

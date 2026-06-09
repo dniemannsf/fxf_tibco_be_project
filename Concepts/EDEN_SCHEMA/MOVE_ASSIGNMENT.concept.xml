@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/EDEN_SCHEMA/" folder="/Concepts/EDEN_SCHEMA/" name="MOVE_ASSIGNMENT" description="" GUID="25A3D96E-0BDE-DDBB-FBC4-2875DC4F24B6" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="EDEN_SCHEMA"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="MOVE_ASSIGNMENT"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/EDENDYDB.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="MOVE_ASSIGNMENT_ID" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MOVE_ASSIGNMENT_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="MOVE_CREATED_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MOVE_CREATED_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SUPERVISOR_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SUPERVISOR_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SERVICE_CENTER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SERVICE_CENTER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACCEPTED_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACCEPTED_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="COMPLETED_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="COMPLETED_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="MANUAL_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MANUAL_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="INSTRUCTION_DESC" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="INSTRUCTION_DESC"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="150"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="RESPONSE_DESC" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="RESPONSE_DESC"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="100"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACCEPTED_EMPL_FIRST_NM" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACCEPTED_EMPL_FIRST_NM"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACCEPTED_EMPL_LAST_NM" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACCEPTED_EMPL_LAST_NM"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HOSTLER_REASONS_ID" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HOSTLER_REASONS_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="MOVE_TYPE" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MOVE_TYPE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="PARENT_MOVE_ID" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PARENT_MOVE_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="PARENT_MOVE_CREATED_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PARENT_MOVE_CREATED_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="PRIORITY_NBR" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PRIORITY_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CURR_STATUS" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CURR_STATUS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="UPDATE_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="UPDATE_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="7"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="UPDATE_EMPLOYEE_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="UPDATE_EMPLOYEE_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DRIVER_TYPE" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DRIVER_TYPE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DRIVER_EMPL_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DRIVER_EMPL_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DRIVER_EQUIP_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DRIVER_EQUIP_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="7"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HOSTLER_LOC_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HOSTLER_LOC_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HOSTLER_LOC_TYPE_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HOSTLER_LOC_TYPE_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HOSTLER_REASON_TXT" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HOSTLER_REASON_TXT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="35"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT"/>
+</element:Concept>

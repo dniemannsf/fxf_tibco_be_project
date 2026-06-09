@@ -1,0 +1,19 @@
+/**
+ * @description Queries OB Door Definitions concepts to find the ones where defTypeCd equals "SD"
+ */
+String[] rulefunction RuleFunctions.OTP.getDoorDelayCodes {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+//		String doorID;
+//		String lineDest; // DoorRoute.RouteID VBC
+//		String lineDestType; //DoorRoute.routeType P
+	}
+	body {
+			String[] delayCodes = String[5]{};
+
+		return delayCodes;
+	}
+}

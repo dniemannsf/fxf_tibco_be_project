@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="BEEquipment" description="Used to publish updates for Tractors, Trailers, and Dollys" GUID="30FF80CE-E53A-5C4B-654A-0D683A42434B" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:equipment&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutEquipment" destinationName="OutboundEquipmentEvents">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/BEEquipment"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/BEEquipment"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEEquipment"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEEquipment"/>
+  <properties name="fromServiceCenterId" ownerProjectName="DockOperations" ownerPath="/Events/BEEquipment"/>
+  <properties name="toServiceCenterId" ownerProjectName="DockOperations" ownerPath="/Events/BEEquipment"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEvent"/>
+  <registryImportEntries location="Schemas\EventMessages\EquipmentEventMessage.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEvent"/>
+  <expiryAction name="BEEquipment_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="beequipment" type="/Events/BEEquipment"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sds:shipmentStatus xmlns:sds="http://www.fedex.com/xmlns/fdfr/fxfops/ShipDimStatus" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.fedex.com/xmlns/fdfr/fxfops/ShipDimStatus ShipDimStatus.xsd ">
+  <activityTmstp>2001-12-31T12:00:00</activityTmstp>
+  <handlingUnitSeq>1-1</handlingUnitSeq>
+  <serviceCenterId>KCY</serviceCenterId>
+  <status>C</status>
+  <trackingId></trackingId>
+  <trackingSuffixId></trackingSuffixId>
+  <userId>RLB0506</userId>
+</sds:shipmentStatus>

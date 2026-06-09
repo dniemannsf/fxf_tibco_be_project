@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/People/" folder="/Concepts/People/" name="SUPERVISOR_PROFILE" description="DB concept for Supervisor Action" GUID="2F1E0EDF-6F95-9D37-D041-D9B8D39CADD9" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="EDEN_SCHEMA"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="SUPERVISOR_PROFILE"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[PROFILE_ID,PROFILE_TYPE_FLG,ADDED_TMSTP]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/EDENDYDB.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="PROFILE_ID" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PROFILE_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="PROFILE_TYPE_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PROFILE_TYPE_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ADDED_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ADDED_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SUPERVISOR_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SUPERVISOR_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SERVICE_CENTER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SERVICE_CENTER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SHIFT_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SHIFT_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SUPERVISOR_PROFILE_NM" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SUPERVISOR_PROFILE_NM"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="15"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVE_BEGIN_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVE_BEGIN_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVE_END_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVE_END_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVE_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVE_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SUPERVISOR_LOGGED_IN_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SUPERVISOR_LOGGED_IN_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LOGIN_TOKEN" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SUPERVISOR_PROFILE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LOGIN_TOKEN"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="RAW"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="16"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SUPERVISOR_PROFILE"/>
+</element:Concept>

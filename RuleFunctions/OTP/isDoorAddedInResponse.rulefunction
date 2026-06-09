@@ -1,0 +1,29 @@
+/**
+ * @description this function checks if the given door is already in response map or not, returns true or false.
+ * SXJ2820, 2 APR 2013 
+ */
+boolean rulefunction RuleFunctions.OTP.isDoorAddedInResponse {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String hashMapName;
+		String mapKey;
+		String incomingRequestChannel;
+	}
+	body {
+		 boolean doorExistsInMap = false;
+		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.doorExistsInResponse - Received request for :"+hashMapName+"-"+mapKey,incomingRequestChannel);
+		try{
+			if(null != Util.HashMap.get(hashMapName, mapKey)){
+				RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.doorExistsInResponse - Key Exists in map :"+mapKey,incomingRequestChannel);
+				doorExistsInMap = true;
+			}
+
+		}catch(Exception e){
+			doorExistsInMap = false;
+		}
+		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.doorExistsInResponse - Returning value :"+doorExistsInMap,incomingRequestChannel);
+		return doorExistsInMap;
+	}
+}

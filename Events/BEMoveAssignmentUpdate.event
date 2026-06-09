@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="BEMoveAssignmentUpdate" description="Outbound move assignment event" GUID="6BFBC5A8-8FBF-A9B7-DE26-F663A341CA49" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:BEMoveAssignmentUpdate&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutMoveAssignment" destinationName="OutboundMoveAssignmentEvents">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentUpdate"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentUpdate"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentUpdate"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentUpdate"/>
+  <properties name="messageID" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentUpdate"/>
+  <properties name="toServiceCenterId" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentUpdate"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/MoveAssignmentMessage"/>
+  <registryImportEntries location="Schemas\EventMessages\MoveAssignmentMessage.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/MoveAssignmentMessage"/>
+  <expiryAction name="MoveAssignment_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="moveassignment" type="/Events/BEMoveAssignmentUpdate"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

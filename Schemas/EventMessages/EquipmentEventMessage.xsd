@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEvent"
+	xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEventMessage"
+	elementFormDefault="unqualified"
+	xmlns:dolly="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DollyType"
+	xmlns:tractor="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TractorType"
+	xmlns:trailer="http://www.fedex.com/xmlns/fdfr/fxfops/trailer"
+	xmlns:equip="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEvent"
+	xmlns:common="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes"
+	xmlns:pref="http://www.fedex.com/xmlns/fdfr/fxfops/TrailerTypes" xmlns:pref1="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TrailerTypes">
+	<import
+		namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DollyType"
+		schemaLocation="../BaseTypes/DollyType.xsd">
+	</import>
+	<import
+		namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TractorType"
+		schemaLocation="../BaseTypes/TractorType.xsd">
+	</import>
+
+
+	<import
+		namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes"
+		schemaLocation="../BaseTypes/CommonTypes.xsd">
+	</import>
+	<import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TrailerTypes" schemaLocation="../BaseTypes/TrailerTypes.xsd"></import>
+	<complexType name="FXFEquipmentType">
+		<sequence>
+			<element name="currLocation" type="common:LocationType"
+				maxOccurs="1" minOccurs="1" />
+			<element name="dolly" type="dolly:DollyType" maxOccurs="1"
+				minOccurs="0" />
+			<element name="oldLocation" type="common:LocationType"
+				maxOccurs="1" minOccurs="0" />
+			<element name="tractor" type="tractor:TractorType"
+				maxOccurs="1" minOccurs="0" />
+			<element name="trailer" type="pref1:TrailerType"
+				maxOccurs="1" minOccurs="0" />
+
+			<element name="type" type="string" maxOccurs="1"
+				minOccurs="1">
+			</element>
+		</sequence>
+	</complexType>
+
+	<element name="equipment" type="equip:FXFEquipmentType" />
+</schema>

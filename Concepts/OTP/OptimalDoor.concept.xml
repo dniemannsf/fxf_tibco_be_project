@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="OptimalDoor" description="Used for storing the information for details of OptimalDoor so that response from JavaCustomFunction can be stored in BE objects" GUID="FBB6E042-5F6D-B212-9439-D17DDA9FB84A" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="sequenceID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipmentLoadLocation"/>
+  <properties name="doorID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipmentLoadLocation"/>
+  <properties name="totalRunFeet" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipmentLoadLocation"/>
+  <properties name="additionalRunFeet" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipmentLoadLocation"/>
+  <properties name="unloadTime" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipmentLoadLocation"/>
+  <properties name="additionalUnloadTime" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipmentLoadLocation"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/OptimalDoor"/>
+</element:Concept>

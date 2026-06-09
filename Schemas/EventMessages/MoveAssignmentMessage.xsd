@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/MoveAssignmentMessage"
+	xmlns:bemam="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/MoveAssignmentMessage"
+	elementFormDefault="unqualified"
+	xmlns:beht="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType" 
+	xmlns:bema="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType">
+	<import
+		namespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"
+		schemaLocation="../BaseTypes/HeaderType.xsd">
+	</import>
+	<import namespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType" schemaLocation="../BaseTypes/MoveAssignmentType.xsd"/>
+
+	<complexType name="BEMoveAssignmentUpdate">
+		<sequence>
+			<element name="header" type="beht:headerType" maxOccurs="1" minOccurs="1"/>
+			<element name="moveAssignment" type="bema:moveAssignmentType" maxOccurs="unbounded" minOccurs="0"/>
+		</sequence>
+	</complexType>
+
+    <element name="BEMoveAssignmentUpdate" type="bemam:BEMoveAssignmentUpdate"/>
+</schema>

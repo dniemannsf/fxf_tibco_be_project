@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:SHP_DISTRESS xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/shpDistress" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fedex.com/xmlns/fdfr/cdc/shpDistress SHP_DISTRESS.xsd ">
+  <PRO_NBR>PRO_NBR</PRO_NBR>
+  <SUFFIX_NBR>SUFFIX_NBR</SUFFIX_NBR>
+  <SHIPMENT_TYPE_CD>SHIPMENT_TYPE_CD</SHIPMENT_TYPE_CD>
+  <STATUS_CD>STATUS_CD</STATUS_CD>
+  <ACTIVITY_CD>ACTIVITY_CD</ACTIVITY_CD>
+  <CHANGE_USERID>CHANGE_USERID</CHANGE_USERID>
+  <CHANGE_TSP>2001-12-31T12:00:00</CHANGE_TSP>
+  <ACTIVITY_LOC>ACTIVITY_LOC</ACTIVITY_LOC>
+</tns:SHP_DISTRESS>

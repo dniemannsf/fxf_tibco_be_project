@@ -1,0 +1,228 @@
+/**
+ * @description creates a BayRoute instances based upon input parameters
+ * @author SXJ2820, 30 Jan 2013 
+ */
+int rulefunction RuleFunctions.OTP.createBayRoutesForRoadRouting {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.Location.Bay bay;		
+		String inServiceCenterId;
+		String inLocationType;
+		String inRoadDest1Id;
+		String inRoadDest1Type;
+		String inRoadDest2Id;
+		String inRoadDest2Type;
+		String inRoadDest3Id;
+		String inRoadDest3Type;
+		String serviceLv1Code;
+		String serviceLv2Code;
+		String serviceLv3Code;
+	}
+	body {
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createBayRoutesForDoorRouting - Creating BayRoutes for BayID : "+bay.bayID);
+		RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createBayRoutesForDoorRouting - Input params : "+inServiceCenterId+"-"+
+																							inLocationType+"-"+
+																							inRoadDest1Id+"-"+
+																							inRoadDest1Type+"-"+
+																							serviceLv1Code+"-"+
+																							inRoadDest2Id+"-"+
+																							inRoadDest2Type+"-"+
+																							serviceLv2Code+"-"+
+																							inRoadDest3Id+"-"+
+																							inRoadDest3Type+"-"+
+																							serviceLv3Code);																							
+																							
+		int bayRoutesCreated = 0;
+		// Query cache for OBDoor Concepts
+		//String oBDoorCache = Cluster.DataGrid.CacheName("/Concepts/OTP/OBDoorDefinition");
+		Object obDoorEDConcepts = null;
+		Object obDoorERConcepts = null;		
+		
+		if(String.length(inRoadDest1Id) > 0){ 
+			String bayRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(inServiceCenterId),RuleFunctions.Utils.myTrim(inLocationType), RuleFunctions.Utils.myTrim(bay.bayID), 
+																									"ROAD", RuleFunctions.Utils.myTrim(inRoadDest1Id), 
+																									RuleFunctions.Utils.myTrim(inRoadDest1Type), RuleFunctions.Utils.myTrim(serviceLv1Code),"",""); 
+																									// BayExtId example CGT-BAY-012-ROAD-POS-H-ECON/PRTY
+//			Concepts.OTP.BayRoute bayRouteInstance = Instance.getByExtId(bayRouteExtID); 
+//			if(bayRouteInstance == null){															
+			Concepts.OTP.BayRoute bayRouteInstance = ASFunctions.getConceptByKey("/Concepts/OTP/BayRoute", bayRouteExtID);
+			RuleFunctions.AS.safeAssertObject(bayRouteInstance);
+				if(bayRouteInstance == null){ // If BayRoute instance is NOT FOUND in Cache for Route1ID, then create it
+					
+					// modified for AS Lock by 3822215
+					boolean lockBayRoute = false;
+					/*if(RuleFunctions.Utils.lockConcept(bayRouteExtID,false))
+					{ // attempt local lock
+						lockBayRoute = ASFunctions.ASLock(bayRouteExtID,1,bayRouteInstance); //attempt remote AS lock
+					}*/
+					
+					
+					lockBayRoute = RuleFunctions.Utils.lockConcept(bayRouteExtID, false);									
+					if(lockBayRoute){
+						// Query cache for OBDoor Concepts of typeCode ED
+					// New Active Spaces query code rlb0506 1/30/2014	
+					/*	String queryString = "select c" +
+		    					" from /Concepts/OTP/OBDoorDefinition as c" +
+		    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+		    					" and c.routeID = \"" +inRoadDest1Id+ "\""+
+		    					" and c.typeCode = \"ED\""+
+		    					" and c.doorID = \"" +bay.bayID+ "\";";
+		    			
+		    			obDoorEDConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		    			*/
+		    			obDoorEDConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoadDest1Id + "\" and typeCode = \"ED\" and doorID = \"" + bay.bayID + "\"",-1);
+		
+						// Query cache for OBDoor Concepts of typeCode ER
+					// New Active Spaces query code rlb0506 1/30/2014	
+					/*	queryString = "select c" +
+		    					" from /Concepts/OTP/OBDoorDefinition as c" +
+		    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+		    					" and c.routeID = \"" +inRoadDest1Id+ "\""+
+		    					" and c.typeCode = \"ER\""+
+		    					" and c.doorID = \"" +bay.bayID+ "\";";
+		    			
+		    			obDoorERConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		    		*/	
+		    			obDoorERConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoadDest1Id + "\" and typeCode = \"ER\" and doorID = \"" + bay.bayID + "\"",-1);
+		    			
+					//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createBayRoutesForRoadRouting-found "+ Query.Util.sizeOfList(obDoorERConcepts) +" # of OBDoorDef concepts in cache with route1ID of '"+inRoadDest1Id+"'and type code ER for servicecenter/Door "+inServiceCenterId+"/"+bay.bayID);
+						if(Query.Util.sizeOfList(obDoorEDConcepts) == 0 && Query.Util.sizeOfList(obDoorERConcepts) == 0){
+							bayRouteInstance = Instance.createInstance("xslt://{{/Concepts/OTP/BayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"bayRouteExtID\"/>\n    <xsl:param name=\"inServiceCenterId\"/>\n    <xsl:param name=\"bay\"/>\n    <xsl:param name=\"inRoadDest1Id\"/>\n    <xsl:param name=\"inRoadDest1Type\"/>\n    <xsl:param name=\"serviceLv1Code\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$bayRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$inServiceCenterId\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$bay/bayID\">\n                    <bayID>\n                        <xsl:value-of select=\"$bay/bayID\"/>\n                    </bayID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"\'ROAD\'\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$inRoadDest1Id\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$inRoadDest1Type\"/>\n                </routeType>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceLv1Code\"/>\n                </serviceCode>\n                <positionSequence>\n                    <xsl:value-of select=\"1\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$bayRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							bayRoutesCreated++;
+						}
+//					}// end if creating new DoorRoute
+//					else{
+//						RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 1a. ** SKIPPED creating duplicate DoorRoute with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+//					}
+						
+				}//end for Lock BayRoute			
+			}else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createBayRoutesForDoorRouting - ** BayRoute "+ bayRouteExtID +" exists in Cache. No action needed.");
+			}
+		}
+		
+		if(String.length(inRoadDest2Id) > 0){
+			String bayRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(inServiceCenterId),RuleFunctions.Utils.myTrim(inLocationType), RuleFunctions.Utils.myTrim(bay.bayID), 
+																									"ROAD", RuleFunctions.Utils.myTrim(inRoadDest2Id), 
+																									RuleFunctions.Utils.myTrim(inRoadDest2Type), RuleFunctions.Utils.myTrim(serviceLv2Code),"","");
+																									// BayExtId example CGT-BAY-012-ROAD-POS-H-ECON/PRTY
+
+			Concepts.OTP.BayRoute bayRouteInstance = ASFunctions.getConceptByKey("/Concepts/OTP/BayRoute", bayRouteExtID);
+			RuleFunctions.AS.safeAssertObject(bayRouteInstance);
+			if(bayRouteInstance == null){ // If BayRoute instance is NOT FOUND in Cache for Route2ID, then create it
+				
+				// modified for AS Lock by 3822215
+				boolean lockBayRoute = false;
+				/*if(RuleFunctions.Utils.lockConcept(bayRouteExtID,false))
+				{ // attempt local lock
+					lockBayRoute = ASFunctions.ASLock(bayRouteExtID,1,bayRouteInstance); //attempt remote AS lock
+				}*/
+				
+				
+				lockBayRoute = RuleFunctions.Utils.lockConcept(bayRouteExtID, false);									
+					if(lockBayRoute){
+						// Query cache for OBDoor Concepts of typeCode ED
+						
+					// New Active Spaces query code rlb0506 1/30/2014	
+					/*	String queryString = "select c" +
+		    					" from /Concepts/OTP/OBDoorDefinition as c" +
+		    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+		    					" and c.routeID = \"" +inRoadDest2Id+ "\""+
+		    					" and c.typeCode = \"ED\""+
+		    					" and c.doorID = \"" +bay.bayID+ "\";";
+		    			
+		    			obDoorEDConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		    		*/	
+		    			obDoorEDConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoadDest2Id + "\" and typeCode = \"ED\" and doorID = \"" + bay.bayID + "\"",-1);
+		    			
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createBayRoutesForRoadRouting-found "+ Query.Util.sizeOfList(obDoorEDConcepts) +" # of OBDoorDef concepts in cache with route2ID of '"+inRoadDest2Id+"'and type code ED for servicecenter/Door "+inServiceCenterId+"/"+bay.bayID);
+		
+						// Query cache for OBDoor Concepts of typeCode ER
+
+					// New Active Spaces query code rlb0506 1/30/2014	
+					/*	queryString = "select c" +
+		    					" from /Concepts/OTP/OBDoorDefinition as c" +
+		    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+		    					" and c.routeID = \"" +inRoadDest2Id+ "\""+
+		    					" and c.typeCode = \"ER\""+
+		    					" and c.doorID = \"" +bay.bayID+ "\";";
+		    			
+		    			obDoorERConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		    		*/	
+		    			obDoorERConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoadDest2Id + "\" and typeCode = \"ER\" and doorID = \"" + bay.bayID + "\"",-1);
+		    			
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createBayRoutesForRoadRouting-found "+ Query.Util.sizeOfList(obDoorERConcepts) +" # of OBDoorDef concepts in cache with route2ID of '"+inRoadDest2Id+"'and type code ER for servicecenter/Door "+inServiceCenterId+"/"+bay.bayID);
+
+						if(Query.Util.sizeOfList(obDoorEDConcepts) == 0 && Query.Util.sizeOfList(obDoorERConcepts) == 0){
+							bayRouteInstance = Instance.createInstance("xslt://{{/Concepts/OTP/BayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"bayRouteExtID\"/>\n    <xsl:param name=\"inServiceCenterId\"/>\n    <xsl:param name=\"bay\"/>\n    <xsl:param name=\"inRoadDest2Id\"/>\n    <xsl:param name=\"inRoadDest2Type\"/>\n    <xsl:param name=\"serviceLv2Code\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$bayRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$inServiceCenterId\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$bay/bayID\">\n                    <bayID>\n                        <xsl:value-of select=\"$bay/bayID\"/>\n                    </bayID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"\'ROAD\'\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$inRoadDest2Id\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$inRoadDest2Type\"/>\n                </routeType>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceLv2Code\"/>\n                </serviceCode>\n                <positionSequence>\n                    <xsl:value-of select=\"2\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$bayRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							bayRoutesCreated++;
+						}										
+					}//end for Lock BayRoute
+				}else{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createBayRoutesForDoorRouting - ** BayRoute "+ bayRouteExtID +" exists in Cache. No action needed.");
+				}			
+		}
+		
+		if(String.length(inRoadDest3Id) > 0){ 
+			String bayRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(inServiceCenterId),RuleFunctions.Utils.myTrim(inLocationType), RuleFunctions.Utils.myTrim(bay.bayID), 
+																									"ROAD", RuleFunctions.Utils.myTrim(inRoadDest3Id), 
+																									RuleFunctions.Utils.myTrim(inRoadDest3Type), RuleFunctions.Utils.myTrim(serviceLv3Code),"","");
+																									// BayExtId example CGT-BAY-012-ROAD-POS-H-ECON/PRTY
+
+		Concepts.OTP.BayRoute bayRouteInstance = ASFunctions.getConceptByKey("/Concepts/OTP/BayRoute", bayRouteExtID);
+		RuleFunctions.AS.safeAssertObject(bayRouteInstance);
+		if(bayRouteInstance == null){ // If BayRoute instance is NOT FOUND in Cache for Route1ID, then create it
+			// modified for AS Lock by 3822215
+					boolean lockBayRoute = false;
+					/*if(RuleFunctions.Utils.lockConcept(bayRouteExtID,false))
+					{ // attempt local lock
+						lockBayRoute = ASFunctions.ASLock(bayRouteExtID,1,bayRouteInstance); //attempt remote AS lock
+					}*/
+			
+			
+				lockBayRoute = RuleFunctions.Utils.lockConcept(bayRouteExtID, false);									
+				if(lockBayRoute){
+					// Query cache for OBDoor Concepts of typeCode ED
+
+				// New Active Spaces query code rlb0506 1/30/2014	
+				/*	String queryString = "select c" +
+	    					" from /Concepts/OTP/OBDoorDefinition as c" +
+	    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+	    					" and c.routeID = \"" +inRoadDest3Id+ "\""+
+	    					" and c.typeCode = \"ED\""+
+	    					" and c.doorID = \"" +bay.bayID+ "\";";
+	    			
+	    			obDoorEDConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+	    			*/
+	    			obDoorEDConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoadDest3Id + "\" and typeCode = \"ED\" and doorID = \"" + bay.bayID + "\"",-1);
+	    			
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createBayRoutesForRoadRouting-found "+ Query.Util.sizeOfList(obDoorEDConcepts) +" # of OBDoorDef concepts in cache with route3ID of '"+inRoadDest3Id+"'and type code ED for servicecenter/Door "+inServiceCenterId+"/"+bay.bayID);
+	
+				// New Active Spaces query code rlb0506 1/30/2014	
+				/*	queryString = "select c" +
+	    					" from /Concepts/OTP/OBDoorDefinition as c" +
+	    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+	    					" and c.routeID = \"" +inRoadDest3Id+ "\""+
+	    					" and c.typeCode = \"ER\""+
+	    					" and c.doorID = \"" +bay.bayID+ "\";";
+	    			
+	    			obDoorERConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+	    		*/	
+	    			obDoorERConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoadDest3Id + "\" and typeCode = \"ER\" and doorID = \"" + bay.bayID + "\"",-1);
+	    			
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createBayRoutesForRoadRouting-found "+ Query.Util.sizeOfList(obDoorERConcepts) +" # of OBDoorDef concepts in cache with route3ID of '"+inRoadDest3Id+"'and type code ER for servicecenter/Door "+inServiceCenterId+"/"+bay.bayID);
+
+					if(Query.Util.sizeOfList(obDoorEDConcepts) == 0 && Query.Util.sizeOfList(obDoorERConcepts) == 0){
+						bayRouteInstance = Instance.createInstance("xslt://{{/Concepts/OTP/BayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"bayRouteExtID\"/>\n    <xsl:param name=\"inServiceCenterId\"/>\n    <xsl:param name=\"bay\"/>\n    <xsl:param name=\"inRoadDest3Id\"/>\n    <xsl:param name=\"inRoadDest3Type\"/>\n    <xsl:param name=\"serviceLv3Code\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$bayRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$inServiceCenterId\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$bay/bayID\">\n                    <bayID>\n                        <xsl:value-of select=\"$bay/bayID\"/>\n                    </bayID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"\'ROAD\'\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$inRoadDest3Id\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$inRoadDest3Type\"/>\n                </routeType>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceLv3Code\"/>\n                </serviceCode>\n                <positionSequence>\n                    <xsl:value-of select=\"3\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$bayRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						bayRoutesCreated++;
+					}										
+				}//end for Lock BayRoute		
+			}else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createBayRoutesForDoorRouting - ** BayRoute "+ bayRouteExtID +" exists in Cache. No action needed.");
+			}							
+		}
+	return bayRoutesCreated;
+	}
+}

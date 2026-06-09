@@ -1,0 +1,62 @@
+/**
+ * @description processes CUST_CENTER_MISC Event and updates ServiceCenter concept  
+ * SXJ2820, 23 Jan 2013
+ * 
+ */
+ 
+void rulefunction RuleFunctions.OTP.preProcServiceCenter_CustCenterMiscEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.OTP.CUST_CENTER_MISC inCUST_CENTER_MISC;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcCustCenterMiscEvent - event payoad: (" + inCUST_CENTER_MISC@payload + ") ");
+	
+			inCUST_CENTER_MISC.serviceCenter = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:CUST_CENTER_MISC/CUSTOMER_CENTER_ID/text()",inCUST_CENTER_MISC,"xsd4=http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc"));
+					
+			boolean gotLock = false;				
+			String serviceCenterExtID = RuleFunctions.OTP.extIDFunctions.generateServiceCenterExtID(RuleFunctions.Utils.myTrim(inCUST_CENTER_MISC.serviceCenter));
+			
+			
+			// modified for AS Lock by 3822215
+			//Concepts.OTP.ServiceCenter serviceCenterInstance;
+			if(RuleFunctions.Utils.lockConcept(serviceCenterExtID,false))
+			{ // attempt local lock
+				//serviceCenterInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenterExtID);
+				gotLock = ASFunctions.ASLock(serviceCenterExtID,1,"ServiceCenter"); //attempt remote AS lock
+			}
+			
+			//gotLock = RuleFunctions.Utils.lockConcept(serviceCenterExtID,false);
+			if(gotLock){
+				Concepts.OTP.ServiceCenter serviceCenterInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenterExtID);
+				 //serviceCenterInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenterExtID);
+				//RuleFunctions.AS.safeAssertObject(serviceCenterInstance);
+				if(serviceCenterInstance == null)
+				{
+					
+					ASFunctions.ASUnlockWithConceptType(serviceCenterExtID,"ServiceCenter");
+					RuleFunctions.Utils.unlockConcept(serviceCenterExtID,false);
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcCustCenterMiscEvent- serviceCenterInstance with ExtId-"+serviceCenterExtID +" not found in cache.");
+				}
+				else
+				{
+					RuleFunctions.AS.safeAssertObject(serviceCenterInstance);
+					
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcCustCenterMiscEvent-serviceCenterInstance Instance exists with ExtId-"+serviceCenterExtID+". Rule will udpate the current instance.");
+					// UPDATE WILL BE HANDLED IN RULE				
+				}
+			}else {
+				// REROUTE THIS EVENT
+				if(Event.routeTo(inCUST_CENTER_MISC,"/Channels/EventCustCenterMiscReroute/OutboundCustCenterMiscEvent",null) == null){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcServiceCenter_CustCenterMiscEvent - REROUTING EVENT FAILED FOR CUST_CENTER_MISC EVENT: (" + serviceCenterExtID + ") Consumed Event");
+				}
+				Event.consumeEvent(inCUST_CENTER_MISC);
+			}
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcServiceCenter_CustCenterMiscEvent - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace+ " : event payoad is : (" + inCUST_CENTER_MISC@payload + ") ");							
+		}				
+	}
+}

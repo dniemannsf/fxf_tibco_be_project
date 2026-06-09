@@ -1,0 +1,84 @@
+/**
+ * @description 
+ */
+Events.BECacheQueries.BayRoutesResponse rulefunction RuleFunctions.BECacheQueries.getBayRouteDetails {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.BECacheQueries.BayRoutesRequest SOAPEventIn;
+	}
+	body {
+		Events.BECacheQueries.BayRoutesResponse SOAPEventOut;
+		try {		
+			Concepts.OTP.BayRoute[] bayRoutesResult = null;
+			int numberOfBayRoutesReturned = 0;
+			Object bayRouteConcepts;
+			//1- Collect input parameters
+			String serviceCenterID = RuleFunctions.Utils.myTrim(String.toUpperCase(XPath.executeWithEvent("/*/payload/xsd4:message/xsd3:Envelope/xsd3:Body/xsd2:bayRoutesRequest/xsd2:serviceCenterID/text()",SOAPEventIn,"xsd4=www.tibco.com/be/ontology/Events/BECacheQueries/BayRoutesRequest,xsd3=http://schemas.xmlsoap.org/soap/envelope/,xsd2=http://www.fedex.com/xmlns/fdfr/fxfops/Messages/bayRoutesRequest")));
+			String bayID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:message/xsd3:Envelope/xsd3:Body/xsd2:bayRoutesRequest/xsd2:bayID/text()",SOAPEventIn,"xsd4=www.tibco.com/be/ontology/Events/BECacheQueries/BayRoutesRequest,xsd3=http://schemas.xmlsoap.org/soap/envelope/,xsd2=http://www.fedex.com/xmlns/fdfr/fxfops/Messages/bayRoutesRequest"));
+	
+			RuleFunctions.Utils.FXFlog.logCacheQueryInfo("RuleFunctions.BECacheQueries.getBayRouteDetails-Received request with input parameters serviceCenter/BayID :"+serviceCenterID+"/"+bayID);
+			
+			if(serviceCenterID != "") {		
+				//2- get the list of Bays for the rqeusted Service Center
+				
+			// New Active Spaces query code rlb0506 1/30/2014
+				
+				if(bayID != null){
+					 /*queryString = "select c" +
+		    					" from /Concepts/OTP/BayRoute as c" +
+		    					" where c.serviceCenterID = \"" +String.toUpperCase(serviceCenterID) +"\""+
+		    					" and c.bayID = \"" +bayID+"\";";
+		    					*/
+		    					bayRouteConcepts = ASFunctions.executeQuery("/Concepts/OTP/BayRoute"," serviceCenterID = \"" + String.toUpperCase(serviceCenterID) + "\" and bayID = \"" + bayID + "\"",-1);
+		    					
+				}else{
+					/*queryString = "select c" +
+		    					" from /Concepts/OTP/BayRoute as c" +
+		    					" where c.serviceCenterID = \"" +String.toUpperCase(serviceCenterID)+"\";";
+		    		*/
+		    		bayRouteConcepts = ASFunctions.executeQuery("/Concepts/OTP/BayRoute"," serviceCenterID = \"" + String.toUpperCase(serviceCenterID) + "\"",-1);
+				}
+				//Object bayRouteConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+				
+				numberOfBayRoutesReturned = Query.Util.sizeOfList(bayRouteConcepts);
+				
+				RuleFunctions.Utils.FXFlog.logCacheQueryInfo("RuleFunctions.BECacheQueries.getBayRouteDetails - number Of bay routes found in Cache "+ numberOfBayRoutesReturned +" for ServiceCenterID/bayID "+serviceCenterID+"/"+bayID);
+														 							
+				// 3- populate response array
+				int ndx = 0;
+				bayRoutesResult = Concepts.OTP.BayRoute[numberOfBayRoutesReturned]{};
+				
+				while(Query.Util.sizeOfList(bayRouteConcepts) > 0){
+					Concepts.OTP.BayRoute bayRouteInstance = Query.Util.removeFromList(bayRouteConcepts,0);
+					bayRoutesResult[ndx] = bayRouteInstance;
+					ndx++;
+					RuleFunctions.Utils.FXFlog.logCacheQueryDebug("RuleFunctions.BECacheQueries.getBayRouteDetails - Adding BayRoute  "+ bayRouteInstance.asID +" in output array.");
+				}	 							
+						 
+				//7- PREPARE RESPONSE
+				//doorsReturned = otpFinalResult@length;				
+				SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/BayRoutesResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"www.tibco.com/be/ontology/Events/BECacheQueries/BayRoutesResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns2=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/bayRoutesResponse\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"numberOfBayRoutesReturned\"/>\n    <xsl:param name=\"bayRoutesResult\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns2:bayRoutesResponse>\n                                    <ns2:numberOfBayRoutes>\n                                        <xsl:value-of select=\"$numberOfBayRoutesReturned\"/>\n                                    </ns2:numberOfBayRoutes>\n                                    <ns2:BayRouteDetails>\n                                        <xsl:for-each select=\"$bayRoutesResult/elements\">\n                                            <ns2:BayRoute>\n                                                <ns2:serviceCenterID>\n                                                    <xsl:value-of select=\"serviceCenterID\"/>\n                                                </ns2:serviceCenterID>\n                                                <ns2:bayID>\n                                                    <xsl:value-of select=\"bayID\"/>\n                                                </ns2:bayID>\n                                                <ns2:typeCode>\n                                                    <xsl:value-of select=\"typeCode\"/>\n                                                </ns2:typeCode>\n                                                <ns2:routeID>\n                                                    <xsl:value-of select=\"routeID\"/>\n                                                </ns2:routeID>\n                                                <ns2:routeType>\n                                                    <xsl:value-of select=\"routeType\"/>\n                                                </ns2:routeType>\n                                                <ns2:serviceCode>\n                                                    <xsl:value-of select=\"serviceCode\"/>\n                                                </ns2:serviceCode>\n                                                <ns2:positionSequence>\n                                                    <xsl:value-of select=\"positionSequence\"/>\n                                                </ns2:positionSequence>\n                                            </ns2:BayRoute>\n                                        </xsl:for-each>\n                                    </ns2:BayRouteDetails>\n                                </ns2:bayRoutesResponse>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");					
+			}else{
+				RuleFunctions.Utils.FXFlog.logCacheQueryInfo("RuleFunctions.WebServiceFunctions.getBayDetails-Inside service Center Empty condition");
+				SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/BayRoutesResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"www.tibco.com/be/ontology/Events/BECacheQueries/BayRoutesResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns2=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/bayRoutesResponse\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"numberOfBayRoutesReturned\"/>\n    <xsl:param name=\"bayRoutesResult\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns2:bayRoutesResponse>\n                                    <ns2:numberOfBayRoutes>\n                                        <xsl:value-of select=\"$numberOfBayRoutesReturned\"/>\n                                    </ns2:numberOfBayRoutes>\n                                    <ns2:BayRouteDetails>\n                                        <xsl:for-each select=\"$bayRoutesResult/elements\">\n                                            <ns2:BayRoute>\n                                                <ns2:serviceCenterID>\n                                                    <xsl:value-of select=\"serviceCenterID\"/>\n                                                </ns2:serviceCenterID>\n                                                <ns2:bayID>\n                                                    <xsl:value-of select=\"bayID\"/>\n                                                </ns2:bayID>\n                                                <ns2:typeCode>\n                                                    <xsl:value-of select=\"typeCode\"/>\n                                                </ns2:typeCode>\n                                                <ns2:routeID>\n                                                    <xsl:value-of select=\"routeID\"/>\n                                                </ns2:routeID>\n                                                <ns2:routeType>\n                                                    <xsl:value-of select=\"routeType\"/>\n                                                </ns2:routeType>\n                                                <ns2:serviceCode>\n                                                    <xsl:value-of select=\"serviceCode\"/>\n                                                </ns2:serviceCode>\n                                                <ns2:positionSequence>\n                                                    <xsl:value-of select=\"positionSequence\"/>\n                                                </ns2:positionSequence>\n                                            </ns2:BayRoute>\n                                        </xsl:for-each>\n                                    </ns2:BayRouteDetails>\n                                </ns2:bayRoutesResponse>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");		
+			}			
+		}//End Try
+	catch(Exception e){
+		Concepts.OTP.BayRoute[] bayRoutesResult = null;
+		String error  = e@message;
+		String displayMessage = e@message;
+		RuleFunctions.Utils.FXFlog.logCacheQueryError("RuleFunctions.BECacheQueries.getBayRouteDetails: Exception Occured : Message is : "+e@message);
+		RuleFunctions.Utils.FXFlog.logCacheQueryError("RuleFunctions.BECacheQueries.getBayRouteDetails: Exception Occured : Stack Trace is : "+e@stackTrace);		
+		SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/BayRoutesResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"www.tibco.com/be/ontology/Events/BECacheQueries/BayRoutesResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns2=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/bayRoutesResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns2 ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"bayRoutesResult\"/>\n    <xsl:param name=\"displayMessage\"/>\n    <xsl:param name=\"error\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns2:bayRoutesResponse>\n                                    <ns2:numberOfBayRoutes>\n                                        <xsl:value-of select=\"0\"/>\n                                    </ns2:numberOfBayRoutes>\n                                    <ns2:BayRouteDetails>\n                                        <xsl:for-each select=\"$bayRoutesResult/elements\">\n                                            <ns2:BayRoute>\n                                                <ns2:serviceCenterID>\n                                                    <xsl:value-of select=\"serviceCenterID\"/>\n                                                </ns2:serviceCenterID>\n                                                <ns2:bayID>\n                                                    <xsl:value-of select=\"bayID\"/>\n                                                </ns2:bayID>\n                                                <ns2:typeCode>\n                                                    <xsl:value-of select=\"typeCode\"/>\n                                                </ns2:typeCode>\n                                                <ns2:routeID>\n                                                    <xsl:value-of select=\"routeID\"/>\n                                                </ns2:routeID>\n                                                <ns2:routeType>\n                                                    <xsl:value-of select=\"routeType\"/>\n                                                </ns2:routeType>\n                                                <ns2:serviceCode>\n                                                    <xsl:value-of select=\"serviceCode\"/>\n                                                </ns2:serviceCode>\n                                                <ns2:positionSequence>\n                                                    <xsl:value-of select=\"positionSequence\"/>\n                                                </ns2:positionSequence>\n                                            </ns2:BayRoute>\n                                        </xsl:for-each>\n                                    </ns2:BayRouteDetails>\n                                </ns2:bayRoutesResponse>\n                                <ns1:Fault>\n                                    <faultcode>\n                                        <xsl:value-of select=\"$displayMessage\"/>\n                                    </faultcode>\n                                    <faultstring>\n                                        <xsl:value-of select=\"$error\"/>\n                                    </faultstring>\n                                </ns1:Fault>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+		Event.replyEvent(SOAPEventIn, SOAPEventOut);
+		return SOAPEventOut;		 						
+	} //end catch
+	
+			//9- Send Response
+			Event.replyEvent(SOAPEventIn, SOAPEventOut);
+			return SOAPEventOut;		 
+			
+	}// end body
+}

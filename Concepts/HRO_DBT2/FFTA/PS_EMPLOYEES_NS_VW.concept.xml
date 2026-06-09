@@ -1,0 +1,867 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/HRO_DBT2/FFTA/" folder="/Concepts/HRO_DBT2/FFTA/" name="PS_EMPLOYEES_NS_VW" description="" GUID="B67C7540-12C3-EEAC-0B62-B47162D80C73" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="FFTA"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="PS_EMPLOYEES_NS_VW"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/ACCOPS.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="EMPLID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EMPLID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EMPL_RCD_" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EMPL_RCD#"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="SMALLINT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="5"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EFFDT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EFFDT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EFFSEQ" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EFFSEQ"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="SMALLINT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="5"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="NAME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="NAME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="50"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="NAME_PREFIX" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="NAME_PREFIX"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="PREFERRED_NAME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PREFERRED_NAME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="50"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ADDRESS1" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ADDRESS1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="35"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ADDRESS2" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ADDRESS2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="35"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ADDRESS3" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ADDRESS3"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="35"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ADDRESS4" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ADDRESS4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="35"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CITY" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CITY"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="COUNTY" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="COUNTY"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="STATE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="STATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="6"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ZIP" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ZIP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="COUNTRY" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="COUNTRY"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="3"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HOME_PHONE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HOME_PHONE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="24"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SSN" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SSN"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="9"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SIN" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SIN"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="9"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="NATIONAL_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="NATIONAL_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="15"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="PER_STATUS" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PER_STATUS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ORIG_HIRE_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ORIG_HIRE_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SEX" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SEX"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="BIRTHDATE" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="BIRTHDATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="BIRTHPLACE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="BIRTHPLACE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DT_OF_DEATH" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DT_OF_DEATH"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="MAR_STATUS" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MAR_STATUS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="MAR_STATUS_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MAR_STATUS_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FORMER_NAME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FORMER_NAME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="50"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ETHNIC_GROUP" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ETHNIC_GROUP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DISABLED" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DISABLED"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DISABLED_VET" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DISABLED_VET"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="MILITARY_STATUS" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MILITARY_STATUS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HIGHEST_EDUC_LVL" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HIGHEST_EDUC_LVL"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CITIZENSHIP_STATUS" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CITIZENSHIP_STATUS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="US_WORK_ELIGIBILTY" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="US_WORK_ELIGIBILTY"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="BENEFIT_RCD_" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="BENEFIT_RCD#"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="SMALLINT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="5"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HOME_HOST_CLASS" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HOME_HOST_CLASS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HIRE_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HIRE_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="REHIRE_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="REHIRE_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CMPNY_SENIORITY_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CMPNY_SENIORITY_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SERVICE_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SERVICE_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EXPECTED_RETURN_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EXPECTED_RETURN_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="TERMINATION_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="TERMINATION_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LAST_DATE_WORKED" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LAST_DATE_WORKED"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LAST_INCREASE_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LAST_INCREASE_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="OWN_5PERCENT_CO" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="OWN_5PERCENT_CO"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="REFERRAL_SOURCE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="REFERRAL_SOURCE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="BUSINESS_TITLE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="BUSINESS_TITLE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FT_STUDENT" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FT_STUDENT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="REPORTS_TO" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="REPORTS_TO"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SUPERVISOR_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SUPERVISOR_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="UNION_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="UNION_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="3"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="BARG_UNIT" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="BARG_UNIT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="UNION_SENIORITY_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="UNION_SENIORITY_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="PROBATION_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PROBATION_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SECURITY_CLEARANCE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SECURITY_CLEARANCE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="WORK_PHONE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="WORK_PHONE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="24"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DEPTID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DEPTID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOBCODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOBCODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="6"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="POSITION_NBR" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="POSITION_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EMPL_STATUS" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EMPL_STATUS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTION" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTION"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="3"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTION_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTION_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTION_REASON" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTION_REASON"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="3"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LOCATION" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LOCATION"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOB_ENTRY_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOB_ENTRY_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DEPT_ENTRY_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DEPT_ENTRY_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="POSITION_ENTRY_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="POSITION_ENTRY_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SHIFT" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SHIFT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="REG_TEMP" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="REG_TEMP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FULL_PART_TIME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FULL_PART_TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FLSA_STATUS" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FLSA_STATUS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="OFFICER_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="OFFICER_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="COMPANY" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="COMPANY"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="3"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="PAYGROUP" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PAYGROUP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="3"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EMPL_TYPE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EMPL_TYPE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HOLIDAY_SCHEDULE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HOLIDAY_SCHEDULE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="STD_HOURS" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="STD_HOURS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DECIMAL"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="2"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EEO_CLASS" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EEO_CLASS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOBTITLE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOBTITLE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOBTITLE_ABBRV" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOBTITLE_ABBRV"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EEO1CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EEO1CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EEO4CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EEO4CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EEO5CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EEO5CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EEO6CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EEO6CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EEO_JOB_GROUP" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EEO_JOB_GROUP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOB_FAMILY" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOB_FAMILY"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="6"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOB_KNOWHOW_POINTS" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOB_KNOWHOW_POINTS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="INTEGER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOB_ACCNTAB_POINTS" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOB_ACCNTAB_POINTS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="INTEGER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOB_PROBSLV_POINTS" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOB_PROBSLV_POINTS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="INTEGER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOB_POINTS_TOTAL" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOB_POINTS_TOTAL"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="INTEGER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOB_KNOWHOW_PCT" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOB_KNOWHOW_PCT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DECIMAL"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="1"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOB_ACCNTAB_PCT" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOB_ACCNTAB_PCT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DECIMAL"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="1"/>
+    </extendedProperties>
+  </properties>
+  <properties name="JOB_PROBSLV_PCT" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="JOB_PROBSLV_PCT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DECIMAL"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="1"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DEPTNAME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DEPTNAME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DEPTNAME_ABBRV" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DEPTNAME_ABBRV"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="MANAGER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MANAGER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EEO4_FUNCTION" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EEO4_FUNCTION"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FROMDATE" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FROMDATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ASOFDATE" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ASOFDATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LAST_NAME_SRCH" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LAST_NAME_SRCH"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FIRST_NAME_SRCH" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FIRST_NAME_SRCH"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="AF_DRIVER_NBR" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="AF_DRIVER_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="9"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="AFNUMSSN" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="AFNUMSSN"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="INTEGER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="PS_EMPLID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PS_EMPLID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EMPL_USERID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EMPL_USERID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW"/>
+</element:Concept>

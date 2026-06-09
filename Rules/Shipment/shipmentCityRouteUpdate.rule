@@ -1,0 +1,76 @@
+/**
+ * @description updates shipment route concepts with feeds from the SHIPMENT_LOAD_TO table
+ * @author LAOIT751894LT
+ */
+rule Rules.Shipment.shipmentCityRouteUpdate {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.ShipmentLoadTo inShipmentCityRoute;
+		Concepts.Shipment.ShipmentRoute shipmentRoute;	
+	}
+	when {
+		inShipmentCityRoute.trackingID == shipmentRoute.trackingID;
+		inShipmentCityRoute.trackingSuffixID == shipmentRoute.trackingIDSuffix;
+		//inShipmentCityRoute.cityRouteID == shipmentRoute.routeID;
+		inShipmentCityRoute.dispatchServiceCenterID == shipmentRoute.dispatchServiceCenterID;
+		inShipmentCityRoute.routeType == "CITY";
+		
+	}
+	then {
+		//get updated timestamp and sequence number from table update
+		
+		String cutTimestamp1 = XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOAD_TO/CUT_TMSTP/text()",inShipmentCityRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo");
+		DateTime cutTimestamp = DateTime.parseString(cutTimestamp1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+			
+		RuleFunctions.FdxAppLogger.info("Rules.shipmentCityRouteUpdate - RTC "  +shipmentRoute.trackingID+"-"+shipmentRoute.trackingIDSuffix+"-"+shipmentRoute.routeID+"-"+shipmentRoute.dispatchServiceCenterID +  " CityRoute: " + inShipmentCityRoute.cityRouteID + " Event ECT:" + DateTime.format(cutTimestamp,"yyyy-MM-dd HH:mm") );			
+		//String updateTimeStamp1 = XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOAD_TO/DB_LOAD_TSP/text()",inShipmentCityRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo");
+		//DateTime updateTimeStamp = DateTime.parseString(updateTimeStamp1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+		DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentCityRoute/payload/xsd3:SHIPMENT_LOAD_TO/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentCityRoute</variable>\n    </variables>\n</xpath>");
+		
+		long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentCityRoute/payload/xsd3:SHIPMENT_LOAD_TO/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentCityRoute</variable>\n    </variables>\n</xpath>");
+		boolean assertDeliveryRouteECTEvent = false;			
+		//make sure we are not over writing current data in cache with old data
+		if (shipmentRoute.DBUpdateTimestamp == null
+					|| shipmentRoute.DBUpdateTimestamp < updateTimeStamp
+					|| (shipmentRoute.DBUpdateTimestamp == updateTimeStamp
+						&& shipmentRoute.DBUpdateSequenceNumber < updateSequenceNumber)){
+							
+			if(RuleFunctions.Utils.isTimestampYearOne(cutTimestamp)){
+				cutTimestamp = null;
+				assertDeliveryRouteECTEvent = true;
+			}
+			else{
+				RuleFunctions.FdxAppLogger.info("Rules.shipmentCityRouteUpdate -Inside else-ShipmentRoute cutTsp="+shipmentRoute.earliestCutTimestamp+" : incoming cutTsp="+DateTime.format(cutTimestamp,"yyyy-MM-dd HH:mm:ss"));
+				///RuleFunctions.FdxAppLogger.info("Rules.shipmentCityRouteUpdate -Inside else-comparison result ="+RuleFunctions.Utils.BEDateTimeEquals(shipmentRoute.earliestCutTimestamp,cutTimestamp));
+				//1/30/2013 rlb0506 add to fix defect 6645 for missed use case
+				if(!RuleFunctions.Utils.BEDateTimeEquals(shipmentRoute.earliestCutTimestamp,cutTimestamp)){
+					assertDeliveryRouteECTEvent = true;
+				}
+				
+			}
+						
+			shipmentRoute.DBUpdateSequenceNumber = updateSequenceNumber;
+			shipmentRoute.DBUpdateTimestamp = updateTimeStamp;
+			shipmentRoute.routeID = inShipmentCityRoute.cityRouteID;
+			shipmentRoute.routeType = "CITY";
+			shipmentRoute.cutDate = cutTimestamp;
+			shipmentRoute.earliestCutTimestamp = cutTimestamp;
+			
+			//1/30/2013 rlb0506 add to fix defect 6645 for missed use case
+			if(assertDeliveryRouteECTEvent){
+				Events.LocalEvents.DeliveryRouteECTUpdate deliveryRouteECTUpdate = Event.createEvent("xslt://{{/Events/LocalEvents/DeliveryRouteECTUpdate}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRoute\"/>\n    <xsl:param name=\"cutTimestamp\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$shipmentRoute/trackingID\">\n                    <shipmentTrackingID>\n                        <xsl:value-of select=\"$shipmentRoute/trackingID\"/>\n                    </shipmentTrackingID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRoute/trackingIDSuffix\">\n                    <shipmentTrackingSuffixID>\n                        <xsl:value-of select=\"$shipmentRoute/trackingIDSuffix\"/>\n                    </shipmentTrackingSuffixID>\n                </xsl:if>\n                <earliestCutTimestamp>\n                    <xsl:value-of select=\"$cutTimestamp\"/>\n                </earliestCutTimestamp>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+				RuleFunctions.FdxAppLogger.info("Rules.shipmentCityRouteUpdate Equipment:.. SENDING..cut time for " + shipmentRoute.trackingID + ".." + shipmentRoute.earliestCutTimestamp);
+				Event.sendEvent(deliveryRouteECTUpdate);
+			}
+			
+			
+		}
+		else{
+			Event.consumeEvent(inShipmentCityRoute);
+		}
+		
+	}
+}

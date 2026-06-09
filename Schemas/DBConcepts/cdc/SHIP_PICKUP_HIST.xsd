@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/SHIP_PICKUP_HIST" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/SHIP_PICKUP_HIST" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="SHIP_PICKUP_HIST" final="" block="extension">
+        <xs:sequence>
+            <xs:element name="FK_PRO_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="FK_SUFFIX_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="ACTIVITY_USERID" type="xs:string" minOccurs="0"/>
+            <xs:element name="UNIT_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="UNIT_OWNER_ID" type="xs:string" minOccurs="0"/>
+            <xs:element name="DRIVER_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="ACTIVITY_DATE" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="ACTIVITY_TIME" type="xs:string" minOccurs="0"/>
+            <xs:element name="ROUTE_CODE" type="xs:string" minOccurs="0"/>
+            <xs:element name="CALL_RECEIVER_ID" type="xs:string" minOccurs="0"/>
+            <xs:element name="CALL_TAKEN_DATE" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="CALL_TAKEN_TIME" type="xs:string" minOccurs="0"/>
+            <xs:element name="READY_TIME" type="xs:string" minOccurs="0"/>
+            <xs:element name="ACTUAL_ARRIVAL_DT" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="ACTUAL_ARRIVAL_TM" type="xs:string" minOccurs="0"/>
+            <xs:element name="CUSTOMER_DELAY_FLG" type="xs:string" minOccurs="0"/>
+            <xs:element name="STOP_TYPE_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="PRO_PICK_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="LOADER_USERID" type="xs:string" minOccurs="0"/>
+            <xs:element name="WORK_DT" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="SHIFT_NUMBER" type="xs:int" minOccurs="0"/>
+            <xs:element name="CITY_TRIP_NUMBER" type="xs:int" minOccurs="0"/>
+            <xs:element name="AREA_NAME" type="xs:string" minOccurs="0"/>
+            <xs:element name="SPEC_HAND1_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="SPEC_HAND2_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="SPEC_HAND3_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="STOP_NBR" type="xs:integer" minOccurs="0"/>
+            <xs:element name="DATA_IN_METRIC_FLG" type="xs:string" minOccurs="0"/>
+            <xs:element name="SVC_LEVEL_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="CAPY_MGMT_QUOTE_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="CAPY_MGMT_OPT_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="ADDED_TIMESTAMP" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="SHIP_PICKUP_HIST" type="tns:SHIP_PICKUP_HIST"/>
+</xs:schema>

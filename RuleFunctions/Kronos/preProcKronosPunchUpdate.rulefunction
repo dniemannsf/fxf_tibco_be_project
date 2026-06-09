@@ -1,0 +1,131 @@
+/**
+ * @description gets updates from KRONOS event and creates WorkerShift concept does not exits loads WorkerShift concept to memory if it exist
+ */
+void rulefunction RuleFunctions.Kronos.preProcKronosPunchUpdate {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.Kronos inKronosEvent;
+	}
+	body {
+		try{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Kronos.preProcKronosPunchUpdate- " + inKronosEvent@payload);
+				//get properties to create workerShiftExternalID
+				inKronosEvent.employeeID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:empNbr/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist"));
+				inKronosEvent.punchTypeCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:punchTypeCode/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist"));
+				inKronosEvent.currentRoleCode = RuleFunctions.Kronos.getRoleConversion(RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:punchRoleCd/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist")));
+				inKronosEvent.manualPunchFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if (contains(tib:trim($inKronosEvent/payload/xsd2:timeclkPunchHist/xsd2:manlKronosRecFlg), \"Y\")) then true()  else false()</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.kronos.messaging/TimeclkPunchHist\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.tibco.com/bw/xslt/custom-functions\" pfx=\"tib\"/>\n    </namespaces>\n    <variables>\n        <variable>inKronosEvent</variable>\n    </variables>\n</xpath>");
+				//String manualFlag = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inKronosEvent/payload/xsd2:timeclkPunchHist/xsd2:manlKronosRecFlg</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.kronos.messaging/TimeclkPunchHist\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inKronosEvent</variable>\n    </variables>\n</xpath>"));
+				String subsetShiftCode =  RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:punchSubsetCd/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist"));
+				String shiftCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:punchShiftCd/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist"));
+				String serviceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:punchCcidTxt/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist"));
+				inKronosEvent.action = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:deletePunchFlg/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist"));
+				
+				String beginDayTimestamp1 = XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:beginDayTmstp/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist");
+				String punchTimestamp1= XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:punchTmstp/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist"); 	
+				
+				inKronosEvent.beginDayTimestamp = DateTime.parseString(beginDayTimestamp1, "yyyy-MM-dd'T'HH:mm:ss.SSS");
+				inKronosEvent.punchTimestamp = DateTime.parseString(punchTimestamp1, "yyyy-MM-dd'T'HH:mm:ss.SSS");
+				//String role = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inKronosEvent/payload/xsd4:timeclkPunchHist/xsd4:punchRoleCd</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.example.org/TempKronos\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.kronos.messaging/TimeclkPunchHist\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://www.example.org/Kronos\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inKronosEvent</variable>\n    </variables>\n</xpath>"));
+				
+				if(shiftCode == null){
+					// set shift properties to subset shift code and text
+					if(subsetShiftCode != null){
+						inKronosEvent.punchShiftCode = serviceCenterID + " " + subsetShiftCode;
+						inKronosEvent.punchShiftDescription = XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:punchSubsetTxt/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist");
+					}
+					else{
+						// for roles that don't have shift codes we just display the center
+						inKronosEvent.punchShiftCode = serviceCenterID;
+					}
+				}
+				else{
+					// set shift properties to regular shift code and text
+					inKronosEvent.punchShiftCode = serviceCenterID + " " + shiftCode;
+					inKronosEvent.punchShiftDescription = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:timeclkPunchHist/xsd4:punchShiftTxt/text()",inKronosEvent,"xsd4=http://fedex.eden.kronos.messaging/TimeclkPunchHist"));
+				}
+				
+				if(inKronosEvent.punchTimestamp != null ){	
+					if(validateKronosTmstp(serviceCenterID,inKronosEvent.punchTimestamp)){			
+						String workerExternalID = RuleFunctions.People.generateWorkerExtId(inKronosEvent.employeeID);
+						Concepts.People.Worker worker = ASFunctions.getConceptByKey("/Concepts/People/Worker",workerExternalID);
+						String workerShiftExternalID = null;
+						if(worker != null){
+							RuleFunctions.AS.safeAssertObject(worker);
+							workerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(worker.RACFID);
+														
+							if (!inKronosEvent.manualPunchFlag){
+								//process event as thru normal processes
+								//get worker concept to pull RACFID to get workerShiftExteranlID
+								workerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(worker.RACFID);
+								
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Kronos.preProcKronosPunchUpdate- " +workerShiftExternalID+   " employee: " + inKronosEvent.employeeID + " punchCd: " + inKronosEvent.punchTypeCode+ " punchTmstp: " + DateTime.format(inKronosEvent.punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " shift: " + inKronosEvent.punchShiftCode + " role: " + inKronosEvent.currentRoleCode);
+								
+								//lock externalID for processing
+								
+								//Concepts.People.WorkerShift workerShift;
+								// modified for AS Lock by 3822215
+								boolean gotLock = false;
+								if(RuleFunctions.Utils.lockConcept(workerShiftExternalID,false))
+								{ // attempt local lock
+									//workerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift",workerShiftExternalID);
+									gotLock = ASFunctions.ASLock(workerShiftExternalID,1,"WorkerShift"); //attempt remote AS lock
+								}
+					
+								//boolean gotLock = RuleFunctions.Utils.lockConcept(workerShiftExternalID,false);
+								
+								if(gotLock)
+								{
+									Concepts.People.WorkerShift workerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift",workerShiftExternalID);
+									//workerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift",workerShiftExternalID);
+									
+									//RuleFunctions.AS.safeAssertObject(workerShift);
+									//Create WorkerShift concept if it does not exist
+									if(workerShift == null){
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Kronos.preProcKronosPunchUpdate- Creating " + workerShiftExternalID);
+										 workerShift = Instance.createInstance("xslt://{{/Concepts/People/WorkerShift}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.example.org/TempKronos\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" xmlns:ns2=\"http://fedex.eden.kronos.messaging/TimeclkPunchHist\" xmlns:ns1=\"http://www.example.org/Kronos\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd tib ns2 ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"workerShiftExternalID\"/>\n    <xsl:param name=\"inKronosEvent\"/>\n    <xsl:param name=\"worker\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$workerShiftExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inKronosEvent/employeeID\">\n                    <employeeID>\n                        <xsl:value-of select=\"$inKronosEvent/employeeID\"/>\n                    </employeeID>\n                </xsl:if>\n                <serviceCenterID>\n                    <xsl:value-of select=\"tib:trim($inKronosEvent/payload/ns2:timeclkPunchHist/ns2:punchCcidTxt)\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$inKronosEvent/punchShiftCode\">\n                    <shiftID>\n                        <xsl:value-of select=\"$inKronosEvent/punchShiftCode\"/>\n                    </shiftID>\n                </xsl:if>\n                <xsl:if test=\"$inKronosEvent/currentRoleCode\">\n                    <currentRoleCode>\n                        <xsl:value-of select=\"$inKronosEvent/currentRoleCode\"/>\n                    </currentRoleCode>\n                </xsl:if>\n                <xsl:if test=\"$inKronosEvent/punchTypeCode\">\n                    <eventCode>\n                        <xsl:value-of select=\"$inKronosEvent/punchTypeCode\"/>\n                    </eventCode>\n                </xsl:if>\n                <xsl:if test=\"$inKronosEvent/payload/ns2:timeclkPunchHist/ns2:evtGmtOfstNbr\">\n                    <GMTOffset>\n                        <xsl:value-of select=\"$inKronosEvent/payload/ns2:timeclkPunchHist/ns2:evtGmtOfstNbr\"/>\n                    </GMTOffset>\n                </xsl:if>\n                <serviceCenterIDCode>\n                    <xsl:value-of select=\"tib:trim($inKronosEvent/payload/ns2:timeclkPunchHist/ns2:punchCcidCd)\"/>\n                </serviceCenterIDCode>\n                <xsl:if test=\"$inKronosEvent/punchShiftDescription\">\n                    <shiftIDDescription>\n                        <xsl:value-of select=\"$inKronosEvent/punchShiftDescription\"/>\n                    </shiftIDDescription>\n                </xsl:if>\n                <defaultRoleCode>\n                    <xsl:value-of select=\"tib:trim($inKronosEvent/payload/ns2:timeclkPunchHist/ns2:defaultRoleCd)\"/>\n                </defaultRoleCode>\n                <defaultRoleDescription>\n                    <xsl:value-of select=\"tib:trim($inKronosEvent/payload/ns2:timeclkPunchHist/ns2:defaultRoleTxt)\"/>\n                </defaultRoleDescription>\n                <timeClockName>\n                    <xsl:value-of select=\"tib:trim($inKronosEvent/payload/ns2:timeclkPunchHist/ns2:timeClockNm)\"/>\n                </timeClockName>\n                <xsl:if test=\"$worker/RACFID\">\n                    <RACFID>\n                        <xsl:value-of select=\"$worker/RACFID\"/>\n                    </RACFID>\n                </xsl:if>\n                <xsl:if test=\"$worker/fullName\">\n                    <fullName>\n                        <xsl:value-of select=\"$worker/fullName\"/>\n                    </fullName>\n                </xsl:if>\n                <xsl:if test=\"$worker/driverID\">\n                    <dirverID>\n                        <xsl:value-of select=\"$worker/driverID\"/>\n                    </dirverID>\n                </xsl:if>\n                <xsl:if test=\"$inKronosEvent/punchShiftDescription\">\n                    <shiftType>\n                        <xsl:value-of select=\"$inKronosEvent/punchShiftDescription\"/>\n                    </shiftType>\n                </xsl:if>\n                <xsl:if test=\"$worker/firstName\">\n                    <firstName>\n                        <xsl:value-of select=\"$worker/firstName\"/>\n                    </firstName>\n                </xsl:if>\n                <xsl:if test=\"$worker/lastName\">\n                    <lastName>\n                        <xsl:value-of select=\"$worker/lastName\"/>\n                    </lastName>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$workerShiftExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+									 }
+									 else
+									 {
+									 	RuleFunctions.AS.safeAssertObject(workerShift);
+									 }
+								}
+								else{
+									//Reroute inKronosEvent to inbound queue for processing
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Kronos.preProcKronosPunchUpdatet -  lock failed on workerShiftExternalID: (" + workerShiftExternalID + ") ");
+									if(Event.routeTo(inKronosEvent,"/Channels/EventReroute/OunboundKronosEvent",null) == null){
+										RuleFunctions.FdxAppLogger.error("RuleFunctions.Kronos.preProcKronosPunchUpdate - REROUTING EVENT FAILED FOR: (" + workerShiftExternalID + ") ");
+									}
+									Event.consumeEvent(inKronosEvent);
+								}	
+								
+							}
+							else if(inKronosEvent.manualPunchFlag){
+								//consume all rouge manual kronos events
+								RuleFunctions.FdxAppLogger.debug("preProcKronosPunchUpdate- Consumed unwanted event for Employee: " + inKronosEvent.employeeID +" PunchType: "+ inKronosEvent.punchTypeCode +" Tmstmp: "+ DateTime.format(inKronosEvent.punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " ShiftId: " +inKronosEvent.punchShiftCode +" Role: " + inKronosEvent.currentRoleCode +" Action: " +inKronosEvent.action) ;
+								Event.consumeEvent(inKronosEvent);
+							}
+							
+						}
+						else{
+							// can not find worker concept in catch so read DB2 and create Worker and WorkerShift concepts
+							//boolean bCreated = RuleFunctions.WorkerShift.createWorkerShiftFromDBRead(inKronosEvent.employeeID);
+								RuleFunctions.FdxAppLogger.error("RuleFunctions.Kronos.preProcKronosPunchUpdate- Could not find/create Worker Concept in cache for employee:" + inKronosEvent.employeeID + ". Consuming event.");
+								Event.consumeEvent(inKronosEvent);
+						}
+					}
+					else{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Kronos.preProcKronosPunchUpdate - punchTmstp out of range for employee: " + inKronosEvent.employeeID + " punchCd: " + inKronosEvent.punchTypeCode+ " punchTmstp: " + DateTime.format(inKronosEvent.punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " shift: " + inKronosEvent.punchShiftCode + " role: " + inKronosEvent.currentRoleCode + ". Consumed event.");
+						Event.consumeEvent(inKronosEvent);
+					}
+				}
+				else{
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Kronos.preProcKronosPunchUpdate - " + inKronosEvent.punchTypeCode+ "  timestamp is null! : event payload is : (" + inKronosEvent@payload + ") ");
+					Event.consumeEvent(inKronosEvent);
+				}	
+			}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Kronos.preProcKronosPunchUpdate -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace + " : event payoad is : (" + inKronosEvent@payload + ") ");
+			}		
+	}
+}

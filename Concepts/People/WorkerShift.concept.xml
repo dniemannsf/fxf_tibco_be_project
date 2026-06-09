@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/People/" folder="/Concepts/People/" name="WorkerShift" description="" GUID="B6674880-BEBE-025E-947C-6B5DCDEB1D1B" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="workerShiftID" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="employeeID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="inPunchTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="outPunchTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="shiftID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="shiftStartTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="shiftEndTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="currentRoleCode" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="shiftTimeWorked" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="billsWorked" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="creditedBillsWorked" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="handlingUnitsWorked" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="creditedHandlingUnitsWorked" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="eventCode" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="GMTOffset" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="lastEventTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="serviceCenterIDCode" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="currentRoleDescription" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="shiftIDDescription" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="defaultRoleCode" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="defaultRoleDescription" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="timeClockName" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="totalTimeWorked" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="mealTaken" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="RACFID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="scanShipment" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="scanHandlingUnits" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="scanWeight" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="scanCredit" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="eventTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="fullName" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="dirverID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="shiftType" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="trackingSuffixID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="manualPunchFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="outMealTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="inMealTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="lastOPTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="lastIPTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="firstName" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="lastName" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="lunch" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="rosterShiftId" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/WorkerShift"/>
+</element:Concept>

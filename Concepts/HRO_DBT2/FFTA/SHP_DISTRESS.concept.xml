@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/HRO_DBT2/FFTA/" folder="/Concepts/HRO_DBT2/FFTA/" name="SHP_DISTRESS" description="" GUID="3BFF7934-F47E-20FC-E0E1-32B6D0E07AA8" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="FFTA"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="SHP_DISTRESS"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[PRO_NBR,SUFFIX_NBR]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/ACCOPS.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="PRO_NBR" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="PRO_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="16"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SUFFIX_NBR" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SUFFIX_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SHIPMENT_TYPE_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SHIPMENT_TYPE_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="STATUS_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="STATUS_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="40"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CHANGE_USERID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CHANGE_USERID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CHANGE_TSP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CHANGE_TSP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="26"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_LOC" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_LOC"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS"/>
+</element:Concept>

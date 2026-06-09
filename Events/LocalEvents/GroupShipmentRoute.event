@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/LocalEvents/" folder="/Events/LocalEvents/" name="GroupShipmentRoute" description="Shipment route event sent to preProcGroupShipmentRoute" GUID="EF31536A-46F8-0D76-C2B7-897643F7CB2B" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:SHIPMENT_ROUTE&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundGroupShipmentRoute">
+  <extendedProperties/>
+  <properties name="dispatchOriginServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="trackingSuffixID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="cutDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="cutTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="properDestinationServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="groupDestinationServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="hubDestinationServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="primeRouteFlag" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="routeType" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="departDateTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="centerCycleRangeExtID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="retryCount" ownerProjectName="DockOperations" type="int" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="earliestCutTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="cycleCode" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <properties name="departDateTimeStringFormat" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/GroupShipmentRoute"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shipmentRoute"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\SHIPMENT_ROUTE.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shipmentRoute"/>
+  <expiryAction name="GroupShipmentRoute_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="groupshipmentroute" type="/Events/LocalEvents/GroupShipmentRoute"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

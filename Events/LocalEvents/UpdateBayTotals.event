@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/LocalEvents/" folder="/Events/LocalEvents/" name="UpdateBayTotals" description="Local event used to update bay totals." GUID="5D45C669-2FEA-C166-A454-4E384936F2AF" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundUpdateBayTotals">
+  <properties name="bayExtId" ownerProjectName="DockOperations" conceptTypePath="/Events/LocalEvents/UpdateBayTotals" ownerPath="/Events/LocalEvents/UpdateBayTotals"/>
+  <properties name="shipCnt" ownerProjectName="DockOperations" type="int" conceptTypePath="/Events/LocalEvents/UpdateBayTotals" ownerPath="/Events/LocalEvents/UpdateBayTotals"/>
+  <properties name="shipHU" ownerProjectName="DockOperations" type="double" conceptTypePath="/Events/LocalEvents/UpdateBayTotals" ownerPath="/Events/LocalEvents/UpdateBayTotals"/>
+  <properties name="shipWgt" ownerProjectName="DockOperations" type="double" conceptTypePath="/Events/LocalEvents/UpdateBayTotals" ownerPath="/Events/LocalEvents/UpdateBayTotals"/>
+  <properties name="action" ownerProjectName="DockOperations" conceptTypePath="/Events/LocalEvents/UpdateBayTotals" ownerPath="/Events/LocalEvents/UpdateBayTotals"/>
+  <properties name="shipmentId" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/UpdateBayTotals"/>
+  <properties name="addRemove" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/UpdateBayTotals"/>
+  <properties name="shipTP" ownerProjectName="DockOperations" type="double" ownerPath="/Events/LocalEvents/UpdateBayTotals"/>
+  <expiryAction folder="/Events/LocalEvents/UpdateBayTotals" name="BayUpdate_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="bayupdate" type="/Events/LocalEvents/UpdateBayTotals"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

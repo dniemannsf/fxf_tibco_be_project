@@ -1,0 +1,49 @@
+/**
+ * @description 
+ */
+String[] rulefunction RuleFunctions.OTP.getDoorDelayStatCodes {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String doorID;
+		String lineDest; // DoorRoute.RouteID VBC
+		String lineDestType; //DoorRoute.routeType P
+	}
+	body {
+			String validDelayCodes = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/delayCodes</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+			String[] validDelayCodesArray = String.split(validDelayCodes,",");
+			String[] delayCodes = String[5]{};
+			int ndx = 0;
+						
+			Concepts.OTP.OBDoorDefinition obDoorInstance = null; 
+			for(int i=0;i<validDelayCodesArray@length;i++){
+				String obDoorSDExtID = RuleFunctions.OTP.extIDFunctions.generateOBDoorExtID(RuleFunctions.Utils.myTrim(serviceCenterID), RuleFunctions.Utils.myTrim(doorID), RuleFunctions.Utils.myTrim(lineDest), RuleFunctions.Utils.myTrim(lineDestType), "SD", String.trim(validDelayCodesArray[i]));
+											
+				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.RuleFunctions.OTP.getDoorDelayStatCodes- Checking cache for OBDoor Concept extID:"+obDoorSDExtID);							
+				obDoorInstance = Instance.getByExtId(obDoorSDExtID);
+				if(obDoorInstance == null){
+					obDoorInstance = ASFunctions.getConceptByKey("/Concepts/OTP/OBDoorDefinition", obDoorSDExtID);
+					RuleFunctions.AS.safeAssertObject(obDoorInstance);
+				}
+				if(obDoorInstance != null){
+					
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTPRuleFunctions.OTP.getDoorDelayStatCodes-Found OBDoor Concept with extID/routeID:"+obDoorSDExtID+"/"+obDoorInstance.routeID);
+					delayCodes[ndx] = obDoorInstance.routeID;
+					ndx++;
+					
+					if(ndx == 5)
+					{
+						break;
+					}
+	
+				}else{
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getDoorDelayStatCodes- OBDoor Concept extID:"+obDoorSDExtID+" Not found");
+				}
+		}
+
+
+		return delayCodes;
+	}
+}

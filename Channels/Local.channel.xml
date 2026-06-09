@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?><channel:Channel xmlns:channel="http:///com/tibco/cep/designtime/core/model/service/channel" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Channels/" folder="/Channels/" name="Local" description="process local events " GUID="E63DA767-E265-6593-F056-98935FF52A36" ownerProjectName="DockOperations">
+  <driver configMethod="REFERENCE" label="LOCAL" channel="/">
+    <destinations name="OTPInternalChannel" description="" GUID="5315759F-0DB8-011D-63BE-626443092FCC" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundNoMessage" description="Recieves no message event in DOCKOPS_NO_MESSAGE_ALERT processing unit" GUID="2205D6FE-A35C-F63C-1A30-11455D0008BD" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundTestEvent" description="used to test rules in unit testing only" GUID="DDEB6CBB-78DC-3D07-CCEC-DC3850949233" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundShipmentCredit" description="updates WorkerShift based when a shipment is scanned by a worker" GUID="FE89D706-F856-A389-C918-CC4F12FA0683" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundDeliveryRouteECTUpdate" description="message to trigger ECT query to run when a ECT is changed on Delivery Route in DeliveryPlanning " GUID="3A7D34C8-823D-C33A-C49A-0D3FDDE66AD3" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundShipmentRouteServiceCodeUpdate" description="message to update ShipmentRoute.serviceCode  property using serviceAdjustment conept" GUID="3A7D34C8-823D-C33A-C49A-0D3FDDE66AD3" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundDoorRemoveEquipment" description="Remove Equipment from given door" GUID="1721AE59-F6E0-0E9B-AA53-9DF106EB465F" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundEquipmentExitCenter" description="Recieves EquipmentExitCenter events" GUID="A37F82D3-3666-2941-6C46-F1112EDDDA5F" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundBayDoorRouteDelete" description="" GUID="E32E97F2-6D59-BA98-C82C-4A651BB4B163" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundProperShipmentRoute" description="Locks/Creates only Proper shipment route concepts give incoming shipment route event" GUID="33031F7A-99C0-EB7B-6015-4FC9802C8F06" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundGroupShipmentRoute" description="Locks/Creates only Group shipment route concepts give incoming shipment route event" GUID="DDD8D836-70BD-F67F-745F-0D77F63F1342" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundHubShipmentRoute" description="Locks/Creates only Hub shipment route concepts give incoming shipment route event" GUID="8DA23BD8-C14C-C03D-758A-DB1989457922" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundScheduleDataCleanUp" description="Channels accepts scheduled event for cleaning up cache data." GUID="20882CA1-C4AE-CCEA-B079-DD9D5356CCF9" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundTrailerCapacityVolume" description="TrailerCacacityVolumen events are published here" GUID="D5B20CD3-88C4-3826-AC1C-D531BAA709A2" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundGenericWaitType" description="" GUID="FF2805DF-762F-141C-B1F8-ECBA9AC31915" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundSetDepartStartEndTmstp" description="Sets depart start and end timestamps on shipmentRoute concepts" GUID="ACD0FB5A-39D2-36E0-1582-58F2E637E96B" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundSetDelayStatusCodes" description="Sets delay and status codes on door routes" GUID="A15C7509-A919-BC08-5C3F-767592AD3319" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundShipmentMoved" description="" GUID="4BB45E46-238E-B388-4EDF-F22DC92A1773" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundBayEquipment" description="" GUID="9E0EDC09-79A2-AD9E-CDA1-76F565FE769B" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundStartUpSetStartEndTimestamps" description="" GUID="5888B813-0D78-937C-9AD2-363FC4BF6BFA" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundOBDestinationGCorDC" description="OBDoorDefintion event routed to local destination for processing after TTL has been reached" GUID="7098506C-9A95-8A35-5C5B-BB0D1BB6A326" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <destinations name="InboundUpdateBayTotals" description="Update bay shipment totals in cache " GUID="BC16EC60-A5E2-8C99-1123-5B953ACBF3CB" ownerProjectName="DockOperations" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="Size" value="0"/>
+        <properties xsi:type="designtime:SimpleProperty" name="TimeOut" value="-1"/>
+      </properties>
+    </destinations>
+    <driverType xsi:type="channel:DriverTypeInfo" driverTypeName="Local"/>
+  </driver>
+</channel:Channel>

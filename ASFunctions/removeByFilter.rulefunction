@@ -1,0 +1,28 @@
+/**
+ * @description clear tuples of a space using filter
+ */
+void rulefunction ASFunctions.removeByFilter {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String spaceName;
+		String filter;
+	}
+	body {
+		Object logger = Log.getLogger("ASFunctions.removeByQuery");
+		if (null == filter || null == spaceName) {
+			Log.log(logger, "info", "Filter %s and spaceName %s must not be null", filter, spaceName);
+			return;
+		}
+
+		long start = System.nanoTime();
+		try {
+			Object space = Metaspace.getSpace(System.getGlobalVariableAsString("Connections/AS/MetaspaceName", ""), spaceName, false);
+			ASUtil.clearSpace(space, filter);
+		} catch (Exception e) {
+			Log.logException(logger, "error", "Failed to clear space %s by filter %s", e, spaceName, filter);
+		}
+		Stats.updateStats("AS_CLEAR_SPACE", 1, (System.nanoTime()-start)/1000000L);
+	}
+}

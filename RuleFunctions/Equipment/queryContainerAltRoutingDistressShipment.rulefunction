@@ -1,0 +1,50 @@
+/**
+ * @description queries trailers in cache when shipment is removed from trailer and trailer had distressed or alternate routing shipments.
+ */
+boolean rulefunction RuleFunctions.Equipment.queryContainerAltRoutingDistressShipment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String containerExternalID;
+		Concepts.Shipment.Shipment shipment;
+	}
+	body {
+		//CASE: if container is a trailer
+			if(String.substringBefore(containerExternalID,"-") == "TR" || String.substringBefore(containerExternalID,"-") == "TK"){
+				//Get all shipment concepts that are in the container that corresponds to containerExternalID
+		
+			// New Active Spaces query code rlb0506 1/30/2014	
+			/*	String queryString = "select c" +
+		    					" from /Concepts/Shipment/Shipment as c" +
+		    					" where c.containerExternalID = \"" +containerExternalID+"\";";
+		    					
+			Object resultList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			*/
+			//Object resultList = ASFunctions.executeQuery("/Concepts/Shipment/Shipment","containerExternalID = \"" + containerExternalID + "\"",-1);	
+			Object resultList = ASFunctions.executeQuery("/Concepts/Shipment/Shipment","containerExternalID = \"" + containerExternalID + "\"",-1);
+			
+			if(Query.Util.sizeOfList(resultList) > 0){
+				while(Query.Util.sizeOfList(resultList) > 0){
+					Concepts.Shipment.Shipment ship = Query.Util.removeFromList(resultList, 0);
+					//Concepts.Shipment.Shipment ship1 = Collections.List.get(resultList,0);
+					//Collections.remove(resultList,ship);
+						if(ship.trackingID == shipment.trackingID && ship.trackingIDSuffix == shipment.trackingIDSuffix){
+							//shipment was found in cache but should be removed from container so we don't want to evaluate it.
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerAltRoutingDistressShipment - Skipping pro: (" + shipment.trackingID + shipment.trackingIDSuffix + ") ");
+							continue;
+						}
+						else{
+							//shipment is not the shipment removed from container, so check to see if it has alternate routing or is distressed
+							if(ship.distressedFlag || ship.alternateRouteFlag){
+								//shipment is distressed or has alternate routing so return true out of fuction.
+								return true;
+						}
+					}
+				}
+			}
+			
+		}
+		return false;
+	}
+}

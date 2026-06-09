@@ -1,0 +1,2100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rms:ArtifactsSummary xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:rms="http:///com/tibco/cep/rms/artifacts/artifacts_summary.ecore" name="DockOperations">
+  <addedArtifacts>
+    <artifact artifactPath="/DimensioningStats" artifactType="scorecard" containerPath="/"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DIM" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DIMInNMFCShipment" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DIMQueryHTTP" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInAFCalender" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInCentAtopSysCode" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInCustCenterGroup" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInCustCenterMisc" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInDYMT" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInEquipment" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInKronos" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInLocationDelete" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInLocationMaster" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInOBDoorDefinition" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInParsShipment" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInSHPDistress" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInSHPMovement" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInShipment" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInShipmentDeleteAudit" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInShipmentItem" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInShipmentLoadTo" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInShipmentLocation" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInShipmentRoute" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInShpValueAudit" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInSupervisorAction" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInSuspenseLoadTo" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYInTFMTB036" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYOutEquipment" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYOutFacility" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYOutMoveAssignment" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYOutSupervisorAction" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/DYOutWorkAssignment" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/EventReroute" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/InboundShipmentLoadTo" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/Local" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/OTPQueryHTTP" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Channels/VFS" artifactType="channel" containerPath="/Channels"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Assignments/MoveAssignment" artifactType="concept" containerPath="/Concepts/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Assignments/MoveEquipment" artifactType="concept" containerPath="/Concepts/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Assignments/WorkAssignment" artifactType="concept" containerPath="/Concepts/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/CommonConcepts/EarliestCutTime" artifactType="concept" containerPath="/Concepts/CommonConcepts"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/CommonConcepts/GEOLocation" artifactType="concept" containerPath="/Concepts/CommonConcepts"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/CommonConcepts/OBDoorArray" artifactType="concept" containerPath="/Concepts/CommonConcepts"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/CommonConcepts/SpecialShipments" artifactType="concept" containerPath="/Concepts/CommonConcepts"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/DIM/CUSTOMER_TARGET_INFORMATION" artifactType="concept" containerPath="/Concepts/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/DIM/DIM_EQUIPMENT" artifactType="concept" containerPath="/Concepts/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/DIM/DIM_SHIPMENT" artifactType="concept" containerPath="/Concepts/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/DIM/NMFC_GROUP" artifactType="concept" containerPath="/Concepts/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/DIM/SERVICE_CENTER_SHPMT_CONTROL" artifactType="concept" containerPath="/Concepts/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/DIM/SHIPMENT_TRACKING" artifactType="concept" containerPath="/Concepts/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/DIM/SITE_PARAM" artifactType="concept" containerPath="/Concepts/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/DIM/TARGETED_SHIPMENT" artifactType="concept" containerPath="/Concepts/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/DIM/TARGETING_EVENT_LOG" artifactType="concept" containerPath="/Concepts/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Destinations/RouteLegs" artifactType="concept" containerPath="/Concepts/Destinations"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/DimCustomer" artifactType="concept" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/DimCustomerStateMod" artifactType="statemachine" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/DimSCStateMod" artifactType="statemachine" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/DimServiceCenter" artifactType="concept" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/DimTargetController" artifactType="concept" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/DimTargetControllerStateMod" artifactType="statemachine" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/DimTargetReport" artifactType="concept" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/DimTargetReportStateMod" artifactType="statemachine" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/Dimensioner" artifactType="concept" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/NMFCCode" artifactType="concept" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/NMFCCodeStateMod" artifactType="statemachine" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/NMFCShipment" artifactType="concept" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/SiteParam" artifactType="concept" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Dimensioning/ValidateDimCustrResult" artifactType="concept" containerPath="/Concepts/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT" artifactType="concept" containerPath="/Concepts/EDEN_SCHEMA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/EDEN_SCHEMA/MOVE_EQUIPMENT" artifactType="concept" containerPath="/Concepts/EDEN_SCHEMA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT" artifactType="concept" containerPath="/Concepts/EDEN_SCHEMA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Equipment/Dolly" artifactType="concept" containerPath="/Concepts/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Equipment/Tractor" artifactType="concept" containerPath="/Concepts/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Equipment/Trailer" artifactType="concept" containerPath="/Concepts/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/AF_CALENDAR" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/CENT_ATOP_SYS_CODE" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/CUST_CENTER_MISC" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/EMPLOYEE_ID_XREF" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/EQUIPMENT" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/KRONOS_PUNCH" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/MCMTB067" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/OB_DOOR_DEFINITION" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/PARS_SHIPMENT" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHIPMENT" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHIPMENT_ITEM" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHIPMENT_LOAD_TO" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHIPMENT_LOCATION" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHIPMENT_ROUTE" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHP_CITY_LOAD_HIST" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHP_DELETE_AUDIT" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHP_MOVEMENT" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHP_ROAD_LOAD_HIST" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHP_STRIP_HIST" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/SUSPENSE_LOAD_TO" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/TFMTB027" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/HRO_DBT2/FFTA/TFMTB036" artifactType="concept" containerPath="/Concepts/HRO_DBT2/FFTA"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Location/Bay" artifactType="concept" containerPath="/Concepts/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Location/City" artifactType="concept" containerPath="/Concepts/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Location/CustomerLocation" artifactType="concept" containerPath="/Concepts/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Location/Dock" artifactType="concept" containerPath="/Concepts/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Location/Door" artifactType="concept" containerPath="/Concepts/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Location/Enroute" artifactType="concept" containerPath="/Concepts/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Location/Yard" artifactType="concept" containerPath="/Concepts/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/NoMessageAlert/EquipmentOK" artifactType="concept" containerPath="/Concepts/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/NoMessageAlert/LocationMasterOK" artifactType="concept" containerPath="/Concepts/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/NoMessageAlert/ShipmentLocationOK" artifactType="concept" containerPath="/Concepts/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/NoMessageAlert/ShipmentOK" artifactType="concept" containerPath="/Concepts/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/NoMessageAlert/ShipmentRouteOK" artifactType="concept" containerPath="/Concepts/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/NoMessageAlert/ShpDistressOK" artifactType="concept" containerPath="/Concepts/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/NoMessageAlert/ShpMovementOK" artifactType="concept" containerPath="/Concepts/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/BayRoute" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/CUST_CENTER_GROUP" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/Calender" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/CenterCycleRange" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/DoorRoute" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/OBDoorDefinition" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/OptimalDoor" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/ServiceAdjustment" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/ServiceCenter" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/ShipmentLoadLocation" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OTP/SysCode" artifactType="concept" containerPath="/Concepts/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OracleConcepts/EDENTAB/MOVE_ASSIGNMENT" artifactType="concept" containerPath="/Concepts/OracleConcepts/EDENTAB"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT" artifactType="concept" containerPath="/Concepts/OracleConcepts/EDENTAB"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/People/SUPERVISOR_PROFILE" artifactType="concept" containerPath="/Concepts/People"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/People/SupAutoLogOffStateMod" artifactType="statemachine" containerPath="/Concepts/People"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/People/SupervisorAction" artifactType="concept" containerPath="/Concepts/People"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/People/Worker" artifactType="concept" containerPath="/Concepts/People"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/People/WorkerShift" artifactType="concept" containerPath="/Concepts/People"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Shipment/Shipment" artifactType="concept" containerPath="/Concepts/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Shipment/ShipmentItem" artifactType="concept" containerPath="/Concepts/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/Shipment/ShipmentRoute" artifactType="concept" containerPath="/Concepts/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/StartUp/Inference1CacheStats" artifactType="concept" containerPath="/Concepts/StartUp"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Concepts/StartUp/Inference2CacheStats" artifactType="concept" containerPath="/Concepts/StartUp"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/BayDetailsRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/BayDetailsResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/BayRoutesRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/BayRoutesResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/DoorDetailsRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/DoorDetailsResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/DoorRoutesRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/DoorRoutesResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/MoveAssignmentsRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/MoveAssignmentsResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/MoveEquipmentsRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/MoveEquipmentsResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/OBDoorDefDetailsRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/OBDoorDefDetailsResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ServiceAdjustmentDetailsRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ServiceAdjustmentDetailsResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ServiceCenterRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ServiceCenterResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ShipmentDetailsRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ShipmentDetailsResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ShipmentItemRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ShipmentItemResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ShipmentRouteDetailsRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/ShipmentRouteDetailsResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/TrailerDetailsRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/TrailerDetailsResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/WorkerShiftRequest" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BECacheQueries/WorkerShiftResponse" artifactType="event" containerPath="/Events/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BEEquipment" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BEMoveAssignmentCompletedRS" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BEMoveAssignmentUpdate" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BEMovesForDriverRS" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BEUpdateTrailerLocationRS" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BEWorkerShift" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/BEWorkerShiftType" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Bay" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/CSMHeartbeat/CSMPollRequest" artifactType="event" containerPath="/Events/CSMHeartbeat"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/CSMHeartbeat/CSMPollResponse" artifactType="event" containerPath="/Events/CSMHeartbeat"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/BEDimCustomer" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/DIMCSMPollRequest" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/DIMCSMPollResponse" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/DIMShipmentDetailsRequest" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/DIMShipmentDetailsResponse" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/DimCustomer" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/DimServiceCenter" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/DimShipAcceptTimeout" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/Dimensioner" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/MaxHU" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/NMFC" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/NMFCShipment" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/NMFCWaitOnShipment" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/ResetCustDailyDimCnt" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/ShipDimCheckRequest" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/ShipDimCheckResponse" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/ShipmentDimStatus" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/ShipmentMoved" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/SiteParam" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/TargetingLog" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/UpdateDimCustShipTotal" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/UpdateDimSCShipTotal" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dimensioning/UpdateDimShipment" artifactType="event" containerPath="/Events/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Dolly" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Door" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/DoorHistory" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Equipment" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/EquipmentHistory" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/EquipmentLocation" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Kronos" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/BayDoorRouteDelete" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/BayEquipment" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/CONT" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/DeliveryRouteECTUpdate" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/DoorRemoveEquipment" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/EquipmentExitCenter" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/GroupShipmentRoute" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/HubShipmentRoute" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/ProperShipmentRoute" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/SetShipRouteServiceCdWait" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/ShipmentCredit" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocalEvents/TrailerCapacityVolume" artifactType="event" containerPath="/Events/LocalEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocationDelete" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/LocationMaster" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/MoveAssignmentCompletedRS" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/MoveAssignmentUpdate" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/MoveRequestAction" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/MovesForDriverRS" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/NoMessageAlert/StartNoMessageAlert" artifactType="event" containerPath="/Events/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/CENT_ATOP_SYS_CODE" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/CUST_CENTER_MISC" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/Calender" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/CreateCenterCycleFromShipmenRoute" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/CustCenterGroup" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/DoorBayRoute" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/OTPDestinationCheckRequest" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/OTPDestinationCheckResponse" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/OTPRequest" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/OTPResponse" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/ObDoorDefinition" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/ParsShipment" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/SetDepartStartEndTimestamp" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/TFTMTB036" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/setDelayStatusCodes" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/OTP/setDelayStatusCodesWait" artifactType="event" containerPath="/Events/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/SchedulerEvents/DataCleanUP" artifactType="event" containerPath="/Events/SchedulerEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/SchedulerEvents/GenericWaitEvent" artifactType="event" containerPath="/Events/SchedulerEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/SchedulerEvents/OneHrWaitCheck" artifactType="event" containerPath="/Events/SchedulerEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/SchedulerEvents/SevenDayWaitCheck" artifactType="event" containerPath="/Events/SchedulerEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/SchedulerEvents/SixDayWaitCheck" artifactType="event" containerPath="/Events/SchedulerEvents"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Shipment" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/ShipmentDeleteAudit" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/ShipmentDistressUpdate" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/ShipmentItem" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/ShipmentLoadTo" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/ShipmentLocation" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/ShipmentMovmentUpdate" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/ShipmentRoute" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/ShipmentSuspenseRoute" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Shipments" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/ShpValueAudit" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/SupervisorAction/BESupervisorLogAction" artifactType="event" containerPath="/Events/SupervisorAction"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/SupervisorAction/SupervisorLogAction" artifactType="event" containerPath="/Events/SupervisorAction"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Test" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Tractor" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Trailer" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/UpdateTrailerLocationRS" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/VFS/CMShipment" artifactType="event" containerPath="/Events/VFS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/VFS/ShipPickupHist" artifactType="event" containerPath="/Events/VFS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/WorkAssignment" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/WorkerShift" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Events/Yard" artifactType="event" containerPath="/Events"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/MoveAssignmentPreprocess" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/createBEMoveAssignmentUpdateEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/deleteMoveAssignment" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/deleteMoveEquipment" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/generateMoveAssignmentExternalID" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/generateMoveEquipmentExternalID" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/getFX_eventCode" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/preProcMoveAssignmentCompletedRS" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/preProcMovesForDriverRS" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/preProcUpdateTrailerLocationRS" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/queryMoveEquipment" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Assignments/setJMSProperties" artifactType="rulefunction" containerPath="/RuleFunctions/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getBayDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getBayRouteDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getDoorDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getDoorRouteDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getMoveAssignmentsDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getMoveEquipmentDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getOBDoorDefDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getServiceAdjustmentDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getServiceCenterDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getShipmentDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getShipmentItemDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getShipmentRouteDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getShipmentsAtLocation" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getTrailerDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/BECacheQueries/getWorkerShiftDetails" artifactType="rulefunction" containerPath="/RuleFunctions/BECacheQueries"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/CSMHeartbeat/preProcCSMPollRequest" artifactType="rulefunction" containerPath="/RuleFunctions/CSMHeartbeat"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/genDimTargetControllerExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/genSiteParamExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/generateDimCustomerExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/generateDimExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/generateDimSCExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/generateDimTargetReportExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/generateNMFCCodeExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/generateNMFCWaitOnShipmentExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/getDimCustomers" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/getDimTargetController" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/getMinsTilNextDailyDimReset" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/getSiteParam" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/insertUpdateTargetedShipment" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/isOffshoreProvidence" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcDIMCSMPollRequest" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcDimCustomer" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcDimServiceCenter" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcDimensioner" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcMaxHU" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcNMFC" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcNMFCShipment" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcResetCustDailyDimCnt" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcShipDimStatus" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcShipmentMoved" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcSiteParam" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcTargetingLogEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcUpdateDimCustShipTotal" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcUpdateDimSCShipTotal" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/preProcUpdateDimShipment" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/sendTargetingLogEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/shipDimCheckService" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/shipmentDetails" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/validateCustomerScope" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Dimensioning/validateNMFCScope" artifactType="rulefunction" containerPath="/RuleFunctions/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/filterTrailerEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/generateEquipmentId" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/getEquipmentCategory" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/getEquipmentStatus" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/preProcEquipmentEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/preProcEquipmentExitCenter" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/queryContainerAltRoutingDistressShipment" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/queryContainerAltRtDistressSpecialShippng" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/queryContainerECTimestamp" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/queryContainerForSpecialShipping" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Equipment/queryContainerShipmentScanECTimestamp" artifactType="rulefunction" containerPath="/RuleFunctions/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/createKronosEventExternalID" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/generateWorkerShiftExternalID" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/getIPInsertEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/getManualKronosEvents" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/getRoleConversion" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/isNewDay" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/preProcKronosPunchUpdate" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/validateKronosTmstp" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/validatePunchTimestamp" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Kronos/workerShiftPropertyDiff" artifactType="rulefunction" containerPath="/RuleFunctions/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProDoorRemoveEquipment" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcBayEquipment" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcDeleteBayDoorRoutes" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcDeliveryRouteECTUpdate" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcGenericWiatType" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcGroupShipmentRoute" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcHubShipmentRoute" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcProperShipmentRoute" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcSetDelayStatusCodes" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcSetDepartStartEndTmstp" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcShipmentRouteServiceCodeUpdate" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcTestEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Local/preProcTrailerCapacityVolume" artifactType="rulefunction" containerPath="/RuleFunctions/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/generateCityExtId" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/generateCustomerExtId" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/generateDockExtId" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/generateDoorBayYardExtId" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/generateEnrouteExtId" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/getEquipmentCityStatus" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/getLocationCode" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/getLocationExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/getLocationType" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/preProcLocationDeleteEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/preProcLocationEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Location/removeEquipmentFromLocation" artifactType="rulefunction" containerPath="/RuleFunctions/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/NoMessageAlert/preProcNoMessageAlert" artifactType="rulefunction" containerPath="/RuleFunctions/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/checkDelayStatusCdMatch" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/checkSHCodeMatch" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/createBayRoutesForCityRouting" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/createBayRoutesForRoadRouting" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/createCenterCycleRange" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/createDoorRoutesForCityRouting" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/createDoorRoutesForRoadRouting" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/deleteOldCenterCycleRanges" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/destinationCheckService" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/extIDFunctions/generateCalenderExtID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP/extIDFunctions"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/extIDFunctions/generateCenterCycleRangeExtID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP/extIDFunctions"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/extIDFunctions/generateCustCenterGroupExtID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP/extIDFunctions"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/extIDFunctions/generateDoorBayRouteExtID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP/extIDFunctions"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/extIDFunctions/generateDoorBayRouteROADExtID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP/extIDFunctions"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/extIDFunctions/generateOBDoorExtID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP/extIDFunctions"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/extIDFunctions/generateServiceAdjustmentExtID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP/extIDFunctions"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/extIDFunctions/generateServiceCenterExtID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP/extIDFunctions"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/extIDFunctions/generateSyCodeExtID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP/extIDFunctions"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getAvailableDoors" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getBayDestinations" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getCMRoutingBays" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getCMRoutingDoors" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getCenterCycleRangeExtIDForLocking" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getCheckInternationalValue" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getDateTimestmapByMerge" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getDoorDelayCodes" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getDoorDelayStatCodes" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getDoorDestinations" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getDoorSpecialHandlingValue" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getNextEligibleCenterCycleRange" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getOTPDoorListTestStub" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getOTPDoorsService" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getRoadAltRoutingDoors" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getRoadAltRoutingDoorsSH" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getRoadAlternateRoutingDoors" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getRoadAlternateRoutingDoorsSH" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getRoadBays" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getRoadECONDoors" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getRoadNormalRoutingDoors" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getRoadNormalRoutingDoorsSH" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getServiceCenterDateTimeFromString" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getServiceCenterDateTimeInString" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getServiceCode" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getShipmentDestinations" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getShipmentRouteID" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/getShipmentsOnTrailer" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/isDoorAddedInResponse" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/lockDoorBayRouteConceptsForDeletion" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/preProcCalenderEvent" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/preProcCustCenterGroupEvent" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/preProcObDoorDefinitionEvent" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/preProcParsShipmentEvent" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/preProcServiceCenter_CustCenterMiscEvent" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/preProcServiceCenter_TFMTB036Event" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/queryDoorBayRoutesToDelete" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/queryDoorRoutes" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/setDepartStartEndTimestamps" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/specialHandlingCodeExists" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/OTP/validateShipmentRouting" artifactType="rulefunction" containerPath="/RuleFunctions/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/People/generateWorkerExtId" artifactType="rulefunction" containerPath="/RuleFunctions/People"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/People/getEmployeeIDByDriverID" artifactType="rulefunction" containerPath="/RuleFunctions/People"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/People/getWorkerIDfromDB" artifactType="rulefunction" containerPath="/RuleFunctions/People"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Schedulers/scheduledDataCleanUp" artifactType="rulefunction" containerPath="/RuleFunctions/Schedulers"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/buildFlagsString" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/generateShipmentExtId" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/generateShipmentItemExtId" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/generateShipmentRouteEXTID" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/getContainerExtID" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/getContainerType" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/getCutDate" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/getCutTime" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/getShipmentECT" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcDistressedShipment" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShipmentAlternateRouting" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShipmentCityRoute" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShipmentCredit" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShipmentDeleteAudit" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShipmentEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShipmentItemEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShipmentLocationEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShipmentRoutes" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShipmentSuspenseRoute" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/preProcShpValueAudit" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/randomWaitLock" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/setCycleCode" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Shipment/setUnloadTrips" artifactType="rulefunction" containerPath="/RuleFunctions/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/ApplicationInfo" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/Dimensioning/loadDimCustomers" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/Dimensioning/loadDimensioners" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/Dimensioning/loadNMFCCodes" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/NoMessageAlert/ApplicationInfo" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/NoMessageAlert/sendNoMessageAlertEvent" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadBayRoute" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadBayRouteRoad" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadCalender" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadCustCenterGroup" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadDoorDistanceData" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadDoorRoute" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadDoorRouteRoad" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadOBDoorDefinition" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadParsShipment" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadServiceAdjustment" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadServiceCenters" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/OTP/loadSysCode" artifactType="rulefunction" containerPath="/RuleFunctions/Startup/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/initiateLoad" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadAlternateRouting" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadDistressShipmentData" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadDoorBayYard" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadEquipment" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadMoveAssignments" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadMoveEquipment" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadShipmentCityRoute" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadShipmentItems" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadShipmentRoute" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadShipments" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadSupervisorProfile" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadWorkerShift" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/loadWorkers" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Startup/testFunction" artifactType="rulefunction" containerPath="/RuleFunctions/Startup"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/SupervisorAction/CreateSupExtId" artifactType="rulefunction" containerPath="/RuleFunctions/SupervisorAction"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/SupervisorAction/PreProcAutologOffSMTimeout" artifactType="rulefunction" containerPath="/RuleFunctions/SupervisorAction"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/SupervisorAction/PreProcSupervisorAction" artifactType="rulefunction" containerPath="/RuleFunctions/SupervisorAction"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/BEDateTimeAfter" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/BEDateTimeBefore" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/BEDateTimeEquals" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/BEDateTimeInBetween" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/BEFormatDateTime" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFDateTime/getMinutesTilTAcitve" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFDateTime"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFDateTime/getServiceCenterCurrentLocalTime" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFDateTime"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFDateTime/getServiceCenterGMTOfffset" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFDateTime"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFDateTime/getServiceCenterGMTTime" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFDateTime"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFDateTime/manualKronosTimestampEquals" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFDateTime"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFMath/isDigit" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFMath"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFSort/doorBaySort" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFSort"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFSort/integerStringSort" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFSort"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFString/copyString" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFString"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFTools/displayShipmentCreditHeader" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFTools"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFTools/getEmployeeIdByRACFID" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFTools"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/DIM_DEBUG" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/DIM_ERROR" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/DIM_INFO" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/DIM_TARGET" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/dimAppDebug" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/dimAppError" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/dimAppInfo" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/logCacheQueryDebug" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/logCacheQueryError" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/logCacheQueryInfo" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/logDIMDebug" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/logOTPDebug" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/logOTPError" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/FXFlog/logOTPInfo" artifactType="rulefunction" containerPath="/RuleFunctions/Utils/FXFlog"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/dateTimeMerge" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/formatDate" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/getRACFIDByEmployeeID" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/getTimeDiffInSeconds" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/isLeapYear" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/isTimestampYearOne" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/loadDBChunk" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/lockConcept" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/lockConceptNoRetry" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/myTrim" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/sortArray" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/unlockConcept" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/Utils/validateDriverID" artifactType="rulefunction" containerPath="/RuleFunctions/Utils"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/VFS/isCMOption" artifactType="rulefunction" containerPath="/RuleFunctions/VFS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/VFS/isKeyword" artifactType="rulefunction" containerPath="/RuleFunctions/VFS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/VFS/isSpecialHandling" artifactType="rulefunction" containerPath="/RuleFunctions/VFS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/VFS/preProcShipPickupHist" artifactType="rulefunction" containerPath="/RuleFunctions/VFS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/WorkerShift/createWorkerShiftFromDBRead" artifactType="rulefunction" containerPath="/RuleFunctions/WorkerShift"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/RuleFunctions/WorkerShift/preProcWorkerShiftEvent" artifactType="rulefunction" containerPath="/RuleFunctions/WorkerShift"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Assignments/cancelMoveAssignment" artifactType="rule" containerPath="/Rules/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Assignments/completeMoveAssingment" artifactType="rule" containerPath="/Rules/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Assignments/moveAssignmentUpdate" artifactType="rule" containerPath="/Rules/Assignments"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/UpdateNMFCShipment" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/addDimensioner" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/deleteDimensioner" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/deleteNMFCCode" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/resetCustDailyDimCnt" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/resolveShipEventSequence" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateDimCustShipTotal" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateDimSCShipTotal" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateDimServiceCenter" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateDimShipment" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateDimensioner" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateDltDimCustomer" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateMaxHU" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateMaxTargets" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateOffshoreList" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Dimensioning/updateShipDimStatus" artifactType="rule" containerPath="/Rules/Dimensioning"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/bayEquipmentUpdate" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/dollyUpdate" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/doorAddTrailer" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/doorRemoveTrailer" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/enrouteCityAddTrailer" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/enrouteRoadAddTrailer" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/removeEquipmentFromLocation" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/tractorUpdate" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/trailerCapacityVolUpdate" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/trailerStatusLocHistory" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/trailerUpdate" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Equipment/yardAddUpdateTrailer" artifactType="rule" containerPath="/Rules/Equipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Kronos/punchInBeginDay" artifactType="rule" containerPath="/Rules/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Kronos/punchInFromMeal" artifactType="rule" containerPath="/Rules/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Kronos/punchOutEndDay" artifactType="rule" containerPath="/Rules/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Kronos/punchOutForMeal" artifactType="rule" containerPath="/Rules/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Kronos/punchTransferShift" artifactType="rule" containerPath="/Rules/Kronos"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Local/testRule" artifactType="rule" containerPath="/Rules/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Local/testRule1" artifactType="rule" containerPath="/Rules/Local"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Location/bayAddDelete" artifactType="rule" containerPath="/Rules/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Location/cityAddTrailer" artifactType="rule" containerPath="/Rules/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Location/doorDelete" artifactType="rule" containerPath="/Rules/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Location/doorHistory" artifactType="rule" containerPath="/Rules/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Location/doorStatusMTY" artifactType="rule" containerPath="/Rules/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Location/doorStatusNOT" artifactType="rule" containerPath="/Rules/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Location/yardAddDelete" artifactType="rule" containerPath="/Rules/Location"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/NoMessageAlert/checkInboundMessageStatus" artifactType="rule" containerPath="/Rules/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/bayRouteDelete" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/bayRouteUpdate" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/calenderUpdate" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/custCenterGroupDelete" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/deleteAllBayRoutes" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/deleteAllDoorRoutes" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/deleteBayDoorRoutes" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/doorRouteDLCdUpdateByOBDoorDefEvent" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/doorRouteDelete" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/doorRouteSHCodeUpdateByObDoorDefEvent" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/doorRouteUpdateByObDoorDefEvent" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/doorUpdateDoorRoutes" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/obDoorDefinitionDelete" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/serviceCenterUpdateByCustCenterMisc" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/serviceCenterUpdateByTFMTB036" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/setDelayStatCodes" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/OTP/shipmentDetailsUpdateOnParsShipment" artifactType="rule" containerPath="/Rules/OTP"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/deliveryRouteECTUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/groupShipmentRouteUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/hubShipmentRouteUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/loadShipmentScan" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/properShipmentRouteUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipDimStatusUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipmentAlternateRoutingUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipmentCityRouteUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipmentDelete" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipmentDetailsUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipmentDistressedUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipmentItemUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipmentLocationUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipmentRouteServiceCodeUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shipmentSuspenseRouteUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/shpValueAuditUpdate" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/Shipment/unloadShipmentScan" artifactType="rule" containerPath="/Rules/Shipment"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/VFS/updateCMShipment" artifactType="rule" containerPath="/Rules/VFS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/WorkerShift/manualPunchBeginDay" artifactType="rule" containerPath="/Rules/WorkerShift"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/WorkerShift/manualPunchEndDay" artifactType="rule" containerPath="/Rules/WorkerShift"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/WorkerShift/manualPunchInFromMeal" artifactType="rule" containerPath="/Rules/WorkerShift"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/WorkerShift/manualPunchOutForMeal" artifactType="rule" containerPath="/Rules/WorkerShift"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/WorkerShift/workerAtLunchShiftChange" artifactType="rule" containerPath="/Rules/WorkerShift"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/Rules/WorkerShift/workerShiftChange" artifactType="rule" containerPath="/Rules/WorkerShift"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/HTTPConnection/HTTPConnection1" artifactType="sharedhttp" containerPath="/SharedResources/HTTPConnection"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/HTTPConnection/HTTPConnection2" artifactType="sharedhttp" containerPath="/SharedResources/HTTPConnection"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JDBCConnections/ACCOPS" artifactType="sharedjdbc" containerPath="/SharedResources/JDBCConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JDBCConnections/DIMDB" artifactType="sharedjdbc" containerPath="/SharedResources/JDBCConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JDBCConnections/EDENDYDB" artifactType="sharedjdbc" containerPath="/SharedResources/JDBCConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInAFCalender" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInCentAtopSysCode" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInCustCenterGroup" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInCustCenterMisc" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInDYMTJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInDimensioning" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInEquipmentJSMConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInKronosJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInLocationDeleteJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInLocationMasterJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInNMFCShipment" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInOBDoorDefinition" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInParsShipment" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInSHPDistressJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInSHPMovementJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInShipmentDeleteAuditJMSCconnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInShipmentItemJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInShipmentJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInShipmentLoadToJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInShipmentLocationJMSCconnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInShipmentRouteJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInShpValueAudit" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInSupervisorActnJMSConn" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInSuspenseLoadToJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFInTFMTB036" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFOutEquipmentJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFOutFacilityJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFOutMoveAssignmentJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFOutSupervisorActnJMSConn" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/FXFOutWorkAssignmentJMSConnection" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/SharedResources/JMSConnections/InVFS" artifactType="sharedjmscon" containerPath="/SharedResources/JMSConnections"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/ApplicationConfiguration/DIM/defaultVars" artifactType="substvar" containerPath="/defaultVars/ApplicationConfiguration/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/ApplicationConfiguration/DataCleanUp/defaultVars" artifactType="substvar" containerPath="/defaultVars/ApplicationConfiguration/DataCleanUp"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/ApplicationConfiguration/LoadStatistics/defaultVars" artifactType="substvar" containerPath="/defaultVars/ApplicationConfiguration/LoadStatistics"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/ApplicationConfiguration/NoMessageAlert/defaultVars" artifactType="substvar" containerPath="/defaultVars/ApplicationConfiguration/NoMessageAlert"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/ApplicationConfiguration/Properties/defaultVars" artifactType="substvar" containerPath="/defaultVars/ApplicationConfiguration/Properties"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/ApplicationConfiguration/Statistics/defaultVars" artifactType="substvar" containerPath="/defaultVars/ApplicationConfiguration/Statistics"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/ApplicationConfiguration/VFS/defaultVars" artifactType="substvar" containerPath="/defaultVars/ApplicationConfiguration/VFS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/ApplicationConfiguration/WaitTimes/defaultVars" artifactType="substvar" containerPath="/defaultVars/ApplicationConfiguration/WaitTimes"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/ApplicationConfiguration/defaultVars" artifactType="substvar" containerPath="/defaultVars/ApplicationConfiguration"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/DIMWebService/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/DIMWebService"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JDBC-ACCOPS/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JDBC-ACCOPS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JDBC-DIMDB/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JDBC-DIMDB"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JDBC-EDENDYDB/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JDBC-EDENDYDB"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/DIM/QueueNames/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF/DIM/QueueNames"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/DIM/TopicNames/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF/DIM/TopicNames"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/DIM/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF/DIM"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/MessageId/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF/MessageId"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/QueueNames/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF/QueueNames"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/TopicNames/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF/TopicNames"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/VFS/Queues/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF/VFS/Queues"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/VFS/Topics/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF/VFS/Topics"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/VFS/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF/VFS"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMS-FXF/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMS-FXF"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMX/CachePU/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMX/CachePU"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/JMX/InferencePU/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/JMX/InferencePU"/>
+  </addedArtifacts>
+  <addedArtifacts>
+    <artifact artifactPath="/defaultVars/Connections/OTPWebService/defaultVars" artifactType="substvar" containerPath="/defaultVars/Connections/OTPWebService"/>
+  </addedArtifacts>
+</rms:ArtifactsSummary>

@@ -1,0 +1,39 @@
+/**
+ * @description 
+ */
+boolean rulefunction RuleFunctions.AS.Common.deleteTuple {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String spaceExtid;
+		String spaceName;
+		String tupleKey;
+	}
+	body 
+	{
+			long startTime = System.nanoTime();
+			String space = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "DockOperations")+ "." + spaceName;
+			try
+			{
+				Object takeOptions = Metaspace.Space.Options.createTakeOptions();
+				//takeOptions = Metaspace.Space.Options.
+				RuleFunctions.FdxAppLogger.debug("AS.Common.deletTuple-  Retrieving tuple for " +spaceExtid+ " from Space: "+ space);
+				Object keyTuple = Metaspace.Tuple.create();	
+				Metaspace.Tuple.put(keyTuple,tupleKey,spaceExtid);
+				Object resultTuple = Metaspace.Space.take(space, keyTuple);
+			
+				if(resultTuple != null)
+				{
+					RuleFunctions.FdxAppLogger.info("AS.Common.deletTuple- " +spaceExtid+ " from Space: "+space+ " elapseTm: " +(System.nanoTime()-startTime)/1000000L  + " ms");
+					return  true;
+				}
+				return false;
+			}
+			catch(Exception e)
+			{
+				RuleFunctions.FdxAppLogger.error("AS.Common.deletTuple- Error in acquirying tuple for Space: "+ space+ " AS_ID: " +spaceExtid+ " StackTrace " +e@stackTrace);
+				return false;
+			}
+		}
+}

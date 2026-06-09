@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/SHP_VALUE_AUDIT" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/SHP_VALUE_AUDIT" elementFormDefault="unqualified">
+
+    <complexType name="SHP_VALUE_AUDIT">
+    	
+        <sequence>
+    		
+            <element name="FK_PRO_NUMBER" type="string"/>
+            
+            <element name="FK_SUFFIX_NUMBER" type="string" />
+            
+            <element name="ACTIVITY_TIMESTAMP" type="dateTime"/>
+            
+            <element name="ACTIVITY_CODE" type="string" />
+            
+            <element name="ACTIVITY_USERID" type="string" />
+            
+            <element name="AFTER_VALUE" type="string" />
+            
+            <element name="BEFORE_VALUE" type="string" />
+            
+            <element name="COLUMN_NAME" type="string" />
+            
+            <element name="DB_LOAD_TSP" type="string" />
+            
+            <element name="LOAD_SEQ_NBR" type="int" />
+        </sequence>
+    </complexType>
+
+    <element name="shpValueAudit" type="tns:SHP_VALUE_AUDIT" />
+</schema>

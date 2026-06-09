@@ -1,0 +1,44 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.AS.safeAssertObject 
+{
+
+	attribute 
+	{
+		validity = ACTION;
+	}
+
+	scope 
+	{
+		Concept con;
+	}
+
+	body 
+	{
+		Object logger = Log.getLogger("RuleFunctions.AS.safeAssertObject");
+		if (con == null) 
+		{
+			//Log.log(logger, "info", "cannot assert null concept");
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.AS.safeAssertObject:-> cannot assert null concept");
+			return;
+		}
+
+		if (con@extId != null) 
+		{
+			Object obj = Instance.getByExtId(con@extId);
+
+			if (obj != null) 
+			{
+				//Log.log(logger, "info", "concept already asserted: %s", con@extId);
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.AS.safeAssertObject:-> concept already asserted:"+con@extId);
+				return;
+			}
+
+		}
+
+		ASUtil.assertObject(con);
+
+	}
+
+}

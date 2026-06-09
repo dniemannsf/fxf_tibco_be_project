@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<BWSharedResource>
+    <name>OutVFS</name>
+    <resourceType>ae.shared.JMSConnectionKey</resourceType>
+    <description/>
+    <config>
+        <NamingEnvironment>
+            <UseJNDI>true</UseJNDI>
+            <ProviderURL>tcp://localhost:7222</ProviderURL>
+            <NamingURL>%%Connections/JMS-FXF/VFS/JNDIContextURLOutbound%%</NamingURL>
+            <NamingInitialContextFactory>%%Connections/JMS-FXF/JNDIContextFactory%%</NamingInitialContextFactory>
+            <TopicFactoryName>%%Connections/JMS-FXF/VFS/OutboundCF/TCF%%</TopicFactoryName>
+            <QueueFactoryName>%%Connections/JMS-FXF/VFS/OutboundCF/QCF%%</QueueFactoryName>
+            <NamingPrincipal>%%Connections/JMS-FXF/VFS/JNDIUserName%%</NamingPrincipal>
+            <NamingCredential>%%Connections/JMS-FXF/VFS/JNDIUserPassword%%</NamingCredential>
+        </NamingEnvironment>
+        <ConnectionAttributes>
+            <username>%%Connections/JMS-FXF/VFS/JMSUserName%%</username>
+            <password>%%Connections/JMS-FXF/VFS/JMSUserPassword%%</password>
+            <clientID/>
+            <autoGenClientID>true</autoGenClientID>
+        </ConnectionAttributes>
+        <UseXACF>false</UseXACF>
+        <useSsl>false</useSsl>
+        <UseSharedJndiConfig>false</UseSharedJndiConfig>
+        <AdmFactorySslPassword>#!N3LA5b0h748zoLR5H/7G2Q==</AdmFactorySslPassword>
+        <ssl xmlns="http://www.tibco.com/xmlns/aemeta/services/2002">
+            <cert isRef="true"/>
+            <identity isRef="true"/>
+            <trustStorePassword>#!p7rhJ5imkyc6gejfPhI30Q==</trustStorePassword>
+            <trace>true</trace>
+            <debugTrace>true</debugTrace>
+            <verifyHostName>true</verifyHostName>
+            <expectedHostName/>
+            <strongCipherSuitesOnly>true</strongCipherSuitesOnly>
+        </ssl>
+        <JndiSharedConfiguration/>
+        <JNDIProperties/>
+    </config>
+</BWSharedResource>

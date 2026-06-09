@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<BWSharedResource>
+    <name>EDENDYDB</name>
+    <resourceType>ae.shared.JDBCSharedResource</resourceType>
+    <description>Dock/Yard oracle database connection</description>
+    <config>
+        <description>Dock/Yard oracle database connection</description>
+        <resourceType>ae.shared.JDBCSharedResource</resourceType>
+        <driver>oracle.jdbc.OracleDriver</driver>
+        <maxConnections>100</maxConnections>
+        <loginTimeout>120</loginTimeout>
+        <connectionType>JDBC</connectionType>
+        <UseSharedJndiConfig>false</UseSharedJndiConfig>
+        <location>%%Connections/JDBC-EDENDYDB/ConnectionURL%%</location>
+        <user>%%Connections/JDBC-EDENDYDB/JDBCUserName%%</user>
+        <password>%%Connections/JDBC-EDENDYDB/JDBCUserPassword%%</password>
+        <ContextFactory>com.tibco.tibjms.naming.TibjmsInitialContextFactory</ContextFactory>
+        <ProviderUrl>tibjmsnaming://localhost:7222</ProviderUrl>
+        <UserName/>
+        <UserPassword>#!GPkKG2MfI7OP6NxH/ZVvjw==</UserPassword>
+        <jndiDataSourceName/>
+        <JndiSharedConfiguration/>
+        <xaDsClass/>
+    </config>
+</BWSharedResource>

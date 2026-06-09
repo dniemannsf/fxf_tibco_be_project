@@ -1,0 +1,98 @@
+/**
+ * @Given String: serviceCenterID and DateTime: serviceCenterLocalTimestamp return DateTime: gmtTimestamp which is the coverted GNT timestamp of serviceCenterLocalTimestamp
+ */
+DateTime rulefunction RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTTime {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		DateTime serviceCenterLocalTimestamp;
+	}
+	body {
+		
+		if(serviceCenterLocalTimestamp != null)
+			{
+			// pulles to offset from ServiceCenter concept in cache for comparison in debugging. 
+			
+			DateTime gmtTimestamp = null;
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTTime serviceCenterID.."+serviceCenterID);
+			
+			double offset =  RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTOfffset(serviceCenterID);
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTTime offset.."+offset);
+			double reverseOffset = -offset;	
+			int hour = DateTime.getHour(serviceCenterLocalTimestamp);
+			int day = DateTime.getDate(serviceCenterLocalTimestamp);
+			int month = DateTime.getMonth(serviceCenterLocalTimestamp);
+			int year = DateTime.getYear(serviceCenterLocalTimestamp);
+			
+//			if((hour + reverseOffset)> 24){
+//				//GMT time is next day so need to add a day
+//				DateTime temp = DateTime.addHour(serviceCenterLocalTimestamp,reverseOffset);
+//				DateTime monthAddedDt = null;
+//				if(month == 2){
+//					if(RuleFunctions.Utils.isLeapYear(year) && day == 29){
+//						// its a leap year next day should next days should be 1 and next month should be added
+//						monthAddedDt = DateTime.addMonth(temp,1);
+//						
+//						// Add negative 28 days to make day 1st day of March
+//						gmtTimestamp = DateTime.addDay(monthAddedDt,-28);
+//					}
+//					else{
+//						if(day  == 28){
+//							monthAddedDt = DateTime.addMonth(temp,1);
+//							// Add negative 28 days to make day 1st day of March
+//							gmtTimestamp = DateTime.addDay(monthAddedDt,-27);
+//						}
+//					}
+//				}
+//				else if((month == 4 || month == 6 || month == 9 || month == 11) && day == 30){
+//					//add month to timestamp
+//					monthAddedDt = DateTime.addMonth(temp,1);
+//					// Add negative 29 days to make day 1st day of March
+//					gmtTimestamp = DateTime.addDay(monthAddedDt,-29);
+//			
+//				}
+//				else if(day == 31){
+//					// Current month has 31 days in it
+//					
+//					if(month == 12){// ITS A NEW YEAR!!!
+//						//add -11 months to timestamp
+//						monthAddedDt = DateTime.addMonth(temp,-11);
+//						// Add negative 30 days to timestamp
+//						gmtTimestamp = DateTime.addDay(monthAddedDt,-30);
+//					}
+//					else{
+//						// add 1 month to timestamp since its not new year.
+//						monthAddedDt = DateTime.addMonth(temp,1);
+//						// Add negative 30 days to timestamp
+//						gmtTimestamp = DateTime.addDay(monthAddedDt,-30);
+//						
+//					}
+//					
+//				}
+//				else{
+//				  // Add 1 day to timestamp
+//				    RuleFunctions.FdxAppLogger.debug("BEFORE " + DateTime.format(temp,"yyyy-MM-dd HH:mm"));
+//					gmtTimestamp = DateTime.addDay(temp,1);
+//					
+//				}
+//			}
+//			else{
+//				 gmtTimestamp = DateTime.addHour(serviceCenterLocalTimestamp,reverseOffset);
+//			}
+//			
+			RuleFunctions.FdxAppLogger.debug("BEFORE " + DateTime.format(serviceCenterLocalTimestamp,"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("BEFORE " + DateTime.format(serviceCenterLocalTimestamp,"yyyy-MM-dd HH:mm"));
+			gmtTimestamp = DateTime.addHour(serviceCenterLocalTimestamp,reverseOffset);			
+			//DateTime gmtTimestamp = DateTime.translateTime(serviceCenterLocalTimestamp,"GMT"); // converts the local time into GMT time.
+			
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTTime- localTimeStamp: " + DateTime.format(serviceCenterLocalTimestamp,"yyyy-MM-dd HH:mm")  + " GMTTimeStamp: " + DateTime.format(gmtTimestamp,"yyyy-MM-dd HH:mm") +" gmtReverseOffset: " + String.valueOfDouble(reverseOffset));	
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTTime- localTimeStamp: " + DateTime.format(serviceCenterLocalTimestamp,"yyyy-MM-dd HH:mm")  + " GMTTimeStamp: " + DateTime.format(gmtTimestamp,"yyyy-MM-dd HH:mm") +" gmtReverseOffset: " + String.valueOfDouble(reverseOffset));
+			return gmtTimestamp;
+			
+		}
+		
+		return serviceCenterLocalTimestamp;
+	}
+}

@@ -1,0 +1,37 @@
+/**
+ * @description Given String: RACFID input; Returns the String: worrkShiftExternalID
+ */
+String rulefunction RuleFunctions.Utils.getRACFIDByEmployeeID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		 String employeeID;
+	}
+	body {
+		//Get workerShift concept that is associated with RACFID and return the workerShiftExternalID
+			
+		// Old Coherence query code rlb0506 1/30/2014	
+//			String workerCache = Cluster.DataGrid.CacheName("/Concepts/People/Worker");
+//			Object workerFilter = Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("employeeID"),Coherence.Constants.C_StringConstant(employeeID));
+//			Concept[] workers = Coherence.Query.C_CacheOnlyMode_QueryConcepts(workerCache, workerFilter, false);
+		
+		// New Active Spaces query code rlb0506 1/30/2014	
+			/*String queryString = "select c" +
+		    					" from /Concepts/People/Worker as c" +
+		    					" where c.employeeID = \"" +employeeID+"\";";
+		    */
+		    					
+		   //Object workers = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		   Object workers = ASFunctions.executeQuery("/Concepts/People/Worker","employeeID = \"" + employeeID + "\"",-1);
+		    					
+			if(Query.Util.sizeOfList(workers) > 0){
+				Concepts.People.Worker worker = Query.Util.removeFromList(workers, 0);
+				return RuleFunctions.Utils.myTrim(worker.RACFID);
+			}
+			else{
+				RuleFunctions.FdxAppLogger.error("No worker concept found for employeeID:" + employeeID);
+				return null;
+			}
+	}
+}

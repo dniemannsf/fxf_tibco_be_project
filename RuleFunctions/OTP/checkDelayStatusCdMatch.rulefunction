@@ -1,0 +1,40 @@
+/**
+ * @description Checks DoorRoute.delayCodes array to see if it contains a match to the delay code of a shipment. If so, return true.
+ */
+boolean rulefunction RuleFunctions.OTP.checkDelayStatusCdMatch {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.OTP.DoorRoute doorRouteInstance;
+		Concepts.Shipment.Shipment shipment;
+		String incomingRequestChannel;
+	}
+	body {
+		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.checkDelayStatusCdMatch-Input propertyArray@length is :"+doorRouteInstance.delayCodes@length+"." +shipment.asID +" delayCd: "+shipment.delayCode + " statusCd: " +shipment.statAfterValue,incomingRequestChannel);
+		boolean matchFound = false;
+		if(doorRouteInstance != null && doorRouteInstance.delayCodes@length > 0 && (shipment.delayCode != null || shipment.statAfterValue != null)) {
+	 	// Look for shipment delayCode in DoorRoute
+			for(int i=0;i<doorRouteInstance.delayCodes@length;i++){
+				String doorRouteDelayCd = doorRouteInstance.delayCodes[i];
+				if(doorRouteDelayCd == shipment.delayCode){
+					RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.checkDelayStatusCdMatch- DELAY Match Found on shipment:" +shipment.asID+ " at door: " + doorRouteInstance.serviceCenterID+"-"+doorRouteInstance.doorID+ " delayCd: "+doorRouteDelayCd,incomingRequestChannel );
+					matchFound = true;
+					return matchFound;
+				}
+			}
+			// Look for shipment statAfterValue codes in DoorRoute
+			for(int i=0;i<doorRouteInstance.delayCodes@length;i++){
+				String doorRouteStatAfterValue = doorRouteInstance.delayCodes[i];
+				//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.checkDelayStatusCdMatch-CYCLE ARRAY shipment:" +shipment@extId+ " at door: " + doorRouteInstance.serviceCenterID+"-"+doorRouteInstance.doorID+ " statAferValue: "+doorRouteStatAfterValue + " shipment.statAfterValue: "+shipment.statAfterValue,incomingRequestChannel );
+				
+				if(doorRouteStatAfterValue == shipment.statAfterValue){
+					RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.checkDelayStatusCdMatch- STATUS Match Found on shipment:" +shipment.asID+ " at door: " + doorRouteInstance.serviceCenterID+"-"+doorRouteInstance.doorID+ " statAferValue: "+doorRouteStatAfterValue,incomingRequestChannel );
+					matchFound = true;
+					return matchFound;
+				}
+			}
+		} 
+	 	return matchFound;
+	}
+}

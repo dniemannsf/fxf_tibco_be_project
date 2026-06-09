@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="MoveAssignmentCompletedRS" description="" GUID="80C94862-8E43-A53A-E831-1A1F9CA29D75" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:MoveAssignmentCompletedRS&quot;/&gt;" ttlUnits="Seconds">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentCompletedRS"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentCompletedRS"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentCompletedRS"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentCompletedRS"/>
+  <properties name="messageID" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentCompletedRS"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentCompletedRS"/>
+  <registryImportEntries location="Schemas/DBConcepts/Oracle/MoveAssignmentCompletedRS.xsd" namespace="http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentCompletedRS"/>
+  <expiryAction folder="/Events/MoveAssignmentCompletedRS" name="MoveAssignmentCompletedRS_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="moveassignmentcompletedrs" type="/Events/MoveAssignmentCompletedRS"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

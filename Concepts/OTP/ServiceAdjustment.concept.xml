@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="ServiceAdjustment" description="TT34 currently performs repeated reads against TFMTB036, CUST_ATOP_SYS_CODE and CUST_CENTER_GROUP to determine whether the service of PRTY can be used to search for a loading bay or door.  So instead of requiring the shipment's service to match the door or bay's service, in some cases no service match is required.  This is accomplished by setting the shipment and door's service to PRTY. This concept is built as a cobmination of all these separate table reads.  So this concept is a list of center pairs that can be read.  The initial load is two queries.  The second query can be added as another union on the first, if necessary.  If duplicate center pairs are returned, only the initial pair needs to be saved." GUID="46171BE4-7D68-FA4D-6A2D-B717A3FD450C" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="currentServiceCenter" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="destinationServiceCenter" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="serviceCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="sourceCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceAdjustment"/>
+</element:Concept>

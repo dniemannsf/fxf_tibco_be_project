@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorDetailsResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorDetailsResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="DoorDetailsResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfDoorsReturned"/>
+				<xs:element ref="DoorQueryResults"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="DoorQueryResults">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="DoorDetails" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="DoorDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="extID"/>
+				<xs:element ref="DoorID"/>
+				<xs:element ref="status"/>
+				<xs:element ref="cutTimestamp"/>
+				<xs:element ref="trailerExternalID"/>
+				<xs:element ref="route1Id"/>
+				<xs:element ref="route2Id"/>
+				<xs:element ref="route3Id"/>
+				<xs:element ref="roadDestination1ID"/>
+				<xs:element ref="roadDestination1Type"/>
+				<xs:element ref="roadDestination1DefFlag"/>
+				<xs:element ref="roadDestination2ID"/>
+				<xs:element ref="roadDestination2Type"/>
+				<xs:element ref="roadDestination2DefFlag"/>
+				<xs:element ref="roadDestination3ID"/>
+				<xs:element ref="roadDestination3Type"/>
+				<xs:element ref="roadDestination3DefFlag"/>
+				<xs:element ref="ultimateDestinationID"/>
+				<xs:element ref="ultimateDestinationType"/>
+				<xs:element ref="serviceCode"/>
+				<xs:element ref="cycleCode"/>
+				<xs:element ref="doorRouteCount"/>
+				<xs:element ref="roadRoutesCount"/>
+				<xs:element ref="DBUpdateSequenceNumber"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="extID" type="xs:string"/>
+	<xs:element name="DoorID" type="xs:string"/>
+	<xs:element name="status" type="xs:string"/>
+	<xs:element name="cutTimestamp" type="xs:dateTime"/>
+	<xs:element name="trailerExternalID" type="xs:string"/>
+	<xs:element name="route1Id" type="xs:string"/>
+	<xs:element name="route2Id" type="xs:string"/>
+	<xs:element name="route3Id" type="xs:string"/>
+	<xs:element name="roadDestination1ID" type="xs:string"/>
+	<xs:element name="roadDestination1Type" type="xs:string"/>
+	<xs:element name="roadDestination1DefFlag" type="xs:string"/>
+	<xs:element name="roadDestination2ID" type="xs:string"/>
+	<xs:element name="roadDestination2Type" type="xs:string"/>
+	<xs:element name="roadDestination2DefFlag" type="xs:string"/>
+	<xs:element name="roadDestination3ID" type="xs:string"/>
+	<xs:element name="roadDestination3Type" type="xs:string"/>
+	<xs:element name="roadDestination3DefFlag" type="xs:string"/>
+	<xs:element name="ultimateDestinationID" type="xs:string"/>
+	<xs:element name="ultimateDestinationType" type="xs:string"/>
+	<xs:element name="serviceCode" type="xs:string"/>
+	<xs:element name="cycleCode" type="xs:string"/>
+	<xs:element name="doorRouteCount" type="xs:int"/>
+	<xs:element name="roadRoutesCount" type="xs:int"/>
+	<xs:element name="DBUpdateSequenceNumber" type="xs:long"/>
+	<xs:element name="numberOfDoorsReturned" type="xs:int"/>
+</xs:schema>

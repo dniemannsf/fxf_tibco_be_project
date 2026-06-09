@@ -1,0 +1,20 @@
+/**
+ * @description Given an employeeID and kronos event type (IP/OP) returns all Kronos events currently in cache that matches the parameters
+ */
+Event[] rulefunction RuleFunctions.Kronos.getManualKronosEvents {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String employeeID;
+		String action;
+	}
+	body {
+		try{				
+			RuleFunctions.FdxAppLogger.info("Kronos.getManualKronosEvents- Returned 0 " +action +" events for " + employeeID);
+			return null;			
+			}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Kronos.for employee: " + employeeID +" Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}	return null;
+	}
+}

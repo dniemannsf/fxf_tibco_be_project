@@ -1,0 +1,15 @@
+/**
+ * @description creates unique workerShiftExternalID using input RACFID[String];  returns workerShiftExternalID[String]
+ */
+String rulefunction RuleFunctions.Kronos.generateWorkerShiftExternalID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String RACFID;
+	}
+	body {
+		//return workerShiftExternalID
+		return "WS-"+ String.trim(RACFID);
+	}
+}

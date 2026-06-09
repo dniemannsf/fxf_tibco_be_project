@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="BEMoveAssignmentCompletedRS" description="Event used to forward MoveAssignmentCompletedRS events to PND or ROAD MT" GUID="D60FED5A-DC0B-2266-91C3-C3661F1E2CD2" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:MoveAssignmentCompletedRS&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutMoveAssignment" destinationName="OutboundMoveAssignmentEvents">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentCompletedRS"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentCompletedRS"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentCompletedRS"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentCompletedRS"/>
+  <properties name="messageID" ownerProjectName="DockOperations" ownerPath="/Events/BEMoveAssignmentCompletedRS"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentCompletedRS"/>
+  <registryImportEntries location="Schemas\DBConcepts\Oracle\MoveAssignmentCompletedRS.xsd" namespace="http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentCompletedRS"/>
+  <expiryAction name="BEMoveAssignmentCompletedRS_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="bemoveassignmentcompletedrs" type="/Events/BEMoveAssignmentCompletedRS"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

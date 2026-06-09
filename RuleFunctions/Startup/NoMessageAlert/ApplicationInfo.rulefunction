@@ -1,0 +1,30 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.Startup.NoMessageAlert.ApplicationInfo {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		System.debugOut("**************APPLICATION INFO***************");
+		System.debugOut("*********************************************");
+		System.debugOut("* Application: NoMessageAlert");
+		System.debugOut("* Version:2.16.4");
+		System.debugOut("* Deploy Date:" + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm:ss"));
+		
+		System.debugOut("*********************************************");
+		boolean monitorEquipmentQueueFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorEquipmentQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean monitorShipmentQueueFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorShipmentQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean monitorShipmentRouteFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorShipmentRouteQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean monitorShimentLocationFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorShipmentLocationQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean monitorLocationMasterFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorLocationMasterQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		System.debugOut("MonitorEquipmentQueueFlag:" +monitorEquipmentQueueFlag);
+		System.debugOut("MonitorShipmentQueueFlag:" +monitorShipmentQueueFlag);
+		System.debugOut("MonitorShipmentRouteFlag:" +monitorShipmentRouteFlag);
+		System.debugOut("MonitorShimentLocationFlag:" +monitorShimentLocationFlag);
+		System.debugOut("MonitorLocationMasterFlag:" +monitorLocationMasterFlag);
+	}
+}

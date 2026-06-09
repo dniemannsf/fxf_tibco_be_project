@@ -1,0 +1,288 @@
+/**
+ * @description Function need so that we can make sure destination are set on door from inbound location_master event
+ */
+void rulefunction RuleFunctions.OTP.PreProcCreateOBDestinationGCorDCDoorRoutes 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		Events.OTP.ObDoorDefinition obDoorDefinition;
+	}
+	body 
+	{
+		
+		try
+		{
+			
+			String obDoorExtID = RuleFunctions.OTP.extIDFunctions.generateOBDoorExtID(RuleFunctions.Utils.myTrim(obDoorDefinition.serviceCenter),RuleFunctions.Utils.myTrim(obDoorDefinition.doorID),
+			 RuleFunctions.Utils.myTrim(obDoorDefinition.lineDest), RuleFunctions.Utils.myTrim(obDoorDefinition.lineDestType), RuleFunctions.Utils.myTrim(obDoorDefinition.typeCode), 
+			 RuleFunctions.Utils.myTrim(obDoorDefinition.routeID));
+			
+			if(DateTime.after(obDoorDefinition.addedTimeStamp, DateTime.parseString("0001-01-01-00.00.00","yyyy-MM-dd-HH.mm.ss")))
+			{
+				
+				if(RuleFunctions.Utils.FXFMath.isDigit(obDoorDefinition.doorID))
+				{
+				 
+					if(obDoorDefinition.defTypeCd == "GC" || obDoorDefinition.defTypeCd == "DC")
+					{
+						DateTime[] startAndEndDateArray = null;
+						DateTime departStartTmstp = null;
+						DateTime departEndTmstp = null;
+						
+						// Search the current Door and match for roadDest*ID and corrosponding roadDest*Type
+						String doorExtID = RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(obDoorDefinition.serviceCenter), "DOOR", 
+						RuleFunctions.Utils.myTrim(obDoorDefinition.doorID));
+						boolean doorLock = false;
+						if(RuleFunctions.Utils.lockConcept(doorExtID,false))
+						{ // attempt local lock
+							doorLock = ASFunctions.ASLock(doorExtID,1,"Door"); //attempt remote AS lock
+						}
+						
+						if(doorLock)
+						{
+							Concepts.Location.Door existingDoor1 = Instance.getByExtId(doorExtID);
+							if(existingDoor1 == null)
+							{
+								existingDoor1 = ASFunctions.getConceptByKey("/Concepts/Location/Door", doorExtID);
+								RuleFunctions.AS.safeAssertObject(existingDoor1);
+							}
+					boolean matchFound = false;
+							if(existingDoor1.status == "LOA")
+							{
+								if(existingDoor1.roadDestination1ID == obDoorDefinition.lineDest && existingDoor1.roadDestination1Type == obDoorDefinition.lineDestType){
+									matchFound = true;
+								}else if(existingDoor1.roadDestination2ID == obDoorDefinition.lineDest && existingDoor1.roadDestination2Type == obDoorDefinition.lineDestType){
+									matchFound = true;
+								} else if(existingDoor1.roadDestination3ID == obDoorDefinition.lineDest && existingDoor1.roadDestination3Type == obDoorDefinition.lineDestType){
+									matchFound = true;
+								}						
+								
+								if(matchFound){
+									// Create new DoorRoute from ObDoorDef event
+									boolean lockDoorRouteExtID = false;
+									Concepts.OTP.DoorRoute newDoorRoute = null;
+									String defTypeCdDesc = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorDefinition/payload/xsd2:OB_DOOR_DEFINITION/DEF_TYPE_CD_DESC</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/obDoorDefinition\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorDefinition</variable>\n    </variables>\n</xpath>")); 
+									String defTypeCd = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorDefinition/payload/xsd2:OB_DOOR_DEFINITION/DEF_TYPE_CD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/obDoorDefinition\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorDefinition</variable>\n    </variables>\n</xpath>"));
+									
+									String routeID = defTypeCdDesc;						
+									String routeType;
+									
+									if(defTypeCd == "DC"){
+										routeType = "P";
+									} else if(defTypeCd == "GC"){
+										routeType = "G";
+									}
+									
+									String newDoorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(obDoorDefinition.serviceCenter), "DOOR",
+																																RuleFunctions.Utils.myTrim(obDoorDefinition.doorID),"ROAD",
+																																RuleFunctions.Utils.myTrim(routeID),
+																																RuleFunctions.Utils.myTrim(routeType),"",
+																																RuleFunctions.Utils.myTrim(obDoorDefinition.lineDest),
+																																RuleFunctions.Utils.myTrim(obDoorDefinition.lineDestType));
+									
+									
+									// modified for AS Lock by 3822215
+							
+									if(RuleFunctions.Utils.lockConcept(newDoorRouteExtID,false))
+									{ // attempt local lock
+										//newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", newDoorRouteExtID);
+										lockDoorRouteExtID = ASFunctions.ASLock(newDoorRouteExtID,1,"DoorRoute"); //attempt remote AS lock
+									}
+									
+									
+									//lockDoorRouteExtID = RuleFunctions.Utils.lockConcept(newDoorRouteExtID,false);
+									if(lockDoorRouteExtID)
+									{
+										newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", newDoorRouteExtID);
+										//RuleFunctions.AS.safeAssertObject(newDoorRoute);
+										if(newDoorRoute == null)
+										{ 
+											RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcObDoorDefinitionEvent - Creating new DoorRoute with ExtID: "+newDoorRouteExtID);
+					
+											// 19FEB2013, SXJ2820 , changes for US 419
+												DateTime departDateTime = DateTime.addMinute(existingDoor1.cutTimestamp,30);											
+												//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+												String cycleCode = "";	
+												if(existingDoor1.cycleCode == "A"){
+													cycleCode = "AM";
+												} else if(existingDoor1.cycleCode == "P"){
+													cycleCode = "PM";
+												}else if(existingDoor1.cycleCode == "H"){
+													cycleCode = "HUB";
+												}
+												
+												RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.PreProcCreateOBDestinationGCorDCDoorRoutes- calling generateDepartStartEndTmstps with these parameters " + 
+																																obDoorDefinition.serviceCenter+"-"+
+																																cycleCode+"-"+
+																																DateTime.format(departDateTime,"MM-dd-yyyy HH:mm:ss.SSS"));
+					
+													//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+													startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(RuleFunctions.Utils.myTrim(obDoorDefinition.serviceCenter),
+																								RuleFunctions.Utils.myTrim(cycleCode),
+																								departDateTime);	
+																								
+													departStartTmstp = startAndEndDateArray[0]; 
+													departEndTmstp = startAndEndDateArray[1];
+													
+																																									
+												// After confirming the dates are correct, need to set them while creating ShipmentRoute  
+																													
+											newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc/obDoorDefinition\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"newDoorRouteExtID\"/>\n    <xsl:param name=\"obDoorDefinition\"/>\n    <xsl:param name=\"routeType\"/>\n    <xsl:param name=\"existingDoor1\"/>\n    <xsl:param name=\"departStartTmstp\"/>\n    <xsl:param name=\"departEndTmstp\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$newDoorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$obDoorDefinition/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$obDoorDefinition/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$obDoorDefinition/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$obDoorDefinition/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"tib:trim($obDoorDefinition/payload/ns:OB_DOOR_DEFINITION/DEF_TYPE_CD_DESC)\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routeType\"/>\n                </routeType>\n                <xsl:if test=\"$existingDoor1/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$existingDoor1/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <xsl:if test=\"$existingDoor1/cycleCode\">\n                    <cycleCode>\n                        <xsl:value-of select=\"$existingDoor1/cycleCode\"/>\n                    </cycleCode>\n                </xsl:if>\n                <xsl:if test=\"$existingDoor1/cutTimestamp\">\n                    <departTimestamp>\n                        <xsl:value-of select=\"$existingDoor1/cutTimestamp\"/>\n                    </departTimestamp>\n                </xsl:if>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartTmstp\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndTmstp\"/>\n                </departEndTimestamp>\n                <xsl:if test=\"$obDoorDefinition/lineDest\">\n                    <lineRoute>\n                        <xsl:value-of select=\"$obDoorDefinition/lineDest\"/>\n                    </lineRoute>\n                </xsl:if>\n                <xsl:if test=\"$obDoorDefinition/lineDestType\">\n                    <lineType>\n                        <xsl:value-of select=\"$obDoorDefinition/lineDestType\"/>\n                    </lineType>\n                </xsl:if>\n                <checkInternational>\n                    <xsl:value-of select=\"&quot;&quot;\"/>\n                </checkInternational>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$newDoorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+											RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.PreProcCreateOBDestinationGCorDCDoorRoutes: Created DoorRoute " + newDoorRoute.asID);
+											
+										} 
+										else
+										{
+											RuleFunctions.AS.safeAssertObject(newDoorRoute);
+											RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.PreProcCreateOBDestinationGCorDCDoorRoutes - DoorRoute with ExtID: "+newDoorRouteExtID+" already exists in Cache. Can not create new DoorRoute with same extID.");
+										}
+									}else{
+										if(Event.routeTo(obDoorDefinition,"/Channels/Local/InboundOBDestinationGCorDC",null) == null){
+											RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.PreProcCreateOBDestinationGCorDCDoorRoutes - REROUTING EVENT FAILED FOR OBDOORDEFINITION : (" + obDoorExtID + ") Consumed Event");
+										}
+										Event.consumeEvent(obDoorDefinition);								
+									}
+					
+									// Delete existing DoorRoute  with RouteID = lineDestID, routeType=lineDestTpe
+									String doorRoutesToDelete = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(obDoorDefinition.serviceCenter),
+																															 "DOOR",
+																															RuleFunctions.Utils.myTrim(obDoorDefinition.doorID),"ROAD",
+																															RuleFunctions.Utils.myTrim(obDoorDefinition.lineDest),
+																															RuleFunctions.Utils.myTrim(obDoorDefinition.lineDestType),"",
+																															RuleFunctions.Utils.myTrim(obDoorDefinition.defTypeDesc),
+																															RuleFunctions.Utils.myTrim(obDoorDefinition.defTypeCd));
+									
+									//boolean lockDoorRouteToDelete = false;
+									/*if(RuleFunctions.Utils.lockConcept(doorRoutesToDelete,false))
+									{ // attempt local lock
+										lockDoorRouteToDelete = ASFunctions.ASLock(doorRoutesToDelete,1,newDoorRoute); //attempt remote AS lock
+									}*/
+									
+									boolean lockDoorRouteToDelete = RuleFunctions.Utils.lockConcept(doorRoutesToDelete,false);
+									if(lockDoorRouteToDelete){		
+										Events.OTP.DoorBayRoute doorBayRouteEvent = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"doorRoutesToDelete\"/>\n    <xsl:param name=\"obDoorDefinition\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'DoorRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$doorRoutesToDelete\"/>\n                </extIDsToDelete>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$obDoorDefinition/serviceCenter\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$obDoorDefinition/doorID\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+										Event.assertEvent(doorBayRouteEvent);
+									} 
+									else{
+										if(Event.routeTo(obDoorDefinition,"/Channels/Local/InboundOBDestinationGCorDC",null) == null){
+											RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.PreProcCreateOBDestinationGCorDCDoorRoutes - REROUTING EVENT FAILED FOR OBDOORDEFINITION : (" + obDoorExtID + ") Consumed Event");
+										}
+										Event.consumeEvent(obDoorDefinition);								
+									}					 
+								}
+							}// End if Door Status = LOA
+						
+						} //need a door lock ends here
+						else
+						{
+										if(Event.routeTo(obDoorDefinition,"/Channels/Local/InboundOBDestinationGCorDC",null) == null){
+											RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.PreProcCreateOBDestinationGCorDCDoorRoutes - REROUTING EVENT FAILED FOR OBDOORDEFINITION : (" + obDoorExtID + ") Consumed Event");
+										}
+										Event.consumeEvent(obDoorDefinition);								
+						}		
+						
+						
+					} // OBDoorDef = GC Or DC
+				}//isdigit
+			}//datetime
+			else if(RuleFunctions.Utils.BEDateTimeEquals(obDoorDefinition.addedTimeStamp, DateTime.parseString("0001-01-01-00.00.00","yyyy-MM-dd-HH.mm.ss")))
+			{
+				//Delete DoorRoutes Search the current Door and match for 
+				// ****3.Search for existing DoorRoute with GC/DC
+				if(RuleFunctions.Utils.FXFMath.isDigit(obDoorDefinition.doorID))
+				{
+						if(obDoorDefinition.defTypeCd == "GC" || obDoorDefinition.defTypeCd == "DC")
+						{
+							String doorExtID = RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(obDoorDefinition.serviceCenter), "DOOR", RuleFunctions.Utils.myTrim(obDoorDefinition.doorID));
+							
+							boolean doorLock = false;
+							if(RuleFunctions.Utils.lockConcept(doorExtID,false))
+							{ // attempt local lock
+								doorLock = ASFunctions.ASLock(doorExtID,1,"Door"); //attempt remote AS lock
+							}
+						
+							if(doorLock)
+							{
+								
+								Concepts.Location.Door existingDoor2 = Instance.getByExtId(doorExtID);
+								if(existingDoor2 == null)
+								{
+									existingDoor2 = ASFunctions.getConceptByKey("/Concepts/Location/Door", doorExtID);
+									RuleFunctions.AS.safeAssertObject(existingDoor2);
+								}
+
+										//boolean matchFound = false;
+									if(existingDoor2 != null && existingDoor2.status == "LOA")
+									{
+
+										// Delete existing DoorRoute  with RouteID = lineDestID, routeType=lineDestTpe
+										boolean lockDoorRouteExtIDToDelete = false;
+										//Concepts.OTP.DoorRoute doorRouteToDelete = null;
+										String defTypeCdDesc = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorDefinition/payload/xsd3:OB_DOOR_DEFINITION/DEF_TYPE_CD_DESC</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/obDoorDefinition\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorDefinition</variable>\n    </variables>\n</xpath>")); 
+										String defTypeCd = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorDefinition/payload/xsd3:OB_DOOR_DEFINITION/DEF_TYPE_CD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/obDoorDefinition\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorDefinition</variable>\n    </variables>\n</xpath>"));
+										
+										String routeID = defTypeCdDesc;						
+										String routeType;
+										
+										if(defTypeCd == "DC"){
+											routeType = "P";
+										} else if(defTypeCd == "GC"){
+											routeType = "G";
+										}
+										
+										String doorRouteToDeleteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(obDoorDefinition.serviceCenter), "DOOR",
+																																	RuleFunctions.Utils.myTrim(obDoorDefinition.doorID),"ROAD",
+																																	RuleFunctions.Utils.myTrim(routeID),
+																																	RuleFunctions.Utils.myTrim(routeType),"",
+																																	RuleFunctions.Utils.myTrim(obDoorDefinition.lineDest),
+																																	RuleFunctions.Utils.myTrim(obDoorDefinition.lineDestType));
+										
+										// modified for AS Lock by 3822215
+									
+										/*if(RuleFunctions.Utils.lockConcept(doorRouteToDeleteExtID,false))
+										{ // attempt local lock
+											lockDoorRouteExtIDToDelete = ASFunctions.ASLock(doorRouteToDeleteExtID,1,existingDoor2); //attempt remote AS lock
+										}*/
+										
+										
+										lockDoorRouteExtIDToDelete = RuleFunctions.Utils.lockConcept(doorRouteToDeleteExtID,false);
+										if(lockDoorRouteExtIDToDelete)
+										{
+											Events.OTP.DoorBayRoute doorBayRouteEvent = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"doorRouteToDeleteExtID\"/>\n    <xsl:param name=\"obDoorDefinition\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'DoorRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$doorRouteToDeleteExtID\"/>\n                </extIDsToDelete>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$obDoorDefinition/serviceCenter\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$obDoorDefinition/doorID\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+											Event.assertEvent(doorBayRouteEvent);									
+										}
+										else
+										{
+											if(Event.routeTo(obDoorDefinition,"/Channels/Local/InboundOBDestinationGCorDC",null) == null)
+											{
+												RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.PreProcCreateOBDestinationGCorDCDoorRoutes - REROUTING EVENT FAILED FOR OBDOORDEFINITION : (" + obDoorExtID + ") Consumed Event");
+											}
+											Event.consumeEvent(obDoorDefinition);								
+										}	
+
+									}// End if Door Status = LOA
+							}//end of door lock 
+							else
+							{
+								if(Event.routeTo(obDoorDefinition,"/Channels/Local/InboundOBDestinationGCorDC",null) == null)
+								{
+									RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.PreProcCreateOBDestinationGCorDCDoorRoutes - REROUTING EVENT FAILED FOR OBDOORDEFINITION : (" + obDoorExtID + ") Consumed Event");
+								}
+								Event.consumeEvent(obDoorDefinition);								
+							}		
+							
+						} // OBDoorDef = GC Or DC
+				}// end isdigit
+			}//End Else datetime
+		
+			
+		
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.reProcCreateOBDestinationGCorDCDoorRoutes - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace+ " : event payoad is : (" + obDoorDefinition@payload + ") ");							
+		}
+	}
+}

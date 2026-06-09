@@ -1,0 +1,22 @@
+/**
+ * @description 
+ */
+boolean rulefunction ASFunctions.spacesAreReady {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+	}
+	body {
+		Object logger = Log.getLogger("ASFunctions.spacesAreReady");
+		String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "");
+		String[] spaces = String.split(System.getGlobalVariableAsString("Connections/AS/Spaces", ""), "\\|");
+		for (int i = 0; i < spaces@length; i++) {
+			if (!Metaspace.Space.isReady(ms + "." + spaces[i])) {
+				Log.log(logger, "info", "Space %s is not ready", spaces[i]);
+				return false;
+			}
+		}
+		return true;
+	}
+}

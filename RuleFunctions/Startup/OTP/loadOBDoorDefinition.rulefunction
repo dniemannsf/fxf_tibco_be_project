@@ -1,0 +1,90 @@
+/**
+ * @description Loads current OB Door Definition from DB2
+ * @author SXJ2820
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadOBDoorDefinition {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+			
+	}
+	body {
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference2CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf2loadStats&quot;\"/>\n                </xsl:attribute>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.getByExtId("inf2loadStats");
+		 
+		RuleFunctions.FdxAppLogger.info("OBDoorDefinition load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//cacheStats.loadStartTime = DateTime.now();
+		DateTime loadOBDoorDefStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadOBDoorDefinition *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentRouteDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	
+			// Concepts.HRO_DBT2.FFTA.OB_DOOR_DEFINITION [] records = null;
+//		if(dbOwner == "PROD"){
+			//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			Concept[] records = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/OB_DOOR_DEFINITION",
+				" select DOOR_CC_ID, DOOR_NBR, LINE_DEST_CC_ID, LINE_DEST_TYPE_CD, DEF_TYPE_CD, DEF_TYPE_CD_DESC "+
+				" from OB_DOOR_DEFINITION "+
+				" where DEF_TYPE_CD in ('ER', 'ED', 'DC', 'GC', 'IN', 'SH', 'SD' ) "+ //RLB0506 ADD 15May2014 SD Code
+				" and DOOR_CC_ID "+ serviceCenters  ,false);			
+//		}
+			Database.unsetConnection();	
+			if(records != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+					records@length);
+
+				int OBDoorDefinitionCount = 0;
+				String OBDoorExtID;
+				for (int i = 0; i < records@length; i++) {
+					Concepts.HRO_DBT2.FFTA.OB_DOOR_DEFINITION  temp  = records[i];
+					
+					String scID = RuleFunctions.Utils.myTrim(temp.DOOR_CC_ID);
+					String doorID = RuleFunctions.Utils.myTrim(temp.DOOR_NBR);
+					String lineDest = RuleFunctions.Utils.myTrim(temp.LINE_DEST_CC_ID);
+					String lineDestType = RuleFunctions.Utils.myTrim(temp.LINE_DEST_TYPE_CD);
+					String typeCode = RuleFunctions.Utils.myTrim(temp.DEF_TYPE_CD);
+					String routeID = RuleFunctions.Utils.myTrim(temp.DEF_TYPE_CD_DESC);
+					
+					if(scID != null && doorID!= null && typeCode!= null && routeID != null){
+						OBDoorDefinitionCount++;
+						OBDoorExtID = RuleFunctions.OTP.extIDFunctions.generateOBDoorExtID(
+						RuleFunctions.Utils.myTrim(scID),
+						RuleFunctions.Utils.myTrim(doorID),
+						RuleFunctions.Utils.myTrim(lineDest), 
+						RuleFunctions.Utils.myTrim(lineDestType),
+						RuleFunctions.Utils.myTrim(typeCode),
+						RuleFunctions.Utils.myTrim(routeID)); // ANH-013-FAN-H-DC-SGF
+						Concepts.OTP.OBDoorDefinition obDoorDefinition = Instance.createInstance("xslt://{{/Concepts/OTP/OBDoorDefinition}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"OBDoorExtID\"/>\n    <xsl:param name=\"scID\"/>\n    <xsl:param name=\"doorID\"/>\n    <xsl:param name=\"lineDest\"/>\n    <xsl:param name=\"lineDestType\"/>\n    <xsl:param name=\"typeCode\"/>\n    <xsl:param name=\"routeID\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$OBDoorExtID\"/>\n                </xsl:attribute>\n                <serviceCenter>\n                    <xsl:value-of select=\"$scID\"/>\n                </serviceCenter>\n                <doorID>\n                    <xsl:value-of select=\"$doorID\"/>\n                </doorID>\n                <lineDest>\n                    <xsl:value-of select=\"$lineDest\"/>\n                </lineDest>\n                <lineDestType>\n                    <xsl:value-of select=\"$lineDestType\"/>\n                </lineDestType>\n                <typeCode>\n                    <xsl:value-of select=\"$typeCode\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeID\"/>\n                </routeID>\n                <asID>\n                    <xsl:value-of select=\"$OBDoorExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");							
+						ASFunctions.saveConcept(obDoorDefinition,RuleFunctions.Helper.getConceptTTL(obDoorDefinition));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(obDoorDefinition);	
+					}					
+				}
+				DateTime loadOBDoorDefEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadOBDoorDefEndTime) - DateTime.getTimeInMillis(loadOBDoorDefStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("OBDoorDefinition total: " + String.valueOfInt(OBDoorDefinitionCount));
+				RuleFunctions.FdxAppLogger.info("OBDoorDefinition load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("OBDoorDefinition load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+			}
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadOBDoorDefinition "  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadOBDoorDefinition - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

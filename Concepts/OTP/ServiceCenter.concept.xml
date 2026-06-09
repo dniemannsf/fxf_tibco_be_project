@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="ServiceCenter" description="The ServiceCenter concept is a combination of TFMTB036, CUST_CENTER_MISC, and the LHRCYCLE data from TFMTB027.  Informatica feed for TFMTB027 will be defined for the SysCode concept.  The data for TFMTB036 and CUST_CENTER_MISC seldon changes, but just to be in the safe side, Informatica feeds for these tables should be added." GUID="14D91C4A-36D6-640E-539C-D2E4376D4225" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="timeZone" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="GMTOffset" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="centerState" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="centerCountry" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="amStartTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="amEndTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="pmStartTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="pmEndTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="hubStartTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="hubEndTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/ServiceCenter"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ServiceCenter"/>
+</element:Concept>

@@ -1,0 +1,65 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.Local.preProDoorRemoveEquipment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.LocalEvents.DoorRemoveEquipment doorRemoveEquipment;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProDoorRemoveEquipment-  doorExtID:" + doorRemoveEquipment.doorExternalID);
+			
+			boolean gotLock = false;
+			String doorExternalID = doorRemoveEquipment.doorExternalID;
+			
+			if(doorExternalID != null){
+				
+				// modified for AS Lock by 3822215
+				//Concept c;
+				if(RuleFunctions.Utils.lockConcept(doorExternalID,false))
+				{ // attempt local lock
+				 	//c = ASFunctions.getConceptByKey("/Concepts/Location/Door", doorExternalID);
+					gotLock = ASFunctions.ASLock(doorExternalID,1,"Door"); //attempt remote AS lock
+				}
+					
+				//gotLock = RuleFunctions.Utils.lockConcept(doorExternalID,false);
+				if (gotLock)
+				{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProDoorRemoveEquipment- dock Door concept for " + doorExternalID);
+					Concept c = ASFunctions.getConceptByKey("/Concepts/Location/Door", doorExternalID);
+					//RuleFunctions.AS.safeAssertObject(c);
+					
+					if(c == null)
+					{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProDoorRemoveEquipment- before ASUnlockWithConceptType");
+						ASFunctions.ASUnlockWithConceptType(doorExternalID,"Door");
+						RuleFunctions.Utils.unlockConcept(doorExternalID,false);
+						
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProDoorRemoveEquipment- After ASUnlockWithConceptType");
+					}
+					else
+					{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProDoorRemoveEquipment- BEFORE asserting RuleFunctions.AS.safeAssertObject(c);");
+						RuleFunctions.AS.safeAssertObject(c);
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProDoorRemoveEquipment- AFTER asserting RuleFunctions.AS.safeAssertObject(c);");
+					}
+				}
+				else
+				{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProDoorRemoveEquipment- Unable to lockConcept locationExternalID: (" + doorExternalID + ")  ");
+					if(Event.routeTo(doorRemoveEquipment,"/Channels/Local/InboundDoorRemoveEquipment",null) == null)
+					{
+					
+						RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProDoorRemoveEquipment- REROUTING EVENT FAILED FOR DOOR: (" + doorExternalID + ") Consumed Event");
+					}
+					Event.consumeEvent(doorRemoveEquipment);
+				}	
+			}
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProDoorRemoveEquipment - Exception Occured : Message ("  + e@message + ") : StackTrace=" + e@stackTrace + " : event payoad is : (" + doorRemoveEquipment@payload + ") ");
+		}		
+	}
+}

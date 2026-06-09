@@ -1,0 +1,131 @@
+/**
+ * @description loads all shipments with alternate routing and updates the shipment and trailer concepts
+ */
+void rulefunction RuleFunctions.Startup.loadAlternateRouting {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		RuleFunctions.FdxAppLogger.info("Alternate Routing load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//Concepts.StartUp.Inference1CacheStats cacheStat = ASFunctions.getConceptByKey("/Concepts/StartUp/Inference1CacheStats","inf1loadStats");
+		//RuleFunctions.AS.safeAssertObject(cacheStat);
+		
+		DateTime loadShipmentAltRoutingStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadAlternateRouting ***************");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+	
+		Concept[] records = null;
+		try {
+			if(dbOwner == "PROD"){
+				//Application is running in the production envrironment. So we want to pull data from production database using production query.
+				RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);	
+				records = Database.queryUsingSQL(
+					"/Concepts/HRO_DBT2/FFTA/SHP_MOVEMENT", 
+					"SELECT B.PRO_NBR, B.SUFFIX_NBR,B.ROUTING_TYPE " +
+					"FROM SHIPMENT_LOCATION A, SHP_MOVEMENT B, SHIPMENT C " +
+					"WHERE A.FK_PRO_NUMBER = B.PRO_NBR " +
+					"AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NBR " +
+					"AND B.ROUTING_TYPE = 'A' " +
+					"AND B.PRO_NBR > ' ' " +
+					"AND C.PRO_NUMBER = A.FK_PRO_NUMBER " +
+	  				"AND C.SUFFIX_NUMBER = A.FK_SUFFIX_NUMBER " +
+	  				"AND C.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' " +
+	  				// "AND B.ADDED_TSP "+ days +" " +
+					"WITH UR",
+					false);	
+			}
+			else{
+				//Application is running in the TEST/QA envrironment. So we want to pull data from TEST/QA database using TEST/QA specific query.
+				RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+				RuleFunctions.FdxAppLogger.info("Days are " + days);	
+				records = Database.queryUsingSQL(
+					"/Concepts/HRO_DBT2/FFTA/SHP_MOVEMENT", 
+					"SELECT B.PRO_NBR, B.SUFFIX_NBR,B.ROUTING_TYPE " +
+					"FROM SHIPMENT_LOCATION A, SHP_MOVEMENT B, SHIPMENT C " +
+					"WHERE A.FK_PRO_NUMBER = B.PRO_NBR " +
+					"AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NBR " +
+					"AND B.ROUTING_TYPE = 'A' " +
+					"AND B.PRO_NBR > ' ' " +
+					"AND C.PRO_NUMBER = A.FK_PRO_NUMBER " +
+	  				"AND C.SUFFIX_NUMBER = A.FK_SUFFIX_NUMBER " +
+	  				"AND C.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' " +
+	  				"AND A.ACTIVITY_TIMESTAMP "+ days +" " +
+	  				"AND B.ADDED_TSP "+ days +" " +
+					"WITH UR",
+					false);	
+			}
+				
+			RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 	records@length);
+			int alternateRoutingShipmentCnt = 0;
+			
+			for (int i = 0; i < records@length; i++) {
+				Concepts.HRO_DBT2.FFTA.SHP_MOVEMENT temp  = records[i];
+				
+				String proNumber = String.trim(temp.PRO_NBR);
+				String suffix = String.trim(temp.SUFFIX_NBR);
+				String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(proNumber),
+				RuleFunctions.Utils.myTrim(suffix));
+				//find the shipment concept in memory
+				Concepts.Shipment.Shipment shipment = RuleFunctions.Instance.getByExtIdByUri(shipmentExternalID, "/Concepts/Shipment/Shipment");
+				//if shipment concept does not exist create it
+				if(shipment != null){
+					//shipment = Instance.createInstance("xslt://{{/Concepts/Shipment/Shipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentExternalID\"/>\n    <xsl:param name=\"proNumber\"/>\n    <xsl:param name=\"suffix\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentExternalID\"/>\n                </xsl:attribute>\n                <trackingID>\n                    <xsl:value-of select=\"$proNumber\"/>\n                </trackingID>\n                <trackingIDSuffix>\n                    <xsl:value-of select=\"$suffix\"/>\n                </trackingIDSuffix>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					//RuleFunctions.FdxAppLogger.info("inside loadAlternateRouting : Created Shipment instance with shipmentExternalID : " + shipmentExternalID);
+					
+					//Don't create shipment because if it does not exist already it's been delivered. 751894 Changed 5/18/2016
+					// set shipment concept's alternate routing boolean property to be true
+					shipment.alternateRouteFlag = true;
+					alternateRoutingShipmentCnt++;
+					//if shipment concept is associate with a container access container in memory and set alternate routing property value				
+					if(shipment.containerExternalID != null){
+						//if container is a trailer
+						if(String.substringBefore(shipment.containerExternalID,"-") == "TR" || String.substringBefore(shipment.containerExternalID,"-") == "TK"){
+							Concepts.Equipment.Trailer trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer",shipment.containerExternalID);
+							RuleFunctions.AS.safeAssertObject(trailer);
+							if(trailer != null){
+								
+								//set the trailer concept's alternate routing property to TRUE
+							  	trailer.DistressAltRouteShipmentFlag = true;
+							  	ASFunctions.saveConcept(trailer,RuleFunctions.Helper.getConceptTTL(trailer));
+							  	// changes to improve startup perf - 3822215
+								Instance.deleteInstance(trailer);	
+							}
+						}
+					}
+					ASFunctions.saveConcept(shipment,RuleFunctions.Helper.getConceptTTL(shipment));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(shipment);
+				}
+				
+			}
+			
+			DateTime loadShipmentAltRoutingEndTime = DateTime.now();
+			long totalLoadTime1 = DateTime.getTimeInMillis(loadShipmentAltRoutingEndTime) - DateTime.getTimeInMillis(loadShipmentAltRoutingStartTime);
+			
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("Alternate Routing total: " + String.valueOfInt(alternateRoutingShipmentCnt));
+			RuleFunctions.FdxAppLogger.info("Alternate Routing load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("Alternate Routing load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime1),"mm:ss"));	
+			RuleFunctions.FdxAppLogger.info("=============================================");
+	
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadAlternateRouting" + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadAlternateRouting - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+		
+	}
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"  
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/dim/SiteParam" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/dim/SiteParam"  
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="SiteParam" final="" block="extension">
+       <xs:sequence>
+       <xs:element name="action" type="xs:string" minOccurs="0" maxOccurs="1"/>
+       	<xs:element name="groupName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+       	<xs:element name="locationCd" type="xs:string" minOccurs="1"	maxOccurs="1" />
+       	<xs:element name="paramDesc" type="xs:string" maxOccurs="1" minOccurs="0"/>
+       	<xs:element name="paramName" type="xs:string" maxOccurs="1"	minOccurs="1"/>
+       	<xs:element name="paramValueDesc" type="xs:string"	maxOccurs="1" minOccurs="1"/>
+       	<xs:element name="updateTmstp" type="xs:dateTime" maxOccurs="1" minOccurs="1"/>
+       	<xs:element name="updateUserId" type="xs:string" maxOccurs="1" minOccurs="1"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:element name="SiteParam" type="tns:SiteParam"/>
+</xs:schema>

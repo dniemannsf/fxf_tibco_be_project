@@ -1,0 +1,1160 @@
+
+/**
+ * @description creates a DoorRoute instances for RoadDestinations based upon input parameters
+ * @author 18DEC2012, SXJ2820
+ */
+int rulefunction RuleFunctions.OTP.createDoorRoutesForRoadRouting {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.LocationMaster inLocation;
+	}
+	body {
+			String checkInternational;
+			String routetype;
+			String routeId;
+			
+			String obDoorLineDest = "";
+			String obDoorLineDestType = ""; 
+
+			// boolean variables for 5 checkInternational values
+			boolean checkInternationalADMIS = false;
+			boolean checkInternationalACCEPT = false;
+			boolean checkInternationalNOKLOD = false;
+			boolean checkInternationalOKLOAD = false;
+			boolean checkInternationalREJECT = false;
+			DateTime[] startAndEndDateArray = null;
+			int specialHandlingCount = 0; 
+			
+			// Datetime variables for departStart & departEnd dates
+			DateTime departStartDatetime = null;
+			DateTime departEndDatetime = null;
+			
+			int doorRoutesCreated = 0;
+			String doorRouteExtID;
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting-Processing Event for Door placed in LOA status");	
+
+			// We need cycleCode and departDateTimestamp to call departStart & End date functions 
+			String cycleCode = "";
+			
+			if(inLocation.departCycle == "A"){
+				cycleCode = "AM";
+			} else if(inLocation.departCycle == "P"){
+				cycleCode = "PM";
+			}else if(inLocation.departCycle == "H"){
+				cycleCode = "HUB";
+			}
+			DateTime departTimestamp = DateTime.addMinute(inLocation.cutDateTimestamp, 30);
+
+	// New Active Spaces query code rlb0506 1/30/2014	
+		/*	String queryString = "select c" +
+    					" from /Concepts/OTP/OBDoorDefinition as c" +
+    					" where c.serviceCenter = \"" +inLocation.serviceCenter+ "\""+
+    					" and c.typeCode = \"ER\""+
+    					" and c.doorID = \"" +inLocation.locationCode+ "\";";
+					
+    		Object obDoorERConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);	
+			*/
+			Object obDoorERConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inLocation.serviceCenter + "\" and typeCode = \"ER\" and doorID = \"" + inLocation.locationCode + "\"",-1);
+			
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting- found "+ Query.Util.sizeOfList(obDoorERConcepts) +" # of OBDoorDef concepts in cache with type code ER for servicecenter/Door "+inLocation.serviceCenter+"/"+inLocation.locationCode);
+			
+		// New Active Spaces query code rlb0506 1/30/2014	
+		/*	queryString = "select c" +
+    					" from /Concepts/OTP/OBDoorDefinition as c" +
+    					" where c.serviceCenter = \"" +inLocation.serviceCenter+ "\""+
+    					" and c.typeCode = \"ED\""+
+    					" and c.doorID = \"" +inLocation.locationCode+ "\";";
+    					
+    		Object obDoorEDConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);	
+		*/	
+			Object obDoorEDConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inLocation.serviceCenter + "\" and typeCode = \"ED\" and doorID = \"" + inLocation.locationCode + "\"",-1);
+			
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting- found "+ Query.Util.sizeOfList(obDoorEDConcepts) +" # of OBDoorDef concepts in cache with type code ED for servicecenter/Door "+inLocation.serviceCenter+"/"+inLocation.locationCode);
+
+		// New Active Spaces query code rlb0506 1/30/2014	
+		/*	queryString = "select c" +
+    					" from /Concepts/OTP/OBDoorDefinition as c" +
+    					" where c.serviceCenter = \"" +inLocation.serviceCenter+ "\""+
+    					" and c.typeCode = \"GC\""+
+    					" and c.doorID = \"" +inLocation.locationCode+ "\";";
+    					
+    		Object obDoorGCConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+    		*/
+    		Object obDoorGCConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inLocation.serviceCenter + "\" and typeCode = \"GC\" and doorID = \"" + inLocation.locationCode + "\"",-1);
+    		
+			Concepts.OTP.OBDoorDefinition[] obDoorGCConceptsArray = Concepts.OTP.OBDoorDefinition[Query.Util.sizeOfList(obDoorGCConcepts)]{};
+			int ndx = 0;
+			while(Query.Util.sizeOfList(obDoorGCConcepts) > 0){
+				Concepts.OTP.OBDoorDefinition obDoorInstance = Query.Util.removeFromList(obDoorGCConcepts, 0);
+				obDoorGCConceptsArray[ndx] = obDoorInstance;
+				ndx++;
+			}
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting- found "+ Query.Util.sizeOfList(obDoorGCConcepts) +" # of OBDoorDef concepts in cache with type code GC for servicecenter/Door "+inLocation.serviceCenter+"/"+inLocation.locationCode);
+			
+		// New Active Spaces query code rlb0506 1/30/2014	
+		/*	queryString = "select c" +
+    					" from /Concepts/OTP/OBDoorDefinition as c" +
+    					" where c.serviceCenter = \"" +inLocation.serviceCenter+ "\""+
+    					" and c.typeCode = \"DC\""+
+    					" and c.doorID = \"" +inLocation.locationCode+ "\";";
+    					
+    		Object obDoorDCConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+    		*/
+    		Object obDoorDCConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inLocation.serviceCenter + "\" and typeCode = \"DC\" and doorID = \"" + inLocation.locationCode + "\"",-1);
+    			
+    		Concepts.OTP.OBDoorDefinition[] obDoorDCConceptsArray = Concepts.OTP.OBDoorDefinition[Query.Util.sizeOfList(obDoorDCConcepts)]{};
+    		ndx = 0;
+			while(Query.Util.sizeOfList(obDoorDCConcepts) > 0){
+				Concepts.OTP.OBDoorDefinition obDoorInstance = Query.Util.removeFromList(obDoorDCConcepts, 0);
+				obDoorDCConceptsArray[ndx] = obDoorInstance;
+				ndx++;
+			}
+			
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting- found "+ Query.Util.sizeOfList(obDoorDCConcepts) +" # of OBDoorDef concepts in cache with type code DC for servicecenter/Door "+inLocation.serviceCenter+"/"+inLocation.locationCode);
+			String lineRoute = "NULL";
+			String lineType = "NULL";
+			int GCDCCount1 = 0;
+			int GCDCCount2 = 0;
+			int GCDCCount3 = 0;
+
+
+ 		
+			if(Query.Util.sizeOfList(obDoorERConcepts) == 0 &&Query.Util.sizeOfList(obDoorEDConcepts) == 0)
+			{ // No OBDoorDef with typeCode ER Or ED found
+			
+			
+				if(inLocation.roadDest1ID != null){
+					doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(inLocation.serviceCenter, 
+																	inLocation.locationTypeCode, 
+																	inLocation.locationCode, 
+																	"ROAD",
+																	inLocation.roadDest1ID,
+																	inLocation.roadDest1Type,"",lineRoute,lineType); //SEA-DOOR-034-ROAD-KCY-G-KCY-H
+					if(inLocation.roadDest1Type == "G" || inLocation.roadDest1Type == "H"){
+						if((obDoorGCConceptsArray != null && obDoorGCConceptsArray@length > 0) || (obDoorDCConceptsArray != null && obDoorDCConceptsArray@length > 0)){ // Create as many DoorRoutes as ObDoors in this Array
+							if(obDoorGCConceptsArray != null && obDoorGCConceptsArray@length > 0){
+								for(int i=0; i < obDoorGCConceptsArray@length;i++){
+									Concepts.OTP.OBDoorDefinition obDoorInstance = obDoorGCConceptsArray[i];
+									routeId = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/routeID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									String obDoorTypeCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/typeCode</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									routetype ="G";
+									if(obDoorTypeCode == "DC"){
+										routetype = "P";
+									} else if(obDoorTypeCode == "GC"){
+										routetype = "G";
+									}
+									lineRoute = inLocation.roadDest1ID;
+									lineType = inLocation.roadDest1Type;
+									
+									obDoorLineDest = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDest</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									obDoorLineDestType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDestType</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>")); 
+									
+									// 12 July 2013, added this condition for defect 7415 
+									if(lineRoute == obDoorLineDest && lineType == obDoorLineDestType){    								
+										doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(inLocation.serviceCenter, 
+																						inLocation.locationTypeCode, 
+																						inLocation.locationCode, 
+																						"ROAD",
+																						routeId,
+																						routetype,"",lineRoute,lineType); //SEA-DOOR-034-ROAD-KCY-G-KCY-H
+										//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+										Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+										if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+										{
+											RuleFunctions.AS.safeAssertObject(newDoorRoute);
+										} 
+										
+										if(newDoorRoute == null)
+										{
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 1.a Creating DoorRouteRoad (for obDoorGCConcepts) with ExtID "+ doorRouteExtID);
+											
+											//Get value for CheckInternational
+											//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);
+											Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);
+											if(checkInternationalArray!=null) {
+												for(int j=0;j<checkInternationalArray@length;j++){
+													if(checkInternationalArray[j] != null){
+														if(checkInternationalArray[j] == "ADMIS"){
+															checkInternationalADMIS = true;
+														} else if(checkInternationalArray[j] == "ACCEPT"){
+															checkInternationalACCEPT = true;
+														} else if(checkInternationalArray[j] == "NOKLOD"){
+															checkInternationalNOKLOD = true;
+														} else if(checkInternationalArray[j] == "OKLOAD"){
+															checkInternationalOKLOAD = true;
+														} else if(checkInternationalArray[j] == "REJECT"){ 
+															checkInternationalREJECT = true;
+														}
+													}//end if
+												}// end for
+											}//end outer if 
+											
+											
+											//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 1a.calling generateDepartStartEndTmstps with these parameters " + 
+																															inLocation.serviceCenter+"-"+
+																															cycleCode+"-"+"..departTimestamp..>"+departTimestamp);
+		
+											//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+											startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);	
+											if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+												departStartDatetime = startAndEndDateArray[0];
+												departEndDatetime = startAndEndDateArray[1];
+												newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"obDoorInstance\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$obDoorInstance/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$obDoorInstance/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$obDoorInstance/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$obDoorInstance/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <xsl:if test=\"$inLocation/roadDest1ID\">\n                    <lineRoute>\n                        <xsl:value-of select=\"$inLocation/roadDest1ID\"/>\n                    </lineRoute>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest1Type\">\n                    <lineType>\n                        <xsl:value-of select=\"$inLocation/roadDest1Type\"/>\n                    </lineType>\n                </xsl:if>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+												doorRoutesCreated ++;
+												GCDCCount1 ++;
+											} 											
+										}// end if creating new DoorRoute
+										else{
+											RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 1a. ** SKIPPED creating duplicate DoorRoute (for obDoorGCConcepts) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+										}								
+									}
+								}								
+							}//End if obDoorGCConcepts
+							if(obDoorDCConceptsArray != null && obDoorDCConceptsArray@length > 0){
+								for(int i=0; i < obDoorDCConceptsArray@length;i++){
+									Concepts.OTP.OBDoorDefinition obDoorInstance = obDoorDCConceptsArray[i];
+									routeId = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/routeID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									String obDoorTypeCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/typeCode</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									routetype ="P";
+									if(obDoorTypeCode == "DC"){
+										routetype = "P";
+									} else if(obDoorTypeCode == "GC"){
+										routetype = "G";
+									}
+									lineRoute = inLocation.roadDest1ID;
+									lineType = inLocation.roadDest1Type;
+									
+									obDoorLineDest = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDest</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									obDoorLineDestType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDestType</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>")); 						
+										
+									if(lineRoute == obDoorLineDest && lineType == obDoorLineDestType){								
+										doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(inLocation.serviceCenter, 
+																						inLocation.locationTypeCode, 
+																						inLocation.locationCode, 
+																						"ROAD",
+																						routeId,
+																						routetype,"",lineRoute,lineType); //CGT-DOOR-012-ROAD-POS-H
+										//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+										Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+										if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+										{
+											RuleFunctions.AS.safeAssertObject(newDoorRoute);
+										}
+										
+										
+										if(newDoorRoute == null)
+										{
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 1.b Creating DoorRouteRoad (for obDoorDCConcepts) with ExtID "+ doorRouteExtID);
+											//Get value for CheckInternational
+											//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);
+											Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);
+											if(checkInternationalArray!=null) {
+												for(int j=0;j<checkInternationalArray@length;j++){
+													if(checkInternationalArray[j] != null){
+														if(checkInternationalArray[j] == "ADMIS"){
+															checkInternationalADMIS = true;
+														} else if(checkInternationalArray[j] == "ACCEPT"){
+															checkInternationalACCEPT = true;
+														} else if(checkInternationalArray[j] == "NOKLOD"){
+															checkInternationalNOKLOD = true;
+														} else if(checkInternationalArray[j] == "OKLOAD"){
+															checkInternationalOKLOAD = true;
+														} else if(checkInternationalArray[j] == "REJECT"){ 
+															checkInternationalREJECT = true;
+														}
+													}//end if
+												}// end for
+											}//end outer if 
+																																							
+											//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 1b.calling generateDepartStartEndTmstps with these parameters " + 
+																															inLocation.serviceCenter+"-"+
+																															cycleCode+"-"+"departTimestamp..>"+departTimestamp);
+
+											//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+											startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);	
+											if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+												departStartDatetime = startAndEndDateArray[0];
+												departEndDatetime = startAndEndDateArray[1];									
+												newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"obDoorInstance\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$obDoorInstance/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$obDoorInstance/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$obDoorInstance/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$obDoorInstance/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <xsl:choose>\n                    <xsl:when test=\"$obDoorInstance/typeCode = &quot;DC&quot;\">\n                        <routeType>\n                            <xsl:value-of select=\"&quot;P&quot;\"/>\n                        </routeType>\n                    </xsl:when>\n                    <xsl:when test=\"$obDoorInstance/typeCode = &quot;GC&quot;\">\n                        <routeType>\n                            <xsl:value-of select=\"&quot;G&quot;\"/>\n                        </routeType>\n                    </xsl:when>\n                </xsl:choose>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <xsl:if test=\"$inLocation/roadDest1ID\">\n                    <lineRoute>\n                        <xsl:value-of select=\"$inLocation/roadDest1ID\"/>\n                    </lineRoute>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest1Type\">\n                    <lineType>\n                        <xsl:value-of select=\"$inLocation/roadDest1Type\"/>\n                    </lineType>\n                </xsl:if>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+												doorRoutesCreated ++;
+												GCDCCount1 ++;
+											}
+												
+										}// end if creating new DoorRoute
+										else{
+											RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 1b. ** SKIPPED creating duplicate DoorRoute (for obDoorDCConcepts) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+										}
+									}										
+								}							
+							}// end if obDoorDCConcepts							
+						}
+						if(GCDCCount1 ==0){ // creating doorroutes for direct LineRoutes
+							lineRoute = "NULL";
+							lineType = "NULL";						
+							//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+							Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+							if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+							{
+								RuleFunctions.AS.safeAssertObject(newDoorRoute);
+							}
+							
+							
+							if(newDoorRoute == null)
+							{
+	
+								//Get value for CheckInternational
+								//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest1ID, inLocation.roadDest1Type);																			
+									Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest1ID, inLocation.roadDest1Type);
+									if(checkInternationalArray!=null) {
+										for(int j=0;j<checkInternationalArray@length;j++){
+											if(checkInternationalArray[j] != null){
+												if(checkInternationalArray[j] == "ADMIS"){
+													checkInternationalADMIS = true;
+												} else if(checkInternationalArray[j] == "ACCEPT"){
+													checkInternationalACCEPT = true;
+												} else if(checkInternationalArray[j] == "NOKLOD"){
+													checkInternationalNOKLOD = true;
+												} else if(checkInternationalArray[j] == "OKLOAD"){
+													checkInternationalOKLOAD = true;
+												} else if(checkInternationalArray[j] == "REJECT"){ 
+													checkInternationalREJECT = true;
+												}
+											}//end if
+										}// end for
+									}//end outer if 
+	
+									//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+									RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 1c.calling generateDepartStartEndTmstps with these parameters " + 
+																													inLocation.serviceCenter+"-"+
+																													cycleCode+"-"+"..departTimestamp..>"+departTimestamp);
+
+																		//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+									startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);	
+									if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+										departStartDatetime = startAndEndDateArray[0];
+										departEndDatetime = startAndEndDateArray[1];
+										
+										// 11-11-2013, Release 3 US521 related changes
+										// Setting specialHandling Code on DoorROutes based on OBDoorDefinition Concepts 
+										String[] specialHandlingArray = RuleFunctions.OTP.getDoorSpecialHandlingValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest1ID, inLocation.roadDest1Type); 
+										newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"lineRoute\"/>\n    <xsl:param name=\"lineType\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <xsl:if test=\"$inLocation/roadDest1ID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inLocation/roadDest1ID\"/>\n                    </routeID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest1Type\">\n                    <routeType>\n                        <xsl:value-of select=\"$inLocation/roadDest1Type\"/>\n                    </routeType>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <lineRoute>\n                    <xsl:value-of select=\"$lineRoute\"/>\n                </lineRoute>\n                <lineType>\n                    <xsl:value-of select=\"$lineType\"/>\n                </lineType>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+										
+										//Update specialHandling code values in newly created DoorRoute instance's property Array
+										if(specialHandlingArray@length > 0){
+											for(int i=0;i<specialHandlingArray@length;i++){
+												if(specialHandlingArray[i] != null && String.length(specialHandlingArray[i]) > 0){
+													//Append the value to the end of existign propertyArray
+													newDoorRoute.specialHandling[newDoorRoute.specialHandling@length] = specialHandlingArray[i];
+													specialHandlingCount ++;
+													newDoorRoute.specialHandlingCodesCount = specialHandlingCount; 										
+												}							 
+											}									
+										}
+										
+										//RLB0506 ADDED Delay Code 5/27/2014
+										Events.OTP.setDelayStatusCodesWait setDLCodesWaitEvent = Event.createEvent("xslt://{{/Events/OTP/setDelayStatusCodesWait}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"newDoorRoute\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$newDoorRoute/asID\">\n                    <doorRouteExtId>\n                        <xsl:value-of select=\"$newDoorRoute/asID\"/>\n                    </doorRouteExtId>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$newDoorRoute/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$newDoorRoute/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+										Event.assertEvent(setDLCodesWaitEvent);
+										doorRoutesCreated++;
+									}
+							}// end if creating new DoorRoute
+							else
+							{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 1c. ** SKIPPED creating duplicate DoorRoute (for Direct LineRoutes) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+							}							
+						}													
+					}else{
+						
+						
+						// creating doorroutes for direct LineRoutes where roadDest1Type is NOT G or H
+						lineRoute = "NULL";
+						lineType = "NULL";											
+						
+						//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+						Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+						if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+						{
+							RuleFunctions.AS.safeAssertObject(newDoorRoute);
+						}
+												
+						
+						
+						//if(newDoorRoute == null)
+						if(newDoorRoute == null || newDoorRoute.doorID == null)
+						{
+							RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting-1d. Creating DoorRouteRoad (where roadDest1Type is NOT G or H) with ExtID "+ doorRouteExtID);
+	
+							//Get value for CheckInternational
+							//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest1ID, inLocation.roadDest1Type);																			
+								Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest1ID, inLocation.roadDest1Type);
+								if(checkInternationalArray!=null) {
+									for(int j=0;j<checkInternationalArray@length;j++){
+										if(checkInternationalArray[j] != null){
+											if(checkInternationalArray[j] == "ADMIS"){
+												checkInternationalADMIS = true;
+											} else if(checkInternationalArray[j] == "ACCEPT"){
+												checkInternationalACCEPT = true;
+											} else if(checkInternationalArray[j] == "NOKLOD"){
+												checkInternationalNOKLOD = true;
+											} else if(checkInternationalArray[j] == "OKLOAD"){
+												checkInternationalOKLOAD = true;
+											} else if(checkInternationalArray[j] == "REJECT"){ 
+												checkInternationalREJECT = true;
+											}
+										}//end if
+									}// end for
+								}//end outer if 
+	
+								//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+								RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 1d.calling generateDepartStartEndTmstps with these parameters " + 
+																												inLocation.serviceCenter+"-"+
+																												cycleCode+"-"+"..departTimestamp-->"+departTimestamp);
+							//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+							startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);
+							if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+								departStartDatetime = startAndEndDateArray[0];
+								departEndDatetime = startAndEndDateArray[1];
+														
+								// 11-11-2013, Release 3 US521 related changes
+								// Setting specialHandling Code on DoorROutes based on OBDoorDefinition Concepts 
+								String[] specialHandlingArray  = RuleFunctions.OTP.getDoorSpecialHandlingValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest1ID, inLocation.roadDest1Type); 
+	
+								newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"lineRoute\"/>\n    <xsl:param name=\"lineType\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <xsl:if test=\"$inLocation/roadDest1ID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inLocation/roadDest1ID\"/>\n                    </routeID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest1Type\">\n                    <routeType>\n                        <xsl:value-of select=\"$inLocation/roadDest1Type\"/>\n                    </routeType>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <lineRoute>\n                    <xsl:value-of select=\"$lineRoute\"/>\n                </lineRoute>\n                <lineType>\n                    <xsl:value-of select=\"$lineType\"/>\n                </lineType>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								
+								//Update specialHandling code values in newly created DoorRoute instance's property Array
+								if(specialHandlingArray@length > 0){
+									for(int i=0;i<specialHandlingArray@length;i++){
+										if(specialHandlingArray[i] != null && String.length(specialHandlingArray[i]) > 0){
+											//Append the value to the end of existign propertyArray
+											newDoorRoute.specialHandling[newDoorRoute.specialHandling@length] = specialHandlingArray[i];
+											specialHandlingCount ++;
+											newDoorRoute.specialHandlingCodesCount = specialHandlingCount;										
+										}											 
+									}									
+								}
+								
+	
+	
+								//RLB0506 ADDED Delay Code 5/27/2014
+								Events.OTP.setDelayStatusCodesWait setDLCodesWaitEvent = Event.createEvent("xslt://{{/Events/OTP/setDelayStatusCodesWait}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"newDoorRoute\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$newDoorRoute/asID\">\n                    <doorRouteExtId>\n                        <xsl:value-of select=\"$newDoorRoute/asID\"/>\n                    </doorRouteExtId>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$newDoorRoute/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$newDoorRoute/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+								Event.assertEvent(setDLCodesWaitEvent);
+								
+								doorRoutesCreated++;
+							}							
+							
+						}// end if creating new DoorRoute
+						else{
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 1d. ** SKIPPED creating duplicate DoorRoute (where roadDest1Type is NOT G or H) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+						}												
+					}
+				}
+				if(inLocation.roadDest2ID != null){
+					doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(inLocation.serviceCenter,inLocation.locationTypeCode,inLocation.locationCode,"ROAD",inLocation.roadDest2ID,inLocation.roadDest2Type,"",lineRoute,lineType); //CGT-DOOR-012-ROAD-POS-H
+					
+					if(inLocation.roadDest2Type == "G" || inLocation.roadDest2Type == "H"){
+						//if(obDoorGCConcepts != null  || obDoorDCConcepts != null) // Create as many DoorRoutes as ObDoors in this Array
+						if((obDoorGCConceptsArray != null && obDoorGCConceptsArray@length > 0) || (obDoorDCConceptsArray != null && obDoorDCConceptsArray@length > 0)){ // Create as many DoorRoutes as ObDoors in this Array						
+							if(obDoorGCConceptsArray != null && obDoorGCConceptsArray@length > 0){
+								for(int i=0; i < obDoorGCConceptsArray@length;i++){
+									Concepts.OTP.OBDoorDefinition obDoorInstance = obDoorGCConceptsArray[i];
+									routeId = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/routeID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									String obDoorTypeCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/typeCode</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									routetype ="G";
+									if(obDoorTypeCode == "DC"){
+										routetype = "P";
+									} else if(obDoorTypeCode == "GC"){
+										routetype = "G";
+									}
+									lineRoute = inLocation.roadDest2ID;
+									lineType = inLocation.roadDest2Type;
+									
+									obDoorLineDest = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDest</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									obDoorLineDestType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDestType</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>")); 						
+																		
+									if(lineRoute  == obDoorLineDest && lineType == obDoorLineDestType) {
+										doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(inLocation.serviceCenter), 
+																						RuleFunctions.Utils.myTrim(inLocation.locationTypeCode), 
+																						RuleFunctions.Utils.myTrim(inLocation.locationCode), 
+																						"ROAD",
+																						RuleFunctions.Utils.myTrim(routeId),
+																						RuleFunctions.Utils.myTrim(routetype),"",RuleFunctions.Utils.myTrim(lineRoute),RuleFunctions.Utils.myTrim(lineType)); //SEA-DOOR-034-ROAD-KCY-G-KCY-H
+										//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+										Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+										if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+										{
+											RuleFunctions.AS.safeAssertObject(newDoorRoute);
+										} 
+										
+										if(newDoorRoute == null){
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 2.a Creating DoorRouteRoad (for obDoorGCConcepts) with ExtID "+ doorRouteExtID);
+											
+											//Get value for CheckInternational
+											//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);
+											Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);
+											if(checkInternationalArray!=null) {
+												for(int j=0;j<checkInternationalArray@length;j++){
+													if(checkInternationalArray[j] != null){
+														if(checkInternationalArray[j] == "ADMIS"){
+															checkInternationalADMIS = true;
+														} else if(checkInternationalArray[j] == "ACCEPT"){
+															checkInternationalACCEPT = true;
+														} else if(checkInternationalArray[j] == "NOKLOD"){
+															checkInternationalNOKLOD = true;
+														} else if(checkInternationalArray[j] == "OKLOAD"){
+															checkInternationalOKLOAD = true;
+														} else if(checkInternationalArray[j] == "REJECT"){ 
+															checkInternationalREJECT = true;
+														}
+													}//end if
+												}// end for
+											}//end outer if 
+																														
+											//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 2a.calling generateDepartStartEndTmstps with these parameters " + 
+																															inLocation.serviceCenter+"-"+
+																															cycleCode+"-"+"..departTimestamp-->"+departTimestamp);
+											//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+											startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);		
+											if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+												departStartDatetime = startAndEndDateArray[0];
+												departEndDatetime = startAndEndDateArray[1];
+																															
+												newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"obDoorInstance\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$obDoorInstance/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$obDoorInstance/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$obDoorInstance/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$obDoorInstance/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <xsl:if test=\"$inLocation/roadDest2ID\">\n                    <lineRoute>\n                        <xsl:value-of select=\"$inLocation/roadDest2ID\"/>\n                    </lineRoute>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest2Type\">\n                    <lineType>\n                        <xsl:value-of select=\"$inLocation/roadDest2Type\"/>\n                    </lineType>\n                </xsl:if>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+												doorRoutesCreated ++;
+												GCDCCount2 ++;
+											}
+											
+										}// end if creating new DoorRoute
+										else{
+											RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 2a. ** SKIPPED creating duplicate DoorRoute (for obDoorGCConcepts) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+										}									
+									}
+								}								
+							}// end if obDoorGCConcepts
+							if(obDoorDCConceptsArray != null && obDoorDCConceptsArray@length > 0){
+								for(int i=0; i < obDoorDCConceptsArray@length;i++){
+									Concepts.OTP.OBDoorDefinition obDoorInstance = obDoorDCConceptsArray[i];
+									routeId = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/routeID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									String obDoorTypeCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/typeCode</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									routetype ="P";
+									if(obDoorTypeCode == "DC"){
+										routetype = "P";
+									} else if(obDoorTypeCode == "GC"){
+										routetype = "G";
+									}
+									lineRoute = inLocation.roadDest2ID;
+									lineType = inLocation.roadDest2Type;
+									
+									obDoorLineDest = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDest</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									obDoorLineDestType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDestType</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>")); 						
+									
+									if(lineRoute  == obDoorLineDest && lineType == obDoorLineDestType) {
+										doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(inLocation.serviceCenter), 
+																						RuleFunctions.Utils.myTrim(inLocation.locationTypeCode), 
+																						RuleFunctions.Utils.myTrim(inLocation.locationCode), 
+																						"ROAD",
+																						RuleFunctions.Utils.myTrim(routeId),
+																						RuleFunctions.Utils.myTrim(routetype),"",RuleFunctions.Utils.myTrim(lineRoute),RuleFunctions.Utils.myTrim(lineType)); //SEA-DOOR-034-ROAD-KCY-G-KCY-H
+										//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+										Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+											if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+											{
+												RuleFunctions.AS.safeAssertObject(newDoorRoute);
+											}
+										if(newDoorRoute == null){	
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 2.b Creating DoorRouteRoad (for obDoorDCConcepts) with ExtID "+ doorRouteExtID);
+											//Get value for CheckInternational
+											//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);																			
+											Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);
+											if(checkInternationalArray!=null) {
+												for(int j=0;j<checkInternationalArray@length;j++){
+													if(checkInternationalArray[j] != null){
+														if(checkInternationalArray[j] == "ADMIS"){
+															checkInternationalADMIS = true;
+														} else if(checkInternationalArray[j] == "ACCEPT"){
+															checkInternationalACCEPT = true;
+														} else if(checkInternationalArray[j] == "NOKLOD"){
+															checkInternationalNOKLOD = true;
+														} else if(checkInternationalArray[j] == "OKLOAD"){
+															checkInternationalOKLOAD = true;
+														} else if(checkInternationalArray[j] == "REJECT"){ 
+															checkInternationalREJECT = true;
+														}
+													}//end if
+												}// end for
+											}//end outer if 
+		
+											//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 2b.calling generateDepartStartEndTmstps with these parameters " + 
+																															inLocation.serviceCenter+"-"+
+																															cycleCode+"-"+"departTimestamp-->"+departTimestamp);
+											//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+											startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,
+																						cycleCode,
+																						departTimestamp);	
+											if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+												departStartDatetime = startAndEndDateArray[0];
+												departEndDatetime = startAndEndDateArray[1];
+																															
+												newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"obDoorInstance\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$obDoorInstance/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$obDoorInstance/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$obDoorInstance/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$obDoorInstance/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <xsl:if test=\"$inLocation/roadDest2ID\">\n                    <lineRoute>\n                        <xsl:value-of select=\"$inLocation/roadDest2ID\"/>\n                    </lineRoute>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest2Type\">\n                    <lineType>\n                        <xsl:value-of select=\"$inLocation/roadDest2Type\"/>\n                    </lineType>\n                </xsl:if>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+												doorRoutesCreated ++;
+												GCDCCount2 ++;											
+											}							
+											
+										}// end if creating new DoorRoute
+										else{
+											RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 2b. ** SKIPPED creating duplicate DoorRoute (for obDoorDCConcepts) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+										}
+									}									
+								}							
+							}//end if obDoorDCConcepts						
+						}
+						if(GCDCCount2 == 0){ // creating doorroutes for direct LineRoutes
+							lineRoute = "NULL";
+							lineType = "NULL";												
+							//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+							Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+							if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+							{
+								RuleFunctions.AS.safeAssertObject(newDoorRoute);
+							}	
+							
+							
+							if(newDoorRoute == null){	
+								RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 2.c Creating DoorRouteRoad (for direct lineRoutes) with ExtID "+ doorRouteExtID);
+								//Get value for CheckInternational
+								//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest2ID, inLocation.roadDest2Type);																			
+								Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest2ID, inLocation.roadDest2Type);
+								if(checkInternationalArray!=null) {
+									for(int j=0;j<checkInternationalArray@length;j++){
+										if(checkInternationalArray[j] != null){
+											if(checkInternationalArray[j] == "ADMIS"){
+												checkInternationalADMIS = true;
+											} else if(checkInternationalArray[j] == "ACCEPT"){
+												checkInternationalACCEPT = true;
+											} else if(checkInternationalArray[j] == "NOKLOD"){
+												checkInternationalNOKLOD = true;
+											} else if(checkInternationalArray[j] == "OKLOAD"){
+												checkInternationalOKLOAD = true;
+											} else if(checkInternationalArray[j] == "REJECT"){ 
+												checkInternationalREJECT = true;
+											}
+										}//end if
+									}// end for
+								}//end outer if 
+								//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+								RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 2c.calling generateDepartStartEndTmstps with these parameters " + 
+																												inLocation.serviceCenter+"-"+
+																												cycleCode+"-"+"..departTimestamp-->"+departTimestamp);
+								//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+								startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);	
+								if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+									departStartDatetime = startAndEndDateArray[0];
+									departEndDatetime = startAndEndDateArray[1];
+	
+									// 11-11-2013, Release 3 US521 related changes
+									// Setting specialHandling Code on DoorROutes based on OBDoorDefinition Concepts 
+									String[] specialHandlingArray  = RuleFunctions.OTP.getDoorSpecialHandlingValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest2ID, inLocation.roadDest2Type); 
+									
+									newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"lineRoute\"/>\n    <xsl:param name=\"lineType\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <xsl:if test=\"$inLocation/roadDest2ID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inLocation/roadDest2ID\"/>\n                    </routeID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest2Type\">\n                    <routeType>\n                        <xsl:value-of select=\"$inLocation/roadDest2Type\"/>\n                    </routeType>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <lineRoute>\n                    <xsl:value-of select=\"$lineRoute\"/>\n                </lineRoute>\n                <lineType>\n                    <xsl:value-of select=\"$lineType\"/>\n                </lineType>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+	
+									//Update specialHandling code values in newly created DoorRoute instance's property Array
+									if(specialHandlingArray@length > 0){
+										for(int i=0;i<specialHandlingArray@length;i++){
+											if(specialHandlingArray[i] != null && String.length(specialHandlingArray[i]) > 0){
+												//Append the value to the end of existign propertyArray
+												newDoorRoute.specialHandling[newDoorRoute.specialHandling@length] = specialHandlingArray[i];
+												specialHandlingCount ++;
+												newDoorRoute.specialHandlingCodesCount = specialHandlingCount;											
+											}											 
+										}									
+									}
+									
+									//RLB0506 ADDED Delay Code 5/27/2014
+									Events.OTP.setDelayStatusCodesWait setDLCodesWaitEvent = Event.createEvent("xslt://{{/Events/OTP/setDelayStatusCodesWait}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"newDoorRoute\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$newDoorRoute/asID\">\n                    <doorRouteExtId>\n                        <xsl:value-of select=\"$newDoorRoute/asID\"/>\n                    </doorRouteExtId>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$newDoorRoute/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$newDoorRoute/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+									Event.assertEvent(setDLCodesWaitEvent);
+																	
+									doorRoutesCreated++;	
+								}
+	
+								
+							}// end if creating new DoorRoute
+							else{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 2c. ** SKIPPED creating duplicate DoorRoute (for direct lineRoutes) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+							}
+							
+						}														
+					}else{
+						// creating doorroutes for direct LineRoutes where roadDest2Type is NOT G or H
+						lineRoute = "NULL";
+						lineType = "NULL";											
+						//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+						Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+						if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+						{
+							RuleFunctions.AS.safeAssertObject(newDoorRoute);
+						}	 
+						
+						
+						
+						if(newDoorRoute == null)
+						{
+							RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 2d. Creating DoorRouteRoad (where roadDest2Type is NOT G or H) with ExtID "+ doorRouteExtID);
+							//Get value for CheckInternational
+							//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest2ID, inLocation.roadDest2Type);																			
+								Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest2ID, inLocation.roadDest2Type);
+								if(checkInternationalArray!=null) {
+									for(int j=0;j<checkInternationalArray@length;j++){
+										if(checkInternationalArray[j] != null){
+											if(checkInternationalArray[j] == "ADMIS"){
+												checkInternationalADMIS = true;
+											} else if(checkInternationalArray[j] == "ACCEPT"){
+												checkInternationalACCEPT = true;
+											} else if(checkInternationalArray[j] == "NOKLOD"){
+												checkInternationalNOKLOD = true;
+											} else if(checkInternationalArray[j] == "OKLOAD"){
+												checkInternationalOKLOAD = true;
+											} else if(checkInternationalArray[j] == "REJECT"){ 
+												checkInternationalREJECT = true;
+											}
+										}//end if
+									}// end for
+								}//end outer if 
+								//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+								RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 2d.calling generateDepartStartEndTmstps with these parameters " + 
+																												inLocation.serviceCenter+"-"+
+																												cycleCode+"-"+"..departTimestamp-->"+departTimestamp);
+								//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+								startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);	
+								if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+									departStartDatetime = startAndEndDateArray[0];
+									departEndDatetime = startAndEndDateArray[1];
+	
+									// 11-11-2013, Release 3 US521 related changes
+									// Setting specialHandling Code on DoorROutes based on OBDoorDefinition Concepts 
+									String[] specialHandlingArray = RuleFunctions.OTP.getDoorSpecialHandlingValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest2ID, inLocation.roadDest2Type); 
+									
+									newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"lineRoute\"/>\n    <xsl:param name=\"lineType\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <xsl:if test=\"$inLocation/roadDest2ID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inLocation/roadDest2ID\"/>\n                    </routeID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest2Type\">\n                    <routeType>\n                        <xsl:value-of select=\"$inLocation/roadDest2Type\"/>\n                    </routeType>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <lineRoute>\n                    <xsl:value-of select=\"$lineRoute\"/>\n                </lineRoute>\n                <lineType>\n                    <xsl:value-of select=\"$lineType\"/>\n                </lineType>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+														
+									//Update specialHandling code values in newly created DoorRoute instance's property Array
+									if(specialHandlingArray@length > 0){
+										for(int i=0;i<specialHandlingArray@length;i++){
+											if(specialHandlingArray[i] != null && String.length(specialHandlingArray[i]) > 0){
+												//Append the value to the end of existign propertyArray
+												newDoorRoute.specialHandling[newDoorRoute.specialHandling@length] = specialHandlingArray[i];
+												specialHandlingCount ++;
+												newDoorRoute.specialHandlingCodesCount = specialHandlingCount;											
+											}											 
+										}									
+									}
+								}
+								
+								//RLB0506 ADDED Delay Code 5/27/2014
+								Events.OTP.setDelayStatusCodesWait setDLCodesWaitEvent = Event.createEvent("xslt://{{/Events/OTP/setDelayStatusCodesWait}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"newDoorRoute\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$newDoorRoute/asID\">\n                    <doorRouteExtId>\n                        <xsl:value-of select=\"$newDoorRoute/asID\"/>\n                    </doorRouteExtId>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$newDoorRoute/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$newDoorRoute/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+								Event.assertEvent(setDLCodesWaitEvent);
+														
+								doorRoutesCreated++;
+						}// end if creating new DoorRoute
+						else{
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 2d. ** SKIPPED creating duplicate DoorRoute (where roadDest2Type is NOT G or H) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+						}																			
+					}											
+				}
+				 if(inLocation.roadDest3ID != null){
+					doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(RuleFunctions.Utils.myTrim(inLocation.serviceCenter), 
+																	RuleFunctions.Utils.myTrim(inLocation.locationTypeCode), 
+																	RuleFunctions.Utils.myTrim(inLocation.locationCode), 
+																	"ROAD",
+																	RuleFunctions.Utils.myTrim(inLocation.roadDest3ID),
+																	RuleFunctions.Utils.myTrim(inLocation.roadDest3Type),"", RuleFunctions.Utils.myTrim(lineRoute),RuleFunctions.Utils.myTrim(lineType)); //SEA-DOOR-034-ROAD-KCY-G-KCY-H
+					
+					if(inLocation.roadDest3Type == "G" || inLocation.roadDest3Type == "H"){
+						//if(obDoorGCConcepts != null  || obDoorDCConcepts != null) // Create as many DoorRoutes as ObDoors in this Array
+						if((obDoorGCConceptsArray != null && obDoorGCConceptsArray@length > 0) || (obDoorDCConceptsArray != null && obDoorDCConceptsArray@length > 0)){ // Create as many DoorRoutes as ObDoors in this Array
+							if(obDoorGCConceptsArray != null && obDoorGCConceptsArray@length > 0){
+								for(int i=0; i < obDoorGCConceptsArray@length;i++){
+									Concepts.OTP.OBDoorDefinition obDoorInstance = obDoorGCConceptsArray[i];
+									routeId = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/routeID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									String obDoorTypeCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/typeCode</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									routetype ="G";
+									if(obDoorTypeCode == "DC"){
+										routetype = "P";
+									} else if(obDoorTypeCode == "GC"){
+										routetype = "G";
+									}
+									lineRoute = inLocation.roadDest3ID;
+									lineType = inLocation.roadDest3Type;
+									
+									obDoorLineDest = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDest</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									obDoorLineDestType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDestType</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>")); 						
+									
+									if(lineRoute  == obDoorLineDest && lineType == obDoorLineDestType) {
+										doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(inLocation.serviceCenter, 
+																						inLocation.locationTypeCode, 
+																						inLocation.locationCode, 
+																						"ROAD",
+																						routeId,
+																						routetype,"",lineRoute,lineType); //SEA-DOOR-034-ROAD-KCY-G-KCY-H
+										
+										
+										//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+										Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+										if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+										{
+											RuleFunctions.AS.safeAssertObject(newDoorRoute);
+										}	
+						 
+										if(newDoorRoute == null){	
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 3a. Creating DoorRouteRoad (for obDoorGCConcepts) with ExtID "+ doorRouteExtID);
+											//Get value for CheckInternational
+											//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);																			
+											Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);
+											if(checkInternationalArray!=null) {
+												for(int j=0;j<checkInternationalArray@length;j++){
+													if(checkInternationalArray[j] != null){
+														if(checkInternationalArray[j] == "ADMIS"){
+															checkInternationalADMIS = true;
+														} else if(checkInternationalArray[j] == "ACCEPT"){
+															checkInternationalACCEPT = true;
+														} else if(checkInternationalArray[j] == "NOKLOD"){
+															checkInternationalNOKLOD = true;
+														} else if(checkInternationalArray[j] == "OKLOAD"){
+															checkInternationalOKLOAD = true;
+														} else if(checkInternationalArray[j] == "REJECT"){ 
+															checkInternationalREJECT = true;
+														}
+													}//end if
+												}// end for
+											}//end outer if 
+		
+											//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 3a.calling generateDepartStartEndTmstps with these parameters " + 
+																															inLocation.serviceCenter+"-"+
+																															cycleCode+"-"+"..departTimestamp..>"+departTimestamp);
+											//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+											startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);
+											if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+												departStartDatetime = startAndEndDateArray[0];
+												departEndDatetime = startAndEndDateArray[1];																			
+												newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"obDoorInstance\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$obDoorInstance/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$obDoorInstance/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$obDoorInstance/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$obDoorInstance/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <xsl:if test=\"$inLocation/roadDest3ID\">\n                    <lineRoute>\n                        <xsl:value-of select=\"$inLocation/roadDest3ID\"/>\n                    </lineRoute>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest3Type\">\n                    <lineType>\n                        <xsl:value-of select=\"$inLocation/roadDest3Type\"/>\n                    </lineType>\n                </xsl:if>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+												doorRoutesCreated ++;
+												GCDCCount3 ++;
+											}	
+											
+										}// end if creating new DoorRoute
+										else{
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 3a. ** SKIPPED creating duplicate DoorRoute (for obDoorGCConcepts) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+										}																	
+									}
+								}								
+							}// end if obDoorGCConcepts
+							if(obDoorDCConceptsArray != null && obDoorDCConceptsArray@length > 0){
+								for(int i=0; i < obDoorDCConceptsArray@length;i++){
+									Concepts.OTP.OBDoorDefinition obDoorInstance = obDoorDCConceptsArray[i];
+									routeId = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/routeID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									String obDoorTypeCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/typeCode</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									routetype ="P";
+									if(obDoorTypeCode == "DC"){
+										routetype = "P";
+									} else if(obDoorTypeCode == "GC"){
+										routetype = "G";
+									}
+									lineRoute = inLocation.roadDest3ID;
+									lineType = inLocation.roadDest3Type;						
+									
+									obDoorLineDest = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDest</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>"));
+									obDoorLineDestType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$obDoorInstance/lineDestType</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>obDoorInstance</variable>\n    </variables>\n</xpath>")); 						
+									
+									if(lineRoute == obDoorLineDest && lineType == obDoorLineDestType) {			
+										doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(inLocation.serviceCenter, 
+																						inLocation.locationTypeCode, 
+																						inLocation.locationCode, 
+																						"ROAD",
+																						routeId,
+																						routetype,"",lineRoute,lineType); //SEA-DOOR-034-ROAD-KCY-G-KCY-H
+										//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+										Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+										if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+										{
+											RuleFunctions.AS.safeAssertObject(newDoorRoute);
+										} 
+										
+										
+										if(newDoorRoute == null){
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 3b. Creating DoorRouteRoad (for obDoorDCConcepts) with ExtID "+ doorRouteExtID);
+											//Get value for CheckInternational
+											//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);																			
+											Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);
+											if(checkInternationalArray!=null) {
+												for(int j=0;j<checkInternationalArray@length;j++){
+													if(checkInternationalArray[j] != null){
+														if(checkInternationalArray[j] == "ADMIS"){
+															checkInternationalADMIS = true;
+														} else if(checkInternationalArray[j] == "ACCEPT"){
+															checkInternationalACCEPT = true;
+														} else if(checkInternationalArray[j] == "NOKLOD"){
+															checkInternationalNOKLOD = true;
+														} else if(checkInternationalArray[j] == "OKLOAD"){
+															checkInternationalOKLOAD = true;
+														} else if(checkInternationalArray[j] == "REJECT"){ 
+															checkInternationalREJECT = true;
+														}
+													}//end if
+												}// end for
+											}//end outer if
+											
+											//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 3b.calling generateDepartStartEndTmstps with these parameters " + 
+																															inLocation.serviceCenter+"-"+
+																															cycleCode+"-"+"..departTimestamp-->"+departTimestamp);
+											//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+											startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);	
+											if(startAndEndDateArray != null && startAndEndDateArray@length == 2){
+												departStartDatetime = startAndEndDateArray[0];
+												departEndDatetime = startAndEndDateArray[1];																			
+												newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"obDoorInstance\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$obDoorInstance/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$obDoorInstance/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$obDoorInstance/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$obDoorInstance/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <xsl:if test=\"$inLocation/roadDest3ID\">\n                    <lineRoute>\n                        <xsl:value-of select=\"$inLocation/roadDest3ID\"/>\n                    </lineRoute>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest3Type\">\n                    <lineType>\n                        <xsl:value-of select=\"$inLocation/roadDest3Type\"/>\n                    </lineType>\n                </xsl:if>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+												doorRoutesCreated ++;
+												GCDCCount3 ++;
+											}								
+											
+										}// end if creating new DoorRoute
+										else{
+											RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 3b. ** SKIPPED creating duplicate DoorRoute (for obDoorDCConcepts) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+										}	
+									}								
+								}							
+							}// end if obDoorDCConcepts							
+						}
+						if(GCDCCount3 == 0){// creating doorroutes for direct LineRoutes
+							lineRoute = "NULL";
+							lineType = "NULL";						
+							//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+							Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+							if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+							{
+								RuleFunctions.AS.safeAssertObject(newDoorRoute);
+							} 
+							
+							
+							if(newDoorRoute == null){
+								RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 3c. Creating DoorRouteRoad (for direct LineRoutes) with ExtID "+ doorRouteExtID);
+								//Get value for CheckInternational
+								//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest3ID, inLocation.roadDest3Type);																			
+								Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest3ID, inLocation.roadDest3Type);
+								if(checkInternationalArray!=null) {
+									for(int j=0;j<checkInternationalArray@length;j++){
+										if(checkInternationalArray[j] != null){
+											if(checkInternationalArray[j] == "ADMIS"){
+												checkInternationalADMIS = true;
+											} else if(checkInternationalArray[j] == "ACCEPT"){
+												checkInternationalACCEPT = true;
+											} else if(checkInternationalArray[j] == "NOKLOD"){
+												checkInternationalNOKLOD = true;
+											} else if(checkInternationalArray[j] == "OKLOAD"){
+												checkInternationalOKLOAD = true;
+											} else if(checkInternationalArray[j] == "REJECT"){ 
+												checkInternationalREJECT = true;
+											}
+										}//end if
+									}// end for
+								}//end outer if 
+	
+								//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+								RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 3c.calling generateDepartStartEndTmstps with these parameters " + 
+																												inLocation.serviceCenter+"-"+
+																												cycleCode+"-"+"..departTimestamp..>"+departTimestamp);
+								//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+								startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);	
+								if(startAndEndDateArray != null && startAndEndDateArray@length == 2){
+									departStartDatetime = startAndEndDateArray[0];
+									departEndDatetime = startAndEndDateArray[1];						
+									
+									// 11-11-2013, Release 3 US521 related changes
+									// Setting specialHandling Code on DoorROutes based on OBDoorDefinition Concepts 
+									String[] specialHandlingArray  = RuleFunctions.OTP.getDoorSpecialHandlingValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest3ID, inLocation.roadDest3Type); 
+									
+									newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"lineRoute\"/>\n    <xsl:param name=\"lineType\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <xsl:if test=\"$inLocation/roadDest3ID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inLocation/roadDest3ID\"/>\n                    </routeID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest3Type\">\n                    <routeType>\n                        <xsl:value-of select=\"$inLocation/roadDest3Type\"/>\n                    </routeType>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <lineRoute>\n                    <xsl:value-of select=\"$lineRoute\"/>\n                </lineRoute>\n                <lineType>\n                    <xsl:value-of select=\"$lineType\"/>\n                </lineType>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+									
+									//Update specialHandling code values in newly created DoorRoute instance's property Array
+									if(specialHandlingArray@length > 0){
+										for(int i=0;i<specialHandlingArray@length;i++){
+											if(specialHandlingArray[i] != null && String.length(specialHandlingArray[i]) > 0){
+												//Append the value to the end of existign propertyArray
+												newDoorRoute.specialHandling[newDoorRoute.specialHandling@length] = specialHandlingArray[i];
+												specialHandlingCount ++;
+												newDoorRoute.specialHandlingCodesCount = specialHandlingCount; 																					
+											}											 
+										}									
+									}
+									
+									//RLB0506 ADDED Delay Code 5/27/2014
+									Events.OTP.setDelayStatusCodesWait setDLCodesWaitEvent = Event.createEvent("xslt://{{/Events/OTP/setDelayStatusCodesWait}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"newDoorRoute\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$newDoorRoute/asID\">\n                    <doorRouteExtId>\n                        <xsl:value-of select=\"$newDoorRoute/asID\"/>\n                    </doorRouteExtId>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$newDoorRoute/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$newDoorRoute/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+									Event.assertEvent(setDLCodesWaitEvent);
+																	
+									doorRoutesCreated++;
+								}									
+								
+							}// end if creating new DoorRoute
+							else{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 3c. ** SKIPPED creating duplicate DoorRoute (for direct LineRoutes) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+							}							
+						}														
+					}else{
+						// creating doorroutes for direct LineRoutes where roadDest3Type is NOT G or H
+						lineRoute = "NULL";
+						lineType = "NULL";											
+						//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+							Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+							if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+							{
+								RuleFunctions.AS.safeAssertObject(newDoorRoute);
+							}
+						 
+						if(newDoorRoute == null){
+							RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 3d. Creating DoorRouteRoad (where roadDest3Type is NOT G or H) with ExtID "+ doorRouteExtID);
+							//Get value for CheckInternational
+							//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest3ID, inLocation.roadDest3Type);
+							Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest3ID, inLocation.roadDest3Type);
+							if(checkInternationalArray!=null) {
+								for(int j=0;j<checkInternationalArray@length;j++){
+									if(checkInternationalArray[j] != null){
+										if(checkInternationalArray[j] == "ADMIS"){
+											checkInternationalADMIS = true;
+										} else if(checkInternationalArray[j] == "ACCEPT"){
+											checkInternationalACCEPT = true;
+										} else if(checkInternationalArray[j] == "NOKLOD"){
+											checkInternationalNOKLOD = true;
+										} else if(checkInternationalArray[j] == "OKLOAD"){
+											checkInternationalOKLOAD = true;
+										} else if(checkInternationalArray[j] == "REJECT"){ 
+											checkInternationalREJECT = true;
+										}
+									}//end if
+								}// end for
+							}//end outer if 
+	
+							//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+							RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 3d.calling generateDepartStartEndTmstps with these parameters " + 
+																											inLocation.serviceCenter+"-"+
+																											cycleCode+"-"+"..departTimestamp.."+departTimestamp);
+							//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+							startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);	
+							if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+								departStartDatetime = startAndEndDateArray[0];
+								departEndDatetime = startAndEndDateArray[1];
+								
+								// 11-11-2013, Release 3 US521 related changes
+								// Setting specialHandling Code on DoorROutes based on OBDoorDefinition Concepts 
+								String[] specialHandlingArray  = RuleFunctions.OTP.getDoorSpecialHandlingValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.roadDest3ID, inLocation.roadDest3Type); 
+								
+								newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"lineRoute\"/>\n    <xsl:param name=\"lineType\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <xsl:if test=\"$inLocation/roadDest3ID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inLocation/roadDest3ID\"/>\n                    </routeID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/roadDest3Type\">\n                    <routeType>\n                        <xsl:value-of select=\"$inLocation/roadDest3Type\"/>\n                    </routeType>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <lineRoute>\n                    <xsl:value-of select=\"$lineRoute\"/>\n                </lineRoute>\n                <lineType>\n                    <xsl:value-of select=\"$lineType\"/>\n                </lineType>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								
+								//Update specialHandling code values in newly created DoorRoute instance's property Array
+								if(specialHandlingArray@length > 0){
+									for(int i=0;i<specialHandlingArray@length;i++){
+										if(specialHandlingArray[i] != null && String.length(specialHandlingArray[i]) > 0){
+											//Append the value to the end of existign propertyArray
+											newDoorRoute.specialHandling[newDoorRoute.specialHandling@length] = specialHandlingArray[i];
+											specialHandlingCount ++;
+											newDoorRoute.specialHandlingCodesCount = specialHandlingCount; 										
+										}											 
+									}									
+								}
+								
+								//RLB0506 ADDED Delay Code 5/27/2014
+								Events.OTP.setDelayStatusCodesWait setDLCodesWaitEvent = Event.createEvent("xslt://{{/Events/OTP/setDelayStatusCodesWait}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"newDoorRoute\"/>\n    <xsl:param name=\"routeId\"/>\n    <xsl:param name=\"routetype\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$newDoorRoute/asID\">\n                    <doorRouteExtId>\n                        <xsl:value-of select=\"$newDoorRoute/asID\"/>\n                    </doorRouteExtId>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$newDoorRoute/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$newDoorRoute/doorID\">\n                    <doorID>\n                        <xsl:value-of select=\"$newDoorRoute/doorID\"/>\n                    </doorID>\n                </xsl:if>\n                <routeID>\n                    <xsl:value-of select=\"$routeId\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routetype\"/>\n                </routeType>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+								Event.assertEvent(setDLCodesWaitEvent);
+								
+								doorRoutesCreated++;	
+							}									
+							
+						}// end if creating new DoorRoute
+						else{
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 3d. ** SKIPPED creating duplicate DoorRoute (where roadDest3Type is NOT G or H) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+						}																		
+					}																						
+				}
+				 
+			}// end if for ER, ED
+			
+			if(inLocation.ultRoadDestID != null){ //creating doorroutes for Ultimate Destination IDs
+				lineRoute = "NULL";
+				lineType = "NULL";	
+				String routeType = 	"U" + inLocation.ultRoadDestCD;	// replace below line of code since BE5 does not allow you to change event during rule session						
+			//	inLocation.ultRoadDestCD = "U" + inLocation.ultRoadDestCD;
+				doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(inLocation.serviceCenter, 
+																inLocation.locationTypeCode, 
+																inLocation.locationCode, 
+																"ROAD",
+																inLocation.ultRoadDestID,
+																routeType,"",lineRoute,lineType); //SEA-DOOR-034-ROAD-KCY-G-KCY-H
+				//Concepts.OTP.DoorRoute newDoorRoute = Instance.getByExtId(doorRouteExtID); 
+							Concepts.OTP.DoorRoute newDoorRoute = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute",doorRouteExtID);
+							
+							if(newDoorRoute != null && Instance.getByExtId(doorRouteExtID) == null)
+							{
+								RuleFunctions.AS.safeAssertObject(newDoorRoute);
+							}
+				 
+				
+				if(newDoorRoute == null){
+					RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting- 4. Creating DoorRouteRoad (for Ultimate Destination IDs) with ExtID "+ doorRouteExtID);
+					//Get value for CheckInternational
+					//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, routeId, routetype);																			
+					Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(inLocation.serviceCenter, inLocation.locationCode, inLocation.ultRoadDestID, routeType);
+					if(checkInternationalArray!=null) {
+						for(int j=0;j<checkInternationalArray@length;j++){
+							if(checkInternationalArray[j] != null){
+								if(checkInternationalArray[j] == "ADMIS"){
+									checkInternationalADMIS = true;
+								} else if(checkInternationalArray[j] == "ACCEPT"){
+									checkInternationalACCEPT = true;
+								} else if(checkInternationalArray[j] == "NOKLOD"){
+									checkInternationalNOKLOD = true;
+								} else if(checkInternationalArray[j] == "OKLOAD"){
+									checkInternationalOKLOAD = true;
+								} else if(checkInternationalArray[j] == "REJECT"){ 
+									checkInternationalREJECT = true;
+								}
+							}//end if
+						}// end for
+					}//end outer if 
+		
+					//Get departStart & End Dates by calling setDepartStartEndTimestamps function
+					RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 4.calling generateDepartStartEndTmstps with these parameters " + 
+																									inLocation.serviceCenter+"-"+
+																									cycleCode+"-"+"..departTimestamp..>"+departTimestamp);
+					//RLB0506 Replace call above with new call to get departStartTmstp and departEndTmstp on 3-16-2016
+					startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(inLocation.serviceCenter,cycleCode,departTimestamp);	
+					if (startAndEndDateArray != null && startAndEndDateArray@length == 2){
+						departStartDatetime = startAndEndDateArray[0];
+						departEndDatetime = startAndEndDateArray[1];
+																													
+						newDoorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:param name=\"lineRoute\"/>\n    <xsl:param name=\"lineType\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <xsl:if test=\"$inLocation/ultRoadDestID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inLocation/ultRoadDestID\"/>\n                    </routeID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/ultRoadDestCD\">\n                    <routeType>\n                        <xsl:value-of select=\"$inLocation/ultRoadDestCD\"/>\n                    </routeType>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/serviceCode\">\n                    <serviceCode>\n                        <xsl:value-of select=\"$inLocation/serviceCode\"/>\n                    </serviceCode>\n                </xsl:if>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <lineRoute>\n                    <xsl:value-of select=\"$lineRoute\"/>\n                </lineRoute>\n                <lineType>\n                    <xsl:value-of select=\"$lineType\"/>\n                </lineType>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						doorRoutesCreated++;	
+					}							
+					
+				}// end if creating new DoorRoute
+				else{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForRoadRouting: 4. ** SKIPPED creating duplicate DoorRoute (for Ultimate Destination IDs) with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+				}
+													
+			}
+	return doorRoutesCreated;
+	}
+}

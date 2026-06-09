@@ -1,0 +1,27 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.Local.preProcGenericWiatType {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.SchedulerEvents.GenericWaitEvent genWaitEvent;
+	}
+	body {
+		
+		if(genWaitEvent.eventWaitType == "1_HOUR"){
+			//create and assert one hour event
+			RuleFunctions.FdxAuditLog.info("RuleFunctions.Local.preProcGenericWiatType- Not time for " + genWaitEvent.scheduledId+ " update. Reschedule check for one hour at "  + DateTime.format(DateTime.addHour(DateTime.now(), 1),"MM-dd-yyyy HH:mm:ss"));
+			
+			Events.SchedulerEvents.OneHrWaitCheck nextScheduleUpdate = Event.createEvent("xslt://{{/Events/SchedulerEvents/OneHrWaitCheck}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"genWaitEvent\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$genWaitEvent/engineStarted\">\n                    <engineStarted>\n                        <xsl:value-of select=\"$genWaitEvent/engineStarted\"/>\n                    </engineStarted>\n                </xsl:if>\n                <xsl:if test=\"$genWaitEvent/scheduledId\">\n                    <schedulerId>\n                        <xsl:value-of select=\"$genWaitEvent/scheduledId\"/>\n                    </schedulerId>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			Event.assertEvent(nextScheduleUpdate);
+		}
+		else if(genWaitEvent.eventWaitType == "7_DAYS"){
+			RuleFunctions.FdxAuditLog.info("RuleFunctions.Local.preProcGenericWiatType- " + genWaitEvent.scheduledId+ " create 7 day wait event to expire on "  + DateTime.format(DateTime.addDay(DateTime.now(), 7),"MM-dd-yyyy HH:mm:ss"));
+			
+			Events.SchedulerEvents.SevenDayWaitCheck nextScheduleUpdate = Event.createEvent("xslt://{{/Events/SchedulerEvents/SevenDayWaitCheck}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"genWaitEvent\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$genWaitEvent/engineStarted\">\n                    <engineStarted>\n                        <xsl:value-of select=\"$genWaitEvent/engineStarted\"/>\n                    </engineStarted>\n                </xsl:if>\n                <xsl:if test=\"$genWaitEvent/scheduledId\">\n                    <schedulerId>\n                        <xsl:value-of select=\"$genWaitEvent/scheduledId\"/>\n                    </schedulerId>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			Event.assertEvent(nextScheduleUpdate);
+		}
+	}
+}

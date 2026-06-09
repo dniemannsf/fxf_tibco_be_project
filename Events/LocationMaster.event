@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="LocationMaster" description="Event for inbound Location Master" GUID="FD60C8D9-2F28-B2C3-519E-FF04DC0DC11E" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:LOCATION_MASTER&quot;/&gt;" channelURI="/Channels/DYInLocationMaster" destinationName="InboundLocationUpdate">
+  <extendedProperties/>
+  <properties name="serviceCenter" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="locationCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="locationTypeCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="activityCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="activityStartDt" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocationMaster"/>
+  <properties name="activityStartTm" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="sequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Events/LocationMaster"/>
+  <properties name="updatedTimeStamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocationMaster"/>
+  <properties name="action" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="cityRoute1Id" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="cityRoute2Id" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="cityRoute3Id" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest1ID" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest1Type" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest2ID" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest2Type" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest3ID" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest3Type" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="ultRoadDestID" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="ultRoadDestCD" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="serviceCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="departCycle" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="rdDest1SvcLvCD" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="rdDest2SvcLvCD" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="rdDest3SvcLvCD" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="cutDateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocationMaster"/>
+  <properties name="cityRoute1Type" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="cityRoute2Type" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="cityRoute3Type" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest1ServiceCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest2ServiceCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest3ServiceCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest1DefFlag" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest2DefFlag" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="roadDest3DefFlag" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="oldActivityCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <properties name="changeID" ownerProjectName="DockOperations" ownerPath="/Events/LocationMaster"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\LOCATION_MASTER.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"/>
+  <expiryAction name="InboundLocationMasterEvent_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="inboundlocationmasterevent" type="/Events/LocationMaster"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="MoveAssignmentUpdate" description="Income move assignement event from supervisor app. Also is used as the outgoing event for BE" GUID="2FA45FD6-7A35-88AF-344C-46AB09B75D0B" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:MoveAssignmentUpdate&quot;/&gt;" ttlUnits="Seconds">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentUpdate"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentUpdate"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentUpdate"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentUpdate"/>
+  <properties name="eventType" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentUpdate"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentUpdate"/>
+  <properties name="moveAssignmentID" ownerProjectName="DockOperations" type="int" ownerPath="/Events/MoveAssignmentUpdate"/>
+  <properties name="moveAssignmentExternalID" ownerProjectName="DockOperations" ownerPath="/Events/MoveAssignmentUpdate"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate"/>
+  <registryImportEntries location="Schemas/DBConcepts/Oracle/MoveAssignmentUpdate.xsd" namespace="http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate"/>
+  <expiryAction folder="/Events/MoveAssignmentUpdate" name="MoveAssignmentUpdate_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="moveassignmentupdate" type="/Events/MoveAssignmentUpdate"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

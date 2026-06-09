@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<BWSharedResource>
+    <name>FXFInSHPMovementJMSConnection</name>
+    <resourceType>ae.shared.JMSConnectionKey</resourceType>
+    <description>Shipment Movement connection</description>
+    <config>
+        <NamingEnvironment>
+            <UseJNDI>true</UseJNDI>
+            <ProviderURL>tcp://localhost:7222</ProviderURL>
+            <NamingURL>%%Connections/JMS-FXF/CDC/JNDIContextURL%%</NamingURL>
+            <NamingInitialContextFactory>%%Connections/JMS-FXF/CDC/JNDIContextFactory%%</NamingInitialContextFactory>
+            <TopicFactoryName>%%Connections/JMS-FXF/CDC/TCF_ShipmentMovement%%</TopicFactoryName>
+            <QueueFactoryName>%%Connections/JMS-FXF/CDC/QCF_ShipmentMovement%%</QueueFactoryName>
+            <NamingPrincipal>%%Connections/JMS-FXF/CDC/JNDIUserName%%</NamingPrincipal>
+            <NamingCredential>%%Connections/JMS-FXF/CDC/JNDIUserPassword%%</NamingCredential>
+        </NamingEnvironment>
+        <ConnectionAttributes>
+            <username>%%Connections/JMS-FXF/CDC/7299_JMSUserName%%</username>
+            <password>%%Connections/JMS-FXF/CDC/7299_JMSUserPassword%%</password>
+            <clientID/>
+            <autoGenClientID>true</autoGenClientID>
+        </ConnectionAttributes>
+        <UseXACF>false</UseXACF>
+        <useSsl>false</useSsl>
+        <UseSharedJndiConfig>false</UseSharedJndiConfig>
+        <AdmFactorySslPassword>#!lDYDUSOF5fJ/5cy4YR6FVg==</AdmFactorySslPassword>
+        <ssl xmlns="http://www.tibco.com/xmlns/aemeta/services/2002">
+            <cert isRef="true"/>
+            <identity isRef="true"/>
+            <trustStorePassword>#!V5LXwTal7ZqsOizNC2K31g==</trustStorePassword>
+            <trace>true</trace>
+            <debugTrace>true</debugTrace>
+            <verifyHostName>true</verifyHostName>
+            <expectedHostName/>
+            <strongCipherSuitesOnly>true</strongCipherSuitesOnly>
+        </ssl>
+        <JndiSharedConfiguration/>
+        <JNDIProperties/>
+    </config>
+</BWSharedResource>

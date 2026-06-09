@@ -1,0 +1,30 @@
+/**
+ * @description Accept String:serviceCenterID and returne DateTime: localTimestamp which is the local timestamp of the input serviceCenter
+ */
+DateTime rulefunction RuleFunctions.Utils.FXFDateTime.getServiceCenterCurrentLocalTime {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String incomingRequestChannel;
+	}
+	body {
+		//serviceCenterID = "OAK";
+		//Get service center concept to pull its offset
+		RuleFunctions.Utils.FXFlog.logOTPDebug("FXFDateTime.getServiceCenterLocalCurrentTime-received request with servicecenter : " +serviceCenterID,incomingRequestChannel);
+		//Concepts.OTP.ServiceCenter serviceCenter = Cluster.DataGrid.CacheLoadConceptByExtId(serviceCenterID,false);
+		Concepts.OTP.ServiceCenter serviceCenter = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter",serviceCenterID);
+		RuleFunctions.Utils.FXFlog.logOTPDebug("FXFDateTime.getServiceCenterLocalCurrentTime-found servicecenter in cache : " +serviceCenter.asID,incomingRequestChannel);
+		DateTime gmtCurrentTimestamp = DateTime.translateTime(DateTime.now(),"GMT"); //get current time in GMT	
+		RuleFunctions.Utils.FXFlog.logOTPDebug("FXFDateTime.getServiceCenterLocalCurrentTime- gmtCurrentTimestamp is : " +DateTime.format(gmtCurrentTimestamp,"yyyy-MM-dd HH:mm:ss"),incomingRequestChannel);
+		int serviceCenterOffset = serviceCenter.GMTOffset; // get service center's time zone
+		RuleFunctions.Utils.FXFlog.logOTPDebug("FXFDateTime.getServiceCenterLocalCurrentTime serverGMTCurretnTimestamp: " + DateTime.format(gmtCurrentTimestamp,"yyyy-MM-dd HH:mm:ss"),incomingRequestChannel);
+				
+		//translate server current GMT time to service center's local time using the service center's GMT offset
+		DateTime localTimestamp = DateTime.addHour(gmtCurrentTimestamp,serviceCenterOffset);
+		
+		RuleFunctions.Utils.FXFlog.logOTPDebug("FXFDateTime.getServiceCenterLocalCurrentTime serviceCenterLocalTimestamp: " + DateTime.format(localTimestamp,"yyyy-MM-dd HH:mm:ss"),incomingRequestChannel);
+		return localTimestamp;
+	}
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="ShipmentItemResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfShipmentItemConcepts"/>
+				<xs:element ref="ShipmentItemDetails"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="numberOfShipmentItemConcepts" type="xs:int"/>
+	<xs:element name="ShipmentItemDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="ShipmentItem" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ShipmentItem">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="trackingID"/>
+				<xs:element ref="trackingIDSuffix"/>
+				<xs:element ref="specialHandlingCode"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="trackingID" type="xs:string"/>
+	<xs:element name="trackingIDSuffix" type="xs:string"/>
+	<xs:element name="specialHandlingCode" type="xs:string"/>
+</xs:schema>

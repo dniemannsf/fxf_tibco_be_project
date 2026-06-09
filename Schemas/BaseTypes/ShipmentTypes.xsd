@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/ShipmentTypes" 
+elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:door="http://www.fedex.com/xmlns/fdfr/fxfops/alert/door" xmlns:shipment="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/ShipmentTypes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            
+      <xsd:complexType name="ShipmentType" final="" block="extension">
+            <xsd:sequence>
+                  <xsd:element name="totalPieces" type="xsd:integer" minOccurs="0" />
+                  <xsd:element name="totalWeight" type="xsd:integer" minOccurs="0" />
+                  <xsd:element name="totalHandlingUnits" type="xsd:integer" minOccurs="0" />
+            </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="ShipmentSummaryType">
+      	<xsd:sequence>
+      		<xsd:element name="shipmentCount" type="xsd:int"></xsd:element>
+      		<xsd:element name="totalWeight" type="xsd:int"></xsd:element>
+      		<xsd:element name="totalHandlingUnits" type="xsd:int"></xsd:element>
+      		<xsd:element name="totalPieces" type="xsd:int"></xsd:element>
+      	</xsd:sequence>
+      </xsd:complexType>
+</xsd:schema>

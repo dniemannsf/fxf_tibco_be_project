@@ -1,0 +1,76 @@
+/**
+ * @description Given employeeID query tables to get info to build workershift concept. Only used to create WorkerShift concept in cache for new employees.
+ */
+boolean rulefunction RuleFunctions.WorkerShift.createWorkerShiftFromDBRead {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String employeeID;
+	}
+	body {
+		RuleFunctions.FdxAppLogger.info("WorkerShift.createWorkerShiftFromDBRead- employeeID:" + employeeID);
+		try{
+			    // commented on 04/10 by Amit Kandoi QA expansion DB2 URL includes current schema and owner no need to override in query and fixed errors due to this comment
+				//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+			  	Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.WorkerShift.createWorkerShiftFromDBRead- Connection Status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+				
+				
+				Concepts.HRO_DBT2.FFTA.PS_EMPLOYEES_NS_VW [] workers = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW","SELECT DISTINCT  A.PS_EMPLID, B.EMPLID, B.AF_DRIVER_NBR, A.EMPL_USERID, B.NAME, B.FIRST_NAME_SRCH, B.LAST_NAME_SRCH "+  
+				"FROM EMPLOYEE_ID_XREF A,PS_EMPLOYEES_NS_VW B "+
+				"WHERE A.PS_EMPLID =B.EMPLID "+
+				"AND A.PS_EMPLID = '"+employeeID +"' " +
+				"AND A.EMPL_USERID  > '' "+
+				"AND B.EMPL_STATUS = 'A'",false);
+				
+				if(workers@length > 0 && workers != null){// if read returned a record
+					int i = 0;
+					String emplID = RuleFunctions.Utils.myTrim(workers[i].PS_EMPLID);
+					String name =RuleFunctions.Utils.myTrim(workers[i].NAME);
+					String lastName = RuleFunctions.Utils.myTrim(workers[i].LAST_NAME_SRCH);
+					String firstName = RuleFunctions.Utils.myTrim(workers[i].FIRST_NAME_SRCH);
+					String driverID = RuleFunctions.Utils.myTrim(workers[i].AF_DRIVER_NBR);
+					String RACFID = RuleFunctions.Utils.myTrim(workers[i].EMPL_USERID);
+					String workerExternalID = RuleFunctions.People.generateWorkerExtId(RuleFunctions.Utils.myTrim(emplID));
+					
+					//Make sure all driverIDs are 7 characters in length
+					if(driverID != null){
+						driverID = RuleFunctions.Utils.validateDriverID(RuleFunctions.Utils.myTrim(workers[i].AF_DRIVER_NBR));
+					}
+					
+				   // RuleFunctions.FdxAppLogger.debug(emplID +" "+ RACFID +" "+ driverID +" "+ firstName +" "+ lastName +" "+ name);
+				   
+					Concepts.People.Worker worker = Instance.getByExtId(workerExternalID);
+					if(worker == null){
+					 	//Create Worker Concept
+					 	
+					 	worker = Instance.createInstance("xslt://{{/Concepts/People/Worker}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"workerExternalID\"/>\n    <xsl:param name=\"emplID\"/>\n    <xsl:param name=\"RACFID\"/>\n    <xsl:param name=\"driverID\"/>\n    <xsl:param name=\"firstName\"/>\n    <xsl:param name=\"lastName\"/>\n    <xsl:param name=\"name\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$workerExternalID\"/>\n                </xsl:attribute>\n                <employeeID>\n                    <xsl:value-of select=\"$emplID\"/>\n                </employeeID>\n                <RACFID>\n                    <xsl:value-of select=\"$RACFID\"/>\n                </RACFID>\n                <driverID>\n                    <xsl:value-of select=\"$driverID\"/>\n                </driverID>\n                <firstName>\n                    <xsl:value-of select=\"$firstName\"/>\n                </firstName>\n                <lastName>\n                    <xsl:value-of select=\"$lastName\"/>\n                </lastName>\n                <fullName>\n                    <xsl:value-of select=\"$name\"/>\n                </fullName>\n                <asID>\n                    <xsl:value-of select=\"$workerExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						RuleFunctions.FdxAppLogger.debug("WorkerShift.createWorkerShiftFromDBRead- Created Worker for:" + workerExternalID);
+						//Create WorkerShift Concept
+					 	if(RACFID != null){
+							String workerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(
+							RuleFunctions.Utils.myTrim(RACFID));
+							Concepts.People.WorkerShift workerShift = Instance.getByExtId(workerShiftExternalID);
+							
+						 	if(workerShift == null){//return true after building WorkerShift concept
+							 	workerShift = Instance.createInstance("xslt://{{/Concepts/People/WorkerShift}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"workerShiftExternalID\"/>\n    <xsl:param name=\"emplID\"/>\n    <xsl:param name=\"RACFID\"/>\n    <xsl:param name=\"name\"/>\n    <xsl:param name=\"driverID\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$workerShiftExternalID\"/>\n                </xsl:attribute>\n                <employeeID>\n                    <xsl:value-of select=\"$emplID\"/>\n                </employeeID>\n                <RACFID>\n                    <xsl:value-of select=\"$RACFID\"/>\n                </RACFID>\n                <fullName>\n                    <xsl:value-of select=\"$name\"/>\n                </fullName>\n                <dirverID>\n                    <xsl:value-of select=\"$driverID\"/>\n                </dirverID>\n                <asID>\n                    <xsl:value-of select=\"$workerShiftExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								RuleFunctions.FdxAppLogger.debug("WorkerShift.createWorkerShiftFromDBRead- Created WorkerShift for:" + RACFID +" EmployeedID:" +employeeID);
+								return true;
+							}
+					 	}
+					}	
+				}
+				else{
+					RuleFunctions.FdxAppLogger.debug("WorkerShift.createWorkerShiftFromDBRead- No record in PS_EMPLOYEES_NS_VW and/or EMPLOYEE_ID_XREF for:" +employeeID);
+					return false;
+				}
+			}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("WorkerShift.createWorkerShiftFromDBRead -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			}finally{
+				Database.unsetConnection();
+			}
+			return false;
+	}
+}

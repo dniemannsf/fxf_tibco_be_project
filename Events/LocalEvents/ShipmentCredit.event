@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/LocalEvents/" folder="/Events/LocalEvents/" name="ShipmentCredit" description="Event that sets workerShift bill credit" GUID="16B5D3C3-B978-3E34-BD92-B793F539F723" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundShipmentCredit">
+  <extendedProperties/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="trackingSuffixID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="shipmentHandlingUnits" ownerProjectName="DockOperations" type="double" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="shipmentWeight" ownerProjectName="DockOperations" type="double" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="shipmentPieces" ownerProjectName="DockOperations" type="double" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="loadTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="unloadRACFID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="unloadUnitType" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="unloadUnitID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="unloadUnitOwnerID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="unloadCreditFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="unloadCreditAmount" ownerProjectName="DockOperations" type="double" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="loadUnitType" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="loadUnitID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="loadUnitOwnerID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="loadCreditFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="loadCreditAmount" ownerProjectName="DockOperations" type="double" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="loadRACFID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="RACFID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="unloadTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="unloadContainer" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="loadContainer" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="oldLocationType" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="onePersonMove" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <properties name="validReweigh" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/LocalEvents/ShipmentCredit"/>
+  <expiryAction name="ShipmentCredit_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="shipmentcredit" type="/Events/LocalEvents/ShipmentCredit"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

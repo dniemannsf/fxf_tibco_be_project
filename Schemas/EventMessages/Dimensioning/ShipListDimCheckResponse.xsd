@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs = "http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ShipListDimCheckResponse" 
+xmlns  = "http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ShipListDimCheckResponse" 
+elementFormDefault="qualified"
+attributeFormDefault="unqualified">
+<xs:element name="ShipListDimCheckResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="dimShipmentCnt" maxOccurs="1" minOccurs="1"/>
+				<xs:element ref="serviceCenterId" minOccurs="1" maxOccurs="1"/>
+				<xs:element ref="shipmentList" minOccurs="0" maxOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="shipmentList">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="shipment" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="dimShipmentCnt" type="xs:int" />
+	<xs:element name="serviceCenterId" type="xs:string"/>
+	<xs:element name="shipment">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="trackingId" type="xs:string"/>
+				<xs:element name="trackingSuffixId" type="xs:string"/>
+				<xs:element name="response" type="xs:boolean"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+</xs:schema>

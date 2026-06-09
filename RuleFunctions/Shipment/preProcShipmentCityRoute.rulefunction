@@ -1,0 +1,98 @@
+/**
+ * @description processes city route updates
+ */
+void rulefunction RuleFunctions.Shipment.preProcShipmentCityRoute {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.ShipmentLoadTo inShipmentCityRoute;
+	}
+	body {
+		if(inShipmentCityRoute@payload == null){
+			Event.consumeEvent(inShipmentCityRoute);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCityRoute - inShipmentCityRoute payload was NULL Consummed inShipmentCityRoute Event");
+		}
+		else{
+			try{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCityRoute: Received Shipment City Route event - payload " + inShipmentCityRoute@payload);
+				// processes regular city routes 
+				inShipmentCityRoute.trackingID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOAD_TO/FK_PRO_NUMBER/text()",inShipmentCityRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo"));
+				inShipmentCityRoute.trackingSuffixID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOAD_TO/FK_SUFFIX_NUMBER/text()",inShipmentCityRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo"));
+				
+				//16 NOV 2012, SXJ2820 updated mapping for these 2 values...and added condition to check if they are same 
+				inShipmentCityRoute.dispatchServiceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOAD_TO/DEST_TERMINAL_ID/text()",inShipmentCityRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo"));
+				inShipmentCityRoute.customerCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOAD_TO/CUSTOMER_CENTER_ID/text()",inShipmentCityRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo"));
+				inShipmentCityRoute.cityRouteID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOAD_TO/CITY_LOAD_ROUTEID/text()",inShipmentCityRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo"));			
+			    String cutTimestamp1 = XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOAD_TO/CUT_TMSTP/text()",inShipmentCityRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo");
+			    DateTime cutTimestamp = DateTime.parseString(cutTimestamp1, "yyyy-MM-dd'T'HH:mm:ss.SSS");
+				
+				if(RuleFunctions.Utils.isTimestampYearOne(cutTimestamp)){
+					cutTimestamp = null;
+					
+				}
+				
+				//check if CUSTOMER_CENTER_ID == DEST_TERMINAL_ID
+				if(inShipmentCityRoute.customerCenterID == inShipmentCityRoute.dispatchServiceCenterID){
+								
+					//String shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(inShipmentCityRoute.dispatchServiceCenterID,inShipmentCityRoute.trackingID,inShipmentCityRoute.trackingSuffixID,inShipmentCityRoute.cityRouteID);
+					// 15 NOV 2012, SXJ2820 updated extId creation as per OTP US 418 requirements for City Routing
+					String shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(RuleFunctions.Utils.myTrim(inShipmentCityRoute.dispatchServiceCenterID),RuleFunctions.Utils.myTrim(inShipmentCityRoute.trackingID),RuleFunctions.Utils.myTrim(inShipmentCityRoute.trackingSuffixID),"*CITY*");
+					//Concepts.Shipment.ShipmentRoute shipmentRoute;
+					// modified for AS Lock by 3822215
+					boolean gotLock = false;
+					if(RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false))
+					{ // attempt local lock
+						//shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+						gotLock = ASFunctions.ASLock(shipmentRouteExternalID,1,"ShipmentRoute"); //attempt remote AS lock
+					}
+					
+/*if(shipmentRoute instanceof Concepts.Shipment.ShipmentRoute)
+{
+	String space3 =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".ShipmentRouteSessionLock";
+	RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShipmentCityRoute..SHIPMENTROUTE...space"+space3+" SHIPMENTROUTE EXTERNAL ID shipmentRouteExternalID");
+
+}*/
+					
+					//boolean gotLock = RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false);
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCityRoute: Received Shipment City Route event for ExtId-" + shipmentRouteExternalID);
+					if(gotLock){
+						inShipmentCityRoute.routeType = "CITY";
+						inShipmentCityRoute.cityRouteID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentCityRoute/payload/xsd3:SHIPMENT_LOAD_TO/CITY_LOAD_ROUTEID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLoadTo\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentCityRoute</variable>\n    </variables>\n</xpath>"));
+					
+						//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCityRoute: Updated payload " + inShipmentCityRoute@payload);
+							
+						Concepts.Shipment.ShipmentRoute shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+						
+						//RuleFunctions.AS.safeAssertObject(shipmentRoute);
+						
+						if(shipmentRoute == null){
+							//create new instance of shipment route in cache
+							// Nov 6 2012, set loadToFlag to FALSE as per OTP City Routing requirements
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentCityRoute: Creating new ShipmentRoute"); 
+							shipmentRoute = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd xsi\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteExternalID\"/>\n    <xsl:param name=\"inShipmentCityRoute\"/>\n    <xsl:param name=\"cutTimestamp\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inShipmentCityRoute/trackingID\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipmentCityRoute/trackingID\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentCityRoute/trackingSuffixID\">\n                    <trackingIDSuffix>\n                        <xsl:value-of select=\"$inShipmentCityRoute/trackingSuffixID\"/>\n                    </trackingIDSuffix>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentCityRoute/dispatchServiceCenterID\">\n                    <dispatchServiceCenterID>\n                        <xsl:value-of select=\"$inShipmentCityRoute/dispatchServiceCenterID\"/>\n                    </dispatchServiceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentCityRoute/routeType\">\n                    <routeType>\n                        <xsl:value-of select=\"$inShipmentCityRoute/routeType\"/>\n                    </routeType>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentCityRoute/cityRouteID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inShipmentCityRoute/cityRouteID\"/>\n                    </routeID>\n                </xsl:if>\n                <earliestCutTimestamp>\n                    <xsl:value-of select=\"$cutTimestamp\"/>\n                </earliestCutTimestamp>\n                <loadToFlag>\n                    <xsl:value-of select=\"false()\"/>\n                </loadToFlag>\n                <asID>\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						}
+						else
+						{
+							RuleFunctions.AS.safeAssertObject(shipmentRoute);
+						}
+					}
+					else{
+						//lock failed reroute event to inbound queue
+						if(Event.routeTo(inShipmentCityRoute,"/Channels/EventShipmentLoadToReroute/OutboundShipmentLoadToEvent",null) == null){
+							RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCityRoute - REROUTING EVENT FAILED FOR SHIPMENT CITY ROUTE: (" + shipmentRouteExternalID + ") Consumed Event");
+						}
+						//consume event so it will not enter RTC cycle
+						Event.consumeEvent(inShipmentCityRoute);
+					}
+				
+				} else {
+					// 16 NOV 2012, SXJ2820....No need to work on this event because CUSTOMER_CENTER_ID != DEST_TERMINAL_ID			
+					Event.consumeEvent(inShipmentCityRoute);
+				}		
+			}catch(Exception e){
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentCityRoute - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace + " : event payoad is : (" + inShipmentCityRoute@payload + ") ");
+			}				
+		}
+	}
+}

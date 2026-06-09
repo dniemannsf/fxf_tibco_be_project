@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation" 
+ targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation" 
+ elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="SHIPMENT_LOCATION" final="" block="extension">
+         <xs:sequence>
+             <xs:element name="FK_PRO_NUMBER" type="xs:string" minOccurs="0"/>
+             <xs:element name="FK_SUFFIX_NUMBER" type="xs:string" minOccurs="0"/>
+             <xs:element name="FK_UNIT_OWNER_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="FK_UNIT_NUMBER" type="xs:string" minOccurs="0"/>
+             <xs:element name="ACTIVITY_TIMESTAMP" type="xs:dateTime" minOccurs="0"/>
+             <xs:element name="ACTIVITY_USERID" type="xs:string" minOccurs="0"/>
+             <xs:element name="SHIPMENT_SOURCE_CD" type="xs:string" minOccurs="0"/>
+             <xs:element name="DELIVERED_DATE" type="xs:dateTime" minOccurs="0"/>
+             <xs:element name="DELIVERED_TIME" type="xs:string" minOccurs="0"/>
+             <xs:element name="DELAY_CODE" type="xs:string" minOccurs="0"/>
+             <xs:element name="FK_UNIT_TYPE" type="xs:string" minOccurs="0"/>
+             <xs:element name="FK_UNIT_DOM_CC_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="PRTY_SEQ_NBR" type="xs:integer" minOccurs="0"/>
+             <xs:element name="PRTY_GRP_NBR" type="xs:integer" minOccurs="0"/>
+             <xs:element name="TRKNG_GRP_NBR" type="xs:string" minOccurs="0"/>
+             <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+             <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>
+             
+             <xs:element name="UNLD_CTR_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="UNLD_UNIT_TYP" type="xs:string" minOccurs="0"/>
+             <xs:element name="UNLD_UNIT_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="UNLD_UNIT_OWN_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="UNLD_EMP_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="UNLD_CR_FLG" type="xs:string" minOccurs="0"/>
+             <xs:element name="UNLD_CR_FTR_NBR" type="xs:float" minOccurs="0"/>
+             
+             <xs:element name="LOAD_UNIT_TYP" type="xs:string" minOccurs="0"/>
+             <xs:element name="LOAD_UNIT_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="LOAD_UNIT_OWN_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="LOAD_EMP_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="LOAD_CR_FLG" type="xs:string" minOccurs="0"/>
+             <xs:element name="LOAD_CR_FTR_NBR" type="xs:float" minOccurs="0"/>
+         </xs:sequence>
+    </xs:complexType>
+    <xs:element name="SHIPMENT_LOCATION" type="tns:SHIPMENT_LOCATION"/>
+</xs:schema>

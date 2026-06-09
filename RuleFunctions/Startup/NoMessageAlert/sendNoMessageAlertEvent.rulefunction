@@ -1,0 +1,17 @@
+/**
+ * @description Startup function for DOCKOPS_NO_MESSAGE_ALERT processing unit that sends a event to start the no message process
+ */
+void rulefunction RuleFunctions.Startup.NoMessageAlert.sendNoMessageAlertEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		Events.NoMessageAlert.StartNoMessageAlert startNoMessageEvent = Event.createEvent("xslt://{{/Events/NoMessageAlert/StartNoMessageAlert}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;nomessage&quot;\"/>\n                </xsl:attribute>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.NoMessageAlert.sendNoMessageAlertEvent- SENDING startNoMessageEvent@payload.." + startNoMessageEvent@payload);
+		Event.sendEvent(startNoMessageEvent);
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.NoMessageAlert.sendNoMessageAlertEvent- AFTER SENDING startNoMessageEvent@payload.." + startNoMessageEvent@payload);
+	}
+}

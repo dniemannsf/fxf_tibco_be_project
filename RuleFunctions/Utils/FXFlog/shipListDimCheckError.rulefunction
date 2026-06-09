@@ -1,0 +1,14 @@
+/**
+ * @description Logs errors for ShipListDimCheckService
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.shipListDimCheckError {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String logMessage;
+	}
+	body {
+		RuleFunctions.FdxCustomLogger.error("DIM_LIST_ERROR",logMessage);
+	}
+}

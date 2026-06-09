@@ -1,0 +1,196 @@
+/**
+ * @description processes DeliveryRouteECTUpdate events triggered by suspense_load_to or shipment_load_to update
+ */
+void rulefunction RuleFunctions.Local.preProcDeliveryRouteECTUpdate 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		Events.LocalEvents.DeliveryRouteECTUpdate inDeliveryRouteECTUpdate;
+	}
+	body 
+	{
+		try
+		{
+			 RuleFunctions.FdxAppLogger.debug( inDeliveryRouteECTUpdate@payload);
+			boolean gotTrailerLock = false;
+			 //Get shipment that is associated with delivery route
+			 String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inDeliveryRouteECTUpdate.shipmentTrackingID),RuleFunctions.Utils.myTrim(inDeliveryRouteECTUpdate.shipmentTrackingSuffixID));
+			 Concepts.Shipment.Shipment shipment = Instance.getByExtId(shipmentExternalID); 
+			 if(shipment == null)
+			  {
+			  	shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+			  	//RuleFunctions.AS.safeAssertObject(shipment);	
+			  }
+			 
+			 
+			 RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcDeliveryRouteECTUpdate BEFORE ASSERTING SHIPMENT ");
+			 RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProcDeliveryRouteECTUpdate for: " + shipmentExternalID);
+			  
+			  
+			
+			if(shipment != null && shipment.containerExternalID != null)
+			{
+			//get container shipment is located in
+			 String containerExternalID = shipment.containerExternalID;
+			 if(inDeliveryRouteECTUpdate.earliestCutTimestamp != null)
+			 {
+			 	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcDeliveryRouteECTUpdate-  Shipment:" + shipmentExternalID + " Container:" +containerExternalID + " inDeliveryRouteECTUpdate ECT:" + DateTime.format(inDeliveryRouteECTUpdate.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+			 }
+			 else
+			 {
+			 	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcDeliveryRouteECTUpdate-  Shipment:" + shipmentExternalID + " Container:" +containerExternalID + " inDeliveryRouteECTUpdate ECT: null" );
+			 }
+			 //check container to see if its a trailer.
+			 if(String.substringBefore(containerExternalID,"-") == "TR" || String.substringBefore(containerExternalID,"-") == "TK")
+			 {
+			 	
+			 	
+			 	if(RuleFunctions.Utils.lockConcept(containerExternalID,false))
+				{ // attempt local lock
+						//shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+						gotTrailerLock = ASFunctions.ASLock(containerExternalID,1,"Trailer"); //attempt remote AS lock
+				}
+				
+				
+			if(gotTrailerLock)
+			 { 
+			 	
+			 	//check to see if trailer is in DVL or TRPC status
+			 	Concepts.Equipment.Trailer trailer = Instance.getByExtId(containerExternalID);
+			 	
+				
+				if(trailer == null)
+				{
+					trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer", containerExternalID);
+					RuleFunctions.AS.safeAssertObject(trailer);
+				}
+				
+			 	String locationType = RuleFunctions.Location.getLocationType(trailer.locationExternalID);
+			 	//String locationCode = RuleFunctions.Location.getLocationCode(trailer.locationExternalID);
+			 	
+			 	boolean bProcessEvent = false;
+			 	//check tos ee if we need to process an event for trailer ECT
+			 	if(trailer.cutDate == null && inDeliveryRouteECTUpdate.earliestCutTimestamp != null)
+				{
+			 		bProcessEvent = true;
+			 	}
+			 	else if(trailer.cutDate != null && inDeliveryRouteECTUpdate.earliestCutTimestamp == null)
+				{
+			 		//reset
+			 		bProcessEvent = true;
+			 	}
+			    else if(inDeliveryRouteECTUpdate.earliestCutTimestamp != null && trailer.cutDate != null)
+				{
+			 		// bProcessEvent = RuleFunctions.Utils.BEDateTimeBefore(inDeliveryRouteECTUpdate.earliestCutTimestamp,trailer.cutDate);
+			 		if(RuleFunctions.Utils.BEDateTimeEquals(inDeliveryRouteECTUpdate.earliestCutTimestamp,trailer.cutDate))
+					{
+			 			bProcessEvent = false;
+			 		}
+			 		else
+					{
+			 			bProcessEvent = true;
+			 		}
+			 	}
+			 	
+			
+			 	if(bProcessEvent && ((locationType == "YARD" && ( trailer.status == "DLV" || trailer.status == "TRPC" || trailer.status == "UNL" || trailer.status == "ARRV" || trailer.status == "CSTR")) || trailer.status == "DISP"  ))
+				{		
+			 		
+					// modified for AS Lock by 3822215
+					//boolean trailerLock = false;
+					//Concepts.Equipment.Trailer contrailer;
+					
+					/*if(RuleFunctions.Utils.lockConcept(containerExternalID,false))
+					{ // attempt local lock
+						trailerLock = ASFunctions.ASLock(containerExternalID,1,trailer); //attempt remote AS lock
+					}*/
+			 		
+			 		//boolean trailerLock = RuleFunctions.Utils.lockConcept(containerExternalID,false);
+			 		
+			 		//if(trailerLock)
+					//{
+			 			inDeliveryRouteECTUpdate.unitID = trailer.unitID;
+			 			inDeliveryRouteECTUpdate.unitOwnerID = trailer.ownerID;
+			 			inDeliveryRouteECTUpdate.containerExternalID = containerExternalID;
+	        		//}
+			 		/*else
+					{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcDeliveryRouteECTUpdate -  lock failed on trailer (" + containerExternalID + ") rerouting inDeliveryRouteECTUpdate for " + shipmentExternalID);
+						if(Event.routeTo(inDeliveryRouteECTUpdate,"/Channels/Local/InboundDeliveryRouteECTUpdate",null) == null)
+						{
+							RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcDeliveryRouteECTUpdate - REROUTING inDeliveryRouteECTUpdate EVENT FAILED FOR: (" + containerExternalID + ") ");
+						}
+						//RuleFunctions.Utils.unlockConcept(containerExternalID,false);
+						Event.consumeEvent(inDeliveryRouteECTUpdate);
+					}*/	
+			 	
+			 	}
+			 	else if(bProcessEvent && (locationType == "DOOR" && ( trailer.status == "TRPC" || trailer.status == "UNL" || trailer.status == "ARRV" || trailer.status == "CSTR")))
+				{		
+			 		
+			 		// modified for AS Lock by 3822215
+					/*boolean trailerLock = false;
+					if(RuleFunctions.Utils.lockConcept(containerExternalID,false))
+					{ // attempt local lock
+						trailerLock = ASFunctions.ASLock(containerExternalID,1,trailer); //attempt remote AS lock
+					}*/
+			 		
+			 		boolean trailerLock = RuleFunctions.Utils.lockConcept(containerExternalID,false);
+			 		
+			 		if(trailerLock)
+					{
+			 			inDeliveryRouteECTUpdate.unitID = trailer.unitID;
+			 			inDeliveryRouteECTUpdate.unitOwnerID = trailer.ownerID;
+			 			inDeliveryRouteECTUpdate.containerExternalID = containerExternalID;
+	        		}
+			 		else
+					{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcDeliveryRouteECTUpdate -  lock failed on trailer (" + containerExternalID + ") rerouting inDeliveryRouteECTUpdate for " + shipmentExternalID);
+						if(Event.routeTo(inDeliveryRouteECTUpdate,"/Channels/Local/InboundDeliveryRouteECTUpdate",null) == null)
+						{
+							RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcDeliveryRouteECTUpdate - REROUTING inDeliveryRouteECTUpdate EVENT FAILED FOR: (" + containerExternalID + ") ");
+						}
+						//RuleFunctions.Utils.unlockConcept(containerExternalID,false);
+						Event.consumeEvent(inDeliveryRouteECTUpdate);
+					}	
+			 	
+			 	}
+			 	else
+				{
+				  // we dont care about containers not on YARD or in DLV or TRPC status
+				  RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcDeliveryRouteECTUpdate- Consuming event NOT on YARD or in DLV,TRPC,ARRV,CSTR,UNL, or DISP status. Shipment:" + shipmentExternalID + " Container:" +containerExternalID+ " Status: " +trailer.status + "  ECT:" + DateTime.format(inDeliveryRouteECTUpdate.earliestCutTimestamp,"yyyy-MM-dd HH:mm") + "  Trailer ECT:" + DateTime.format(trailer.cutDate,"yyyy-MM-dd HH:mm") + "  vProcessEvent:" + String.valueOfBoolean(bProcessEvent));
+				  Event.consumeEvent(inDeliveryRouteECTUpdate);
+			 	}
+			 	
+			 }//REROUTING
+			else
+			{
+				
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProcDeliveryRouteECTUpdate -  lock failed on trailer (" + containerExternalID + ") rerouting inDeliveryRouteECTUpdate for " + shipmentExternalID);
+				if(Event.routeTo(inDeliveryRouteECTUpdate,"/Channels/Local/InboundDeliveryRouteECTUpdate",null) == null)
+				{
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProcDeliveryRouteECTUpdate - REROUTING inDeliveryRouteECTUpdate EVENT FAILED FOR: (" + containerExternalID + ") ");
+				}
+						//RuleFunctions.Utils.unlockConcept(containerExternalID,false);
+				Event.consumeEvent(inDeliveryRouteECTUpdate);
+			}	
+			 	
+			 	
+			  }
+			 else
+			 {
+			  // we don't care about shipments in other containers so consume message
+			     RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcDeliveryRouteECTUpdate- Consuming event NOT on a trailer trailer Shipment:" + shipmentExternalID + " Container:" +containerExternalID+  "  ECT:" + DateTime.format(inDeliveryRouteECTUpdate.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+				 Event.consumeEvent(inDeliveryRouteECTUpdate);
+			 }
+			
+		}
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcDeliveryRouteECTUpdate - Exception Occured : Message ("  + e@message + ") : StackTrace=" + e@stackTrace + " : event payoad is : (" + inDeliveryRouteECTUpdate@payload + ") ");
+		}		 
+	}
+}

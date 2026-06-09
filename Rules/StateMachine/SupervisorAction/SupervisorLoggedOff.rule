@@ -1,0 +1,31 @@
+/**
+ * @description 
+ * @author LALIT3822215LT
+ */
+rule Rules.StateMachine.SupervisorAction.SupervisorLoggedOff {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare 
+	{
+		Concepts.People.SupervisorAction supervisoraction;
+		Events.SupervisorAction.SupervisorLogAction supervisorlogaction;
+	}
+	when 
+	{
+		supervisoraction.SupervisorId == supervisorlogaction.SupervisorId;
+		supervisorlogaction.LoggedInFlag != true;
+	}
+	then 
+	{
+		
+		supervisoraction.LoginTimestamp=null;
+		RuleFunctions.FdxAppLogger.info("Concepts.People.AutoLogOffStateModel - Rule - SupervisorLoggedOff - Moved to LoggedOff for : " + supervisoraction.SupervisorId + " @ " + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm") );
+		Event.consumeEvent(supervisorlogaction);
+		
+		//supervisoraction.SM_STATE = "START";
+		RuleFunctions.FdxAppLogger.info("Concepts.People.AutoLogOffStateModel - Rule - SupervisorLoggedOff - SupervisorLogActionEventStart - Rule  - Moved to LoggedIn for : "+ " " + supervisoraction.SupervisorId + " @ " + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm") + " will be logged out after "+supervisoraction.MinsToLogoff+ " mins."+"SM_STATE"+supervisoraction.SM_STATE + "..supervisoraction.SM_LOGGEDIN_TIMEOUT.."+supervisoraction.SM_LOGGEDIN_TIMEOUT + "..supervisoraction.MinsToLogoff.."+supervisoraction.MinsToLogoff);
+		RuleFunctions.FdxAppLogger.debug("Concepts.People.AutoLogOffStateModel - Rule -SupervisorLoggedOff -  Entry to LoggedOff for : " + supervisoraction.SupervisorId + " @ " + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm") );
+	}
+}

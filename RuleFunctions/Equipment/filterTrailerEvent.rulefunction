@@ -1,0 +1,39 @@
+/**
+ * @processes incoming equipment event that is an instance of a trailer event, not currently used. may remove later
+ */
+void rulefunction RuleFunctions.Equipment.filterTrailerEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.Equipment inEquipment;
+		Concepts.Equipment.Trailer trailer;
+	}
+	body {
+		//String TimeStamp = XPath.executeWithEvent("/*/payload/xsd2:EQUIPMENT/DB_LOAD_TSP/text()",inEquipment,"xsd2=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+		//String sequenceNumber = XPath.executeWithEvent("/*/payload/xsd2:EQUIPMENT/LOAD_SEQ_NBR/text()",inEquipment,"xsd2=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+		try{
+			//DateTime updateTimeStamp = 	DateTime.parseString(TimeStamp,  "yyyy-MM-dd'T'HH:mm:ss.SSS");	
+			//int updateSequenceNumber = Number.valueOfString(sequenceNumber,10);
+			//String currentLocationExternalID = RuleFunctions.Location.getLocationExtID(inEquipment.serviceCenterID,inEquipment.locationType,inEquipment.locationCode);
+			DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+			int updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");					
+			
+			// filter event
+			if (trailer.DBUpdateTimestamp == null
+					|| trailer.DBUpdateTimestamp < updateTimeStamp
+					|| (trailer.DBUpdateTimestamp == updateTimeStamp
+						&& trailer.DBUpdateSequenceNumber < updateSequenceNumber)){
+			if(inEquipment.locationType == "CITY" && RuleFunctions.Location.getLocationType(trailer.locationExternalID) == "ENROUTE"){
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.filterTrailerEvent - Filtering out trailer: (" + trailer.unitID + ") CITY-ENROUTE message ");
+				Event.consumeEvent(inEquipment);
+			}
+			}
+			else{
+			Event.consumeEvent(inEquipment);
+			}
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("DateTime Parse Error while Parsing in RuleFunctions.Equipment.filterTrailerEvent ":+e@stackTrace);
+		}
+	}
+}

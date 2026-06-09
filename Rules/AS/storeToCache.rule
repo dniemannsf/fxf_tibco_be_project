@@ -1,0 +1,21 @@
+/**
+ * @description "Save concepts to Cache" 
+ * @author      "Jose Estefania" 
+ */
+rule Rules.AS.storeToCache {
+	attribute {
+		priority = 8;
+		forwardChain = true;
+	}
+	declare {
+		Concept con;
+		
+	}
+	when 
+		{
+		
+	}
+	then {
+			RuleFunctions.AS.saveAndDelete(con);
+		}
+}

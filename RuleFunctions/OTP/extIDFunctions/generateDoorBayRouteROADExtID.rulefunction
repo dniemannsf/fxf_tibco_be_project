@@ -1,0 +1,28 @@
+/**
+ * @description creates a external ID for DoorRoutes/BayRoutes based on input parameters
+ */
+String rulefunction RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String locationType;
+		String doorBayID;		
+		String typeCode;
+		String routeIdentifier;
+		String routeType;
+		String serviceLevelCode;
+		String lineRoute;
+		String lineType;
+	}
+	body { 		
+		if(locationType == "BAY"){
+			return serviceCenterID + "-" +locationType+ "-" + doorBayID + "-"+ typeCode +"-"+ routeIdentifier +"-" + routeType +"-" +serviceLevelCode; //CGT-BAY-012-ROAD-POS-H-ECON/PRTY
+		}else
+		{
+			return serviceCenterID + "-" +locationType+ "-" + doorBayID + "-"+ typeCode +"-"+ routeIdentifier +"-" + routeType+"-"+lineRoute+"-"+lineType; //SEA-DOOR-034-ROAD-KCY-G-KCY-H
+		}
+		
+	}
+}

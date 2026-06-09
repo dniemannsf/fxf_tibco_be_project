@@ -1,0 +1,19 @@
+/**
+ * @description Returns a unique string made up of kronos employeeId, punchTypeCode, and  punchTmstp
+ */
+String rulefunction RuleFunctions.Kronos.createKronosEventExternalID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String employeeID;
+		String punchTypeCode;
+		DateTime timestamp;
+		String action;
+	}
+	body {
+	
+		return employeeID+"-"+punchTypeCode+"-"+DateTime.format(timestamp,"MM-dd-yyyy HH:mm") + action;
+	
+	}
+}

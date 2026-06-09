@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveStatusType"
+   elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+   xmlns:tns="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveStatusType">
+
+   <xsd:annotation>
+      <xsd:appinfo>EdenDYMidTier</xsd:appinfo>
+      <xsd:documentation xml:lang="en">
+         This Schema defines the attributes for changing a Move's 
+         status.
+        </xsd:documentation>
+   </xsd:annotation>
+
+   <xsd:complexType name="moveStatusType">
+      <xsd:sequence>
+         <xsd:element name="createdTmstp" type="xsd:dateTime" />
+         <xsd:element name="employeeId" type="xsd:string" />
+         <xsd:element name="status" type="xsd:string" />
+         <xsd:element name="statusComments" type="xsd:string" />
+      </xsd:sequence>
+   </xsd:complexType>
+
+</xsd:schema>

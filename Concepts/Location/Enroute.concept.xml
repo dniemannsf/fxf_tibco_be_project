@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Location/" folder="/Concepts/Location/" name="Enroute" description="concept is not being used as of now. will keep concept until decision has been made on its need." GUID="E08C7C9F-A85E-C2E8-01EA-184B8680EB34" ownerProjectName="DockOperations" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Enroute"/>
+  <properties name="type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Enroute"/>
+  <properties name="trailerExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/Enroute"/>
+  <properties name="dollyExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/Enroute"/>
+  <properties name="tractorExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/Enroute"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Enroute"/>
+</element:Concept>

@@ -1,0 +1,42 @@
+/**
+ * @description returns the location code if one exist.
+ */
+String rulefunction RuleFunctions.People.getWorkerIDfromDB {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String trailerID;
+	}
+	body {
+		if(trailerID != null){
+			String driverID = "";
+			Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+			//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");			
+			try{
+				Concepts.HRO_DBT2.FFTA.EQUIPMENT [] rawEquip = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/EQUIPMENT","SELECT  "+
+				"CURR_LOCATION_CD, UNIT_TYPE ,UNIT_DOMICLE_CC_ID,UNIT_OWNER_ID ,UNIT_NO , CURR_STATUS_CD ,CURR_CC_ID ,CURR_LOCATION_TYPE , " +   
+	        	"SVC_LEVEL_CD , CLOSE_TO_CC_ID , ULT_RD_DEST_ID , CUT_DT , CUT_TM , CLOSE_HEADLOAD_ID , LOADED_QUAD_CODE, CLOSE_SHIPMENT_QTY , CLOSE_PIECES_QTY, CLOSE_HU_QTY , " +
+	        	"CLOSE_WEIGHT_QTY, 	INTRPT_STAT_CD , "+
+	        	"CURR_DRIVER_NO " +           
+			    "FROM EQUIPMENT " +
+			//	"WHERE UNIT_TYPE = IN('TR', 'TK')" +
+				"WHERE UNIT_NO='" + trailerID +"' ",false);
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.People.getWorkerIDfromDB  Executed the query, number of records fetched: (" + rawEquip@length + ") ");
+				if(rawEquip@length > 0){
+					driverID = rawEquip[0].CURR_DRIVER_NO;	
+				}					
+			}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.People.getWorkerIDfromDB ##Exception occured### exception Message: (" + e@message + ") StackTrace: (" + e@stackTrace);
+			}finally {
+			Database.unsetConnection();
+			}	
+		 return driverID ;
+		}
+		else{
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.People.getWorkerIDfromDB -  trailerID was NULL");
+			return "";
+		}
+	}
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="BayRoute" description="Used to for OTP routing to access the status and loading destinations of the doors at a servcie center" GUID="03CEF42F-662F-8BC5-2380-C2B71BB7806B" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/BayRoute"/>
+  <properties name="bayID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/BayRoute"/>
+  <properties name="typeCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/BayRoute"/>
+  <properties name="routeID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/BayRoute"/>
+  <properties name="routeType" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/BayRoute"/>
+  <properties name="serviceCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/BayRoute"/>
+  <properties name="positionSequence" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OTP/BayRoute"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/BayRoute"/>
+</element:Concept>

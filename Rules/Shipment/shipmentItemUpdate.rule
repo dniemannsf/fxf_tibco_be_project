@@ -1,0 +1,120 @@
+/**
+ * @description Set's corresponding shipment.capacityVolFlag to true
+ * @author RLB0506
+ */
+rule Rules.Shipment.shipmentItemUpdate {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.ShipmentItem inShipmentItem;
+		Concepts.Shipment.Shipment shipment;
+	}
+	when {
+		inShipmentItem.trackingID == shipment.trackingID; 
+		inShipmentItem.trackingSuffix == shipment.trackingIDSuffix;
+		
+	}
+	then {
+		try{
+		if(inShipmentItem.specialHandlingCode == "CONT"){
+			if (shipment.CONTUpdateTmstp == null
+					|| shipment.CONTUpdateTmstp < inShipmentItem.DBUpdateTimestamp
+					|| (shipment.CONTUpdateTmstp == inShipmentItem.DBUpdateTimestamp
+						&& shipment.CONTUpdateSeqNumber < inShipmentItem.DBUpdateSequencNumber)){	
+			               
+			      shipment.CONTUpdateSeqNumber = inShipmentItem.DBUpdateSequencNumber;
+			      shipment.CONTUpdateTmstp = inShipmentItem.DBUpdateTimestamp;
+			           
+				RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - CONT RTC "  +inShipmentItem.trackingID+"-"+inShipmentItem.trackingSuffix+" setting capactityVolFlag to true for keyword: "+inShipmentItem.specialHandlingCode);			
+				shipment.capacityVolFlag = true;
+								
+				if(shipment.containerExternalID != null ){
+			    	String containerType = RuleFunctions.Shipment.getContainerType(shipment.containerExternalID);
+			    	
+				    if(containerType == "TR" || containerType == "TK" ){// shipment is on a trailer
+				    Concepts.Equipment.Trailer trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer", shipment.containerExternalID);
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - BEFORE ASSERTING TRAILER");
+					RuleFunctions.AS.safeAssertObject(trailer);
+					    if(inShipmentItem.deleteFlag == "D"){// CONT code was removed from shipment
+					    	if (trailer != null && trailer.capacityVolFlag && (trailer.locationType == "ENROUTE" || trailer.locationType == "DOOR" || trailer.locationType == "YARD")){
+					    		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC "  +inShipmentItem.trackingID+"-"+inShipmentItem.trackingSuffix+" send REMOVAL of TrailerCapacityVolume event for trailer : "+ shipment.containerExternalID);			
+						    	Events.LocalEvents.TrailerCapacityVolume tcv = Event.createEvent("xslt://{{/Events/LocalEvents/TrailerCapacityVolume}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipment\"/>\n    <xsl:param name=\"inShipmentItem\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <containerExternalID>\n                    <xsl:value-of select=\"tib:trim($shipment/containerExternalID)\"/>\n                </containerExternalID>\n                <xsl:if test=\"$inShipmentItem/deleteFlag\">\n                    <deleteFlag>\n                        <xsl:value-of select=\"$inShipmentItem/deleteFlag\"/>\n                    </deleteFlag>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+						   		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC ..SENDING..tcv@payload.."+tcv@payload);
+						   		Event.sendEvent(tcv);
+						   		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC ..AFTER SENDING..tcv@payload.."+tcv@payload);
+					   		}
+					    }
+					    else {
+					    	
+					    	if (trailer != null && !trailer.capacityVolFlag && (trailer.locationType == "ENROUTE" || trailer.locationType == "DOOR" || trailer.locationType == "YARD")){
+					    		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC "  +inShipmentItem.trackingID+"-"+inShipmentItem.trackingSuffix+" send ADDITION of TrailerCapacityVolume event for trailer : "+ shipment.containerExternalID);			
+						    	Events.LocalEvents.TrailerCapacityVolume tcv = Event.createEvent("xslt://{{/Events/LocalEvents/TrailerCapacityVolume}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipment\"/>\n    <xsl:param name=\"inShipmentItem\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <containerExternalID>\n                    <xsl:value-of select=\"tib:trim($shipment/containerExternalID)\"/>\n                </containerExternalID>\n                <xsl:if test=\"$inShipmentItem/deleteFlag\">\n                    <deleteFlag>\n                        <xsl:value-of select=\"$inShipmentItem/deleteFlag\"/>\n                    </deleteFlag>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+						   		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC .. SENDING..tcv@payload.."+tcv@payload);
+						   		Event.sendEvent(tcv);
+						   		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC ..AFTER SENDING..tcv@payload.."+tcv@payload);
+					   		}
+					    }
+				    }
+				}
+			}
+			else{
+				Event.consumeEvent(inShipmentItem);
+			}
+		}
+		// added 1-7-2015 by rlb 0506 for US 188 VFS project
+		else if(RuleFunctions.VFS.isCMOption(inShipmentItem.specialHandlingCode)){
+			if (shipment.CONTSubsetUpdateTmstp == null
+					|| shipment.CONTSubsetUpdateTmstp < inShipmentItem.DBUpdateTimestamp
+					|| (shipment.CONTSubsetUpdateTmstp == inShipmentItem.DBUpdateTimestamp
+						&& shipment.CONTSubsetUpdateSeqNumber < inShipmentItem.DBUpdateSequencNumber)){	
+				shipment.CONTSubsetUpdateTmstp = inShipmentItem.DBUpdateTimestamp;
+				shipment.CONTSubsetUpdateSeqNumber = inShipmentItem.DBUpdateSequencNumber;
+							
+				if(inShipmentItem.deleteFlag == "D"){// CM code was removed from shipment 
+					shipment.capacityVolFlag = false;						 
+					shipment.CONTSubset = null;
+					DateTime currentDate = DateTime.now();
+					Events.VFS.CMShipment cmShipEvent = Event.createEvent("xslt://{{/Events/VFS/CMShipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/vfs/CMShipment\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"inShipmentItem\"/>\n    <xsl:param name=\"currentDate\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;SHIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;CONT&quot;\"/>\n                </FX_eventCode>\n                <xsl:if test=\"$inShipmentItem/specialHandlingCode\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$inShipmentItem/specialHandlingCode\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <payload>\n                    <ns:CMShipment>\n                        <xsl:if test=\"$inShipmentItem/deleteFlag\">\n                            <action>\n                                <xsl:value-of select=\"$inShipmentItem/deleteFlag\"/>\n                            </action>\n                        </xsl:if>\n                        <sourceSystem>\n                            <xsl:value-of select=\"&quot;FBE&quot;\"/>\n                        </sourceSystem>\n                        <xsl:if test=\"$inShipmentItem/specialHandlingCode\">\n                            <subSetCode>\n                                <xsl:value-of select=\"$inShipmentItem/specialHandlingCode\"/>\n                            </subSetCode>\n                        </xsl:if>\n                        <timestamp>\n                            <xsl:value-of select=\"$currentDate\"/>\n                        </timestamp>\n                        <xsl:if test=\"$inShipmentItem/trackingID\">\n                            <trackingId>\n                                <xsl:value-of select=\"$inShipmentItem/trackingID\"/>\n                            </trackingId>\n                        </xsl:if>\n                        <xsl:if test=\"$inShipmentItem/trackingSuffix\">\n                            <trackingSuffixId>\n                                <xsl:value-of select=\"$inShipmentItem/trackingSuffix\"/>\n                            </trackingSuffixId>\n                        </xsl:if>\n                    </ns:CMShipment>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate- Send CMShipment event for " + inShipmentItem.trackingID + " subSetCd: " +inShipmentItem.specialHandlingCode + " deltFlg: " + inShipmentItem.deleteFlag +" source: FBE ");
+					RuleFunctions.FdxAppLogger.debug(cmShipEvent@payload);
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC .. SENDING..cmShipEvent@payload.."+cmShipEvent@payload);
+					Event.sendEvent(cmShipEvent);
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC ..AFTER SENDING..cmShipEvent@payload.."+cmShipEvent@payload);
+					
+				}
+				else if(inShipmentItem.deleteFlag == "I") { //CM code was added or updated
+					shipment.CONTSubset = inShipmentItem.specialHandlingCode;
+					shipment.capacityVolFlag = true;
+					DateTime currentDate = DateTime.now();
+					Events.VFS.CMShipment cmShipEvent = Event.createEvent("xslt://{{/Events/VFS/CMShipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/vfs/CMShipment\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"inShipmentItem\"/>\n    <xsl:param name=\"currentDate\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;SHIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;CONT&quot;\"/>\n                </FX_eventCode>\n                <xsl:if test=\"$inShipmentItem/specialHandlingCode\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$inShipmentItem/specialHandlingCode\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <payload>\n                    <ns:CMShipment>\n                        <xsl:if test=\"$inShipmentItem/deleteFlag\">\n                            <action>\n                                <xsl:value-of select=\"$inShipmentItem/deleteFlag\"/>\n                            </action>\n                        </xsl:if>\n                        <sourceSystem>\n                            <xsl:value-of select=\"&quot;FBE&quot;\"/>\n                        </sourceSystem>\n                        <xsl:if test=\"$inShipmentItem/specialHandlingCode\">\n                            <subSetCode>\n                                <xsl:value-of select=\"$inShipmentItem/specialHandlingCode\"/>\n                            </subSetCode>\n                        </xsl:if>\n                        <timestamp>\n                            <xsl:value-of select=\"$currentDate\"/>\n                        </timestamp>\n                        <xsl:if test=\"$inShipmentItem/trackingID\">\n                            <trackingId>\n                                <xsl:value-of select=\"$inShipmentItem/trackingID\"/>\n                            </trackingId>\n                        </xsl:if>\n                        <xsl:if test=\"$inShipmentItem/trackingSuffix\">\n                            <trackingSuffixId>\n                                <xsl:value-of select=\"$inShipmentItem/trackingSuffix\"/>\n                            </trackingSuffixId>\n                        </xsl:if>\n                    </ns:CMShipment>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate- Send CMShipment event for " + inShipmentItem.trackingID + " subSetCd: " +inShipmentItem.specialHandlingCode + " deltFlg: " + inShipmentItem.deleteFlag +" source: FBE ");
+					RuleFunctions.FdxAppLogger.debug(cmShipEvent@payload);
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC .. SENDING..cmShipEvent@payload.."+cmShipEvent@payload);
+					Event.sendEvent(cmShipEvent);
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC ..AFTER SENDING..cmShipEvent@payload.."+cmShipEvent@payload);
+					}
+					else if(inShipmentItem.deleteFlag == "U" && shipment.CONTSubset != inShipmentItem.specialHandlingCode){
+					shipment.CONTSubset = inShipmentItem.specialHandlingCode;
+					shipment.capacityVolFlag = true;
+					DateTime currentDate = DateTime.now();
+					Events.VFS.CMShipment cmShipEvent = Event.createEvent("xslt://{{/Events/VFS/CMShipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/vfs/CMShipment\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"inShipmentItem\"/>\n    <xsl:param name=\"currentDate\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;SHIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;CONT&quot;\"/>\n                </FX_eventCode>\n                <xsl:if test=\"$inShipmentItem/specialHandlingCode\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$inShipmentItem/specialHandlingCode\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <payload>\n                    <ns:CMShipment>\n                        <xsl:if test=\"$inShipmentItem/deleteFlag\">\n                            <action>\n                                <xsl:value-of select=\"$inShipmentItem/deleteFlag\"/>\n                            </action>\n                        </xsl:if>\n                        <sourceSystem>\n                            <xsl:value-of select=\"&quot;FBE&quot;\"/>\n                        </sourceSystem>\n                        <xsl:if test=\"$inShipmentItem/specialHandlingCode\">\n                            <subSetCode>\n                                <xsl:value-of select=\"$inShipmentItem/specialHandlingCode\"/>\n                            </subSetCode>\n                        </xsl:if>\n                        <timestamp>\n                            <xsl:value-of select=\"$currentDate\"/>\n                        </timestamp>\n                        <xsl:if test=\"$inShipmentItem/trackingID\">\n                            <trackingId>\n                                <xsl:value-of select=\"$inShipmentItem/trackingID\"/>\n                            </trackingId>\n                        </xsl:if>\n                        <xsl:if test=\"$inShipmentItem/trackingSuffix\">\n                            <trackingSuffixId>\n                                <xsl:value-of select=\"$inShipmentItem/trackingSuffix\"/>\n                            </trackingSuffixId>\n                        </xsl:if>\n                    </ns:CMShipment>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate- Send CMShipment event for " + inShipmentItem.trackingID + " subSetCd: " +inShipmentItem.specialHandlingCode + " deltFlg: " + inShipmentItem.deleteFlag +" source: FBE ");
+					RuleFunctions.FdxAppLogger.debug(cmShipEvent@payload);
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC .. SENDING..cmShipEvent@payload.."+cmShipEvent@payload);
+					Event.sendEvent(cmShipEvent);
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentItemUpdate - RTC ..AFTER SENDING..cmShipEvent@payload.."+cmShipEvent@payload);					
+					}
+				
+			}
+			else{
+				Event.consumeEvent(inShipmentItem);
+			}
+		}
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.Shipment.shipmentItemUpdate -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}

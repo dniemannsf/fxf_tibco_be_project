@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/LocalEvents/" folder="/Events/LocalEvents/" name="TrailerCapacityVolume" description="Event sent to update a trailer.capacityVolFlag to true" GUID="331772A2-C076-F5FB-23F6-C99A0688146B" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundTrailerCapacityVolume">
+  <extendedProperties/>
+  <properties name="containerExternalID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/TrailerCapacityVolume"/>
+  <properties name="unitID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/TrailerCapacityVolume"/>
+  <properties name="unitOwnerID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/TrailerCapacityVolume"/>
+  <properties name="deleteFlag" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/TrailerCapacityVolume"/>
+  <expiryAction name="TrailerCapacityVolume_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="trailercapacityvolume" type="/Events/LocalEvents/TrailerCapacityVolume"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

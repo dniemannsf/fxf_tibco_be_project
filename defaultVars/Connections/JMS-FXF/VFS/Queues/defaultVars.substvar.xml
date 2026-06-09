@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<repository xmlns="http://www.tibco.com/xmlns/repo/types/2002">
+    <globalVariables>
+        <globalVariable>
+            <name>InboundShipPickupHist</name>
+            <value>fxClientDestinationUID=D.FDFR.CDCFXFLE.SHIP_PICKUP_HIST.FXF-DYBE-7299</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description/>
+            <constraint/>
+            <modTime>1457668566938</modTime>
+        </globalVariable>
+    </globalVariables>
+</repository>

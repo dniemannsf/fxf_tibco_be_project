@@ -1,0 +1,23 @@
+
+F
+java:S1066™"/Merge this if statement with the enclosing one.(ÿŸ’ÿ
+g
+java:S1149‚"PReplace the synchronized class "Stack" by an unsynchronized one such as "Deque".(ÀÔ¢
+h
+java:S3776R"RRefactor this method to reduce its Cognitive Complexity from 27 to the 15 allowed.(ÌêÀ´
+`
+java:S4201Ç"IRemove this unnecessary null check; "instanceof" returns false for nulls.(Åüå÷
+`
+java:S4201æ"IRemove this unnecessary null check; "instanceof" returns false for nulls.(ÎÜ²
+e
+java:S4201ù"IRemove this unnecessary null check; "instanceof" returns false for nulls.(ÃòØùÿÿÿÿ
+`
+java:S4201€"IRemove this unnecessary null check; "instanceof" returns false for nulls.(Š‡Ë
+n
+java:S3776’"RRefactor this method to reduce its Cognitive Complexity from 43 to the 15 allowed.(íŠï›ûÿÿÿÿ
+`
+java:S4201™"IRemove this unnecessary null check; "instanceof" returns false for nulls.(ÿŸ’ÿ
+M
+java:S2692Ú"10 is a valid index, but is ignored by this check.(ßôÈÀşÿÿÿÿ
+â
+java:S6541’"ÅA "Brain Method" was detected. Refactor it to reduce at least one of the following metrics: LOC from 86 to 64, Complexity from 21 to 14, Nesting Level from 3 to 2, Number of Variables from 13 to 6.(íŠï›ûÿÿÿÿ

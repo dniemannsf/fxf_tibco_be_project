@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/BayType" 
+elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+xmlns:bay="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/BayType">
+
+    <xsd:complexType name="BayType">
+    	<xsd:sequence>
+    		<xsd:element name="serviceCenterID" type="xsd:string"/>
+    		<xsd:element name="ID" type="xsd:string"/>
+    		<xsd:element name="action" type="xsd:string"/>
+    		<xsd:element name="shipmentCount" type="xsd:int" maxOccurs="1" minOccurs="0"/>
+      		<xsd:element name="totalWeight" type="xsd:int" maxOccurs="1" minOccurs="0"/>
+      		<xsd:element name="totalHandlingUnits" type="xsd:int" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="cityRouteId1" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="cityRouteType1" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="cityRouteId2" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="cityRouteType2" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="cityRouteId3" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="cityRouteType3" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="roadRouteId1" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="roadRouteType1" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="roadServiceCode1" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="roadRouteId2" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="roadRouteType2" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="roadServiceCode2" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="roadRouteId3" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="roadRouteType3" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="roadServiceCode3" type="xsd:string" maxOccurs="1" minOccurs="0"/>      		
+    	</xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

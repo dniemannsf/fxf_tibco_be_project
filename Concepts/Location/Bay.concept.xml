@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Location/" folder="/Concepts/Location/" name="Bay" description="BE model of a bay used to store bay info in cache. A bay is a temperary staging area at FedEx service centers" GUID="B3F23ABF-8706-C15E-709E-79C2EE0BEA0A" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="bayID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="shipmentCount" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="totalPieces" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="totalWeight" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="totalHandlingUnits" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="shipmentExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="route1Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="route2Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="route3Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="roadDestination1ID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="roadDestination1Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="roadDestination2ID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="roadDestination2Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="roadDestination3ID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="roadDestination3Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="service1Code" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="service2Code" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="service3Code" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="DBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="DBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="route1Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="route2Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="route3Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="DBUpdateTimestampEquipment" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="DBUpdateSequenceNbrEquipment" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Location/Bay"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Bay"/>
+</element:Concept>

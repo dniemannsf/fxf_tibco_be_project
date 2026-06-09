@@ -1,0 +1,73 @@
+/**
+ * @description 
+ */
+Events.BECacheQueries.ServiceAdjustmentDetailsResponse rulefunction RuleFunctions.BECacheQueries.getServiceAdjustmentDetails {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.BECacheQueries.ServiceAdjustmentDetailsRequest SOAPEventIn;
+	}
+	body {
+		Events.BECacheQueries.ServiceAdjustmentDetailsResponse SOAPEventOut;
+		try {		
+			Concepts.OTP.ServiceAdjustment[] serviceAdjustmentResult = null;
+			int numberOfServiceAdjustmentsReturned = 0;
+						
+			//1- Collect input parameters
+			String currentServiceCenterID = RuleFunctions.Utils.myTrim(String.toUpperCase(XPath.executeWithEvent("/*/payload/xsd4:message/xsd3:Envelope/xsd3:Body/xsd2:serviceAdjustmentRequest/xsd2:currentServiceCenter/text()",SOAPEventIn,"xsd4=www.tibco.com/be/ontology/Events/BECacheQueries/ServiceAdjustmentDetailsRequest,xsd3=http://schemas.xmlsoap.org/soap/envelope/,xsd2=http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceAdjustmentRequest")));
+	
+			RuleFunctions.Utils.FXFlog.logCacheQueryInfo("RuleFunctions.BECacheQueries.getServiceAdjustmentDetails-Received request with input parameters currentServiceCenter :"+currentServiceCenterID);
+			//RuleFunctions.Utils.FXFlog.logCacheQueryInfo("RuleFunctions.BECacheQueries.getDoorRouteDetails-Number of DoorDistance records are "+ JavaCustomFunctions.checkHashmapSizeForCenter(serviceCenter));
+			
+			
+			if(currentServiceCenterID != "") {		
+				//2- get the list of Bays for the rqeusted Service Center
+			// New Active Spaces query code rlb0506 1/30/2014	
+				/*String queryString = "select c" +
+		    					" from /Concepts/OTP/ServiceAdjustment as c" +
+		    					" where c.currentServiceCenter = \"" +String.toUpperCase(currentServiceCenterID)+"\";";				
+		    	
+		    	Object serviceAdjustmentConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);				
+				*/				
+				//Object serviceAdjustmentConcepts = ASFunctions.executeQuery("/Concepts/OTP/ServiceAdjustment"," currentServiceCenter = '" + String.toUpperCase(currentServiceCenterID) + "'",-1);
+				Object serviceAdjustmentConcepts = ASFunctions.executeQuery("/Concepts/OTP/ServiceAdjustment"," currentServiceCenter = \"" + String.toUpperCase(currentServiceCenterID) + "\"",-1);
+																		 							
+				// 3- populate response array
+				if(Query.Util.sizeOfList(serviceAdjustmentConcepts) > 0){
+					RuleFunctions.Utils.FXFlog.logCacheQueryDebug("RuleFunctions.BECacheQueries.getServiceAdjustmentDetails - number Of Service Adjustment found in Cache "+ Query.Util.sizeOfList(serviceAdjustmentConcepts)  +" for CurrentServiceCenterID "+currentServiceCenterID);						
+					numberOfServiceAdjustmentsReturned = Query.Util.sizeOfList(serviceAdjustmentConcepts);
+					serviceAdjustmentResult = Concepts.OTP.ServiceAdjustment[numberOfServiceAdjustmentsReturned]{};
+					int ndx = 0;
+					while(Query.Util.sizeOfList(serviceAdjustmentConcepts) > 0){
+						Concepts.OTP.ServiceAdjustment serviceAdjustmentInstance = Query.Util.removeFromList(serviceAdjustmentConcepts,0);
+						serviceAdjustmentResult[ndx] = serviceAdjustmentInstance ;
+						ndx++;
+//						RuleFunctions.Utils.FXFlog.logCacheQueryDebug("RuleFunctions.BECacheQueries.getServiceAdjustmentDetails - Adding ServiceAdjustment "+ serviceAdjustmentInstance@extId +" in output array.");
+					}						
+				}
+						 
+				//7- PREPARE RESPONSE
+				//doorsReturned = otpFinalResult@length;				
+				SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/ServiceAdjustmentDetailsResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceAdjustmentResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns2=\"www.tibco.com/be/ontology/Events/BECacheQueries/ServiceAdjustmentDetailsResponse\" version=\"1.0\" exclude-result-prefixes=\"ns2 ns1 xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"numberOfServiceAdjustmentsReturned\"/>\n    <xsl:param name=\"serviceAdjustmentResult\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns2:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns:serviceAdjustmentResponse>\n                                    <ns:numberOfServiceAdjustmentConsepts>\n                                        <xsl:value-of select=\"$numberOfServiceAdjustmentsReturned\"/>\n                                    </ns:numberOfServiceAdjustmentConsepts>\n                                    <ns:ServiceAdjustmentDetails>\n                                        <xsl:for-each select=\"$serviceAdjustmentResult/elements\">\n                                            <ns:ServiceAdjustment>\n                                                <ns:currentServiceCenter>\n                                                    <xsl:value-of select=\"currentServiceCenter\"/>\n                                                </ns:currentServiceCenter>\n                                                <ns:destinationServiceCenter>\n                                                    <xsl:value-of select=\"destinationServiceCenter\"/>\n                                                </ns:destinationServiceCenter>\n                                                <ns:serviceCode>\n                                                    <xsl:value-of select=\"serviceCode\"/>\n                                                </ns:serviceCode>\n                                                <ns:sourceCode>\n                                                    <xsl:value-of select=\"sourceCode\"/>\n                                                </ns:sourceCode>\n                                            </ns:ServiceAdjustment>\n                                        </xsl:for-each>\n                                    </ns:ServiceAdjustmentDetails>\n                                </ns:serviceAdjustmentResponse>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns2:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");					
+			}else{
+				RuleFunctions.Utils.FXFlog.logCacheQueryInfo("RuleFunctions.BECacheQueries.getServiceAdjustmentDetails-Inside currentServiceCenter Empty condition");
+				SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/ServiceAdjustmentDetailsResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceAdjustmentResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns2=\"www.tibco.com/be/ontology/Events/BECacheQueries/ServiceAdjustmentDetailsResponse\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"numberOfServiceAdjustmentsReturned\"/>\n    <xsl:param name=\"serviceAdjustmentResult\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns2:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns:serviceAdjustmentResponse>\n                                    <ns:numberOfServiceAdjustmentConsepts>\n                                        <xsl:value-of select=\"$numberOfServiceAdjustmentsReturned\"/>\n                                    </ns:numberOfServiceAdjustmentConsepts>\n                                    <ns:ServiceAdjustmentDetails>\n                                        <xsl:for-each select=\"$serviceAdjustmentResult/elements\">\n                                            <ns:ServiceAdjustment>\n                                                <ns:currentServiceCenter>\n                                                    <xsl:value-of select=\"currentServiceCenter\"/>\n                                                </ns:currentServiceCenter>\n                                                <ns:destinationServiceCenter>\n                                                    <xsl:value-of select=\"destinationServiceCenter\"/>\n                                                </ns:destinationServiceCenter>\n                                                <ns:serviceCode>\n                                                    <xsl:value-of select=\"serviceCode\"/>\n                                                </ns:serviceCode>\n                                                <ns:sourceCode>\n                                                    <xsl:value-of select=\"sourceCode\"/>\n                                                </ns:sourceCode>\n                                            </ns:ServiceAdjustment>\n                                        </xsl:for-each>\n                                    </ns:ServiceAdjustmentDetails>\n                                </ns:serviceAdjustmentResponse>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns2:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");		
+			}			
+		}//End Try
+	catch(Exception e){
+		String error  = e@message;
+		String displayMessage = e@message;
+		RuleFunctions.Utils.FXFlog.logCacheQueryError("RuleFunctions.WebServiceFunctions.getBayDetails: Exception Occured : Message is : "+e@message);
+		RuleFunctions.Utils.FXFlog.logCacheQueryError("RuleFunctions.WebServiceFunctions.getBayDetails: Exception Occured : Stack Trace is : "+e@stackTrace);		
+		SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/ServiceAdjustmentDetailsResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceAdjustmentResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns2=\"www.tibco.com/be/ontology/Events/BECacheQueries/ServiceAdjustmentDetailsResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns2 ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"displayMessage\"/>\n    <xsl:param name=\"error\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns2:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns:serviceAdjustmentResponse>\n                                    <ns:numberOfServiceAdjustmentConsepts>\n                                        <xsl:value-of select=\"0\"/>\n                                    </ns:numberOfServiceAdjustmentConsepts>\n                                    <ns:ServiceAdjustmentDetails/>\n                                </ns:serviceAdjustmentResponse>\n                                <ns1:Fault>\n                                    <faultcode>\n                                        <xsl:value-of select=\"$displayMessage\"/>\n                                    </faultcode>\n                                    <faultstring>\n                                        <xsl:value-of select=\"$error\"/>\n                                    </faultstring>\n                                </ns1:Fault>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns2:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+		Event.replyEvent(SOAPEventIn, SOAPEventOut);
+		return SOAPEventOut;		 						
+	} //end catch
+	
+			//9- Send Response
+			Event.replyEvent(SOAPEventIn, SOAPEventOut);
+			return SOAPEventOut;		 
+			
+	}// end body
+}

@@ -1,0 +1,39 @@
+/**
+ * @description 
+ * @author LALIT3822215LT
+ */
+rule Rules.StateMachine.SupervisorAction.SupervisorLogActionEventStart {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare 
+	{
+		Concepts.People.SupervisorAction supervisoraction;
+		Events.SupervisorAction.SupervisorLogAction supervisorlogaction;
+	}
+	when 
+	{
+		supervisoraction.SupervisorId == supervisorlogaction.SupervisorId;
+		supervisorlogaction.LoggedInFlag == true;
+	}
+	then 
+	{
+		
+		//supervisoraction.MinsToLogoff=XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/WaitTimes/AutoLogOffInterval</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		supervisoraction.MinsToLogoff=supervisorlogaction.MinsToLogOff;
+		supervisoraction.ServiceCentreId=supervisorlogaction.ServiceCenterId;
+		RuleFunctions.FdxAppLogger.info("Concepts.People.AutoLogOffStateModel - Rule - SupervisorLogActionEventStart - Received Login event for : " + supervisoraction.SupervisorId + " @ " + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm") + " will be logged out after "+supervisoraction.MinsToLogoff+ " mins.");
+		//update the login time of the concept
+		supervisoraction.LoginTimestamp=supervisorlogaction.LoggedInTimestamp;
+		supervisoraction.LoggedInFlag= supervisorlogaction.LoggedInFlag;
+		supervisoraction.AutoLogoffAtTimestamp= supervisorlogaction.AutoLogoffAtTimestamp;
+		Event.consumeEvent(supervisorlogaction);
+		
+		// converting minutes to milliseconds and assign to TIMEOUT property
+		supervisoraction.SM_LOGGEDIN_TIMEOUT = System.currentTimeMillis() + supervisoraction.MinsToLogoff * 60 * 1000;
+		supervisoraction.SM_STATE = "LOGGED-IN";
+		
+		RuleFunctions.FdxAppLogger.info("Concepts.People.AutoLogOffStateModel - SupervisorLogActionEventStart - Rule  - Moved to LoggedIn for : "+ " " + supervisoraction.SupervisorId + " @ " + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm") + " will be logged out after "+supervisoraction.MinsToLogoff+ " mins."+"SM_STATE"+supervisoraction.SM_STATE + "..supervisoraction.SM_LOGGEDIN_TIMEOUT.."+supervisoraction.SM_LOGGEDIN_TIMEOUT + "..supervisoraction.MinsToLogoff.."+supervisoraction.MinsToLogoff);
+	}
+}

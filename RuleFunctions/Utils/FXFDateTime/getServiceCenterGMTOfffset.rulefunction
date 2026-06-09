@@ -1,0 +1,45 @@
+/**
+ * @description Input:String serviceCenterID; returns the GMT offset double: GMTOffset
+ */
+double rulefunction RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTOfffset {
+	attribute {
+		validity = ACTION;
+	}
+	scope
+	{
+		String serviceCenterID;
+	}
+	body 
+	{
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTOfffset serviceCenterID.."+serviceCenterID);
+		if(serviceCenterID != null)
+		{
+			//Concepts.OTP.ServiceCenter serviceCenter = Cluster.DataGrid.CacheLoadConceptByExtId(serviceCenterID,false);
+			Concepts.OTP.ServiceCenter serviceCenter = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter",serviceCenterID);
+			
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTOfffset getting from AS serviceCenter.."+serviceCenter);
+			
+			if(serviceCenter == null)
+			{
+				//Added to check memory for concept if not found in cache. Needed for startup functions where objects have not been commited to cache yet.
+				serviceCenter = Instance.getByExtId(serviceCenterID);
+				
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTOfffset inside null and getting from local serviceCenter.."+serviceCenter);
+			}
+			
+			if (serviceCenter == null)
+			{
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTOfffset-  Return offset of 0 b/c No ServiceCenter concept exist for " + serviceCenterID);
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTOfffset- Return offset of 0 b/c No ServiceCenter concept exist for " + serviceCenterID);
+				return 0; 
+			}
+			else
+			{
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTOfffset- serviceCenterID: " + serviceCenterID +" . Returned offset: "+ serviceCenter.GMTOffset);
+				return serviceCenter.GMTOffset;
+			}
+		}
+		
+		return 0; 
+	}
+}

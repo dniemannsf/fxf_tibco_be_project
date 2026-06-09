@@ -1,0 +1,96 @@
+/**
+ * @description processes distressed shipping updates
+ */
+void rulefunction RuleFunctions.Shipment.preProcDistressedShipment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.ShipmentDistressUpdate inShipmentDistressUpdate;
+	}
+	body {
+		if(inShipmentDistressUpdate@payload == null){
+			Event.consumeEvent(inShipmentDistressUpdate);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcDistressedShipment - inShipmentDistressUpdate payload was NULL.Consummed inShipmentDistressUpdate Event ");
+		}
+		else{
+			try{
+				//process event
+				inShipmentDistressUpdate.trackingID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentDistressUpdate/payload/xsd3:SHP_DISTRESS/PRO_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shpDistress\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentDistressUpdate</variable>\n    </variables>\n</xpath>"));
+				inShipmentDistressUpdate.trackingSuffixID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentDistressUpdate/payload/xsd3:SHP_DISTRESS/SUFFIX_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shpDistress\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentDistressUpdate</variable>\n    </variables>\n</xpath>"));
+				inShipmentDistressUpdate.status = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentDistressUpdate/payload/xsd3:SHP_DISTRESS/STATUS_CD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shpDistress\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentDistressUpdate</variable>\n    </variables>\n</xpath>"));
+				
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcDistressedShipment-Received ShipmentDistressUpdate event with TrackingId-" + inShipmentDistressUpdate.trackingID + " , TrackingSuffix-"+inShipmentDistressUpdate.trackingSuffixID);
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcDistressedShipment - Shipment: (" + inShipmentDistressUpdate.trackingID + ") Payload: " + inShipmentDistressUpdate@payload);				
+				//create shipment extID to search the shipment			
+				String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inShipmentDistressUpdate.trackingID),RuleFunctions.Utils.myTrim(inShipmentDistressUpdate.trackingSuffixID));
+				//find the shipment concept in cache
+				
+				//Concepts.Shipment.Shipment shipment; 
+				
+				boolean shipmentLock = false;
+				if(RuleFunctions.Utils.lockConcept(shipmentExternalID,false))
+				{ // attempt local lock
+					//shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+					shipmentLock = ASFunctions.ASLock(shipmentExternalID,1,"Shipment"); //attempt remote AS lock
+				}
+				
+				//boolean shipmentLock = RuleFunctions.Utils.lockConcept(shipmentExternalID,false);
+				if(shipmentLock){
+					Concepts.Shipment.Shipment shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+					RuleFunctions.FdxAuditLog.info("RuleFunctions.Shipment.preProcDistressedShipment BEFORE ASSERTING SHIPMENT");
+					RuleFunctions.AS.safeAssertObject(shipment);
+					
+					//if shipment concept is associate with a container, lock and load it into cache
+					if(shipment != null)
+					{				
+				 		if(shipment.containerExternalID != null)
+				 		{
+				 			
+							
+							//boolean containerLock = false;
+							/*if(RuleFunctions.Utils.lockConcept(shipment.containerExternalID,false))
+							{ // attempt local lock
+								containerLock = ASFunctions.ASLock(shipment.containerExternalID,1,shipment); //attempt remote AS lock
+							}*/
+							
+							//if container is a trailer 
+							boolean containerLock = RuleFunctions.Utils.lockConcept(shipment.containerExternalID,false);
+							if(containerLock)
+							{
+								if(String.substringBefore(shipment.containerExternalID,"-") == "TR" || String.substringBefore(shipment.containerExternalID,"-") == "TK")
+								{
+									//Concepts.Equipment.Trailer trailer = Cluster.DataGrid.CacheLoadConceptByExtId(shipment.containerExternalID,false);
+									//NOTE: do not want to create trailer here b/c we don't have all trailer info to publish out. trailer should already exist
+								}
+							}
+							else
+								{
+								RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcDistressedShipment  - Lock failed on: (" + shipment.containerExternalID +") for shipment " + shipmentExternalID);
+								if(Event.routeTo(inShipmentDistressUpdate,"/Channels/EventShipmentDistressReroute/OutboundShpmentDistressedEvent",null) == null){
+									RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcDistressedShipmenT - REROUTING SHIPMENT DISTRESS EVENT FAILED FOR : (" + shipmentExternalID + ") Consumed Event");
+								}
+								Event.consumeEvent(inShipmentDistressUpdate);
+							}
+						}
+					}
+					else
+					{
+						ASFunctions.ASUnlockWithConceptType(shipmentExternalID,"Shipment");
+						RuleFunctions.Utils.unlockConcept(shipmentExternalID,false);
+					}
+				}
+				else{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcDistressedShipment  - Lock failed on: (" + shipmentExternalID +") Payload: " + inShipmentDistressUpdate@payload);
+					if(Event.routeTo(inShipmentDistressUpdate,"/Channels/EventShipmentDistressReroute/OutboundShpmentDistressedEvent",null) == null){
+						RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcDistressedShipmenT - REROUTING SHIPMENT DISTRESS EVENT FAILED FOR : (" + shipmentExternalID + ") Consumed Event");
+					}
+					Event.consumeEvent(inShipmentDistressUpdate);
+				}
+			}catch(Exception e){
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcDistressedShipment - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace + " : event payoad is : (" + inShipmentDistressUpdate@payload + ") ");
+			}			
+		}
+		
+	}
+}

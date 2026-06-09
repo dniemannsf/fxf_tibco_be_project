@@ -1,0 +1,33 @@
+/**
+ * @description This function checks an PropertyArray in DoorROute instance for the given string 
+ * return -1 if given String is not found, otherwise returns the position of the String in propertyArray 
+ * SXJ2820, 14 NOV 2013
+ */
+int rulefunction RuleFunctions.OTP.specialHandlingCodeExists {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		//String propertyArray;
+		//Concepts.Shipment.ShipmentItem shipmentItemInstance;
+		Concepts.OTP.DoorRoute doorRouteInstance;
+		String stringToCheck;
+	}
+	body {
+		int positionOfMatchingString = -1;
+		//String[] propertyArray = shipmentItemInstance.months;
+		RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.specialHandlingCodeExists-Input propertyArray@length is :"+doorRouteInstance.specialHandling@length+". stringToCheck -"+stringToCheck);
+		if(doorRouteInstance.specialHandling@length > 0){
+			for(int i=0;i<doorRouteInstance.specialHandling@length;i++){
+				String arrayString = doorRouteInstance.specialHandling[i];
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.specialHandlingCodeExists-arrayString is :"+arrayString);
+				if(stringToCheck == arrayString){
+					positionOfMatchingString = i;
+					break;
+				}
+			}
+		}
+		RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.specialHandlingCodeExists-result is :"+positionOfMatchingString);
+		return positionOfMatchingString;
+	}
+}

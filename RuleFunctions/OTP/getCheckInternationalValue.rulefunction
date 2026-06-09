@@ -1,0 +1,40 @@
+/**
+ * @description Given serviceCenter, doorID, lineDest, lineDestType looks for OBDoorDefinition concept
+ * if found, returns routeID for that OBDoorDefinition concept instance
+ */
+Object[] rulefunction RuleFunctions.OTP.getCheckInternationalValue {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String doorID;
+		String lineDest; // DoorRoute.RouteID VBC
+		String lineDestType; //DoorRoute.routeType P
+//		String incomingRequestChannel; // For logging to correct log file
+	}
+	body {
+		String[] returnArray = {"","","","",""};
+		String[] checkInternationalRouteIDs = {"ADMIS","ACCEPT","NOKLOD","OKLOAD","REJECT"};	
+ 		
+		//return serviceCenterID + "-" +doorID+ "-" + lineDest + "-" + lineDestType + "-" + typeCode + "-"+ routeID; 
+		Concepts.OTP.OBDoorDefinition obDoorInstance = null; 
+		for(int i=0;i<checkInternationalRouteIDs@length;i++){
+			String obDoorINExtID = RuleFunctions.OTP.extIDFunctions.generateOBDoorExtID(RuleFunctions.Utils.myTrim(serviceCenterID),
+			RuleFunctions.Utils.myTrim(doorID), RuleFunctions.Utils.myTrim(lineDest), RuleFunctions.Utils.myTrim(lineDestType), "IN", 
+			RuleFunctions.Utils.myTrim(checkInternationalRouteIDs[i]));
+			obDoorInstance = Instance.getByExtId(obDoorINExtID);
+			if(obDoorInstance == null){
+				obDoorInstance = ASFunctions.getConceptByKey("/Concepts/OTP/OBDoorDefinition", obDoorINExtID);
+				RuleFunctions.AS.safeAssertObject(obDoorInstance);
+			}
+			if(obDoorInstance != null){
+//				RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getCheckInternationalValue-Found OBDoor Concept with extID/routeID:"+obDoorINExtID+"/"+obDoorInstance.routeID);
+				returnArray[i] = obDoorInstance.routeID;
+			}
+		}
+						
+		//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getCheckInternationalValue - returning checkInternational array of length :"+returnArray@length);
+		return returnArray;
+	}
+}

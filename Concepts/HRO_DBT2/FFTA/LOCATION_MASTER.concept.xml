@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/HRO_DBT2/FFTA/" folder="/Concepts/HRO_DBT2/FFTA/" name="LOCATION_MASTER" description="" GUID="FB25D49B-0FCD-1EA2-B1EA-74A0D85F1DB5" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="FFTA"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="LOCATION_MASTER"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[CUST_CENTER_ID,LOCATION_CODE]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/ACCOPS.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="CUST_CENTER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CUST_CENTER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LOCATION_CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LOCATION_CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CHANGE_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CHANGE_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CHANGE_DATE" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CHANGE_DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CHANGE_TIME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CHANGE_TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LOCATION_TYPE_CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LOCATION_TYPE_CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LOCATION_DESC" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LOCATION_DESC"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="20"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_START_DT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_START_DT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_START_TM" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_START_TM"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_END_DATE" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_END_DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_END_TIME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_END_TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LAST_PRO_NUMBER" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LAST_PRO_NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="16"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LAST_SUFFIX_NUMBER" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LAST_SUFFIX_NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LAST_DEST_TERMID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LAST_DEST_TERMID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LAST_SCAN_DATE" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LAST_SCAN_DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LAST_SCAN_TIME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LAST_SCAN_TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="STATIC_ROUTE_FLAG" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="STATIC_ROUTE_FLAG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DOOR_PLACEMENT_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DOOR_PLACEMENT_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CITY_ROUTE1_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CITY_ROUTE1_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CITY_ROUTE2_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CITY_ROUTE2_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CITY_ROUTE3_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CITY_ROUTE3_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST1_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST1_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST1_CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST1_CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST2_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST2_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST2_CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST2_CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST3_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST3_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST3_CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST3_CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST1_OR1_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST1_OR1_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST1_OR2_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST1_OR2_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST1_OR3_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST1_OR3_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST2_OR1_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST2_OR1_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST2_OR2_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST2_OR2_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST2_OR3_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST2_OR3_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST3_OR1_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST3_OR1_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST3_OR2_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST3_OR2_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST3_OR3_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST3_OR3_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DEPART_CYCLE_CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DEPART_CYCLE_CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ULT_ROAD_DEST_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ULT_ROAD_DEST_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ULT_ROAD_DEST_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ULT_ROAD_DEST_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACT_LINE_DEST_FLAG" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACT_LINE_DEST_FLAG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CUT_DATE" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="CURRENT DATE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CUT_DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CUT_TIME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="CURRENT TIME">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CUT_TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST1_DEF_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST1_DEF_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST2_DEF_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST2_DEF_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ROAD_DEST3_DEF_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ROAD_DEST3_DEF_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ZONE_MAX_SLOTS_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="0">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ZONE_MAX_SLOTS_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="SMALLINT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="5"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SLOT_SPECIFIC_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SLOT_SPECIFIC_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ZONE_SHOP_STAT_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ZONE_SHOP_STAT_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="NON_SPEC_OCCUP_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="0">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="NON_SPEC_OCCUP_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="SMALLINT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="5"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SVC_LEVEL_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="' '">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SVC_LEVEL_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="RD_DEST1_SVC_LV_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="RD_DEST1_SVC_LV_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="RD_DEST2_SVC_LV_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="RD_DEST2_SVC_LV_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="RD_DEST3_SVC_LV_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="RD_DEST3_SVC_LV_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="RSRVD_OCCPD_FLG" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="RSRVD_OCCPD_FLG"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DEF_TYPE_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DEF_TYPE_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DEF_TYPE_CD_DESC" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" defaultValue="">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DEF_TYPE_CD_DESC"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="1"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER"/>
+</element:Concept>

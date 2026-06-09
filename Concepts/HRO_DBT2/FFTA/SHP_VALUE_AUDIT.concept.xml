@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/HRO_DBT2/FFTA/" folder="/Concepts/HRO_DBT2/FFTA/" name="SHP_VALUE_AUDIT" description="" GUID="324F3A9B-141C-9F11-FBCF-99807F1D06D4" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="FFTA"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="SHP_VALUE_AUDIT"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[FK_PRO_NUMBER,FK_SUFFIX_NUMBER,ACTIVITY_TIMESTAMP]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/ACCOPS.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="FK_PRO_NUMBER" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FK_PRO_NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="35"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FK_SUFFIX_NUMBER" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FK_SUFFIX_NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_TIMESTAMP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_TIMESTAMP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="26"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_DATE" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="DATE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_TIME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_USERID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_USERID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="8"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="ACTIVITY_CODE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="ACTIVITY_CODE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="COLUMN_NAME" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="COLUMN_NAME"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="18"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="AFTER_VALUE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="AFTER_VALUE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="BEFORE_VALUE" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="BEFORE_VALUE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="30"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/SHP_VALUE_AUDIT"/>
+</element:Concept>

@@ -1,0 +1,40 @@
+/**
+ * @description given a driverID removes prepend zero's if any and return the result String employeeID
+ */
+String rulefunction RuleFunctions.People.getEmployeeIDByDriverID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String driverID;
+	}
+	body {
+		if(driverID != null){
+			if(String.startsWith(driverID,"0") == true){// need to remove zeros to find employeeID
+			   String employeeID = String.substringAfter(driverID,"0");//remove first zero
+			    
+		    	if(String.startsWith(employeeID,"0") == true){
+		    		employeeID = String.substringAfter(driverID,"00"); // remove 2 zeros
+		    	}
+		    	else{
+		    		return employeeID;
+		    	}
+		    	
+		    	if(String.startsWith(employeeID,"0") == true){
+		    		employeeID = String.substringAfter(driverID,"000"); // remove 3 zeros 
+		    	}
+		    	else{
+		    		return employeeID;
+		    	}
+			   			    
+				return employeeID;
+			}
+			else{//no zeros so driver number SHOULD equal employeeID number
+				return driverID;
+			}
+		}
+		else{
+			return driverID;
+		}
+	}
+}

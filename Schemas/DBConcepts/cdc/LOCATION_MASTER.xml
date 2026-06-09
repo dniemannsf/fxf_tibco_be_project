@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:LOCATION_MASTER xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/locationMaster" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fedex.com/xmlns/fdfr/cdc/locationMaster LOCATION_MASTER.xsd">
+    <CUST_CENTER_ID>CGT </CUST_CENTER_ID>
+    <LOCATION_CODE>001 </LOCATION_CODE>
+    <LOCATION_TYPE_CODE>DOOR</LOCATION_TYPE_CODE>
+    <ACTIVITY_CODE>ARRV</ACTIVITY_CODE>
+    <ACTIVITY_START_DT>2012-06-12T00:00:00.000000000-05:00</ACTIVITY_START_DT>
+    <ACTIVITY_START_TM>01/01/1980 16:13:46.000000</ACTIVITY_START_TM>
+    <DB_LOAD_TSP>2012-06-12T16:13:46.822768000-05:00</DB_LOAD_TSP>
+    <LOAD_SEQ_NBR>20112631</LOAD_SEQ_NBR>
+</tns:LOCATION_MASTER> 

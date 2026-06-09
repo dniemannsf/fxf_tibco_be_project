@@ -1,0 +1,14 @@
+/**
+ * @description Logs events for shipListDimCheckServcie
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.shipListDimCheckInfo {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String logMessage;
+	}
+	body {
+		RuleFunctions.FdxCustomLogger.info("DIM_LIST_INFO",logMessage);
+	}
+}

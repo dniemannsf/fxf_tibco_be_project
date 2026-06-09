@@ -1,0 +1,72 @@
+/**
+ * @description Uses the RACFID to find worker record that holds employeeId
+ */
+String rulefunction RuleFunctions.Utils.FXFTools.getEmployeeIdByRACFID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String RACFID;
+	}
+	body {
+		//Get worker concept that is associated with RACFID and return the worker employeeId
+			//String workerCache = Cluster.DataGrid.CacheName("/Concepts/People/Worker");
+			//Object workerFilter = Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("RACFID"),Coherence.Constants.C_StringConstant(RACFID));
+			//Concept[] workers = Coherence.Query.C_CacheOnlyMode_QueryConcepts(workerCache, workerFilter, false);
+			
+			
+			String queryString = "select c" +
+		    					" from /Concepts/People/Worker as c" +
+		    					" where c.RACFID = \"" +RACFID+"\";";
+		    					
+		    Object resultList = Query.Util.executeInDynamicQuerySession(queryString, null, false);	
+		    		
+			if(Query.Util.sizeOfList(resultList) > 0){
+				Concepts.People.Worker worker = Query.Util.removeFromList(resultList, 0);
+				return RuleFunctions.Utils.myTrim(worker.employeeID);
+			}
+			else{
+					//IM1504134 Need to look to see if employee RACFID is in the tables so we can create his objects and populate his employee id
+				try{
+					RuleFunctions.Utils.FXFlog.DIM_TARGET("RuleFunctions.Utils.FXFTools.getEmployeeIdByRACFID- Concept not in cache. Look up " +RACFID+ " in database");
+					//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+				  	Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+					RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.FXFTools.getEmployeeIdByRACFID- Connection Status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+					
+					Concepts.HRO_DBT2.FFTA.PS_EMPLOYEES_NS_VW [] employees = Database.queryUsingSQL(
+					"/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW","SELECT DISTINCT  A.PS_EMPLID, B.EMPLID, B.AF_DRIVER_NBR, A.EMPL_USERID, B.NAME, B.FIRST_NAME_SRCH, B.LAST_NAME_SRCH "+  
+					"FROM EMPLOYEE_ID_XREF A, PS_EMPLOYEES_NS_VW B "+
+					"WHERE A.PS_EMPLID =B.EMPLID "+
+					"AND A.EMPL_USERID = '"+RACFID +"' " +
+					"AND A.PS_EMPLID  > '' "+
+					"AND B.EMPL_STATUS = 'A'",false);
+					
+					if(employees@length > 0 && employees != null){// if read returned a record get return emplID. Other column reads were kept in query just in case we want to use in future
+						int i = 0;
+						String emplID = RuleFunctions.Utils.myTrim(employees[i].PS_EMPLID);
+						return RuleFunctions.Utils.myTrim(emplID);
+	//					String name =RuleFunctions.Utils.myTrim(employees[i].NAME);
+	//					String lastName = RuleFunctions.Utils.myTrim(employees[i].LAST_NAME_SRCH);
+	//					String firstName = RuleFunctions.Utils.myTrim(employees[i].FIRST_NAME_SRCH);
+	//					String driverID = RuleFunctions.Utils.myTrim(employees[i].AF_DRIVER_NBR);
+	//					String employRACFID = RuleFunctions.Utils.myTrim(employees[i].EMPL_USERID);
+	//					String workerExternalID = RuleFunctions.People.generateWorkerExtId(emplID);
+	//					
+	//					//Make sure all driverIDs are 7 characters in length
+	//					if(driverID != null){
+	//						driverID = RuleFunctions.Utils.validateDriverID(RuleFunctions.Utils.myTrim(employees[i].AF_DRIVER_NBR));
+	//					}
+					}
+					else{
+						RuleFunctions.Utils.FXFlog.DIM_TARGET("RuleFunctions.Utils.FXFTools.getEmployeeIdByRACFID- No record in PS_EMPLOYEES_NS_VW and/or EMPLOYEE_ID_XREF for:" +RACFID);
+					}
+							
+				}catch (Exception e) {
+					RuleFunctions.Utils.FXFlog.DIM_ERROR("RuleFunctions.Utils.FXFTools.getEmployeeIdByRACFID-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+				}finally{
+					Database.unsetConnection();
+				}
+				return null;
+			}
+	}
+}

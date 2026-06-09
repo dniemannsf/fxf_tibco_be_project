@@ -1,0 +1,82 @@
+/**
+ * @description Loads Calender information from DB2
+ * @author SXJ2820
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadCalender {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference2CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf2loadStats&quot;\"/>\n                </xsl:attribute>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		
+		RuleFunctions.FdxAppLogger.info("Calender load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//cacheStats.loadStartTime = DateTime.now();
+		
+		DateTime loadCalenderStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadCalender *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		String loadFromDays = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/CalenderDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	
+			Concept[] records = null;
+//		if(dbOwner == "PROD"){
+			//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			
+			records = Database.queryUsingSQL(
+						"/Concepts/HRO_DBT2/FFTA/AF_CALENDAR",
+						  "select greg_dt, weekdaynm, weekdaycd, lnhaul_holiday_cd "+
+						  " from AF_CALENDAR "+
+						  " where greg_dt "+loadFromDays+" " ,false);
+						  				
+			if(records != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+					records@length);
+
+				int calenderRecordsCount = 0;
+				String calenderExtID;
+				for (int i = 0; i < records@length; i++) {
+					Concepts.HRO_DBT2.FFTA.AF_CALENDAR temp  = records[i];
+					
+					DateTime gregDate = temp.GREG_DT;
+					String dayOfWeek = RuleFunctions.Utils.myTrim(temp.WEEKDAYNM);
+					String holidayCode = RuleFunctions.Utils.myTrim(temp.WEEKDAYCD);
+					String lnHaulHolidayCode = RuleFunctions.Utils.myTrim(temp.LNHAUL_HOLIDAY_CD);
+				
+					
+					if(gregDate != null && dayOfWeek!= null){
+						calenderRecordsCount++;
+						calenderExtID = RuleFunctions.OTP.extIDFunctions.generateCalenderExtID(gregDate);
+						Concepts.OTP.Calender calenderInstance = Instance.createInstance("xslt://{{/Concepts/OTP/Calender}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"calenderExtID\"/>\n    <xsl:param name=\"gregDate\"/>\n    <xsl:param name=\"dayOfWeek\"/>\n    <xsl:param name=\"holidayCode\"/>\n    <xsl:param name=\"lnHaulHolidayCode\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$calenderExtID\"/>\n                </xsl:attribute>\n                <gregorianDate>\n                    <xsl:value-of select=\"$gregDate\"/>\n                </gregorianDate>\n                <dayOfWeek>\n                    <xsl:value-of select=\"$dayOfWeek\"/>\n                </dayOfWeek>\n                <holidayCode>\n                    <xsl:value-of select=\"$holidayCode\"/>\n                </holidayCode>\n                <linehaulDayCode>\n                    <xsl:value-of select=\"$lnHaulHolidayCode\"/>\n                </linehaulDayCode>\n                <asID>\n                    <xsl:value-of select=\"$calenderExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						ASFunctions.saveConcept(calenderInstance,RuleFunctions.Helper.getConceptTTL(calenderInstance));
+						// changes to improve startup perf - 3822215
+							Instance.deleteInstance(calenderInstance);	
+					}					
+				}
+				DateTime loadCalenderEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadCalenderEndTime) - DateTime.getTimeInMillis(loadCalenderStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("Calender total: " + String.valueOfInt(calenderRecordsCount));
+				RuleFunctions.FdxAppLogger.info("Calender load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("Calender load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+			}
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadCalender "  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadCalender - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

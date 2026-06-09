@@ -1,0 +1,94 @@
+/**
+ * @Use incoming inShipmentCredit event to update WorkShift's shipment credits in cache and publish WorkerShift event out to DYMT. 
+ * @author Robert Bryant
+ */
+rule Rules.Shipment.loadShipmentScan {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.LocalEvents.ShipmentCredit inShipmentCredit;
+		Concepts.People.WorkerShift workerShift;
+	}
+	when {
+		inShipmentCredit.loadRACFID == workerShift.RACFID;
+		workerShift.currentRoleCode == "DK";
+		//workerShift.shiftStartTimestamp != null;
+		//workerShift.shiftEndTimestamp == null;
+	}
+	then {
+		
+		try{
+			String loadTimestamp,shiftStartTime = null;
+			
+			if (workerShift.shiftStartTimestamp != null){
+				shiftStartTime = DateTime.format(workerShift.shiftStartTimestamp,"yyyy-MM-dd HH:mm");
+			}
+			if (inShipmentCredit.loadTimestamp != null){
+				loadTimestamp = DateTime.format(inShipmentCredit.loadTimestamp,"yyyy-MM-dd HH:mm");
+			}
+			
+			RuleFunctions.FdxAppLogger.info("Rules.Shipment.loadShipmentScan- RTC RACFID:" +inShipmentCredit.loadRACFID + " Loaded " + inShipmentCredit.trackingID +"-"+ inShipmentCredit.trackingSuffixID +" to "+inShipmentCredit.loadContainer +" ShiftStartTime: " +shiftStartTime   +" loadTimestamp: " +loadTimestamp);
+			
+			if((inShipmentCredit.loadTimestamp != null && workerShift.shiftStartTimestamp != null) && BEDateTimeAfter(inShipmentCredit.loadTimestamp,workerShift.shiftStartTimestamp)){
+				if((inShipmentCredit.loadUnitType == "TR" || inShipmentCredit.loadUnitType == "TK") && inShipmentCredit.loadCreditAmount > 0){//NOTE: removed handling credit for scanning shipments to bays per 34/30/2013 discussion with Rick Olson/Ruth Roberts
+					
+					// only update counts when shipment is scanned to a trailer or bay
+					
+					workerShift.eventCode = "SH";
+					//update concept with shipment credits and sent event to DY-MT
+					if(inShipmentCredit.loadCreditFlag && inShipmentCredit.loadCreditAmount > 0){
+						//workers gets credit for scan (running day total)
+						workerShift.creditedBillsWorked += inShipmentCredit.loadCreditAmount;
+						workerShift.creditedHandlingUnitsWorked += inShipmentCredit.shipmentHandlingUnits/2;
+					}
+					
+					//workers update totals to report moving shipment but no bill credit (running shift total)
+					workerShift.billsWorked += inShipmentCredit.loadCreditAmount;
+					
+					
+					// single scan credit/report for shipment scanokay
+					workerShift.trackingID = inShipmentCredit.trackingID;
+//					if((inShipmentCredit.unloadUnitType == "TR" || inShipmentCredit.unloadUnitType == "TK") && (inShipmentCredit.loadUnitType == "TR" || inShipmentCredit.loadUnitType == "TK")){
+//						workerShift.lastEventTimestamp = DateTime.addSecond(inShipmentCredit.loadTimestamp,1);
+//					}
+//					else{
+//						workerShift.lastEventTimestamp = inShipmentCredit.loadTimestamp;
+//					}
+					workerShift.lastEventTimestamp = inShipmentCredit.loadTimestamp;
+					workerShift.trackingSuffixID = inShipmentCredit.trackingSuffixID;
+					workerShift.scanCredit = inShipmentCredit.loadCreditFlag;
+					workerShift.scanShipment = inShipmentCredit.loadCreditAmount;
+					workerShift.scanHandlingUnits = inShipmentCredit.shipmentHandlingUnits/2;
+					workerShift.scanWeight = inShipmentCredit.shipmentWeight/2;
+					workerShift.handlingUnitsWorked += inShipmentCredit.shipmentHandlingUnits/2;
+					if(workerShift.shiftStartTimestamp != null){
+						workerShift.shiftTimeWorked = RuleFunctions.Utils.getTimeDiffInSeconds(Instance.PropertyAtom.getPropertyValue(workerShift.shiftStartTimestamp),Instance.PropertyAtom.getPropertyValue(workerShift.lastEventTimestamp));
+					}
+					
+					if(workerShift.inPunchTimestamp != null){				
+						Events.BEWorkerShift workerShiftEvent = Event.createEvent("xslt://{{/Events/BEWorkerShift}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"workerShift\"/>\n    <xsl:param name=\"inShipmentCredit\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"&quot;FXF&quot;\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;ASSIGNMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;WORK&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"&quot;ADD&quot;\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$workerShift/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$workerShift/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <payload>\n                    <ns:workerShift>\n                        <hdr>\n                            <xsl:attribute name=\"driverEmplId\">\n                                <xsl:value-of select=\"&quot;&quot;\"/>\n                            </xsl:attribute>\n                            <xsl:attribute name=\"tmstp\">\n                                <xsl:value-of select=\"$inShipmentCredit/loadTimestamp\"/>\n                            </xsl:attribute>\n                        </hdr>\n                        <xsl:for-each select=\"$workerShift\">\n                            <workerShiftType>\n                                <action>\n                                    <xsl:value-of select=\"&quot;ADD&quot;\"/>\n                                </action>\n                                <xsl:if test=\"billsWorked\">\n                                    <billsWorked>\n                                        <xsl:value-of select=\"billsWorked\"/>\n                                    </billsWorked>\n                                </xsl:if>\n                                <xsl:if test=\"creditedBillsWorked\">\n                                    <creditedBillsWorked>\n                                        <xsl:value-of select=\"creditedBillsWorked\"/>\n                                    </creditedBillsWorked>\n                                </xsl:if>\n                                <xsl:if test=\"creditedHandlingUnitsWorked\">\n                                    <creditedHuWorked>\n                                        <xsl:value-of select=\"creditedHandlingUnitsWorked\"/>\n                                    </creditedHuWorked>\n                                </xsl:if>\n                                <currentRole>\n                                    <xsl:value-of select=\"currentRoleCode\"/>\n                                </currentRole>\n                                <xsl:if test=\"firstName\">\n                                    <emplFirstNm>\n                                        <xsl:value-of select=\"firstName\"/>\n                                    </emplFirstNm>\n                                </xsl:if>\n                                <emplId>\n                                    <xsl:value-of select=\"employeeID\"/>\n                                </emplId>\n                                <xsl:if test=\"lastName\">\n                                    <emplLastNm>\n                                        <xsl:value-of select=\"lastName\"/>\n                                    </emplLastNm>\n                                </xsl:if>\n                                <eventCd>\n                                    <xsl:value-of select=\"eventCode\"/>\n                                </eventCd>\n                                <gmtOffset>\n                                    <xsl:value-of select=\"GMTOffset\"/>\n                                </gmtOffset>\n                                <huWorked>\n                                    <xsl:value-of select=\"handlingUnitsWorked\"/>\n                                </huWorked>\n                                <inPunchTmstp>\n                                    <xsl:value-of select=\"inPunchTimestamp\"/>\n                                </inPunchTmstp>\n                                <lastEventTmstp>\n                                    <xsl:value-of select=\"lastEventTimestamp\"/>\n                                </lastEventTmstp>\n                                <lunch>\n                                    <xsl:value-of select=\"&quot; &quot;\"/>\n                                </lunch>\n                                <xsl:if test=\"manualPunchFlag\">\n                                    <manlKronosRecFlg>\n                                        <xsl:value-of select=\"manualPunchFlag\"/>\n                                    </manlKronosRecFlg>\n                                </xsl:if>\n                                <outPunchTmstp>\n                                    <xsl:value-of select=\"outPunchTimestamp\"/>\n                                </outPunchTmstp>\n                                <xsl:if test=\"RACFID\">\n                                    <racfId>\n                                        <xsl:value-of select=\"RACFID\"/>\n                                    </racfId>\n                                </xsl:if>\n                                <xsl:if test=\"scanShipment\">\n                                    <scanBills>\n                                        <xsl:value-of select=\"scanShipment\"/>\n                                    </scanBills>\n                                </xsl:if>\n                                <xsl:if test=\"scanCredit\">\n                                    <scanCredit>\n                                        <xsl:value-of select=\"scanCredit\"/>\n                                    </scanCredit>\n                                </xsl:if>\n                                <xsl:if test=\"scanHandlingUnits\">\n                                    <scanHu>\n                                        <xsl:value-of select=\"scanHandlingUnits\"/>\n                                    </scanHu>\n                                </xsl:if>\n                                <xsl:if test=\"scanWeight\">\n                                    <scanWeight>\n                                        <xsl:value-of select=\"scanWeight\"/>\n                                    </scanWeight>\n                                </xsl:if>\n                                <serviceCenterId>\n                                    <xsl:value-of select=\"serviceCenterID\"/>\n                                </serviceCenterId>\n                                <shiftEndTmstp>\n                                    <xsl:value-of select=\"shiftEndTimestamp\"/>\n                                </shiftEndTmstp>\n                                <shiftId>\n                                    <xsl:value-of select=\"shiftID\"/>\n                                </shiftId>\n                                <shiftStartTmstp>\n                                    <xsl:value-of select=\"shiftStartTimestamp\"/>\n                                </shiftStartTmstp>\n                                <shiftTimeWorked>\n                                    <xsl:value-of select=\"shiftTimeWorked\"/>\n                                </shiftTimeWorked>\n                                <shiftType>\n                                    <xsl:value-of select=\"shiftType\"/>\n                                </shiftType>\n                                <totalTimeWorked>\n                                    <xsl:value-of select=\"totalTimeWorked\"/>\n                                </totalTimeWorked>\n                                <xsl:if test=\"trackingID\">\n                                    <trackingId>\n                                        <xsl:value-of select=\"trackingID\"/>\n                                    </trackingId>\n                                </xsl:if>\n                                <xsl:if test=\"trackingSuffixID\">\n                                    <trackingSuffixId>\n                                        <xsl:value-of select=\"trackingSuffixID\"/>\n                                    </trackingSuffixId>\n                                </xsl:if>\n                                <workerShiftId>\n                                    <xsl:value-of select=\"0\"/>\n                                </workerShiftId>\n                            </workerShiftType>\n                        </xsl:for-each>\n                    </ns:workerShift>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+						RuleFunctions.FdxAppLogger.debug(workerShiftEvent@payload);
+						Event.sendEvent(workerShiftEvent);
+					
+					}else{
+						// do not publish event to MT b/c it will result in an exception b/c IP timestamp is null.
+						RuleFunctions.FdxAppLogger.info("Rules.Shipment.loadShipmentScan- Worker inPunch null. Not publishing event for RTC RACFID:" +inShipmentCredit.loadRACFID + " loading " + inShipmentCredit.trackingID +"-"+ inShipmentCredit.trackingSuffixID +" to "+ inShipmentCredit.loadContainer +" ShiftStartTime: " +shiftStartTime +" loadScanTime: " + loadTimestamp);
+					}	
+				}
+				else{
+					// Since no handling credit or credit credit is given for move shipments to a service centers Dock
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.loadShipmentScan-- No handling credit or credit credit is given for move. loadRACFID:" +inShipmentCredit.loadRACFID + " loaded " + inShipmentCredit.trackingID +"-"+ inShipmentCredit.trackingSuffixID +" to "+ inShipmentCredit.loadContainer +" from unloadContainer " + inShipmentCredit.unloadContainer);
+				}
+			}
+			else{
+				// Since data does not occur after shift start timestamp, data it stale. So we do not update concept and do not send event to DYMT
+				RuleFunctions.FdxAppLogger.error("Rules.Shipment.loadShipmentScan- Stale data!! No update to WorkerShift employee/RACFID: " +inShipmentCredit.loadRACFID + " Loaded " + inShipmentCredit.trackingID +"-"+ inShipmentCredit.trackingSuffixID +" to "+ inShipmentCredit.loadContainer);
+			}
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.Shipment.loadShipmentScan -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}	
+		
+	}
+}

@@ -1,0 +1,84 @@
+/**
+ * @description Returns a String array of representing numbers of doors or bays given a string of integers
+ */
+String[] rulefunction RuleFunctions.Utils.FXFSort.integerStringSort {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String strObject;
+	}
+	body {
+		try{
+			if(strObject != null){
+				// Input strings represent door objects
+				String[] strArray = null;
+				int index = 0;
+				
+				if(String.contains(strObject,",")){
+					strArray = String.split(strObject,","); 
+				}
+				else{
+					strArray[0] = strObject; 
+				}
+				
+				int numberOfStrings = strArray@length;
+				String[] sortedArray = String[numberOfStrings] {};
+				String temp = null;
+				boolean sort = true;
+				
+				if(numberOfStrings == 0){
+					// no bays to process return null
+					RuleFunctions.FdxAppLogger.debug("FXFSort.integerStringSort- No strings to process.");
+					return null;
+				}
+				else if(numberOfStrings == 1){
+					// Only have one bay so return it
+				   	RuleFunctions.FdxAppLogger.debug("FXFSort.integerStringSort- Only one string: " + strArray[0]);
+				   	
+					return strArray;
+				}
+				else if(numberOfStrings > 1){
+					// have more than one bay so sort bays by bay number
+					//for debug purpose only 
+//					for(int l=0;l < strArray@length;l++){
+//						//printing out sorted array
+//						//RuleFunctions.FdxAppLogger.debug("FXFSort.integerStringSort- PRE-SORTED position " +String.valueOfInt(l) +" "+ strArray[l]);
+//						
+//					}
+									
+					int j = 0;
+					int k = 1;
+					for( int i=0; i < strArray@length-1; i++){
+						for( j=k; j < strArray@length; j++){
+							// Sort by bay number.
+							//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.FXFSort.integerStringSort- k:" + k +" j:"+j +" i:"+i);
+							if(Number.valueOfString(strArray[j],10) < Number.valueOfString(strArray[i],10)){
+								// need to swap doors 
+								//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.FXFSort.integerStringSort- SWAP " +strArray[i] +" and" + strArray[k]);
+								temp = strArray[i];
+								strArray[i] = strArray[j];
+								strArray[j] = temp;
+								//RuleFunctions.FdxAppLogger.debug("Utils.FXFSort.integerStringSort- position " + i + " " + strArray[i]+ " position "+ k + " " + strArray[k]);
+							}
+						}
+					
+					 k++;//
+					}
+					
+//					for(int l=0;l < strArray@length;l++){
+//						//printing out sorted array
+//						index++;
+//						//RuleFunctions.FdxAppLogger.debug("FXFSort.integerStringSort- SORTED position " +String.valueOfInt(l) +" "+ strArray[l]);
+//					}
+					return strArray;
+				}
+				return null;
+			}
+		}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Utils.FXFSort.integerStringSort-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}	
+		return null;
+		
+	}
+}

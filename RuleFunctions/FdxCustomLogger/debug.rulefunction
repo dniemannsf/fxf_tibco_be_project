@@ -1,0 +1,19 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.FdxCustomLogger.debug {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String type;		
+		String msg;
+	}
+	body {
+		if(msg != null)
+		{
+			Object o = Log.getLogger("RuleFunctions.FdxAuditLog.debug");
+			Log.log(o, "debug", msg);
+		}		
+	}
+}

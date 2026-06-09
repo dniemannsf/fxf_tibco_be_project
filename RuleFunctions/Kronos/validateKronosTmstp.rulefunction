@@ -1,0 +1,57 @@
+/**
+ * @description Given puncthTimestamp and service center check to see if time is within current time minus some value X number of hours
+ */
+boolean rulefunction RuleFunctions.Kronos.validateKronosTmstp {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		DateTime punchTimestamp;
+		
+	}
+	body {
+		try {
+			
+			DateTime currGMTTime = DateTime.now(); // get current time on server in GMT
+			RuleFunctions.FdxAppLogger.info("validateKronosTmstp- serverTmstp: " + DateTime.format(currGMTTime,"MM-dd-yyyy HH:mm:ss") + " punchTmstp: " + DateTime.format(punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " serviceCenter: " + serviceCenterID);
+			int timeRangeBefore = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/timeRangeBefore</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+			int timeRangeAfter = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/timeRangeAfter</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+			
+			if(DateTime.before(punchTimestamp,currGMTTime) || DateTime.equals(punchTimestamp,currGMTTime)){// if to see 
+				long currGMTTmstpInMs = DateTime.getTimeInMillis(currGMTTime);
+				long punchTmstpInMs = DateTime.getTimeInMillis(punchTimestamp);
+				
+				if(currGMTTmstpInMs - punchTmstpInMs <= timeRangeBefore ){
+					RuleFunctions.FdxAppLogger.debug("validateKronosTmstp- serverTmstp: " + DateTime.format(currGMTTime,"MM-dd-yyyy HH:mm:ss") + " punchTmstp: " + DateTime.format(punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " TRUE");
+					
+					return true;
+				}
+				else{
+					RuleFunctions.FdxAppLogger.debug("validateKronosTmstp- serverTmstp: " + DateTime.format(currGMTTime,"MM-dd-yyyy HH:mm:ss") + " punchTmstp: " + DateTime.format(punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " FALSE");
+					
+					return false;
+				}
+					
+			}
+			else if(DateTime.after(punchTimestamp,currGMTTime) ){// if timestamp happens to be after server time check to see how much
+				//long currGMTTmstpInMs = DateTime.getTimeInMillis(currGMTTime);
+				long punchTmstpInMs = DateTime.getTimeInMillis(punchTimestamp);
+				
+				if(punchTmstpInMs - punchTmstpInMs <= timeRangeAfter ){
+					RuleFunctions.FdxAppLogger.debug("validateKronosTmstp- serverTmstp: " + DateTime.format(currGMTTime,"MM-dd-yyyy HH:mm:ss") + " punchTmstp: " + DateTime.format(punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " TRUE");
+					
+					return true;
+				}
+				else{
+					RuleFunctions.FdxAppLogger.debug("validateKronosTmstp- serverTmstp: " + DateTime.format(currGMTTime,"MM-dd-yyyy HH:mm:ss") + " punchTmstp: " + DateTime.format(punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " FALSE");
+					return false;
+				}
+			}
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Kronos.validateKronosTmstp- Returned FALSE Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}	
+		return false;
+	}
+}

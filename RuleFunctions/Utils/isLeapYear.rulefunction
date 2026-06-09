@@ -1,0 +1,15 @@
+/**
+ * @description input int currentYear returns true if:currentYear is leap year:else return false
+ */
+boolean rulefunction RuleFunctions.Utils.isLeapYear {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		int currentYear;
+	}
+	body {
+		 boolean isLeapYear = ((currentYear % 4 == 0) && (currentYear % 100 != 0) || (currentYear % 400 == 0)); 
+		 return isLeapYear;
+	}
+}

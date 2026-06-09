@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/LocalEvents/" folder="/Events/LocalEvents/" name="DoorRemoveEquipment" description="Local event that will process updating a door concept to empty when a trailer is remove from door. " GUID="4E21E25F-53B8-AB66-860E-5E2EBD9FC731" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundDoorRemoveEquipment">
+  <extendedProperties/>
+  <properties name="doorExternalID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/DoorRemoveEquipment"/>
+  <properties name="startActivityTmstmp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/LocalEvents/DoorRemoveEquipment"/>
+  <properties name="changeID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/DoorRemoveEquipment"/>
+  <properties name="fromEquipment" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/LocalEvents/DoorRemoveEquipment"/>
+  <expiryAction name="DoorRemoveEquipment_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="doorremoveequipment" type="/Events/LocalEvents/DoorRemoveEquipment"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

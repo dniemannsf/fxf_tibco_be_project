@@ -1,0 +1,164 @@
+/**
+ * @description Loads Workers and WorkerShift concepts from DB2 at BE Startup
+ * @author SXJ2820 
+ * @Date 1 May 2012
+ */
+void rulefunction RuleFunctions.Startup.loadWorkers {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		// Concepts.StartUp.Inference1CacheStats cachStat = Cluster.DataGrid.CacheLoadConceptByExtId("loadStats",false);
+		RuleFunctions.FdxAppLogger.info("Workers load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		DateTime loadWorkersStartTime = DateTime.now();
+		int initializedWorkerShiftCount = 0;
+	    Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("*******Loading Workers ****** *******");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		//RuleFunctions.FdxAppLogger.info("DBOwner=" + dbOwner);
+       try{
+
+			Concepts.HRO_DBT2.FFTA.PS_EMPLOYEES_NS_VW [] workers = Database.queryUsingSQL(
+			"/Concepts/HRO_DBT2/FFTA/PS_EMPLOYEES_NS_VW","SELECT DISTINCT  A.PS_EMPLID, B.EMPLID, B.AF_DRIVER_NBR, A.EMPL_USERID, B.NAME, B.FIRST_NAME_SRCH, B.LAST_NAME_SRCH "+  
+			"FROM EMPLOYEE_ID_XREF A, PS_EMPLOYEES_NS_VW B "+
+			"WHERE A.PS_EMPLID =B.EMPLID "+
+			"AND A.PS_EMPLID  > '' "+
+			"AND A.EMPL_USERID  > '' "+
+			"AND B.EMPL_STATUS = 'A'",false);
+				
+			
+			RuleFunctions.FdxAppLogger.info("Total Employee Records:" + workers@length);	
+			int workerCount = 0;
+			int workerShiftCount = 0;
+			
+			if(workers@length > 0){
+				for (int i=0; i<workers@length; i++){  
+					String emplID = RuleFunctions.Utils.myTrim(workers[i].PS_EMPLID);
+					String name =RuleFunctions.Utils.myTrim(workers[i].NAME);
+					String lastName = RuleFunctions.Utils.myTrim(workers[i].LAST_NAME_SRCH);
+					String firstName = RuleFunctions.Utils.myTrim(workers[i].FIRST_NAME_SRCH);
+					String driverID = RuleFunctions.Utils.myTrim(workers[i].AF_DRIVER_NBR);
+					String RACFID = RuleFunctions.Utils.myTrim(workers[i].EMPL_USERID);
+					String workerExternalID = RuleFunctions.People.generateWorkerExtId(RuleFunctions.Utils.myTrim(emplID));
+					String workerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(RuleFunctions.Utils.myTrim(RACFID));
+					
+					//Make sure all driverIDs are 7 characters in length
+					if(driverID != null){
+						driverID = RuleFunctions.Utils.validateDriverID(RuleFunctions.Utils.myTrim(workers[i].AF_DRIVER_NBR));
+					}
+				   // RuleFunctions.FdxAppLogger.debug(emplID +" "+ RACFID +" "+ driverID +" "+ firstName +" "+ lastName +" "+ name);
+					Concepts.People.Worker worker = RuleFunctions.Instance.getByExtIdByUri(workerExternalID, "/Concepts/People/Worker");
+					if(worker == null){
+					 	//Create Worker Concept
+					 	workerCount++;
+					 	worker = Instance.createInstance("xslt://{{/Concepts/People/Worker}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"workerExternalID\"/>\n    <xsl:param name=\"emplID\"/>\n    <xsl:param name=\"RACFID\"/>\n    <xsl:param name=\"driverID\"/>\n    <xsl:param name=\"firstName\"/>\n    <xsl:param name=\"lastName\"/>\n    <xsl:param name=\"name\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$workerExternalID\"/>\n                </xsl:attribute>\n                <employeeID>\n                    <xsl:value-of select=\"$emplID\"/>\n                </employeeID>\n                <RACFID>\n                    <xsl:value-of select=\"$RACFID\"/>\n                </RACFID>\n                <driverID>\n                    <xsl:value-of select=\"$driverID\"/>\n                </driverID>\n                <firstName>\n                    <xsl:value-of select=\"$firstName\"/>\n                </firstName>\n                <lastName>\n                    <xsl:value-of select=\"$lastName\"/>\n                </lastName>\n                <fullName>\n                    <xsl:value-of select=\"$name\"/>\n                </fullName>\n                <asID>\n                    <xsl:value-of select=\"$workerExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					
+						//Create WorkerShift Concept
+						Concepts.People.WorkerShift workerShift = RuleFunctions.Instance.getByExtIdByUri(workerShiftExternalID, "/Concepts/People/WorkerShift");
+						
+					 	if(workerShift == null){
+						 	workerShiftCount++;
+						 	workerShift = Instance.createInstance("xslt://{{/Concepts/People/WorkerShift}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"workerShiftExternalID\"/>\n    <xsl:param name=\"emplID\"/>\n    <xsl:param name=\"RACFID\"/>\n    <xsl:param name=\"name\"/>\n    <xsl:param name=\"driverID\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$workerShiftExternalID\"/>\n                </xsl:attribute>\n                <employeeID>\n                    <xsl:value-of select=\"$emplID\"/>\n                </employeeID>\n                <RACFID>\n                    <xsl:value-of select=\"$RACFID\"/>\n                </RACFID>\n                <fullName>\n                    <xsl:value-of select=\"$name\"/>\n                </fullName>\n                <dirverID>\n                    <xsl:value-of select=\"$driverID\"/>\n                </dirverID>\n                <asID>\n                    <xsl:value-of select=\"$workerShiftExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						}
+						ASFunctions.saveConcept(workerShift,RuleFunctions.Helper.getConceptTTL(workerShift));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(workerShift);
+					}
+					ASFunctions.saveConcept(worker,RuleFunctions.Helper.getConceptTTL(worker));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(worker);				
+				}
+			}
+			//Release DB2 connection and get connection to Oracle
+			Database.unsetConnection();
+			
+			//initialize worker shift 
+			Concepts.EDEN_SCHEMA.WORKER_SHIFT[] workShiftRecords =  Database.queryUsingSQL(
+			"/Concepts/EDEN_SCHEMA/WORKER_SHIFT",
+			"SELECT WORKER_SHIFT.WORKER_SHIFT_ID, WORKER_SHIFT.EMPLOYEE_ID, WORKER_SHIFT.SERVICE_CENTER_ID, WORKER_SHIFT.IN_PUNCH_TMSTP, WORKER_SHIFT.OUT_PUNCH_TMSTP,WORKER_SHIFT.SHIFT_ID, " +
+			"WORKER_SHIFT.SHIFT_START_TMSTP, WORKER_SHIFT.SHIFT_END_TMSTP, WORKER_SHIFT.CURR_ROLE_NM, WORKER_SHIFT.SHIFT_TIME_WORKED_NBR,WORKER_SHIFT.BILLS_WORKED_NBR, " +
+			"WORKER_SHIFT.CREDITED_BILLS_WORKED_NBR, WORKER_SHIFT.HU_WORKED_NBR, WORKER_SHIFT.CREDITED_HU_WORKED_NBR, WORKER_SHIFT.EVENT_CD, WORKER_SHIFT.LAST_EVENT_TMSTP, WORKER_SHIFT.GMT_OFFSET_NBR " +
+			"FROM WORKER_SHIFT  " +
+			"WHERE WORKER_SHIFT.IN_PUNCH_TMSTP IS NOT NULL " +
+			"AND WORKER_SHIFT.OUT_PUNCH_TMSTP IS NULL " ,	false);
+			
+			
+			RuleFunctions.FdxAppLogger.info("Query returned " + workShiftRecords@length + " workerShift records");		
+			if(workShiftRecords@length > 0){
+			 
+				for (int i=0; i<workShiftRecords@length; i++){  
+					Concepts.EDEN_SCHEMA.WORKER_SHIFT tempWS = workShiftRecords[i];
+					String employeeId = RuleFunctions.Utils.myTrim(tempWS.EMPLOYEE_ID);
+					if(employeeId != null){
+						String workerExternalID = RuleFunctions.People.generateWorkerExtId(RuleFunctions.Utils.myTrim(employeeId));
+						
+						Concepts.People.Worker worker = RuleFunctions.Instance.getByExtIdByUri(workerExternalID, "/Concepts/People/Worker");
+						if(worker != null){
+							String racfID = worker.RACFID;//RuleFunctions.Utils.myTrim(tempWS.RACF_ID);
+							
+							if(racfID != null){
+								String workerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(RuleFunctions.Utils.myTrim(racfID));
+								Concepts.People.WorkerShift workerShift = RuleFunctions.Instance.getByExtIdByUri(workerShiftExternalID, "/Concepts/People/WorkerShift");
+								if(workerShift != null){
+									workerShift.serviceCenterID = RuleFunctions.Utils.myTrim(tempWS.SERVICE_CENTER_ID);
+									workerShift.inPunchTimestamp = tempWS.IN_PUNCH_TMSTP;
+									workerShift.outPunchTimestamp = tempWS.OUT_PUNCH_TMSTP;
+									workerShift.shiftStartTimestamp = tempWS.SHIFT_START_TMSTP;
+									workerShift.shiftEndTimestamp = tempWS.SHIFT_END_TMSTP;
+									workerShift.lastEventTimestamp = tempWS.LAST_EVENT_TMSTP;
+									workerShift.eventCode = RuleFunctions.Utils.myTrim(tempWS.EVENT_CD);
+									workerShift.billsWorked = tempWS.BILLS_WORKED_NBR;
+									workerShift.creditedBillsWorked = tempWS.CREDITED_BILLS_WORKED_NBR;
+									workerShift.handlingUnitsWorked = tempWS.HU_WORKED_NBR;
+									workerShift.creditedHandlingUnitsWorked = tempWS.CREDITED_HU_WORKED_NBR;
+									workerShift.shiftTimeWorked = tempWS.SHIFT_TIME_WORKED_NBR;
+									workerShift.shiftID = RuleFunctions.Utils.myTrim(tempWS.SHIFT_ID);
+									workerShift.currentRoleCode = RuleFunctions.Utils.myTrim(tempWS.CURR_ROLE_NM);
+									workerShift.GMTOffset = tempWS.GMT_OFFSET_NBR;
+									workerShift.firstName = worker.firstName;
+									workerShift.lastName = worker.lastName;
+									
+									initializedWorkerShiftCount++;
+									
+									ASFunctions.saveConcept(workerShift,RuleFunctions.Helper.getConceptTTL(workerShift));
+									// changes to improve startup perf - 3822215
+									Instance.deleteInstance(workerShift);
+								}
+							}
+							ASFunctions.saveConcept(worker,RuleFunctions.Helper.getConceptTTL(worker));
+							// changes to improve startup perf - 3822215
+							Instance.deleteInstance(worker);
+						}
+					}
+				}
+			}
+						
+			DateTime loadWorkersEndTime = DateTime.now();
+			long totalLoadTime = DateTime.getTimeInMillis(loadWorkersEndTime) - DateTime.getTimeInMillis(loadWorkersStartTime);
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("Worker total: "+String.valueOfInt(workerCount));
+			RuleFunctions.FdxAppLogger.info("WorkerShift total: "+String.valueOfInt(workerShiftCount));
+			RuleFunctions.FdxAppLogger.info("Initialized WorkerShift total: "+String.valueOfInt(initializedWorkerShiftCount));
+			RuleFunctions.FdxAppLogger.info("Worker load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("Worker load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			
+			
+	
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadWorkers" + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadWorkers - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

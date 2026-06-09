@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns="http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/DimCustomer" 
+xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+xmlns:dimc="http://www.fedex.com/xmlns/fdfr/fxfops/DimCustomer" elementFormDefault="unqualified">
+
+    <xsd:complexType name="DimCustomerType">
+    	<xsd:sequence>
+    		<xsd:element name="action" type="string" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="customerCode" type="string" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="shipperAccount" type="boolean"
+    			maxOccurs="1" minOccurs="1" />
+    		<xsd:element name="consigneeAccount" type="boolean"
+    			maxOccurs="1" minOccurs="1" />
+    		<xsd:element name="payorAccount" type="boolean"
+    			maxOccurs="1" minOccurs="1" />
+    		<xsd:element name="userId" type="string" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="activityTmstp" type="dateTime"
+    			maxOccurs="1" minOccurs="1" />
+    		<xsd:element name="targetShipmentNum" type="int"
+    			maxOccurs="1" minOccurs="1" />
+
+    		<xsd:element name="startDate" type="dateTime" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="endDate" type="dateTime" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="totalDimShipmentQty" type="int" maxOccurs="1" minOccurs="1"></xsd:element>
+    	</xsd:sequence>
+    </xsd:complexType>
+
+  <xsd:element name="customer" type="dimc:DimCustomerType" />
+  
+</xsd:schema>

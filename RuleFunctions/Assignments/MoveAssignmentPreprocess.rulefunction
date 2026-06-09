@@ -1,0 +1,181 @@
+
+/**
+ * @description create move assignment concepts and associated move location concepts;
+ * If concepts already exist, then lock the concepts for processing in RTC
+ * Author: Robert Bryant
+ */
+void rulefunction RuleFunctions.Assignments.MoveAssignmentPreprocess {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.MoveAssignmentUpdate moveAssignmentIn;
+	}
+	body {
+ // May 15, 2012 Richard Miller Update the Move Location to Move Equipment concept		
+		///consuming all messages until MT is ready for outgoing BE move assignment message
+		
+		
+		
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.MoveAssignmentPreprocess - received");
+		
+		if(moveAssignmentIn@payload == null)
+		{
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Assignments.MoveAssignmentPreprocess -incoming payload was NULL! Consummed incomingMoveAssignmentUpdate Event");
+			Event.consumeEvent(moveAssignmentIn);
+		}
+		else
+		{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.MoveAssignmentPreprocess => " + moveAssignmentIn@payload);
+			String moveEquipmentExternalID;
+			int hookNumber;
+			boolean gotMoveEquipmentLock;
+			int childMoveID;
+			moveAssignmentIn.FX_domain = "ASSIGNMENT";
+			moveAssignmentIn.FX_eventCode = "MOVE";
+			moveAssignmentIn.FX_sourceSystem = "FXF";
+			moveAssignmentIn.eventType = "OPERATIONAL";
+			moveAssignmentIn.FX_subEventCode = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>tib:concat-sequence-format(for $evtType in $moveAssignmentIn/payload/xsd4:MoveAssignmentUpdate/moveAssignment/moveStatus\n return if ($evtType=\'AC\') then  \"ACCEPTED\"\nelse if ($evtType=\'XR\') then  \"CANCELED\"\nelse if ($evtType=\'CP\') then  \"COMPLETED\"\nelse if ($evtType=\'PD\') then  \"ADD\"\nelse if ($evtType=\'UN\') then  \"UNACCEPTED\"\nelse if ($evtType=\'CR\') then \"ADD\"\nelse \"NOTSTARTED\"\n, \"|\")</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.tibco.com/bw/xslt/custom-functions\" pfx=\"tib\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>evtType</variable>\n        <variable>moveAssignmentIn</variable>\n        <variable>evtType</variable>\n        <variable>evtType</variable>\n        <variable>evtType</variable>\n        <variable>evtType</variable>\n        <variable>evtType</variable>\n        <variable>evtType</variable>\n    </variables>\n</xpath>");
+			
+			int moveAssignmentCount = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>count($moveAssignmentIn/payload/xsd3:MoveAssignmentUpdate/moveAssignment)</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n    </variables>\n</xpath>");
+
+
+			for(int i=1;i <= moveAssignmentCount;i++)
+			{
+				//cycle thru all move assignments of incoming event and create i. we are only processing one per Business but will leave code in to
+				//process multiple move assignments just in case Business changes their mind in future.		
+				
+				moveAssignmentIn.serviceCenterID = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$moveAssignmentIn/payload/xsd5:MoveAssignmentUpdate/moveAssignment[number($i) ]/serviceCenterId</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveType\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>");
+				moveAssignmentIn.moveAssignmentID = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$moveAssignmentIn/payload/xsd5:MoveAssignmentUpdate/moveAssignment[number($i) ]/moveAssignmentId</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveType\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>");
+				//rlb0506 4/16/2013 Add childMoveID to MoveEquipment to show it has another move associated with it for OTP excludsion process
+				
+				childMoveID = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$moveAssignmentIn/payload/xsd3:MoveAssignmentUpdate/moveAssignment[number($i) ]/childMoveId</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>");
+				String driverType = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$moveAssignmentIn/payload/xsd5:MoveAssignmentUpdate/moveAssignment[number($i) ]/driverType</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveType\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>");
+				moveAssignmentIn.FX_eventCode = RuleFunctions.Assignments.getFX_eventCode(driverType); 
+				
+				//Generate move assignment's external ID			
+				String moveAssignmentExternalID = RuleFunctions.Assignments.generateMoveAssignmentExternalID(RuleFunctions.Utils.myTrim(moveAssignmentIn.serviceCenterID),RuleFunctions.Utils.myTrim(String.valueOfInt(moveAssignmentIn.moveAssignmentID)));
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.MoveAssignmentPreprocess - MOVE STATUS= (" + moveAssignmentIn.FX_subEventCode + ")  moveAssignmentExternalID= (" + moveAssignmentExternalID + ") ");
+				
+				//Concepts.Assignments.MoveAssignment moveAssignment = ASFunctions.getConceptByKey("/Concepts/Assignments/MoveAssignment",moveAssignmentExternalID);;
+				boolean gotMoveAssignmentLock = false;
+				if(RuleFunctions.Utils.lockConcept(moveAssignmentExternalID,false))
+				{ // attempt local lock
+					gotMoveAssignmentLock = ASFunctions.ASLock(moveAssignmentExternalID,1,"MoveAssignment"); //attempt remote AS lock
+				}
+
+				
+				//boolean gotMoveAssignmentLock = RuleFunctions.Utils.lockConcept(moveAssignmentExternalID,false);
+						
+				
+				
+				if(gotMoveAssignmentLock)
+				{
+					Concepts.Assignments.MoveAssignment moveAssignment = ASFunctions.getConceptByKey("/Concepts/Assignments/MoveAssignment",moveAssignmentExternalID);
+					
+				    
+				    if(moveAssignment == null)
+				    {
+				    	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.MoveAssignmentPreprocess - moveAssignment is null and createing instance");
+				    	moveAssignment = Instance.createInstance("xslt://{{/Concepts/Assignments/MoveAssignment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns1=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveAssignmentIn\"/>\n    <xsl:param name=\"i\"/>\n    <xsl:param name=\"moveAssignmentExternalID\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <xsl:for-each select=\"$moveAssignmentIn/payload/ns:MoveAssignmentUpdate/moveAssignment[number($i) ]\">\n                <object>\n                    <xsl:attribute name=\"extId\">\n                        <xsl:value-of select=\"$moveAssignmentExternalID\"/>\n                    </xsl:attribute>\n                    <acceptedFirstName>\n                        <xsl:value-of select=\"accptedFName\"/>\n                    </acceptedFirstName>\n                    <acceptedLastName>\n                        <xsl:value-of select=\"accptedLName\"/>\n                    </acceptedLastName>\n                    <createdTimestamp>\n                        <xsl:value-of select=\"createdTmstp\"/>\n                    </createdTimestamp>\n                    <completedTimestamp>\n                        <xsl:value-of select=\"completedTmstp\"/>\n                    </completedTimestamp>\n                    <driverEmployeeID>\n                        <xsl:value-of select=\"driverEmplId\"/>\n                    </driverEmployeeID>\n                    <driverType>\n                        <xsl:value-of select=\"driverType\"/>\n                    </driverType>\n                    <hostlerDropLocationCode>\n                        <xsl:value-of select=\"hostlerDropLocCd\"/>\n                    </hostlerDropLocationCode>\n                    <hostlerDropLocationType>\n                        <xsl:value-of select=\"hostlerDropLocTypeCd\"/>\n                    </hostlerDropLocationType>\n                    <hostlerReasonID>\n                        <xsl:value-of select=\"hostlerReasonId\"/>\n                    </hostlerReasonID>\n                    <hostlerReasonText>\n                        <xsl:value-of select=\"hostlerReasonText\"/>\n                    </hostlerReasonText>\n                    <driverEquipmentID>\n                        <xsl:value-of select=\"driverEquipId\"/>\n                    </driverEquipmentID>\n                    <instructions>\n                        <xsl:value-of select=\"instructionDesc\"/>\n                    </instructions>\n                    <manualFlag>\n                        <xsl:value-of select=\"manualFlg\"/>\n                    </manualFlag>\n                    <moveAssignmentID>\n                        <xsl:value-of select=\"moveAssignmentId\"/>\n                    </moveAssignmentID>\n                    <moveStatus>\n                        <xsl:value-of select=\"moveStatus\"/>\n                    </moveStatus>\n                    <moveStatusComments>\n                        <xsl:value-of select=\"moveStatusComments\"/>\n                    </moveStatusComments>\n                    <moveType>\n                        <xsl:value-of select=\"moveType\"/>\n                    </moveType>\n                    <parentMoveID>\n                        <xsl:value-of select=\"parentMoveId\"/>\n                    </parentMoveID>\n                    <movePriority>\n                        <xsl:value-of select=\"priority\"/>\n                    </movePriority>\n                    <responseDescription>\n                        <xsl:value-of select=\"responseDesc\"/>\n                    </responseDescription>\n                    <serviceCenterID>\n                        <xsl:value-of select=\"serviceCenterId\"/>\n                    </serviceCenterID>\n                    <supervisorID>\n                        <xsl:value-of select=\"supervisorId\"/>\n                    </supervisorID>\n                    <externalID>\n                        <xsl:value-of select=\"$moveAssignmentExternalID\"/>\n                    </externalID>\n                    <acceptedTimestamp>\n                        <xsl:value-of select=\"acceptedTmstp\"/>\n                    </acceptedTimestamp>\n                    <parentIDCreatedTimestamp>\n                        <xsl:value-of select=\"parentMoveCreatedTmstp\"/>\n                    </parentIDCreatedTimestamp>\n                    <childMoveID>\n                        <xsl:value-of select=\"childMoveId\"/>\n                    </childMoveID>\n                    <childMoveCreatedTimestamp>\n                        <xsl:value-of select=\"childMoveCreatedTmstp\"/>\n                    </childMoveCreatedTimestamp>\n                    <xsl:if test=\"../hdr/@msgInstance\">\n                        <messageInstance>\n                            <xsl:value-of select=\"../hdr/@msgInstance\"/>\n                        </messageInstance>\n                    </xsl:if>\n                    <xsl:if test=\"../hdr/@sessionId\">\n                        <sessionID>\n                            <xsl:value-of select=\"../hdr/@sessionId\"/>\n                        </sessionID>\n                    </xsl:if>\n                    <xsl:if test=\"../hdr/@sourceAddr\">\n                        <sourceAddress>\n                            <xsl:value-of select=\"../hdr/@sourceAddr\"/>\n                        </sourceAddress>\n                    </xsl:if>\n                    <notStartedTimestamp>\n                        <xsl:value-of select=\"notStartedTmstp\"/>\n                    </notStartedTimestamp>\n                    <messageTimestamp>\n                        <xsl:value-of select=\"../hdr/@tmstp\"/>\n                    </messageTimestamp>\n                    <xsl:if test=\"../hdr/@msgId\">\n                        <messageID>\n                            <xsl:value-of select=\"../hdr/@msgId\"/>\n                        </messageID>\n                    </xsl:if>\n                    <asID>\n                        <xsl:value-of select=\"$moveAssignmentExternalID\"/>\n                    </asID>\n                </object>\n            </xsl:for-each>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						moveAssignmentIn.FX_eventCode = RuleFunctions.Assignments.getFX_eventCode(moveAssignment.driverType); 
+						int moveEqCt = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>count($moveAssignmentIn/payload/xsd4:MoveAssignmentUpdate/moveAssignment[number($i) ]/moveEquipment)</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>");
+						for(int moveEqIdx=1; moveEqIdx<= moveEqCt; moveEqIdx++)
+						{
+							//cycle thru all moveEquipment of each moveAssignment incoming event and update moveEquipment concept in cache. 
+							//We are only processing one per Business requirements but will leave code in to process multiple moveEquipment
+							//just in case Business changes their mind in future.	
+							hookNumber = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$moveAssignmentIn/payload/xsd6:MoveAssignmentUpdate/moveAssignment[number($i) ]/moveEquipment[number($moveEqIdx) ]/hookNbr</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/BaseTypes/equipmentType\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd6\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/equipmentType\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n        <variable>moveEqIdx</variable>\n    </variables>\n</xpath>");
+							moveEquipmentExternalID = RuleFunctions.Assignments.generateMoveEquipmentExternalID(RuleFunctions.Utils.myTrim(moveAssignment.serviceCenterID),RuleFunctions.Utils.myTrim(String.valueOfInt(moveAssignmentIn.moveAssignmentID)),RuleFunctions.Utils.myTrim(String.valueOfInt(hookNumber)));
+							
+							//Concepts.Assignments.MoveEquipment moveEquipment = ASFunctions.getConceptByKey("/Concepts/Assignments/MoveEquipment",moveEquipmentExternalID);
+							
+							//boolean gotMoveEquipmentLock = false;
+							if(RuleFunctions.Utils.lockConcept(moveEquipmentExternalID,false))
+							{ // attempt local lock
+								gotMoveEquipmentLock = ASFunctions.ASLock(moveEquipmentExternalID,1,"MoveEquipment"); //attempt remote AS lock
+							}
+
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.MoveAssignmentPreprocess - gotMoveEquipmentLock"+gotMoveEquipmentLock);							
+							//gotMoveEquipmentLock = RuleFunctions.Utils.lockConcept(moveEquipmentExternalID,false);
+					    	if(gotMoveEquipmentLock)
+							{
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.MoveAssignmentPreprocess - gotMoveEquipmentLock"+gotMoveEquipmentLock);	
+								Concepts.Assignments.MoveEquipment moveEquipment = ASFunctions.getConceptByKey("/Concepts/Assignments/MoveEquipment",moveEquipmentExternalID);
+								
+								//RuleFunctions.AS.safeAssertObject(moveEquipment);
+								if(moveEquipment == null)
+								{
+									//create moveEquipment concept and save its externalID in movesAssignment's moveEquipment ExeranalID array
+									moveEquipment = Instance.createInstance("xslt://{{/Concepts/Assignments/MoveEquipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns2=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/equipmentType\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" xmlns:ns1=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns2 tib ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveAssignmentIn\"/>\n    <xsl:param name=\"i\"/>\n    <xsl:param name=\"moveEqIdx\"/>\n    <xsl:param name=\"childMoveID\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <xsl:for-each select=\"$moveAssignmentIn/payload/ns1:MoveAssignmentUpdate/moveAssignment[number($i) ]/moveEquipment[number($moveEqIdx) ]\">\n                <object>\n                    <xsl:attribute name=\"extId\">\n                        <xsl:value-of select=\"concat(../serviceCenterId, &quot;-&quot;, string(../moveAssignmentId),&quot;-&quot;,string(hookNbr))\"/>\n                    </xsl:attribute>\n                    <moveAssignmentID>\n                        <xsl:value-of select=\"moveAssignmentId\"/>\n                    </moveAssignmentID>\n                    <closeToCcID>\n                        <xsl:value-of select=\"closeToCcId\"/>\n                    </closeToCcID>\n                    <closeWeightQuantity>\n                        <xsl:value-of select=\"closeWeightQty\"/>\n                    </closeWeightQuantity>\n                    <createdTimestamp>\n                        <xsl:value-of select=\"createdTmstp\"/>\n                    </createdTimestamp>\n                    <dollyID>\n                        <xsl:value-of select=\"dollyId\"/>\n                    </dollyID>\n                    <dollyOwner>\n                        <xsl:value-of select=\"dollyOwner\"/>\n                    </dollyOwner>\n                    <dropLatitude>\n                        <xsl:value-of select=\"dropLatitude\"/>\n                    </dropLatitude>\n                    <dropLocationCode>\n                        <xsl:value-of select=\"dropLocationCd\"/>\n                    </dropLocationCode>\n                    <dropLocationType>\n                        <xsl:value-of select=\"dropLocationTypeCd\"/>\n                    </dropLocationType>\n                    <dropLongitude>\n                        <xsl:value-of select=\"dropLongitude\"/>\n                    </dropLongitude>\n                    <fromLatitude>\n                        <xsl:value-of select=\"fromLatitude\"/>\n                    </fromLatitude>\n                    <fromLocationCode>\n                        <xsl:value-of select=\"fromLocationCd\"/>\n                    </fromLocationCode>\n                    <fromLocationType>\n                        <xsl:value-of select=\"fromLocationTypeCd\"/>\n                    </fromLocationType>\n                    <fromLongitude>\n                        <xsl:value-of select=\"fromLongitude\"/>\n                    </fromLongitude>\n                    <loadQuadCode>\n                        <xsl:value-of select=\"loadedQuadCode\"/>\n                    </loadQuadCode>\n                    <otherTypeDescription>\n                        <xsl:value-of select=\"otherTypeDesc\"/>\n                    </otherTypeDescription>\n                    <hookNumber>\n                        <xsl:value-of select=\"hookNbr\"/>\n                    </hookNumber>\n                    <serviceType>\n                        <xsl:value-of select=\"serviceType\"/>\n                    </serviceType>\n                    <status>\n                        <xsl:value-of select=\"status\"/>\n                    </status>\n                    <trailerID>\n                        <xsl:value-of select=\"trailerId\"/>\n                    </trailerID>\n                    <trailerOwnerID>\n                        <xsl:value-of select=\"trailerOwnerId\"/>\n                    </trailerOwnerID>\n                    <trailerType>\n                        <xsl:value-of select=\"trailerType\"/>\n                    </trailerType>\n                    <origin>\n                        <xsl:value-of select=\"origin\"/>\n                    </origin>\n                    <destination>\n                        <xsl:value-of select=\"destination\"/>\n                    </destination>\n                    <selectionType>\n                        <xsl:value-of select=\"selectionType\"/>\n                    </selectionType>\n                    <trailerSequence>\n                        <xsl:value-of select=\"trailerSequence\"/>\n                    </trailerSequence>\n                    <childMoveID>\n                        <xsl:value-of select=\"$childMoveID\"/>\n                    </childMoveID>\n                    <asID>\n                        <xsl:value-of select=\"concat(../serviceCenterId, &quot;-&quot;, string(../moveAssignmentId),&quot;-&quot;,string(hookNbr))\"/>\n                    </asID>\n                </object>\n            </xsl:for-each>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+									moveAssignment.moveEquipmentExternalID[moveAssignment.moveEquipmentExternalID@length] = moveEquipmentExternalID;
+									moveEquipment.serviceCenterID = moveAssignmentIn.serviceCenterID;
+									moveEquipment.moveType = moveAssignment.moveType;
+									
+									//Added to publish FutureDoorDefintion concept RLB0506 B-42938 5/19/2015
+									Object doorDef = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$moveAssignmentIn/payload/xsd2:MoveAssignmentUpdate/moveAssignment[number($i) ]/moveEquipment[number($moveEqIdx) ]/futureDoorDefinition</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n        <variable>moveEqIdx</variable>\n    </variables>\n</xpath>"));
+									if(doorDef != null)
+									{
+										String futureDoorDefExtId = RuleFunctions.Assignments.generateFutureDoorDefExtId(RuleFunctions.Utils.myTrim(moveEquipmentExternalID));
+										Concepts.Assignments.DoorDefintion futureDoorDef = ASFunctions.getConceptByKey("/Concepts/Assignments/DoorDefintion",futureDoorDefExtId);
+										RuleFunctions.AS.safeAssertObject(futureDoorDef);
+										
+										if(futureDoorDef == null)
+										{
+											futureDoorDef = Instance.createInstance("xslt://{{/Concepts/Assignments/DoorDefintion}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"futureDoorDefExtId\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$futureDoorDefExtId\"/>\n                </xsl:attribute>\n                <asID>\n                    <xsl:value-of select=\"$futureDoorDefExtId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+											moveEquipment.futureDoorDefExtId = futureDoorDefExtId;
+										}
+									}
+								}
+								else
+								{
+									RuleFunctions.AS.safeAssertObject(moveEquipment);
+								}
+					    	}
+					    	else
+							{
+								RuleFunctions.FdxAppLogger.error("RuleFunctions.Assignments.MoveAssignmentPreprocess -Lock failed on moveEquipmentExternalID (" + moveEquipmentExternalID + ") ");
+							}
+				    	}
+			    	}// if move assigment exist in cache we need to just cycle thru and lock move locations
+			    	else
+					{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.MoveAssignmentPreprocess - moveAssignment is not null and asserting");
+			    		RuleFunctions.AS.safeAssertObject(moveAssignment);
+			    		
+			    		
+			    		int moveEqCt = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>count($moveAssignmentIn/payload/xsd4:MoveAssignmentUpdate/moveAssignment[number($i) ]/moveEquipment)</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>");
+			    		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.MoveAssignmentPreprocess - moveEqCt"+moveEqCt);
+			    		for(int j=1;j <= moveEqCt;j++)
+						{
+			    			hookNumber = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$moveAssignmentIn/payload/xsd6:MoveAssignmentUpdate/moveAssignment[number($i) ]/moveEquipment[number($j)]/hookNbr</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/BaseTypes/equipmentType\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd6\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/basetypes/equipmentType\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n        <variable>j</variable>\n    </variables>\n</xpath>");
+							Concepts.Assignments.MoveEquipment moveEquipment = ASFunctions.getConceptByKey("/Concepts/Assignments/MoveEquipment",moveEquipmentExternalID);
+							RuleFunctions.AS.safeAssertObject(moveEquipment);
+							//Added to publish FutureDoorDefintion concept RLB0506 B-42938 5/19/2015
+							Object doorDef = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$moveAssignmentIn/payload/xsd2:MoveAssignmentUpdate/moveAssignment[number($i) ]/moveEquipment[number($j)]/futureDoorDefinition</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>moveAssignmentIn</variable>\n        <variable>i</variable>\n        <variable>j</variable>\n    </variables>\n</xpath>"));
+							if(doorDef != null)
+							{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.MoveAssignmentPreprocess - inside doorDef != null");
+								String futureDoorDefExtId = RuleFunctions.Assignments.generateFutureDoorDefExtId(RuleFunctions.Utils.myTrim(moveEquipmentExternalID));
+								Concepts.Assignments.DoorDefintion futureDoorDef = ASFunctions.getConceptByKey("/Concepts/Assignments/DoorDefintion",futureDoorDefExtId);
+								RuleFunctions.AS.safeAssertObject(futureDoorDef);
+								if(futureDoorDef == null)
+								{
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.MoveAssignmentPreprocess - inside futureDoorDef == null and creating instance");
+									futureDoorDef = Instance.createInstance("xslt://{{/Concepts/Assignments/DoorDefintion}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"futureDoorDefExtId\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$futureDoorDefExtId\"/>\n                </xsl:attribute>\n                <asID>\n                    <xsl:value-of select=\"$futureDoorDefExtId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+									moveEquipment.futureDoorDefExtId = futureDoorDefExtId;
+								}
+							}
+
+			    		}
+			    		
+			    	}
+				}
+				else
+				{
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Assignments.MoveAssignmentPreprocess - Lock failed on moveAssignmentExternalID: (" + moveAssignmentExternalID + ") ");
+				}
+			}
+		}
+	}
+}

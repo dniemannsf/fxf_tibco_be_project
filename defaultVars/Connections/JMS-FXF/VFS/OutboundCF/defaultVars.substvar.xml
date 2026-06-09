@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<repository xmlns="http://www.tibco.com/xmlns/repo/types/2002">
+    <globalVariables>
+        <globalVariable>
+            <name>QCF</name>
+            <value>fxClientUID=S.FDFRSHIP.FDFR.FXF-DYBE-7299.Q.L0</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description/>
+            <constraint/>
+            <modTime>1528210748746</modTime>
+        </globalVariable>
+        <globalVariable>
+            <name>TCF</name>
+            <value>fxClientUID=S.FDFRSHIP.FDFR.FXF-DYBE-7299.T.L0</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description/>
+            <constraint/>
+            <modTime>1528210776484</modTime>
+        </globalVariable>
+    </globalVariables>
+</repository>

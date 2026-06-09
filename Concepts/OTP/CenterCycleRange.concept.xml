@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="CenterCycleRange" description="This is a dynamically built concept that is built as needed. &#xD;It is a composite of data from Calendar and ServiceCenter concepts." GUID="9ADDDDFB-E362-CFE6-E665-54D1F3BB58DB" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/CenterCycleRange"/>
+  <properties name="cycleCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/CenterCycleRange"/>
+  <properties name="startTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/CenterCycleRange"/>
+  <properties name="endTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/CenterCycleRange"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/CenterCycleRange"/>
+</element:Concept>

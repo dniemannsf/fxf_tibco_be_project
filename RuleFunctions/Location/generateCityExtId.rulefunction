@@ -1,0 +1,14 @@
+/**
+ * @ generate city external id for city concepts
+ */
+String rulefunction RuleFunctions.Location.generateCityExtId {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+	}
+	body {
+		return serviceCenterID + "-CITY";
+	}
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Location/" folder="/Concepts/Location/" name="Yard" description="BE yard model use to save information in a cache about a yard zone of a service center. A yard zone is a staging area for FedEx equipment such as trailers, tractors, and dollies" GUID="9C71BA74-CC57-3856-5BED-0AAEE59FD34B" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Yard"/>
+  <properties name="yardZoneID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Yard"/>
+  <properties name="trailerExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/Yard"/>
+  <properties name="tractorExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/Yard"/>
+  <properties name="dollyExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/Yard"/>
+  <properties name="description" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Yard"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Yard"/>
+</element:Concept>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/workrerShiftResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/workrerShiftResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="workrerShiftResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfWorkerShiftsReturned"/>
+				<xs:element ref="WorkerShiftResults"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="numberOfWorkerShiftsReturned" type="xs:int"/>
+	<xs:element name="WorkerShiftResults">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="WorkerShiftDetails" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="WorkerShiftDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="workerShiftID"/>
+				<xs:element ref="employeeID"/>
+				<xs:element ref="serviceCenterID"/>
+				<xs:element ref="inPunchTimestamp"/>
+				<xs:element ref="outPunchTimestamp"/>
+				<xs:element ref="shiftID"/>
+				<xs:element ref="shiftStartTimestamp"/>
+				<xs:element ref="shiftEndTimestamp"/>
+				<xs:element ref="currentRoleCode"/>
+				<xs:element ref="shiftTimeWorked"/>
+				<xs:element ref="billsWorked"/>
+				<xs:element ref="creditedBillsWorked"/>
+				<xs:element ref="handlingUnitsWorked"/>
+				<xs:element ref="creditedHandlingUnitsWorked"/>
+				<xs:element ref="eventCode"/>
+				<xs:element ref="GMTOffset"/>
+				<xs:element ref="lastEventTimestamp"/>
+				<xs:element ref="serviceCenterIDCode"/>
+				<xs:element ref="currentRoleDescription"/>
+				<xs:element ref="shiftIDDescription"/>
+				<xs:element ref="defaultRoleCode"/>
+				<xs:element ref="defaultRoleDescription"/>
+				<xs:element ref="timeClockName"/>
+				<xs:element ref="totalTimeWorked"/>
+				<xs:element ref="mealTaken"/>
+				<xs:element ref="RACFID"/>
+				<xs:element ref="scanShipment"/>
+				<xs:element ref="scanHandlingUnits"/>
+				<xs:element ref="scanWeight"/>
+				<xs:element ref="scanCredit"/>
+				<xs:element ref="eventTimestamp"/>
+				<xs:element ref="fullName"/>
+				<xs:element ref="dirverID"/>
+				<xs:element ref="shiftType"/>
+				<xs:element ref="trackingID"/>
+				<xs:element ref="trackingSuffixID"/>
+				<xs:element ref="manualPunchFlag"/>
+				<xs:element ref="outMealTimestamp"/>
+				<xs:element ref="inMealTimestamp"/>
+				<xs:element ref="lastOPTimestamp"/>
+				<xs:element ref="lastIPTimestamp"/>
+				<xs:element ref="firstName"/>
+				<xs:element ref="lastName"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="workerShiftID" type="xs:int"/>
+	<xs:element name="employeeID" type="xs:string"/>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="inPunchTimestamp" type="xs:dateTime"/>
+	<xs:element name="outPunchTimestamp" type="xs:dateTime"/>
+	<xs:element name="shiftID" type="xs:string"/>
+	<xs:element name="shiftStartTimestamp" type="xs:dateTime"/>
+	<xs:element name="shiftEndTimestamp" type="xs:dateTime"/>
+	<xs:element name="currentRoleCode" type="xs:string"/>
+	<xs:element name="shiftTimeWorked" type="xs:int"/>
+	<xs:element name="billsWorked" type="xs:double"/>
+	<xs:element name="creditedBillsWorked" type="xs:double"/>
+	<xs:element name="handlingUnitsWorked" type="xs:double"/>
+	<xs:element name="creditedHandlingUnitsWorked" type="xs:double"/>
+	<xs:element name="eventCode" type="xs:string"/>
+	<xs:element name="GMTOffset" type="xs:double"/>
+	<xs:element name="lastEventTimestamp" type="xs:dateTime"/>
+	<xs:element name="serviceCenterIDCode" type="xs:string"/>
+	<xs:element name="currentRoleDescription" type="xs:string"/>
+	<xs:element name="shiftIDDescription" type="xs:string"/>
+	<xs:element name="defaultRoleCode" type="xs:string"/>
+	<xs:element name="defaultRoleDescription" type="xs:string"/>
+	<xs:element name="timeClockName" type="xs:string"/>
+	<xs:element name="totalTimeWorked" type="xs:int"/>
+	<xs:element name="mealTaken" type="xs:boolean"/>
+	<xs:element name="RACFID" type="xs:string"/>
+	<xs:element name="scanShipment" type="xs:double"/>
+	<xs:element name="scanHandlingUnits" type="xs:double"/>
+	<xs:element name="scanWeight" type="xs:double"/>
+	<xs:element name="scanCredit" type="xs:boolean"/>
+	<xs:element name="eventTimestamp" type="xs:dateTime"/>
+	<xs:element name="fullName" type="xs:string"/>
+	<xs:element name="dirverID" type="xs:string"/>
+	<xs:element name="shiftType" type="xs:string"/>
+	<xs:element name="trackingID" type="xs:string"/>
+	<xs:element name="trackingSuffixID" type="xs:string"/>
+	<xs:element name="manualPunchFlag" type="xs:boolean"/>
+	<xs:element name="outMealTimestamp" type="xs:dateTime"/>
+	<xs:element name="inMealTimestamp" type="xs:dateTime"/>
+	<xs:element name="lastOPTimestamp" type="xs:dateTime"/>
+	<xs:element name="lastIPTimestamp" type="xs:dateTime"/>
+	<xs:element name="firstName" type="xs:string"/>
+	<xs:element name="lastName" type="xs:string"/>
+</xs:schema>

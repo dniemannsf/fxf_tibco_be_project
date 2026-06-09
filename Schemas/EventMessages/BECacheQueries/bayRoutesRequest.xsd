@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/bayRoutesRequest"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/bayRoutesRequest"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="bayRoutesRequest">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="serviceCenterID"/>
+				<xs:element ref="bayID"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="bayID" type="xs:string"/>
+</xs:schema>

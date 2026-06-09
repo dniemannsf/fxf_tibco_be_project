@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns="http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/DimServiceCenter" 
+xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+xmlns:dimsc="http://www.fedex.com/xmlns/fdfr/fxfops/DimServiceCenter" elementFormDefault="unqualified">
+
+    <xsd:complexType name="DimServiceCenterType">
+    	<xsd:sequence>
+    		<!--action = "ADD" if new record, "UPDATE" if record exist --> 
+    		<xsd:element name="action" type="string" maxOccurs="1" minOccurs="1"/>
+    		<!--activityTmstp = time record was created/updated -->
+    		<xsd:element name="activityTmstp" type="dateTime" maxOccurs="1" minOccurs="1"/>
+    		<!--changeUserId = user id of person who created/updated the record-->
+    		<xsd:element name="changeUserId" type="string" maxOccurs="1" minOccurs="1"/>
+    		<!--maxShipmentCnt = max number of shipments to target within a 10 minute interval-->
+    		<xsd:element name="maxShipmentCnt" type="int" maxOccurs="1" minOccurs="1"/>
+    		<!--serviceCenterId = service center in which record affects --> 
+    		<xsd:element name="serviceCenterId" type="string" maxOccurs="1" minOccurs="1"/>
+    		<!--waitTimeInterval = Time in minutes to wait once maxShipmentCnt is reached within 10 minute time interval at service --> 
+    		<xsd:element name="waitTimeInterval" type="int" maxOccurs="1" minOccurs="1"/>
+    	</xsd:sequence>
+    </xsd:complexType>
+
+    <xsd:element name="dimsc" type="dimsc:DimServiceCenterType"/>
+</xsd:schema>

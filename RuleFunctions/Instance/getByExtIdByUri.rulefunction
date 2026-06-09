@@ -1,0 +1,20 @@
+/**
+ * @description 
+ */
+Concept rulefunction RuleFunctions.Instance.getByExtIdByUri {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String extid;
+		String uri;
+	}
+	body {
+		Object logger = Log.getLogger("RuleFunctions.Instance.getByExtIdByUri");
+		Concept con = Instance.getByExtIdByUri(extid, uri);
+		if (con == null)
+			con = ASFunctions.getConceptByKey(uri, extid);
+		Log.log(logger, "debug", "Loaded and asserted into memory: %s: %s", uri, extid);
+		return con;				
+	}
+}

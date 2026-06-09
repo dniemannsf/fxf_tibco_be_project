@@ -1,0 +1,29 @@
+/**
+ * @description Takes Date as DateTime, time as DateTime and combines them to create DateTime
+ */
+DateTime rulefunction RuleFunctions.OTP.getDateTimestmapByMerge {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime date;
+		DateTime time;
+		int daysOffset;
+	}
+	body {
+		DateTime finalDateTimestamp = null;
+		
+		String dateString = DateTime.format(date,"yyyy-MM-dd");
+		String timeString = DateTime.format(time,"HH:mm:ss");	
+		
+		String dateTimeStr = dateString + " " + timeString;
+		finalDateTimestamp = DateTime.parseString(dateTimeStr, "yyyy-MM-dd HH:mm:ss");
+		
+		// we might need to add or subtract days from EndTimeStamp
+		if(daysOffset != 0){
+			finalDateTimestamp = DateTime.addDay(finalDateTimestamp, daysOffset);
+		} 
+		
+		return finalDateTimestamp;
+	}
+}

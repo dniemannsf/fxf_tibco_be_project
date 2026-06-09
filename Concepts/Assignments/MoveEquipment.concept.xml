@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Assignments/" folder="/Concepts/Assignments/" name="MoveEquipment" description="sub concept of from and to components of a move assignment which represents the movement of equipment from one place to the next. The External ID is serviceCenter-moveAssignmentID-hookNumber" GUID="DEF0A3DF-6702-28B1-BE46-0D73D656B95E" ownerProjectName="DockOperations" superConceptPath="">
+  <extendedProperties/>
+  <properties name="moveAssignmentID" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="closeToCcID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="closeWeightQuantity" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="createdTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="dollyID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="dollyOwner" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="dropLatitude" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="dropLocationCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="dropLocationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="dropLongitude" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="fromLatitude" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="fromLocationCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="fromLocationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="fromLongitude" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="loadQuadCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="otherTypeDescription" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="hookNumber" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="serviceType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="status" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="trailerID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="trailerOwnerID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="trailerType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="origin" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="destination" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="selectionType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="trailerSequence" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="moveStatus" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="childMoveID" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="moveType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="futureDoorDefExtId" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveEquipment"/>
+</element:Concept>

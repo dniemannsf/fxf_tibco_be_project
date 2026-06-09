@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/SupervisorAction/" folder="/Events/SupervisorAction/" name="BESupervisorLogAction" description="Outbound event sent to Mid-Tier for auto log off" GUID="0BCDC22A-DCF0-3669-2E56-1EEB7DB78107" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:SupervisorAction&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutSupervisorAction" destinationName="OutboundSupActnToMTDest">
+  <extendedProperties/>
+  <properties name="SupervisorId" ownerProjectName="DockOperations" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <properties name="LoggedInTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <properties name="AutoLogoffAtTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <properties name="LoggedInFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <properties name="MsgId" ownerProjectName="DockOperations" type="int" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <properties name="ServiceCentreId" ownerProjectName="DockOperations" ownerPath="/Events/SupervisorAction/BESupervisorLogAction"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction"/>
+  <registryImportEntries location="Schemas\EventMessages\SupervisorAction.xsd" namespace="http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction"/>
+  <expiryAction name="BESupervisorLogAction_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="besupervisorlogaction" type="/Events/SupervisorAction/BESupervisorLogAction"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

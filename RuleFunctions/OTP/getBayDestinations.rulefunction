@@ -1,0 +1,199 @@
+/**
+ * @description 
+ */
+String [] rulefunction RuleFunctions.OTP.getBayDestinations {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String typeCode;
+		String routeType;
+		String routeID;
+	//	String serviceCode;
+		String incomingRequestChannel;
+	}
+	body {
+		try{
+		String [] bayDestinations = null;
+		//query returns Bay Route where the service center matches the passed destination center, the type code is CITY, and the route type is ROUTE
+
+	// New Active Spaces query code rlb0506 1/30/2014	
+	/*	String queryString = "select c" +
+		    					" from /Concepts/OTP/BayRoute as c" +
+		    					" where c.serviceCenterID = \"" +serviceCenterID+ "\""+
+		    					" and c.routeType = \"" +routeType+ "\""+
+		    					" and c.routeID = \"" +routeID+ "\""+
+		    				//	" and c.serviceCode = \"" +serviceCode+ "\""+
+		    					" and c.typeCode = \"" +typeCode+"\";";
+		    
+		Object bayRouteList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		*/
+		//Object bayRouteList = ASFunctions.executeQuery("/Concepts/OTP/BayRoute","serviceCenterID = \"" + serviceCenterID + "\" and routeType = \"" + routeType + "\" and routeID = \"" + routeID + "\" and typeCode = \"" + typeCode + "\"",-1);
+		Object bayRouteList = ASFunctions.executeQuery("/Concepts/OTP/BayRoute","serviceCenterID = \"" + serviceCenterID + "\" and typeCode = \"" + typeCode + "\" and routeID = \"" + routeID + "\" and routeType = \"" + routeType + "\"",-1);
+		
+		Concept[] bayRoutes = Concept[Query.Util.sizeOfList(bayRouteList)]{};
+	//	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getBayDestinations-BayRouteCnt: "+Query.Util.sizeOfList(bayRouteList),incomingRequestChannel);
+		
+		//Addeded to read the result from the Active Spaces list into an array for reuse.
+		int ndx = 0;
+		if(Query.Util.sizeOfList(bayRouteList) > 0){
+			//bayRoutes = Query.Util.listToArray(bayRouteList);
+			while(Query.Util.sizeOfList(bayRouteList) > 0){
+				Concepts.OTP.BayRoute bayRoute= Query.Util.removeFromList(bayRouteList, 0);
+				bayRoutes[ndx]  = bayRoute;
+				ndx++;
+			}
+		}
+		else{
+		//	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getBayDestination bayRouteCnt :" + bayRoutes@length,incomingRequestChannel);
+			
+			bayRoutes = null;
+		}
+		
+		if(bayRoutes != null && bayRoutes@length > 0){
+		//	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getBayDestination- HOW DID I GET HERE!",incomingRequestChannel);
+			
+			bayDestinations = String[bayRoutes@length] {};
+			//found bay routes now lets see if we have matches on the routeIDs
+			
+			//********************************* Loop thru bayRoutes that have matching routeIDs at position 1
+			int position1Index=0;
+			String [] bayDestinationsPos1 = String[bayRoutes@length] {};
+			for(int i=0; i < bayRoutes@length; i++){
+				Concepts.OTP.BayRoute bayRoute = bayRoutes[i];
+				if(bayRoute.positionSequence == 1){	
+					if(routeID == bayRoute.routeID){
+						//found routeID match so store it in doorIDs array
+						bayDestinationsPos1[position1Index] = bayRoute.bayID;
+						position1Index++;										
+					} 
+//					if(index == 3){
+//						//get up to 3 doors that are loading routeID
+//						break;
+//					}				
+				}	
+			}
+			//If there are more than 1 Bays having matching routeIDs at position 1, we need to sort them on BayIDs. i.e. 1.10, 2.76....BE returns it as 1.76,2.10 
+			if(bayDestinationsPos1@length > 1){
+				Util.HashMap.createMap("bayRoutesPosition1");
+				for(int i=0;i<bayDestinationsPos1@length;i++){
+					if(bayDestinationsPos1[i] != null){
+						Util.HashMap.put("bayRoutesPosition1",bayDestinationsPos1[i],bayDestinationsPos1[i]);
+					}
+				}
+				bayDestinationsPos1 = RuleFunctions.Utils.sortArray("bayRoutesPosition1");				
+			}
+			Util.HashMap.deleteMap("bayRoutesPosition1");
+			//********************************* Position 1 Loop done
+			 
+			//********************************* Loop thru bayRoutes that have matching routeIDs at position 2
+			int position2Index=0;
+			String [] bayDestinationsPos2 = String[bayRoutes@length] {};
+			for(int i=0; i < bayRoutes@length; i++){
+				Concepts.OTP.BayRoute bayRoute = bayRoutes[i];
+				if(bayRoute.positionSequence == 2){	
+					if(routeID == bayRoute.routeID){
+						//found routeID match so store it in doorIDs array						
+						bayDestinationsPos2[position2Index] = bayRoute.bayID;
+						position2Index++;
+					} 
+//					if(index == 3){
+//						//get up to 3 doors that are loading routeID
+//						break;
+//					}				
+				}	
+			}
+			//If there are more than 1 Bays having matching routeIDs at position 2, we need to sort them numerically on BayIDs. i.e. 1.10, 2.76....BE returns it as 1.76,2.10 
+			if(bayDestinationsPos2@length > 1){
+				Util.HashMap.createMap("bayRoutesPosition2");
+				for(int i=0;i<bayDestinationsPos2@length;i++){
+					if(bayDestinationsPos2[i] != null){
+						Util.HashMap.put("bayRoutesPosition2",bayDestinationsPos2[i],bayDestinationsPos2[i]);
+					}
+				}
+				bayDestinationsPos2 = RuleFunctions.Utils.sortArray("bayRoutesPosition2");				
+			}
+			Util.HashMap.deleteMap("bayRoutesPosition2");
+			//********************************* Position 2 Loop done
+
+			//********************************* Loop thru bayRoutes that have matching routeIDs at position 3
+			int position3Index=0;
+			String [] bayDestinationsPos3 = String[bayRoutes@length] {};			
+			for(int i=0; i < bayRoutes@length; i++){
+				Concepts.OTP.BayRoute bayRoute = bayRoutes[i];
+				if(bayRoute.positionSequence == 3){	
+					if(routeID == bayRoute.routeID){
+						//found routeID match so store it in doorIDs array
+						bayDestinationsPos3[position3Index] = bayRoute.bayID;
+						position3Index++;
+					} 
+//					if(index == 3){
+//						//get up to 3 doors that are loading routeID
+//						break;
+//					}				
+				}	
+			}
+			//If there are more than 1 Bays having matching routeIDs at position 3, we need to sort them numerically on BayIDs. i.e. 1.10, 2.76....BE returns it as 1.76,2.10 
+			if(bayDestinationsPos3@length > 1){
+				Util.HashMap.createMap("bayRoutesPosition3");
+				for(int i=0;i<bayDestinationsPos3@length;i++){
+					if(bayDestinationsPos3[i] != null){
+						Util.HashMap.put("bayRoutesPosition3",bayDestinationsPos3[i],bayDestinationsPos3[i]);
+					}
+				}
+				bayDestinationsPos3 = RuleFunctions.Utils.sortArray("bayRoutesPosition3");				
+			}
+			Util.HashMap.deleteMap("bayRoutesPosition3");
+			//********************************* Position 3 Loop done
+			
+			//********************************* Now fill up the return array by going over 3 SORTED arrays we got from Positions 1,2,3
+			// 29 May 2013, added routeID & routeType with BayID in the final output 
+			int index = 0;
+			for(int i=0; i < bayDestinationsPos1@length; i++){
+				if(bayDestinationsPos1[i] != null){
+					//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getBayDestinations-Returning this bay destination position 1 :"+bayDestinationsPos1[i]);
+					//bayDestinations[index] = "B" + bayDestinationsPos1[i];
+					bayDestinations[index] = "B" + bayDestinationsPos1[i]+":"+routeID+":" +routeType;
+					index++;					
+				}
+				if(index == 3){
+					//get up to 3 doors that are loading routeID
+					break;
+				}				
+			}
+			for(int i=0; i < bayDestinationsPos2@length; i++){
+				if(bayDestinationsPos2[i] != null){
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getBayDestinations-Returning this bay destination position 2 :"+bayDestinationsPos2[i]);
+					//bayDestinations[index] = "B" + bayDestinationsPos2[i];
+					bayDestinations[index] = "B" + bayDestinationsPos2[i]+":"+routeID+":" +routeType;
+					index++;
+				}
+				if(index == 3){
+					//get up to 3 doors that are loading routeID
+					break;
+				}				
+			}
+			for(int i=0; i < bayDestinationsPos3@length; i++){
+				if(bayDestinationsPos3[i] != null){				
+					//RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getBayDestinations-Returning this bay destination position 3 :"+bayDestinationsPos3[i],incomingRequestChannel);
+					//bayDestinations[index] = "B" + bayDestinationsPos3[i];
+					bayDestinations[index] = "B" + bayDestinationsPos3[i]+":"+routeID+":" +routeType;
+					index++;
+				}
+				if(index == 3){
+					//get up to 3 doors that are loading routeID
+					break;
+				}				
+			}
+			return bayDestinations;
+		}
+		return null;
+		
+		}catch (Exception e) {
+				RuleFunctions.Utils.FXFlog.logOTPError("OTP.getBayDestinations -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace,incomingRequestChannel);
+		}	
+		return null;
+	}
+		
+}

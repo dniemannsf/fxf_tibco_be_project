@@ -1,0 +1,45 @@
+/**
+ * @description publishes door and door history event whenever door status changes
+ * @author LALIT751894LT
+ */
+rule Rules.Location.doorHistory {
+	attribute {
+		priority = 1;
+		forwardChain = true;
+	}
+	declare {
+		Events.LocationMaster location;
+		Concepts.Location.Door door;
+	}
+	when {
+		location.locationTypeCode == "DOOR";
+		location.serviceCenter == door.serviceCenterID;
+		location.locationCode == door.ID;
+	}
+	then {
+		String strDoor = door.asID;
+		RuleFunctions.FdxAppLogger.info("Rules.Location.doorStatusChange- "+strDoor + " changed status from " +location.oldActivityCode + " to " +location.activityCode);
+				
+		if(location.activityCode != location.oldActivityCode || location.action == "ADD"){
+			
+			// convert local service center startActivityDate to GMT
+			door.changeID = location.changeID;
+			String statusStartDt1 = XPath.executeWithEvent("/*/payload/xsd3:LOCATION_MASTER/ACTIVITY_START_DT/text()",location,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster");
+			DateTime statusStartDt = DateTime.parseString(statusStartDt1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+			String statusStartTm = XPath.executeWithEvent("/*/payload/xsd3:LOCATION_MASTER/ACTIVITY_START_TM/text()",location,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster");
+			DateTime startActivityDt = RuleFunctions. Utils.dateTimeMerge(statusStartDt,statusStartTm);	
+			door.startActivityInGMT = RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTTime(location.serviceCenter,startActivityDt);
+			
+			RuleFunctions.FdxAppLogger.info("Rules.Location.doorStatusChange- " +strDoor  + " startActLocalTmstmp: " + DateTime.format(door.startActivityDate,"MM-dd-yyyy HH:mm:ss")+ " startActGMTmstmp: " + DateTime.format(door.startActivityInGMT,"MM-dd-yyyy HH:mm:ss") + " status: " + door.status  + " changeID: " + door.changeID +" oldStatus " + location.oldActivityCode);
+			Events.DoorHistory doorHistoryEvent = Event.createEvent("xslt://{{/Events/DoorHistory}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorHistoryEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;FACILITY&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;HISTORY&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"&quot;ADD&quot;\"/>\n                </FX_subEventCode>\n                <payload>\n                    <ns:doorHistory>\n                        <doorID>\n                            <xsl:value-of select=\"$door/ID\"/>\n                        </doorID>\n                        <doorStatus>\n                            <xsl:value-of select=\"$door/status\"/>\n                        </doorStatus>\n                        <serviceCenterID>\n                            <xsl:value-of select=\"$door/serviceCenterID\"/>\n                        </serviceCenterID>\n                        <startActivtyTmstp>\n                            <xsl:value-of select=\"$door/startActivityInGMT\"/>\n                        </startActivtyTmstp>\n                        <xsl:if test=\"$door/changeID\">\n                            <userID>\n                                <xsl:value-of select=\"$door/changeID\"/>\n                            </userID>\n                        </xsl:if>\n                    </ns:doorHistory>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			RuleFunctions.FdxAppLogger.debug(doorHistoryEvent@payload);
+			RuleFunctions.FdxAppLogger.info("Rules.Location.doorHistory..SENDING..doorHistoryEvent@payload.."+doorHistoryEvent@payload);
+			Event.sendEvent(doorHistoryEvent);	
+			RuleFunctions.FdxAppLogger.info("Rules.Location.doorHistory..BEFORE SENDING..doorHistoryEvent@payload.."+doorHistoryEvent@payload);
+		}
+		else{
+			RuleFunctions.FdxAppLogger.info("Rules.Location.doorStatusChange- No History Event Needed"); 
+		}
+	
+	}
+}

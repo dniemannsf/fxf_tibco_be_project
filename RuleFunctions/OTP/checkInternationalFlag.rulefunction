@@ -1,0 +1,152 @@
+/**
+ * @description This rule funtion will descide whether to route an international shipment to door or not
+ */
+boolean rulefunction RuleFunctions.OTP.checkInternationalFlag {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.Shipment.Shipment shipment;
+		Concepts.OTP.DoorRoute doorRoute;
+		String incomingRequestChannel;
+	}
+	body {
+		
+		try
+		{
+		boolean IntAcceptFlag = false;
+		boolean IntAdmissFlag = false;
+		boolean IntNoOkLoadFlag =false;
+		boolean IntOktoLoadFlag = false;
+		boolean IntRejectFlag = false;
+		int InternationalDoorDefCount=0;
+		
+		
+		if(doorRoute.checkInternationalACCEPT)	InternationalDoorDefCount++;
+				
+		if(doorRoute.checkInternationalADMIS)	InternationalDoorDefCount++;
+						
+		if(doorRoute.checkInternationalNOKLOD)	InternationalDoorDefCount++;
+						
+		if(doorRoute.checkInternationalOKLOAD)	InternationalDoorDefCount++;
+
+		if(doorRoute.checkInternationalREJECT)	InternationalDoorDefCount++;
+		
+		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.checkInternationalFlag - International Door Definition count for Door : "+doorRoute.asID  + " is "+InternationalDoorDefCount,incomingRequestChannel);
+		
+		if(InternationalDoorDefCount==1)	
+			{
+			RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.checkInternationalFlag - Returning true as International definition count is "+InternationalDoorDefCount,incomingRequestChannel);			
+			return true;
+			}				
+		else
+			{
+			RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.checkInternationalFlag - International definition count is "+InternationalDoorDefCount,incomingRequestChannel);
+			if(doorRoute.checkInternationalACCEPT)
+				{
+				if(shipment.internationalStage=="5")
+					{
+					IntAcceptFlag = true;	
+					}
+				else
+					{
+					IntAcceptFlag = false;
+					}
+				}
+				else 
+					{
+					IntAcceptFlag = true;
+					}	
+							
+								
+				if(doorRoute.checkInternationalADMIS)
+					{
+					if(shipment.cargoAdminFlag == "Y")
+						{
+						IntAdmissFlag = true;	
+						}
+					else
+						{
+						IntAdmissFlag = false;
+						}
+					}
+				else 
+					{
+					IntAdmissFlag = true;
+					}	
+								
+								
+								
+				if(doorRoute.checkInternationalNOKLOD)
+					{
+					if(shipment.internationalFlag == "N")
+						{
+						IntNoOkLoadFlag = true;	
+						}
+					else
+						{
+						IntNoOkLoadFlag = false;
+						}
+					}
+				else 
+					{
+					IntNoOkLoadFlag = true;
+					}		
+								
+								
+								
+				if(doorRoute.checkInternationalOKLOAD)
+					{
+					if(shipment.internationalFlag == "Y")
+						{
+						IntOktoLoadFlag = true;	
+						}
+					else
+						{
+						IntOktoLoadFlag = false;
+						}
+					}
+				else 
+					{
+					IntOktoLoadFlag = true;
+					}			
+								
+								
+				if(doorRoute.checkInternationalREJECT)
+					{
+					if(shipment.cargoAdminFlag == "X")
+						{
+						IntRejectFlag = true;	
+						}
+					else
+						{
+						IntRejectFlag = false;
+						}
+					}
+				else 
+					{
+					IntRejectFlag = true;
+					}	
+							
+				
+				
+				if(IntAcceptFlag && IntAdmissFlag && IntNoOkLoadFlag &&	IntOktoLoadFlag && IntRejectFlag)			
+					{
+					RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.checkInternationalFlag - Returning true as International definition count is "+InternationalDoorDefCount +" and flags are true",incomingRequestChannel);	
+					return true;
+					}
+				else 
+					{
+					RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.checkInternationalFlag - Returning false as International definition count is "+InternationalDoorDefCount +" and flags are false",incomingRequestChannel);	
+					return false;
+					}
+				}
+		}catch(Exception e)
+		{
+		RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.checkInternationalFlag - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace+ " ");
+		return false;
+		}				
+		
+		
+	}
+}

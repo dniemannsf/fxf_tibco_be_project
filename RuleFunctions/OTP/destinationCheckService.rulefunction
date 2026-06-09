@@ -1,0 +1,73 @@
+/**
+ * @description 
+ */
+Events.OTP.OTPDestinationCheckResponse rulefunction RuleFunctions.OTP.destinationCheckService {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.OTP.OTPDestinationCheckRequest SOAPEventIn;
+	}
+	body {
+		
+		String incomingRequestChannel = Event.getDestinationURI(SOAPEventIn);
+		DateTime startTime = DateTime.now();
+		Events.OTP.OTPDestinationCheckResponse SOAPEventOut;
+		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getOTPDoorsService-Received request on this destURI :"+incomingRequestChannel,incomingRequestChannel);
+		String trackingID = XPath.executeWithEvent("/*/payload/xsd4:message/xsd3:Envelope/xsd3:Body/xsd2:request/xsd2:trackingID/text()",SOAPEventIn,"xsd4=www.tibco.com/be/ontology/Events/OTP/OTPDestinationCheckRequest,xsd3=http://schemas.xmlsoap.org/soap/envelope/,xsd2=http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPDestinationCheckRequest");
+		String trackingSuffixID = XPath.executeWithEvent("/*/payload/xsd4:message/xsd3:Envelope/xsd3:Body/xsd2:request/xsd2:trackingSuffixID/text()",SOAPEventIn,"xsd4=www.tibco.com/be/ontology/Events/OTP/OTPDestinationCheckRequest,xsd3=http://schemas.xmlsoap.org/soap/envelope/,xsd2=http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPDestinationCheckRequest");
+		String serviceCenterID = XPath.executeWithEvent("/*/payload/xsd4:message/xsd3:Envelope/xsd3:Body/xsd2:request/xsd2:ServiceCenterID/text()",SOAPEventIn,"xsd4=www.tibco.com/be/ontology/Events/OTP/OTPDestinationCheckRequest,xsd3=http://schemas.xmlsoap.org/soap/envelope/,xsd2=http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPDestinationCheckRequest");
+		
+		RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.destinationCheckService - Received input paraeters as "+trackingID+" : "+trackingSuffixID+" : "+serviceCenterID,incomingRequestChannel);
+		
+		try{				
+		
+			if(String.trim(trackingSuffixID) == ""){
+				trackingSuffixID = "R0";
+			}
+			
+			
+			
+			String[] destinations = RuleFunctions.OTP.getShipmentDestinations(trackingID, trackingSuffixID, String.toUpperCase(serviceCenterID),incomingRequestChannel);
+			// Delete Hashmap created to hold result of getShipmentDestinations
+			Util.HashMap.deleteMap("shipmentDestinationMap"+trackingID+serviceCenterID);
+			
+			if(destinations != null){	
+			 //	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.destinationCheckService : Result array from getShipmentDestinations() is of Length :"+destinations@length,incomingRequestChannel);
+			
+			 	for(int i=0;i<destinations@length;i++){
+			 		if(null == destinations[i]){
+			 			destinations[i] = "";
+			 		}
+			 		else if(destinations[i] != null && String.contains(destinations[i],"null")){
+			 				destinations[i] = "";
+			 		}
+			 		RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.destinationCheckService : Array element "+i+" is:"+destinations[i],incomingRequestChannel);
+			 	}
+			}else{
+				RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.destinationCheckService : Result array is NULL:",incomingRequestChannel);
+			}
+				
+			// SENDING RESPONSE
+			
+			SOAPEventOut = Event.createEvent("xslt://{{/Events/OTP/OTPDestinationCheckResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:ns2=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPDestinationCheckResponse\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"www.tibco.com/be/ontology/Events/OTP/OTPDestinationCheckResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"destinations\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns:message>\n                        <ns2:Envelope>\n                            <ns2:Body>\n                                <ns1:response>\n                                    <ns1:RoutingDestinations>\n                                        <xsl:for-each select=\"$destinations/elements\">\n                                            <ns1:destinationName>\n                                                <xsl:value-of select=\".\"/>\n                                            </ns1:destinationName>\n                                        </xsl:for-each>\n                                    </ns1:RoutingDestinations>\n                                </ns1:response>\n                            </ns2:Body>\n                        </ns2:Envelope>\n                    </ns:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			
+		//	SOAPEventOut = Event.createEvent("xslt://{{/Events/OTP/OTPDestinationCheckResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPCityRoutingDestResponse\" xmlns:ns1=\"www.tibco.com/be/ontology/Events/OTP/OTPDestinationCheckResponse\" xmlns:ns2=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns3=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPDestinationCheckResponse\" version=\"1.0\" exclude-result-prefixes=\"ns2 ns1 xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"cityDestinations\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns1:message>\n                        <ns2:Envelope>\n                            <ns2:Body>\n                                <ns3:response>\n                                    <ns3:RoutingDestinations>\n                                        <xsl:for-each select=\"$cityDestinations/elements\">\n                                            <ns3:destinationName>\n                                                <xsl:value-of select=\".\"/>\n                                            </ns3:destinationName>\n                                        </xsl:for-each>\n                                    </ns3:RoutingDestinations>\n                                </ns3:response>\n                            </ns2:Body>\n                        </ns2:Envelope>\n                    </ns1:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			long responseTime = DateTime.getTimeInMillis(DateTime.now()) - DateTime.getTimeInMillis(startTime);
+			RuleFunctions.Utils.FXFlog.logOTPInfo("Destination Check Response Tm: " + serviceCenterID + " "+ trackingID+"-"+trackingSuffixID + " " +DateTime.format(DateTime.parseLong(responseTime),"mm:ss.SSS"),incomingRequestChannel);
+			
+			Event.replyEvent(SOAPEventIn, SOAPEventOut);
+			return SOAPEventOut;	
+		}catch(Exception e){
+			//String error  = e@message;
+			String displayMessage = e@message;
+			String[] destinations = {""};
+			RuleFunctions.Utils.FXFlog.logOTPError("OTP.destinationCheckService- Exception Occured Request Parameters:"+trackingID+"-"+trackingSuffixID+"-"+serviceCenterID, incomingRequestChannel);				
+			RuleFunctions.Utils.FXFlog.logOTPError("OTP.destinationCheckService- Exception Occured : Message is : "+e@message + " Stack Trace is : "+e@stackTrace, incomingRequestChannel);
+			SOAPEventOut = Event.createEvent("xslt://{{/Events/OTP/OTPDestinationCheckResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:ns2=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPDestinationCheckResponse\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"www.tibco.com/be/ontology/Events/OTP/OTPDestinationCheckResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"ns2 ns1 xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"destinations\"/>\n    <xsl:param name=\"displayMessage\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns:message>\n                        <ns2:Envelope>\n                            <ns2:Body>\n                                <ns1:response>\n                                    <ns1:RoutingDestinations>\n                                        <xsl:for-each select=\"$destinations/elements\">\n                                            <ns1:destinationName>\n                                                <xsl:value-of select=\".\"/>\n                                            </ns1:destinationName>\n                                        </xsl:for-each>\n                                    </ns1:RoutingDestinations>\n                                </ns1:response>\n                                <ns2:Fault>\n                                    <faultcode>\n                                        <xsl:value-of select=\"&quot;ERROR&quot;\"/>\n                                    </faultcode>\n                                    <faultstring>\n                                        <xsl:value-of select=\"$displayMessage\"/>\n                                    </faultstring>\n                                </ns2:Fault>\n                            </ns2:Body>\n                        </ns2:Envelope>\n                    </ns:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			Event.replyEvent(SOAPEventIn, SOAPEventOut);
+			return SOAPEventOut;		 						
+		}		
+				 
+	}
+}

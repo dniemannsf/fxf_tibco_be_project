@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/shipmentRoute" 
+ targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/shipmentRoute" 
+ elementFormDefault="unqualified" attributeFormDefault="unqualified">
+   <xs:complexType name="SHIPMENT_ROUTE" final="" block="extension">
+        <xs:sequence>
+                 <xs:element name="DISP_ORIG_CC_ID" type="xs:string" minOccurs="0"/>
+                 <xs:element name="PRO_NUMBER" type="xs:string" minOccurs="0"/>
+                 <xs:element name="SUFFIX_NUMBER" type="xs:string" minOccurs="0"/>
+                 <xs:element name="DEPART_DATE" type="xs:dateTime" minOccurs="0"/>
+                 <xs:element name="DEPART_TIME" type="xs:string" minOccurs="0"/>
+                 <xs:element name="ADDED_USERID" type="xs:string" minOccurs="0"/>
+                 <xs:element name="ADDED_TIMESTAMP" type="xs:dateTime" minOccurs="0"/>
+                 <xs:element name="PROPER_FLAG" type="xs:string" minOccurs="0"/>
+                 <xs:element name="PROPER_DEST_CC_ID" type="xs:string" minOccurs="0"/>
+                 <xs:element name="GROUP_FLAG" type="xs:string" minOccurs="0"/>
+                 <xs:element name="GROUP_DEST_CC_ID" type="xs:string" minOccurs="0"/>
+                 <xs:element name="HUB_FLAG" type="xs:string" minOccurs="0"/>
+                 <xs:element name="HUB_DEST_CC_ID" type="xs:string" minOccurs="0"/>
+                 <xs:element name="ORIG_ARRIVAL_DATE" type="xs:dateTime" minOccurs="0"/>
+                 <xs:element name="ORIG_ARRIVAL_TIME" type="xs:string" minOccurs="0"/>
+                 <xs:element name="DISP_DEST_CC_ID" type="xs:string" minOccurs="0"/>
+                 <xs:element name="DEST_CC_ID" type="xs:string" minOccurs="0"/>
+                 <xs:element name="DEST_ARRIVAL_DATE" type="xs:dateTime" minOccurs="0"/>
+                 <xs:element name="DEST_ARRIVAL_TIME" type="xs:dateTime" minOccurs="0"/>
+                 <xs:element name="PRIM_ROUTE_FLAG" type="xs:string" minOccurs="0"/>
+                 <xs:element name="OUT_RTE_APPROV_ID" type="xs:string" minOccurs="0"/>
+                 <xs:element name="OUT_RTE_TIMESTAMP" type="xs:dateTime" minOccurs="0"/>
+                 <xs:element name="OUT_RTE_CODE" type="xs:string" minOccurs="0"/>
+  		 <xs:element name="TRAILER_NUMBER" type="xs:string" minOccurs="0"/>
+  		 <xs:element name="TRAILER_OWNER" type="xs:string" minOccurs="0"/>
+  		 <xs:element name="MAKE_SERVICE_FLAG" type="xs:string" minOccurs="0"/>
+  		 <xs:element name="BEF_CYCLE_CD" type="xs:string" minOccurs="0"/>
+                 <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+                 <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>
+                 <xs:element name="DELT_FLG" type="xs:string" minOccurs="0"/> 
+         </xs:sequence>
+       </xs:complexType>
+    <xs:element name="SHIPMENT_ROUTE" type="tns:SHIPMENT_ROUTE"/>
+</xs:schema>

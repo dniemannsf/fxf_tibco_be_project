@@ -1,0 +1,14 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.dimAppInfo {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String logMessage;
+	}
+	body {
+		RuleFunctions.FdxCustomLogger.info("DIM-APP",logMessage);
+	}
+}

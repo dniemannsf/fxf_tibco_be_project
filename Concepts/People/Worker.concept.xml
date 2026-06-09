@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/People/" folder="/Concepts/People/" name="Worker" description="BE worker model that holds information about empleyees of FedEx in cache" GUID="F166D713-7793-5281-4A79-578FF10CD26E" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="employeeID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/Worker"/>
+  <properties name="RACFID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/Worker"/>
+  <properties name="driverID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/Worker"/>
+  <properties name="firstName" ownerProjectName="DockOperations" ownerPath="/Concepts/People/Worker"/>
+  <properties name="lastName" ownerProjectName="DockOperations" ownerPath="/Concepts/People/Worker"/>
+  <properties name="fullName" ownerProjectName="DockOperations" ownerPath="/Concepts/People/Worker"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/Worker"/>
+</element:Concept>

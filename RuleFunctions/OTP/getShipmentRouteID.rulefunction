@@ -1,0 +1,104 @@
+/**
+ * @description Given trackingID, trackingSuffixID, and serviceCenterID returns routeID of shipmentRoute of type CITY/ALTERNATE/SUSPENSE/P 
+ * June 3, 2013 
+ */
+String rulefunction RuleFunctions.OTP.getShipmentRouteID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String trackingID;
+		String trackingSuffixID;
+		String serviceCenterID;
+		String incomingRequestChannel;
+	}
+	body {
+		String routeID = ""; 
+		boolean alternateRouteExists = false;
+		boolean suspenseRouteExists = false;
+		Concepts.Shipment.ShipmentRoute shipmentRouteInstance = null; 
+		
+	// New Active Spaces query code rlb0506 1/30/2014 
+		/*String queryString = "select c" +
+	    					" from /Concepts/Shipment/ShipmentRoute as c" +
+	    					" where c.dispatchServiceCenterID = \"" +serviceCenterID+ "\""+
+	    					" and c.trackingID = \"" +trackingID+ "\""+
+	    					" and c.trackingIDSuffix = \"" +trackingSuffixID+"\";";
+	   
+		Object shipmentRouteObjects = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		*/
+		//Object shipmentRouteObjects = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","dispatchServiceCenterID = \"" + serviceCenterID + "\" and trackingID = \"" + trackingID + "\" and trackingIDSuffix = \""+ trackingSuffixID +"\"",-1);
+		Object shipmentRouteObjects = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","trackingID = \"" + trackingID + "\" and trackingIDSuffix = \""+ trackingSuffixID +"\" and dispatchServiceCenterID = \"" + serviceCenterID + "\"",-1);
+		
+		Concept[] shipmentRoutes = Concept[Query.Util.sizeOfList(shipmentRouteObjects)]{};
+		
+		//Load ShipmentRoute objects into array and use the same way we used them before. No further code changes will be needed in the function 
+		int ndx = 0;
+		
+		if(Query.Util.sizeOfList(shipmentRouteObjects) > 0){
+			while(Query.Util.sizeOfList(shipmentRouteObjects) > 0){
+				Concepts.Shipment.ShipmentRoute shipmentRoute = Query.Util.removeFromList(shipmentRouteObjects, 0);
+				shipmentRoutes[ndx]=shipmentRoute;
+				ndx++;
+			}
+		}
+		else{
+			shipmentRoutes = null;
+		}
+		
+		
+		
+		// Modified for the defect 7770, 2013 Aug 21
+		// This array for shipmentRoutes can have more than 1 routes in it and they can be in any sequence
+		// e.g. array can contain routeIDs of these Types in these sequences {CITY, ALTERNATE} or {G, H, P} or {ALTERNATE, CITY} or {CITY, SUSPENSE}...
+		// We need to make sure if the ALTERNATE OR SUSPENSE Route exists or not
+		// sequence of Priority for returning routeIDs for CITY ROUTING (ALTERNATE, SUSPENSE, CITY)
+		// sequence of Priority for returning routeIDs for ROAD ROUTING (P)
+		  
+		if(shipmentRoutes != null && shipmentRoutes@length > 0 ){
+						
+			//Identify if the ALTERNATE OR SUSPENSE Route exists 
+			for(int i=0;i< shipmentRoutes@length;i++){
+				shipmentRouteInstance = shipmentRoutes[i];
+				RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentRouteID - No Door/Bays found for these routes with extID-Type :"+shipmentRouteInstance.asID+"-"+shipmentRouteInstance.routeType, incomingRequestChannel);				
+				if(shipmentRouteInstance.routeType=="ALTERNATE") {
+					alternateRouteExists = true;
+				}else if(shipmentRouteInstance.routeType=="SUSPENSE") {
+					suspenseRouteExists = true;
+				}
+			}// End for
+			
+			// 1. If ALTERNATE route exists, we need to return routeID for that
+			// 2. If SUSPENSE route exists, we need to make sure that there is no ALTERNATE route for the same PRO and return SUSPENSE routeID
+			// 3. If ALTERNATE or SUSPENSE routes do nto exists, then we return the routeid of type either CITY or P   
+			for(int i=0;i< shipmentRoutes@length;i++){
+				shipmentRouteInstance = shipmentRoutes[i];
+				if(alternateRouteExists){
+					if(shipmentRouteInstance.routeType=="ALTERNATE") {
+						routeID = shipmentRouteInstance.routeID ;
+						break;
+					}				
+				}else if(suspenseRouteExists && (! alternateRouteExists)){
+					if(shipmentRouteInstance.routeType=="SUSPENSE") {
+						routeID = shipmentRouteInstance.routeID ;
+						break;
+					}								
+				}else if(!suspenseRouteExists && (! alternateRouteExists)){
+					if(shipmentRouteInstance.routeType=="CITY") {
+						routeID = shipmentRouteInstance.routeID ;
+						break;				
+					}else if(shipmentRouteInstance.routeType=="P") {
+						routeID = shipmentRouteInstance.routeID ;
+						break;				
+					}
+				}
+			}// End for
+		}// End if
+		
+		if(shipmentRouteInstance != null ){
+			RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentRouteID - returning this route extID-Type :"+shipmentRouteInstance.asID+"-"+shipmentRouteInstance.routeType, incomingRequestChannel);
+		}
+				
+		return routeID;
+	}
+}

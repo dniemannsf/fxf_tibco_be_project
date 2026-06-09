@@ -1,0 +1,1430 @@
+/**
+ * @description Input: trackingID, trackingSuffixID, serviceCenterID; Output: array of loading destinations for shipment
+ */
+String[] rulefunction RuleFunctions.OTP.getShipmentDestinations {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String trackingID;
+		String trackingSuffixID;
+		String serviceCenterID;
+		String incomingRequestChannel;
+	}
+	body {
+
+	// New Active Spaces query code rlb0506 1/30/2014 
+	/*	String queryString = "select c" +
+	    					" from /Concepts/Shipment/ShipmentRoute as c" +
+	    					" where c.dispatchServiceCenterID = \"" +serviceCenterID+ "\""+
+	    					" and c.trackingID = \"" +trackingID+"\""+
+	    					" and c.trackingIDSuffix = \"" +trackingSuffixID+"\";";
+	   
+		Object shipmentRouteObject = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		*/
+		//Object shipmentRouteObject = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","dispatchServiceCenterID = \"" + serviceCenterID + "\" and trackingID = \"" + trackingID + "\" and trackingIDSuffix = \""+ trackingSuffixID +"\"",-1);
+		Object shipmentRouteObject = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute"," trackingID = \"" + trackingID + "\" and trackingIDSuffix = \""+ trackingSuffixID +"\" and dispatchServiceCenterID = \"" + serviceCenterID + "\"",-1);
+		
+		
+		Concept[] shipmentRoutes = Concept[Query.Util.sizeOfList(shipmentRouteObject)]{};
+		
+		//Load ShipmentRoute objects into array and use the same way we used them before. No further code changes will be needed in the function 
+		int ndx = 0;
+		if(Query.Util.sizeOfList(shipmentRouteObject) > 0){
+			while(Query.Util.sizeOfList(shipmentRouteObject) > 0){
+				Concepts.Shipment.ShipmentRoute shipmentRoute = Query.Util.removeFromList(shipmentRouteObject, 0);
+				shipmentRoutes[ndx]=shipmentRoute;
+				ndx++;
+			}
+		}
+		else{
+			shipmentRoutes = null;
+		}
+		
+
+		String routeID = null;
+		String[] shipmentDestination =  {"","",""};
+		String resultHashMap =  "shipmentDestinationMap"+trackingID+serviceCenterID;
+		Util.HashMap.createMap(resultHashMap);
+		Util.HashMap.clear(resultHashMap);
+		int index = 0;
+		
+		if(shipmentRoutes != null && shipmentRoutes@length > 0 ){	
+		//	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- "+ shipmentRoutes@length +" ShipmentRoutes found for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+			Concepts.Shipment.ShipmentRoute shipmentRoute = shipmentRoutes[0];
+			
+			if(shipmentRoute.routeType == "CITY" || shipmentRoute.routeType == "ALTERNATE" || shipmentRoute.routeType == "SUSPENSE"){
+				//RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- CITY Destination Request for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID);
+			
+			// We need to apply City Routing logic here as the shipment routes for shipment at it's given dispatched center returned only City shipmentRoute concepts only	
+				//Check for routeType == ALTERNATE
+				for(int i=0; i < shipmentRoutes@length; i++){
+					Concepts.Shipment.ShipmentRoute cityShipmentRoute = shipmentRoutes[i];
+					if(cityShipmentRoute.routeType == "ALTERNATE"){
+						//Save routeID
+						RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Found ALTERNATE route "+ cityShipmentRoute.routeID +" for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+						routeID = Instance.PropertyAtom.getPropertyValue(cityShipmentRoute.routeID);
+						break;
+					}
+				}
+				
+				
+				if(routeID == null){
+					//did not find an shipmentRoute with routeType == "ALTERNATE" so now look for shipmentRoute with routeType == "SUSPENSE"
+					
+					for(int i=0; i < shipmentRoutes@length; i++){
+						Concepts.Shipment.ShipmentRoute cityShipmentRoute = shipmentRoutes[i];
+						if(cityShipmentRoute.routeType == "SUSPENSE"){
+							//Save routeID for suspense routes
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Found SUSPENSE route "+ cityShipmentRoute.routeID +" for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+							routeID = Instance.PropertyAtom.getPropertyValue(cityShipmentRoute.routeID);
+							break;
+						}
+					}
+				}
+				
+				if(routeID == null){
+					//did not find an shipmentRoute with routeType == "ALTERNATE" or  routeType == "SUSPENSE" so now look for shipmentRoute with routeType == "CITY"
+					for(int i=0; i < shipmentRoutes@length; i++){
+						Concepts.Shipment.ShipmentRoute cityShipmentRoute = shipmentRoutes[i];
+						if(cityShipmentRoute.routeType == "CITY"){
+							//Save routeID for suspense route
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Found CITY route "+ cityShipmentRoute.routeID +" for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+							routeID = Instance.PropertyAtom.getPropertyValue(cityShipmentRoute.routeID);
+							break;
+						}
+					}
+				}
+				
+				//if no routeID was found return "No Door or Bay found."
+				if(routeID == null){
+					RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- No CITY Route for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+					String[] destinations = String []{"No Door or Bay found."};
+					return destinations;
+				}
+				else{
+					//routeID was found for shipment so now we need to look search door routes for doors 
+					RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 1.Calling getDoorDestinations(routeType=ROUTE) for route " + routeID+ " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+					//1.Search for all Door Route where the service center matches the passed destination center, the type code is CITY, and the route type is ROUTE, and the routeID values match
+					String[] destinations = RuleFunctions.OTP.getDoorDestinations(serviceCenterID,"CITY","ROUTE",routeID,incomingRequestChannel);
+					
+					if(destinations != null && destinations@length > 0){// LOGIC FOR CITY ROUTING 418
+						//check to see how many door numbers were found
+						index = destinations@length;
+						if(destinations@length >= 3){
+							//2. If 3 door numbers were found, exit.
+							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- 2.Found 3 doors for CITY route " + routeID+ " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							return destinations;
+						}
+						else if( destinations@length >= 1 && destinations@length < 3 ){
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 3.Calling getBayDestinations(routeType=ROUTE) for route " + routeID+ " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);							
+							//3.If 1 or 2 door numbers were found, search for all Bay Route where the service center matches the passed destination center, the type code is CITY, the route type is ROUTE, and the routeID values match.  If found, return up to 3 door or bay IDs.   Exit with the 1, 2, or 3 doors and bays found.
+							String [] bayDestinations = RuleFunctions.OTP.getBayDestinations(serviceCenterID,"CITY","ROUTE",routeID,incomingRequestChannel);
+							
+							//copy values of doorDestination to shipmentDestination array
+							for(int j=0;j < index;j++){
+								shipmentDestination[j] = destinations[j];								
+							}
+							if(bayDestinations != null && bayDestinations@length > 0){
+								//found bay destinations so add them to the shipmentDestination Array
+								for(int i=0; i < bayDestinations@length; i++){
+									shipmentDestination[index] = bayDestinations[i];
+									index++;
+									
+									if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+										break;
+									}
+								}
+							}
+							// return door/bay destination for shipment	
+							return shipmentDestination;
+						}
+					}
+					else{//4.Zero doors have been found, search for all Door Route where the service center matches the passed destination center, the type code is CITY, the route type is CENTER, and the routeID values match. 
+						RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 4.No doors for route routetype=ROUTE " + routeID+ " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID+". Now looking for Doors for routetype=CENTER",incomingRequestChannel);
+						//7-Jan-2013 SXJ28280 Updated as er Keith's document to match routeID with destServiceCenter
+						//destinations = RuleFunctions.OTP.getDoorDestinations(serviceCenterID,"CITY","CENTER",routeID);
+						RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 4.Calling getDoorDestinations(routeType=CENTER) for route " + serviceCenterID + " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+						destinations = RuleFunctions.OTP.getDoorDestinations(serviceCenterID,"CITY","CENTER",serviceCenterID,incomingRequestChannel);
+						if(destinations != null && destinations@length > 0){
+							//check to see how many door numbers were found
+							index = destinations@length;
+							if(destinations@length >= 3){
+								//5.	If 3 door IDs were found, exit.
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- 5.Found 3 doors for CITY route (type=CENTER) " + routeID+ " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								return destinations;
+							}
+							else if( destinations@length >= 1 && destinations@length < 3 ){
+								RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 6.Calling getBayDestinations(routeType=ROUTE) for route " + routeID + " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+								//6.	If 1 or 2 door numbers were found, search for all Bay Route where the service center matches the passed destination center, the type code is CITY, the route type is ROUTE, and the routeID values match
+								//String [] bayDestinations = RuleFunctions.OTP.getBayDestinations(serviceCenterID,"CITY","CENTER",routeID);
+								// 29 Jan 2013, SXJ2820, updated routeType to ROUTE instead of CENTER for US 418
+								String [] bayDestinations = RuleFunctions.OTP.getBayDestinations(serviceCenterID,"CITY","ROUTE",routeID,incomingRequestChannel);
+								//copy values of doorDestination to shipmentDestination array
+								for(int j=0;j < index;j++){
+									shipmentDestination[j] = destinations[j];
+								}
+								if(bayDestinations != null && bayDestinations@length > 0){
+									//found bay destinations so add them to the shipmentDestination Array
+									for(int i=0; i < bayDestinations@length; i++){
+										shipmentDestination[index] = bayDestinations[i];
+										index++;
+										
+										if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+											break;
+										}
+									}
+								}
+								// return door/bay destination for shipment	
+								return shipmentDestination;
+							}
+						}
+						else{//7.If zero doors have been found, search for all Bay Route where the service center matches the passed destination center, the type code is CITY, the route type is ROUTE, and the routeID values match
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 7.No doors for route type=CENTER " + routeID+ " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);						
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 7.Calling getBayDestinations(routeType=ROUTE) for route " + routeID + " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+		
+							destinations = RuleFunctions.OTP.getBayDestinations(serviceCenterID,"CITY","ROUTE",routeID,incomingRequestChannel);
+							if(destinations != null && destinations@length > 0){
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- Found ONLY Bay Destinations for CITY route " + routeID+ " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								return destinations;	
+							}
+							else{//8.If zero bays have been found, search for all Bay Route where the service center matches the passed destination center, the type code is CITY, the route type is CENTER, and the routeID values match.
+							//	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 8.No Bays for typeCode=ROUTE " + routeID+ " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+								RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 8.Calling getBayDestinations(routeType=CENTER) for route " + serviceCenterID + " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+								destinations = RuleFunctions.OTP.getBayDestinations(serviceCenterID,"CITY","CENTER",serviceCenterID,incomingRequestChannel);
+//							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- 8. Result destinations length is :"+destinations@length,incomingRequestChannel);
+																
+								if(destinations != null && destinations@length > 0){
+									return destinations;
+								} else{
+									//did not find a bay so set the first value of array to "No Door or Bay found."
+									RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- No Door/Bays for typeCode=CENTER " + routeID+ " for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									destinations = String []{"No Door or Bay found."};
+									return destinations;									
+								}
+								
+							}
+						}
+					}	
+				}
+			}
+			else if(shipmentRoute.routeType == "P" || shipmentRoute.routeType == "G" || shipmentRoute.routeType == "H"){// LOGIC FOR ROAD ROUTING 419
+			RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- Applying RoadRouting Logic for ShipmentRoute of type "+ shipmentRoute.routeType,incomingRequestChannel);
+			// We need to apply Road Routing logic here as the shipment routes for shipment at it's given dispatched center returned only Road shipmentRoute concepts	
+				Concepts.Shipment.ShipmentRoute roadProperShipmentRoute = null;
+				Concepts.Shipment.ShipmentRoute roadGroupShipmentRoute = null;
+				Concepts.Shipment.ShipmentRoute roadHubShipmentRoute = null;
+				
+				for(int i=0; i < shipmentRoutes@length; i++){
+					if(shipmentRoutes[i] != null){ 
+						Concepts.Shipment.ShipmentRoute	roadShipmentRoute = shipmentRoutes[i];
+						//RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Going over Route :"+roadShipmentRoute.routeID+"-"+roadShipmentRoute.routeType);
+						if(roadShipmentRoute.routeType == "P"){
+							//Save Proper ShipmentRoute concept for later use
+							roadProperShipmentRoute = shipmentRoutes[i];
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Found Proper route "+ roadShipmentRoute.routeID +" for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+						//	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Proper route type is "+ roadProperShipmentRoute.routeID+"-"+roadProperShipmentRoute.routeType,incomingRequestChannel);
+						}
+						 if(roadShipmentRoute.routeType == "G"){
+							//Save Group ShipmentRoute concept for later use
+							roadGroupShipmentRoute = shipmentRoutes[i];
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Found Group route "+ roadGroupShipmentRoute.routeID +" for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+							//RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Group route type is "+ roadGroupShipmentRoute.routeID+"-"+roadGroupShipmentRoute.routeType,incomingRequestChannel);
+						}
+						if(roadShipmentRoute.routeType == "H"){
+							//Save Hub ShipmentRoute concept for later use
+							roadHubShipmentRoute = shipmentRoutes[i];
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Found Hub route "+ roadHubShipmentRoute.routeID +" for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+						//	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Hub route type is "+ roadHubShipmentRoute.routeID+"-"+roadHubShipmentRoute.routeType,incomingRequestChannel);
+						}
+					 }
+				}
+				
+				if(roadProperShipmentRoute == null && roadGroupShipmentRoute == null && roadHubShipmentRoute == null){
+					//A shipment route record was not found for shipment exit all the door and bay matching logic. Should never be the case tho.
+					RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- No shipmentRoutes found for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+					String[] destinations = String []{"No Door or Bay found."};
+					return destinations;
+				}
+				else{
+					//shipment route found so get service centers local time
+//					RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-calling getServiceCenterCurrentLocalTime with serviceCenterID "+serviceCenterID,incomingRequestChannel);				
+					DateTime serviceCenterLocalTimestamp = RuleFunctions.Utils.FXFDateTime.getServiceCenterCurrentLocalTime(serviceCenterID,incomingRequestChannel);
+					//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-serviceCenterLocalTimestamp is "+DateTime.format(serviceCenterLocalTimestamp,"yyyy-MM-dd HH:mm:ss"),incomingRequestChannel);
+					String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(trackingID),RuleFunctions.Utils.myTrim(trackingSuffixID));
+					Concepts.Shipment.Shipment shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+					//RuleFunctions.AS.safeAssertObject(shipment);
+					
+					//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-Shipment "+serviceCenterID+"-"+trackingID+"-"+trackingSuffixID +" has alternateRouteFlag value "+shipment.alternateRouteFlag,incomingRequestChannel);
+					// Check for  normal shipment routing.		
+					
+				// Added code for user stories 144.1 and 144.2 for VFS project.Rakesh Added Missed VFS project code from BE 5 on 	5/16/2016
+				boolean VFSEnabled = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/VFS/enable</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+				
+				if(shipment.capacityVolFlag && VFSEnabled ){
+					String[] destinations = null;
+					String[] bayDestinations = null;
+					
+													
+				    //DoorScan for checking DOorROutes for CM shipments
+					if(roadHubShipmentRoute != null){
+					 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Hub-DoorScan1-calling getCMRoutingDoors with line route null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadHubShipmentRoute.routeID+"-H",incomingRequestChannel);
+					/*DoorScan1 Get Hub normal routing doors */
+					 destinations = RuleFunctions.OTP.getCMRoutingDoors(shipment,roadHubShipmentRoute,serviceCenterLocalTimestamp,"H","NULL",incomingRequestChannel);
+				     }			
+							
+			  			if(destinations != null && destinations@length > 0){
+						//check to see how many door numbers were found
+					    	if(destinations@length >= 3){
+							//If 3 door numbers were found, exit.
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A -Normal Hub Door Scan1 Found 3 doors for: " + roadHubShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+						    	for(int j=0;j < destinations@length;j++){
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+							     		Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;
+										  }
+									else{
+									RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A -DoorID :"+destinations[j]+" is already added in destinationCheck response. Skipping it now.",incomingRequestChannel);
+									}								
+									 if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										}
+									}
+							}
+							 else if( destinations@length >= 1 && destinations@length < 3 ){
+							 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A -Normal Hub Door Scan2 Found 1-2 doors for: " + roadHubShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+										//1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+									 for(int j=0;j < destinations@length;j++){
+										if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										     Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+											 shipmentDestination[index] = destinations[j];
+											 index++;										
+										   }
+										    else{
+												 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A -DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}
+											if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										       return shipmentDestination;
+										    }
+									    }
+								    }
+						 }
+								
+					if(roadHubShipmentRoute != null){
+					 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Hub-DoorScan1B-calling getCMRoutingDoors with line route non-null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadHubShipmentRoute.routeID+"-H",incomingRequestChannel);						
+					  //DoorScan2: Find additional doors with line root is not null
+					   destinations = RuleFunctions.OTP.getCMRoutingDoors(shipment,roadHubShipmentRoute,serviceCenterLocalTimestamp,"H","",incomingRequestChannel);						
+					  }						
+					   if(destinations != null && destinations@length > 0){
+					   	//check to see how many door numbers were found
+					   	 if(destinations@length >= 3){
+					   	   //If 3 door numbers were found, exit.
+						RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-Normal Hub Door Scan3 Found 3 doors for: " + roadHubShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+						  for(int i=0; i < destinations@length; i++){							
+							  if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+								 Util.HashMap.put(resultHashMap,destinations[i],destinations[i]);
+								 shipmentDestination[index] = destinations[i];
+								 index++;
+								}else{
+									  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-DoorID :"+destinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									  }								
+									   if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+										  return shipmentDestination; // return the 3 door destinations
+										 }
+							  }
+							}
+							else{
+							    if( destinations@length >= 1 && destinations@length < 3 ){
+						         RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B -Normal Hub Door Scan4 Found 1-2 doors for: " + roadHubShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									//1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+								 for(int i=0;i < destinations@length;i++){
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+									     Util.HashMap.put(resultHashMap,destinations[i],destinations[i]);
+										 shipmentDestination[index] = destinations[i];
+										 index++;										
+									   }
+									    else{
+											 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-DoorID :"+destinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}
+										if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+									       return shipmentDestination;
+									    }
+								    }
+							    }
+						}
+					   }
+					//BayScan for checking BayROutes for CM shipments 
+					if(roadHubShipmentRoute!=null){
+					 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Hub-BayScan1-calling getCMRoutingBays with shipmentRoute instances for RouteID/ExtId/routeType "+ roadHubShipmentRoute.routeID+"-"+roadHubShipmentRoute.asID+"-H",incomingRequestChannel);
+					 //BayScan1 - Scan Bay Route concepts looking for entries with these matching properties.  The BayRoute scan should be ordered by bayID sequence.
+					 bayDestinations = RuleFunctions.OTP.getCMRoutingBays(shipment,roadHubShipmentRoute,"H",incomingRequestChannel);
+					  }
+					   if(bayDestinations != null && bayDestinations@length > 0){
+					   	if(bayDestinations@length >= 3){
+						RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan1- Normal Hub BayScan1 Found bays for: " + roadHubShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+						//found bay destinations so add them to the shipmentDestination Array
+						for(int i=0; i < bayDestinations@length; i++){
+			     		  if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,bayDestinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+							 Util.HashMap.put(resultHashMap,bayDestinations[i],bayDestinations[i]);
+							 shipmentDestination[index] = bayDestinations[i];
+							 index++;									
+							 }else{
+								   RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan1-BayID :"+bayDestinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+								  }									
+								   if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+									  return shipmentDestination;
+									 }
+							}
+						  }
+						    else if( bayDestinations@length >= 1 && bayDestinations@length < 3 ){
+							 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan1-Normal Hub Bay Scan1 Found 1-2 bays for: " + roadHubShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+										//1-2 bays were found. Copy values of baysDestination to shipmentDestination array
+								   for(int j=0;j < bayDestinations@length;j++){
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,bayDestinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										     Util.HashMap.put(resultHashMap,bayDestinations[j],bayDestinations[j]);
+											 shipmentDestination[index] = bayDestinations[j];
+											 index++;										
+										   }
+										    else{
+												 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-BayScan2-BayID :"+bayDestinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}
+											if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										       return shipmentDestination;
+										    }
+									    }
+								    }
+					        }  
+					 //No Hub doors or bays were found for shipment. Check for Group loading
+					if(roadGroupShipmentRoute != null){
+					  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Group-DoorScan2A-calling getCMRoutingDoors with line route NULL and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadGroupShipmentRoute.routeID+"-G",incomingRequestChannel);							
+					  //DoorScan2A Search for normal group loading doors.
+					  destinations = RuleFunctions.OTP.getCMRoutingDoors(shipment,roadGroupShipmentRoute,serviceCenterLocalTimestamp,"G","NULL",incomingRequestChannel);							
+					   }							
+			 			if(destinations != null && destinations@length > 0){
+						  if(destinations@length >= 3) {//If 3 door numbers were found, exit.
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2A -Normal Group Door Scan1 Found 3 doors for: " + roadGroupShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+						   	for(int j=0;j < destinations@length;j++){
+						      if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+							      Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+								   shipmentDestination[index] = destinations[j];
+									index++;
+								 }
+								 else{
+								  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2A -DoorID :"+destinations[j]+" is already added in destinationCheck response. Skipping it now.",incomingRequestChannel);
+									}								
+									 if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										}
+									}
+							}
+							 else if( destinations@length >= 1 && destinations@length < 3 ){
+							  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2A -Normal Group Door Scan2 Found 1-2 doors for: " + roadGroupShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							  //1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+								for(int j=0;j < destinations@length;j++){
+								 if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+								   Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+									shipmentDestination[index] = destinations[j];
+									index++;										
+								    }
+									else{
+									 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2A -DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}
+										if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										   }
+									    }
+								    }
+						 }
+								
+					if(roadGroupShipmentRoute != null){
+					 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Group-DoorScan2B-calling getCMRoutingDoors with line route non-null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadGroupShipmentRoute.routeID+"-G",incomingRequestChannel);						
+					 //DoorScan2: Find additional doors with line root is not null
+					 destinations = RuleFunctions.OTP.getCMRoutingDoors(shipment,roadGroupShipmentRoute,serviceCenterLocalTimestamp,"G","",incomingRequestChannel);						
+					  }						
+					   if(destinations != null && destinations@length > 0){
+					   	//check to see how many door numbers were found
+					   	 if(destinations@length >= 3){
+					   	   //If 3 door numbers were found, exit.
+						  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2B-Normal Group Door Scan3 Found 3 doors for: " + roadGroupShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+						   for(int i=0; i < destinations@length; i++){							
+							  if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+								 Util.HashMap.put(resultHashMap,destinations[i],destinations[i]);
+								 shipmentDestination[index] = destinations[i];
+								 index++;
+								}else{
+								  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2B-DoorID :"+destinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									  }								
+									   if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+										  return shipmentDestination; // return the 3 door destinations
+										 }
+							   }
+							}
+							 else{
+							    if( destinations@length >= 1 && destinations@length < 3 ){
+							         RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2B -Normal Group Door Scan4 Found 1-2 doors for: " + roadGroupShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									 //1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+									 for(int i=0;i < destinations@length;i++){
+									  if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										 Util.HashMap.put(resultHashMap,destinations[i],destinations[i]);
+										 shipmentDestination[index] = destinations[i];
+										 index++;										
+										   }
+										    else{
+												 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2B-DoorID :"+destinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}
+											if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										       return shipmentDestination;
+										    }
+									    }
+								    }
+							}
+					   }
+					//BayScan for checking BayROutes for CM shipments 
+					if(roadGroupShipmentRoute!=null){
+					 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Group-BayScan2-calling getCMRoutingBays with shipmentRoute instances for RouteID/ExtId/routeType "+ roadGroupShipmentRoute.routeID+"-"+roadGroupShipmentRoute.asID+"-G",incomingRequestChannel);
+					 //BayScan1 - Scan Bay Route concepts looking for entries with these matching properties.  The BayRoute scan should be ordered by bayID sequence.
+					 bayDestinations = RuleFunctions.OTP.getCMRoutingBays(shipment,roadGroupShipmentRoute,"G",incomingRequestChannel);						
+					  }
+					   if(bayDestinations != null && bayDestinations@length > 0){
+					   	if(bayDestinations@length >= 3){
+						RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan2- Normal Group BayScan1 Found bays for: " + roadGroupShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+						//found bay destinations so add them to the shipmentDestination Array
+						for(int i=0; i < bayDestinations@length; i++){
+			     		  if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,bayDestinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+							 Util.HashMap.put(resultHashMap,bayDestinations[i],bayDestinations[i]);
+							 shipmentDestination[index] = bayDestinations[i];
+							 index++;									
+							 }else{
+								   RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan1-BayID :"+bayDestinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+								  }									
+								   if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+									  return shipmentDestination;
+									 }
+							}
+						  }
+						    else if( bayDestinations@length >= 1 && bayDestinations@length < 3 ){
+							 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan2-Normal Group Bay Scan1 Found 1-2 bays for: " + roadGroupShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							 //1-2 bays were found. Copy values of baysDestination to shipmentDestination array
+							  for(int j=0;j < bayDestinations@length;j++){
+								if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,bayDestinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										     Util.HashMap.put(resultHashMap,bayDestinations[j],bayDestinations[j]);
+											 shipmentDestination[index] = bayDestinations[j];
+											 index++;										
+										   }
+										    else{
+												 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan2-BayID :"+bayDestinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}
+											if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										       return shipmentDestination;
+										    }
+									    }
+								    }
+					        }  
+					 //No Hub and Group doors or bays were found for shipment. Check for Proper loading
+					 if(roadProperShipmentRoute != null){
+					  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Proper-DoorScan3A-calling getCMRoutingDoors with line route NULL and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadProperShipmentRoute.routeID+"-P",incomingRequestChannel);							
+					  //DoorScan2A Search for normal Proper loading doors.
+					  destinations = RuleFunctions.OTP.getCMRoutingDoors(shipment,roadProperShipmentRoute,serviceCenterLocalTimestamp,"P","NULL",incomingRequestChannel);							
+					   }							
+			 			if(destinations != null && destinations@length > 0){
+						  if(destinations@length >= 3) {//If 3 door numbers were found, exit.
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A -Normal Proper Door Scan1 Found 3 doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+						   	for(int j=0;j < destinations@length;j++){
+						      if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+							      Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+								   shipmentDestination[index] = destinations[j];
+									index++;
+								 }
+								 else{
+								  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A -DoorID :"+destinations[j]+" is already added in destinationCheck response. Skipping it now.",incomingRequestChannel);
+									}								
+									 if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										}
+									}
+							}
+							 else if( destinations@length >= 1 && destinations@length < 3 ){
+							  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A -Normal Proper Door Scan2 Found 1-2 doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							  //1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+								for(int j=0;j < destinations@length;j++){
+								 if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+								   Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+									shipmentDestination[index] = destinations[j];
+									index++;										
+								    }
+									else{
+									 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A -DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}
+										if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										   }
+									    }
+								    }
+						 }
+								
+					if(roadProperShipmentRoute != null){
+					 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Proper-DoorScan3B-calling getCMRoutingDoors with line route non-null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadProperShipmentRoute.routeID+"-P",incomingRequestChannel);						
+					 //DoorScan2: Find additional doors with line root is not null
+					 destinations = RuleFunctions.OTP.getCMRoutingDoors(shipment,roadProperShipmentRoute,serviceCenterLocalTimestamp,"P","",incomingRequestChannel);						
+					  }						
+					   if(destinations != null && destinations@length > 0){
+					   	//check to see how many door numbers were found
+					   	 if(destinations@length >= 3){
+					   	   //If 3 door numbers were found, exit.
+						  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-Normal Proper Door Scan3 Found 3 doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+						   for(int i=0; i < destinations@length; i++){							
+							  if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+								 Util.HashMap.put(resultHashMap,destinations[i],destinations[i]);
+								 shipmentDestination[index] = destinations[i];
+								 index++;
+								}else{
+								  RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-DoorID :"+destinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									  }								
+									   if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+										  return shipmentDestination; // return the 3 door destinations
+										 }
+							   }
+							}
+							 else{
+							    if( destinations@length >= 1 && destinations@length < 3 ){
+							         RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B -Normal Proper Door Scan4 Found 1-2 doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									 //1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+									 for(int i=0;i < destinations@length;i++){
+									  if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										 Util.HashMap.put(resultHashMap,destinations[i],destinations[i]);
+										 shipmentDestination[index] = destinations[i];
+										 index++;										
+										   }
+										    else{
+												 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-DoorID :"+destinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}
+											if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										       return shipmentDestination;
+										    }
+									    }
+								    }
+							}
+					   }
+					//BayScan for checking BayROutes for CM shipments 
+					if(roadProperShipmentRoute!=null){
+					 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Prope-BayScan3-calling getCMRoutingBays with shipmentRoute instances for RouteID/ExtId/routeType "+ roadProperShipmentRoute.routeID+"-"+roadProperShipmentRoute.asID+"-P",incomingRequestChannel);
+					 //BayScan3 - Scan Bay Route concepts looking for entries with these matching properties.  The BayRoute scan should be ordered by bayID sequence.
+					 bayDestinations = RuleFunctions.OTP.getCMRoutingBays(shipment,roadProperShipmentRoute,"P",incomingRequestChannel);						
+					  }
+					   if(bayDestinations != null && bayDestinations@length > 0){
+					   	if(bayDestinations@length >= 3){
+						RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan3- Normal Proper BayScan1 Found bays for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+						//found bay destinations so add them to the shipmentDestination Array
+						for(int i=0; i < bayDestinations@length; i++){
+			     		  if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,bayDestinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+							 Util.HashMap.put(resultHashMap,bayDestinations[i],bayDestinations[i]);
+							 shipmentDestination[index] = bayDestinations[i];
+							 index++;									
+							 }else{
+								   RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan3-BayID :"+bayDestinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+								  }									
+								   if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+									  return shipmentDestination;
+									 }
+							}
+						  }
+						    else if( bayDestinations@length >= 1 && bayDestinations@length < 3 ){
+							 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-CMBayScan3-Normal Proper Bay Scan2 Found 1-2 bays for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							 //1-2 bays were found. Copy values of baysDestination to shipmentDestination array
+							  for(int j=0;j < bayDestinations@length;j++){
+								if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,bayDestinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										     Util.HashMap.put(resultHashMap,bayDestinations[j],bayDestinations[j]);
+											 shipmentDestination[index] = bayDestinations[j];
+											 index++;										
+										   }
+										    else{
+												 RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-BayScan3-BayID :"+bayDestinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}
+											if(index > 0){// break out of loop since shipmentDestination array size any. 
+										       return shipmentDestination;
+										    }
+									    }
+								    }
+					   }
+					   
+						else  if(index > 0){
+					        	 return shipmentDestination;
+					        }   else{
+						RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-Doors and Bays not found for CM shipment: " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+						
+					   }
+				}
+				else if(!shipment.alternateRouteFlag){
+						String[] destinations = null;
+						String[] bayDestinations = null;
+						
+						//US 521, 21 Nov 2013, DoorScan1A for checking DOorROutes with specialHandling Codes
+						if(roadProperShipmentRoute != null ){
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A-calling getRoadNormalRoutingDoorsSH lineRoute:NULL and shipment: "+ trackingID+" localTime: "+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+" shipmentRoute: "+roadProperShipmentRoute.routeID+"-P",incomingRequestChannel);
+							/*DoorScan1A Get proper normal routing doors. Check special Handling Doors */
+							destinations = RuleFunctions.OTP.getRoadNormalRoutingDoorsSH(shipment,roadProperShipmentRoute,serviceCenterLocalTimestamp,"P","NULL",incomingRequestChannel);
+							bayDestinations = String[] {};						
+						}
+
+						if(destinations != null && destinations@length > 0){
+							//check to see how many door numbers were found. If atleast 1 DoorRoute was found, we need to return result and exit function 
+							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A- Normal Proper Door Scan1 Found "+destinations@length +" doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							for(int j=0;j < destinations@length;j++){
+								if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+									Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+									shipmentDestination[index] = destinations[j];
+									index++;
+								}else{
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+								}								
+								
+								if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+									return shipmentDestination;
+									//return Util.HashMap.getMapKeys(resultHashMap);
+								}
+							}// end for
+							// Even If atleast 1 DoorRoute was found with specialHandling check in DoorScan1A, we need to return the result and exit function
+								return shipmentDestination;
+						} // end if(destinations != null && destinations@length > 0)						
+						
+						// DoorScan1B for checking DOorROutes without specialHandling Codes
+						if(roadProperShipmentRoute != null ){
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-calling getRoadNormalRoutingDoors lineRoute:NULL and shipment: "+ trackingID+" localTime: "+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+" shipmentRoute: "+roadProperShipmentRoute.routeID+"-P",incomingRequestChannel);
+							/*DoorScan1B Get proper normal routing doors */
+							destinations = RuleFunctions.OTP.getRoadNormalRoutingDoors(shipment,roadProperShipmentRoute,serviceCenterLocalTimestamp,"P","NULL",incomingRequestChannel);
+							bayDestinations = String[] {};						
+						}
+						
+						//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1-Result:"+destinations@length);						
+						
+						if(destinations != null && destinations@length > 0){
+							//check to see how many door numbers were found
+							if(destinations@length >= 3){
+								//If 3 door numbers were found, exit.
+							//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-Normal Proper Door Scan1 Found 3 doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								for(int j=0;j < destinations@length;j++){
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;
+									}else{
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}								
+									
+									if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										//return Util.HashMap.getMapKeys(resultHashMap);
+									}
+								}
+							}
+							else if( destinations@length >= 1 && destinations@length < 3 ){
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-Normal Proper Door Scan1 Found 1-2 doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								//1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+								for(int j=0;j < destinations@length;j++){
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;										
+									}else{
+									//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}
+								}
+							}
+						}
+						
+						if(roadProperShipmentRoute != null){
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2-calling getRoadNormalRoutingDoors lineRoute: non-null  shipment:  "+ trackingID+"  localTime: "+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"  shipmentRoute: "+roadProperShipmentRoute.routeID+"-P",incomingRequestChannel);						
+							//DoorScan2: Find additional doors
+							destinations = RuleFunctions.OTP.getRoadNormalRoutingDoors(shipment,roadProperShipmentRoute,serviceCenterLocalTimestamp,"P","",incomingRequestChannel);						
+						}						
+						
+						if(destinations != null && destinations@length > 0){
+						//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan2-Normal Proper Door Scan2 Found doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							for(int i=0; i < destinations@length; i++){							
+								if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+									Util.HashMap.put(resultHashMap,destinations[i],destinations[i]);
+									shipmentDestination[index] = destinations[i];
+									index++;
+								}else{
+									// RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan2-DoorID :"+destinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+								}								
+							
+								if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+									return shipmentDestination; // return the 3 door destinations
+									//return Util.HashMap.getMapKeys(resultHashMap);
+									//break;
+								}
+							}
+						}
+						else{
+						//If no matching DoorRoute entries were found for DoorScan2, check for ECON trailers loading.
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan2ECON- calling getRoadECONDoors-  shipment: "+ trackingID+" localTime: "+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+" SC: "+serviceCenterID,incomingRequestChannel);
+							destinations = RuleFunctions.OTP.getRoadECONDoors(shipment,roadProperShipmentRoute,serviceCenterLocalTimestamp,serviceCenterID,incomingRequestChannel);
+							
+							if(destinations != null && destinations@length > 0){
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan2ECON- Normal Proper ECON Found doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								//Doors were found. Copy values of destinations to shipmentDestination array
+								for(int j=0;j < destinations@length;j++){
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;										
+									}else{
+									//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan2ECON-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}								
+							
+									if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										//return Util.HashMap.getMapKeys(resultHashMap);
+										//break;
+									}
+								}
+							}
+						}
+						
+						if(roadProperShipmentRoute!=null){
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-BayScan1-calling getRoadBays- RouteID/ExtId/routeType "+ roadProperShipmentRoute.routeID+"-"+roadProperShipmentRoute.asID+"-P",incomingRequestChannel);
+							//BayScan1 - Scan Bay Route concepts looking for entries with these matching properties.  The BayRoute scan should be ordered by bayID sequence.
+							bayDestinations = RuleFunctions.OTP.getRoadBays(shipment, roadProperShipmentRoute,"P",incomingRequestChannel);						
+						}
+						
+						if(bayDestinations != null && bayDestinations@length > 0){
+						//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-BayScan1- Normal Proper BayScan1 Found bays for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							//found bay destinations so add them to the shipmentDestination Array
+							for(int i=0; i < bayDestinations@length; i++){
+								if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,bayDestinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+									Util.HashMap.put(resultHashMap,bayDestinations[i],bayDestinations[i]);
+									shipmentDestination[index] = bayDestinations[i];
+									index++;									
+								}else{
+								//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-BayScan1-BayID :"+bayDestinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+								}								
+								
+								if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+									return shipmentDestination;
+									//return Util.HashMap.getMapKeys(resultHashMap);
+									//break;
+								}
+							}
+						}
+						
+						if(index > 0){
+						//If any matching DoorRoute or BayRoute entries were found, exit all the door and bay matching logic and return the doors and bays found.	
+							RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Normal Proper DoorScan1 & DoorScan2 BayScan1;"+shipmentDestination@length+" Doors/bays found for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID+". Returning result.",incomingRequestChannel);		
+							return shipmentDestination;
+							//return Util.HashMap.getMapKeys(resultHashMap);
+						}
+						else{
+							//No Proper doors or bays were found for shipment. Check for Group loading
+							//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- Normal Proper Scan1 & Scan2; No doors or bays found for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID);		
+
+							//US 521, 21 Nov 2013, DoorScan3A for checking DoorRoutes with specialHandling Codes
+							if(roadGroupShipmentRoute != null){
+								RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A-calling getRoadNormalRoutingDoorsSH lineRoute: NULL shipment:  "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"  shipmentRoute: "+roadGroupShipmentRoute.routeID+"-G",incomingRequestChannel);							
+								//DoorScan3A Search for normal group loading doors.
+								destinations = RuleFunctions.OTP.getRoadNormalRoutingDoorsSH(shipment,roadGroupShipmentRoute,serviceCenterLocalTimestamp,"G","NULL",incomingRequestChannel);							
+							}							
+
+							if(destinations != null && destinations@length > 0){
+								//check to see how many door numbers were found. If atleast 1 DoorRoute was found, we need to return result and exit function 
+								//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A- Normal Group Door Scan3 Found "+destinations@length+" doors for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								for(int j=0;j < destinations@length;j++){					
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;											
+									}else{
+									//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}								
+									
+									if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										//return Util.HashMap.getMapKeys(resultHashMap);
+									}
+								}// end for 
+								// Even If atleast 1 DoorRoute was found with specialHandling check in DoorScan3A, we need to return the result and exit function
+								return shipmentDestination;							
+							}//if(destinations != null && destinations@length > 0)
+
+							// DoorScan3B for checking DOorROutes without specialHandling Codes
+							if(roadGroupShipmentRoute != null){								
+								RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-calling getRoadNormalRoutingDoors- lineRoute: NULL  shipment:  "+ trackingID+" localTime: "+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+" shipmentRoute: "+roadGroupShipmentRoute.routeID+"-G",incomingRequestChannel);							
+								//DoorScan3B Search for normal group loading doors.
+								destinations = RuleFunctions.OTP.getRoadNormalRoutingDoors(shipment,roadGroupShipmentRoute,serviceCenterLocalTimestamp,"G","NULL",incomingRequestChannel);							
+							}							
+							
+							if(destinations != null && destinations@length > 0){
+								//check to see how many door numbers were found
+								if(destinations@length >= 3){
+									//If 3 door numbers were found, exit.
+								//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B- Normal Group Door Scan3 Found 3 doors for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									for(int j=0;j < destinations@length;j++){										
+										if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+											Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+											shipmentDestination[index] = destinations[j];
+											index++;											
+										}else{
+											RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}								
+										
+										if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+											return shipmentDestination;
+											//return Util.HashMap.getMapKeys(resultHashMap);
+										}
+									}
+								}
+								else if( destinations@length >= 1 && destinations@length < 3 ){
+								//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-Normal Group Door Scan3 Found 1-2 doors for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									//1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+									for(int j=0;j < destinations@length;j++){
+										if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+											Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+											shipmentDestination[index] = destinations[j];
+											index++;											
+										}else{
+									//		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}								
+										
+									//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-Destination #: "+ j+ " is "+ destinations[j],incomingRequestChannel);
+									}
+								}
+							}//if(destinations != null && destinations@length > 0)
+							
+							// DoorScan4
+							if(roadGroupShipmentRoute != null){
+								RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan4-calling getRoadNormalRoutingDoors- lineRoute: non-null  shipment:  "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"  shipmentRoute: "+roadGroupShipmentRoute.routeID+"-G",incomingRequestChannel);
+								//DoorScan4 Search for normal group loading doors.
+								destinations = RuleFunctions.OTP.getRoadNormalRoutingDoors(shipment,roadGroupShipmentRoute,serviceCenterLocalTimestamp,"G","",incomingRequestChannel);						
+							}
+							
+							if(destinations != null && destinations@length > 0){
+								//Found group loading doors
+							//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan4- Normal Group Door Scan4 Found doors for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								//Copy values of destination to shipmentDestination array and return arry if at least 3 destinations are found
+								for(int j=0;j < destinations@length;j++){									
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;										
+									}else{
+								//		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan4-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}								
+									
+									if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										//return Util.HashMap.getMapKeys(resultHashMap);
+										//break;
+									}
+								}
+							}
+							
+							if(roadGroupShipmentRoute!= null ){
+								RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-BayScan2-calling getRoadBays- routeID/ShipmenRouteExtID/routeType"+ roadGroupShipmentRoute.routeID+"-"+roadGroupShipmentRoute.asID+"-G",incomingRequestChannel);
+								//BayScan2 - Scan Bay Route concepts looking for entries with these matching properties.  The BayRoute scan should be ordered by bayID sequence.
+								bayDestinations = RuleFunctions.OTP.getRoadBays(shipment,roadGroupShipmentRoute,"G",incomingRequestChannel);							
+							}
+							
+							if(bayDestinations != null && bayDestinations@length > 0){
+							//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-BayScan2- Normal Group bays for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								//found bay destinations so add them to the shipmentDestination Array
+								for(int i=0; i < bayDestinations@length; i++){									
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,bayDestinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,bayDestinations[i],bayDestinations[i]);
+										shipmentDestination[index] = bayDestinations[i];
+										index++;										
+									}else{
+								//		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-BayScan2-BayID :"+bayDestinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}								
+									
+									if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										//return Util.HashMap.getMapKeys(resultHashMap);
+										//break;
+									}
+								}
+							}
+							
+							if(index > 0){
+							//If any matching DoorRoute or BayRoute entries were found, exit all the door and bay matching logic and return the doors and bays found.	
+								RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Normal Group Scan3, Scan4 & BayScan2;"+ shipmentDestination@length +" Door/bays found for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID+". Returning result.",incomingRequestChannel);		
+								return shipmentDestination;
+								//return Util.HashMap.getMapKeys(resultHashMap);
+							}
+							else{
+							//No Proper doors or bays were found for shipment. Check for Hub loading
+							//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- Normal Group Scan3, Scan4 & BayScan2; No Doors or bays found for: " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID+". Now going for DoorScan5.",incomingRequestChannel);		
+								
+								//US 521, 21 Nov 2013, DoorScan5A for checking DoorRoutes with specialHandling Codes
+								//DoorScan5A Search for normal Hub loading doors.
+								if(shipment != null && roadHubShipmentRoute != null){
+									RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan5A-calling getRoadNormalRoutingDoors- lineRoute: NULL  shipment: "+ trackingID+"  localTime: "+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"  shipmentRoute: "+roadHubShipmentRoute.routeID+"-H",incomingRequestChannel);
+									destinations = RuleFunctions.OTP.getRoadNormalRoutingDoorsSH(shipment,roadHubShipmentRoute,serviceCenterLocalTimestamp,"H","NULL",incomingRequestChannel);
+								}else{
+								//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5A-can NOT call DoorScan5 as either SHipment or roadHubShipmentRoute is null.",incomingRequestChannel);
+//									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5-shipment is "+ shipment.trackingID);
+//									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5-and shipmentRoute is "+ roadHubShipmentRoute.dispatchServiceCenterID +"-"+roadHubShipmentRoute.routeID);																							
+								}
+
+								if(destinations != null && destinations@length > 0){
+									//check to see how many door numbers were found. If atleast 1 DoorRoute was found, we need to return result and exit function 
+								//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5A- Normal Hub Door Scan5 Found "+destinations@length+" doors for: " + roadHubShipmentRoute.routeID+ "-H " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									for(int j=0;j < destinations@length;j++){											
+										if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+											Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+											shipmentDestination[index] = destinations[j];
+											index++;												
+										}else{
+										//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5A-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}								
+										
+										if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+											return shipmentDestination;
+											//return Util.HashMap.getMapKeys(resultHashMap);
+										}
+									}// end for
+									// Even If atleast 1 DoorRoute was found with specialHandling check in DoorScan5A, we need to return the result and exit function
+									return shipmentDestination;						
+								}//end if(destinations != null && destinations@length > 0)
+																
+								//DoorScan5B Search for normal Hub loading doors.
+								if(shipment != null && roadHubShipmentRoute != null){
+									RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B-calling getRoadNormalRoutingDoors- lineRoute: NULL  shipment: "+ trackingID+" localTime:"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"  shipmentRoute: "+roadHubShipmentRoute.routeID+"-H",incomingRequestChannel);
+									destinations = RuleFunctions.OTP.getRoadNormalRoutingDoors(shipment,roadHubShipmentRoute,serviceCenterLocalTimestamp,"H","NULL",incomingRequestChannel);
+								}else{
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B-can NOT call DoorScan5 as either SHipment or roadHubShipmentRoute is null.",incomingRequestChannel);
+//									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5-shipment is "+ shipment.trackingID);
+//									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5-and shipmentRoute is "+ roadHubShipmentRoute.dispatchServiceCenterID +"-"+roadHubShipmentRoute.routeID);																							
+								}
+							
+								if(destinations != null && destinations@length > 0){
+									//check to see how many door numbers were found
+									if(destinations@length >= 3){
+										//If 3 door numbers were found, exit.
+									//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B- Normal Hub Door Scan5 Found 3 doors for: " + roadHubShipmentRoute.routeID+ "-H " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+										for(int j=0;j < destinations@length;j++){											
+											if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+												Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+												shipmentDestination[index] = destinations[j];
+												index++;												
+											}else{
+										//		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}								
+											
+											if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+												return shipmentDestination;
+												//return Util.HashMap.getMapKeys(resultHashMap);
+											}
+										}
+									}
+									else if( destinations@length >= 1 && destinations@length < 3 ){
+									//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B-Normal Hub Door Scan5 Found 1-2 doors for: " + "H-" +serviceCenterID+ "-" +trackingID+ "-" +trackingSuffixID,incomingRequestChannel);		
+										//1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+										for(int j=0;j < destinations@length;j++){											
+											if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+												Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+												shipmentDestination[index] = destinations[j];
+												index++;												
+											}else{
+										//		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}								
+										}
+									}
+								}//end if(destinations != null && destinations@length > 0)
+								
+								if(roadHubShipmentRoute != null){
+									RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-BayScan3-calling getRoadBays-  for routeID/ShipmentRouteExtID/routeType"+ roadHubShipmentRoute.routeID+"-"+roadHubShipmentRoute.asID+"-H",incomingRequestChannel);								
+									//BayScan3 - Scan Bay Route concepts looking for entries with these matching properties.  The BayRoute scan should be ordered by bayID sequence.
+									bayDestinations = RuleFunctions.OTP.getRoadBays(shipment,roadHubShipmentRoute,"H",incomingRequestChannel);
+								}
+						//		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-BayScan3-currently shipmentDestinations Array is :"+ shipmentDestination@length,incomingRequestChannel);
+								
+								for(int i=0;i<shipmentDestination@length;i++){
+									if(shipmentDestination[i] != null){
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-BayScan3-It contains :"+ shipmentDestination[i],incomingRequestChannel);
+									}
+								}
+								if(bayDestinations != null && bayDestinations@length > 0){
+								//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-BayScan3- Normal Hub Bays Scan3 Found bays for: " + roadHubShipmentRoute.routeID+ "-H " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									//found bay destinations so add them to the shipmentDestination Array
+									for(int i=0; i < bayDestinations@length; i++){										
+										if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,bayDestinations[i],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+											Util.HashMap.put(resultHashMap,bayDestinations[i],bayDestinations[i]);
+											shipmentDestination[index] = bayDestinations[i];
+											index++;											
+										}else{
+									//		RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-BayScan3-BayID :"+bayDestinations[i]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}								
+										
+										if(index == 3){// break out of loop so that we don't get an outofbounds array exception since shipmentDestination array size is only 3. 
+											return shipmentDestination;
+											//return Util.HashMap.getMapKeys(resultHashMap);
+											//break;
+										}
+									}
+								}
+								
+								if(index > 0){
+								//If any matching DoorRoute or BayRoute entries were found, exit all the door and bay matching logic and return the doors and bays found.	
+									RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Normal Hub Scan5 & BayScan3; "+shipmentDestination@length+" Doors or bays found for: " + roadHubShipmentRoute.routeID+ "-H " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID +". Returning result.",incomingRequestChannel);		
+									return shipmentDestination;
+									//return Util.HashMap.getMapKeys(resultHashMap);
+								}
+							}
+						}
+					}
+					else if(shipment.alternateRouteFlag){
+					//Check for alternater routing for proper,group,hub, and all destinations
+						String[]destinations = null;
+
+						//US 521, 21 Nov 2013, DoorScan1A for checking DOorRoutes with specialHandling Codes						
+						if(roadProperShipmentRoute != null){
+							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A-calling getRoadAlternateRoutingDoors with line route null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadProperShipmentRoute.routeID+"-P",incomingRequestChannel);
+							//DoorScan1A
+							destinations = RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH(shipment,roadProperShipmentRoute,serviceCenterLocalTimestamp,"P","NULL",incomingRequestChannel);						
+						}
+						
+						if(destinations != null && destinations@length > 0){
+							//check to see how many door numbers were found. If atleast 1 DoorRoute was found, we need to return result and exit function
+							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A-Alternate Proper Door Scan1 Found 3 doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							for(int j=0;j < destinations@length;j++){									
+								if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+									Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+									shipmentDestination[index] = destinations[j];
+									index++;										
+								}else{
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1A-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+								}								
+								
+								if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+									return shipmentDestination;
+									//return Util.HashMap.getMapKeys(resultHashMap);
+								}
+							}// end for
+							// Even If atleast 1 DoorRoute was found with specialHandling check in DoorScan1A, we need to return the result and exit function
+								return shipmentDestination;							
+						}
+						
+						// DoorScan1B for checking DOorROutes without specialHandling Codes
+						if(roadProperShipmentRoute != null){
+							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-calling getRoadAlternateRoutingDoors with line route null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadProperShipmentRoute.routeID+"-P",incomingRequestChannel);
+							//DoorScan1B
+							destinations = RuleFunctions.OTP.getRoadAlternateRoutingDoors(shipment,roadProperShipmentRoute,serviceCenterLocalTimestamp,"P","NULL",incomingRequestChannel);						
+						}
+						
+						if(destinations != null && destinations@length > 0){
+							//check to see how many door numbers were found
+							if(destinations@length >= 3){
+								//If 3 door numbers were found, exit.
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B- Alternate Proper Door Scan1 Found 3 doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								for(int j=0;j < destinations@length;j++){									
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;										
+									}else{
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}								
+									
+									if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										//return Util.HashMap.getMapKeys(resultHashMap);
+									}
+								}
+							}
+							else if( destinations@length >= 1 && destinations@length < 3 ){
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B- Alternate Proper Door Scan1 Found 1-2 doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								//Doors were found. Copy values of destinations to shipmentDestination array
+								for(int j=0;j < destinations@length;j++){
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;										
+									}else{
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan1B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}								
+									 
+								}
+							}
+						}
+
+						if(roadProperShipmentRoute != null){
+							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan2-calling getRoadAlternateRoutingDoors with line route non-null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadProperShipmentRoute.routeID+"-P",incomingRequestChannel);
+							//DoorScan2
+							destinations = RuleFunctions.OTP.getRoadAlternateRoutingDoors(shipment,roadProperShipmentRoute,serviceCenterLocalTimestamp,"P","",incomingRequestChannel);						
+						}						
+						
+						if(destinations != null && destinations@length > 0){
+							//Found alternater routing proper loading doors
+							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan2- Alternate Proper Door Scan2 Found doors for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							//Copy values of destinations to shipmentDestination array and return array if at least 3 destinations are found
+							for(int j=0;j < destinations@length;j++){								
+								if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+									Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+									shipmentDestination[index] = destinations[j];
+									index++;									
+								}else{
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan2-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+								}								
+								
+								if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan2-Alternate Proper Scan1 & Scan2; 3 doors found for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									return shipmentDestination;
+									//return Util.HashMap.getMapKeys(resultHashMap);
+									//break;
+								}
+							}
+						}
+						
+						if(index > 0){
+						//If any matching DoorRoute or BayRoute entries were found, exit all the door and bay matching logic and return the doors and bays found.	
+							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- Alternate Proper Scan1 & Scan2; Doors found for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							return shipmentDestination;
+							//return Util.HashMap.getMapKeys(resultHashMap);
+						}
+						else{
+						//No alternate routing Proper doors were found so look for alternate routing group doors	
+							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- Alternate Proper Scan1 & Scan2; No doors found for: " + roadProperShipmentRoute.routeID+ " " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+							
+							//US 521, 21 Nov 2013, DoorScan3A for checking DOorRoutes with specialHandling Codes
+							if(roadGroupShipmentRoute != null){
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A-calling getRoadAlternateRoutingDoors with line route null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadGroupShipmentRoute.routeID+"-G",incomingRequestChannel);
+								//DoorScan3A
+								destinations = RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH(shipment,roadGroupShipmentRoute,serviceCenterLocalTimestamp,"G","NULL",incomingRequestChannel);							
+							}							
+
+							if(destinations != null && destinations@length > 0){
+								//check to see how many door numbers were found. If atleast 1 DoorRoute was found, we need to return result and exit function
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A- Alternate Group Door Scan3 Found "+destinations@length+" doors for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								for(int j=0;j < destinations@length;j++){
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;											
+									}else{
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3A-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}								
+
+									
+									if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										return shipmentDestination;
+										//return Util.HashMap.getMapKeys(resultHashMap);
+									}
+								}// end for
+								// Even If atleast 1 DoorRoute was found with specialHandling check in DoorScan3A, we need to return the result and exit function
+								return shipmentDestination;
+							}
+
+							// DoorScan3B
+							if(roadGroupShipmentRoute != null){
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-calling getRoadAlternateRoutingDoors with line route null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadGroupShipmentRoute.routeID+"-G",incomingRequestChannel);
+								//DoorScan3B
+								destinations = RuleFunctions.OTP.getRoadAlternateRoutingDoors(shipment,roadGroupShipmentRoute,serviceCenterLocalTimestamp,"G","NULL",incomingRequestChannel);							
+							}							
+							
+							if(destinations != null && destinations@length > 0){
+								//check to see how many door numbers were found
+								if(destinations@length >= 3){
+									//If 3 door numbers were found, exit.
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B- Alternate Group Door Scan3 Found 3 doors for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									for(int j=0;j < destinations@length;j++){
+										if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+											Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+											shipmentDestination[index] = destinations[j];
+											index++;											
+										}else{
+											RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}								
+
+										if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+											return shipmentDestination;
+											//return Util.HashMap.getMapKeys(resultHashMap);
+										}
+									}
+								}
+								else if( destinations@length >= 1 && destinations@length < 3 ){
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B- Alternate Group Door Scan3 Found 1-2 doors for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									//1-2 doors were found. Copy values of doorDestination to shipmentDestination array
+									for(int j=0;j < destinations@length;j++){
+										if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+											Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+											shipmentDestination[index] = destinations[j];
+											index++;											
+										}else{
+											RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan3B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}								
+										
+									}
+								}
+							}
+							
+							if(roadGroupShipmentRoute != null){
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan4-calling getRoadAlternateRoutingDoors with line route non-null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadGroupShipmentRoute.routeID+"-G",incomingRequestChannel);							
+								//DoorScan4
+								destinations = RuleFunctions.OTP.getRoadAlternateRoutingDoors(shipment,roadGroupShipmentRoute,serviceCenterLocalTimestamp,"G","",incomingRequestChannel);							
+							}							
+							
+							if(destinations != null && destinations@length > 0){
+								//Found alternater routing proper loading doors
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan4- Alternate Group Door Scan4 Found doors for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								//Copy values of destinations to shipmentDestination array and return arry if at least 3 destinations are found
+								for(int j=0;j < destinations@length;j++){									
+									if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+										Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+										shipmentDestination[index] = destinations[j];
+										index++;										
+									}else{
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan4-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+									}								
+									
+									if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan4- Alternate Group Scan3 & Scan4; 3 doors found for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+										return shipmentDestination;
+										//return Util.HashMap.getMapKeys(resultHashMap);
+										//break;
+									}
+								}
+							}
+							
+							if(index > 0){
+							//If any matching DoorRoute or BayRoute entries were found, exit all the door and bay matching logic and return the doors and bays found.	
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- Alternate Group Scan3 & Scan4; Doors found for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								return shipmentDestination;
+								//return Util.HashMap.getMapKeys(resultHashMap);
+							}
+							else{
+								//Look for alternate routing hub loading doors since no proper or group doors were found
+							//	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- Alternate Group Scan3 & Scan4; no doors found for: " + roadGroupShipmentRoute.routeID+ "-G " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+								
+								//US 521, 21 Nov 2013, DoorScan5A for checking DOorRoutes with specialHandling Codes
+								if(roadHubShipmentRoute != null){
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5A-calling getRoadAlternateRoutingDoors with line route null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadHubShipmentRoute.routeID+"-H",incomingRequestChannel);								
+									destinations = RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH(shipment,roadHubShipmentRoute,serviceCenterLocalTimestamp,"H","NULL",incomingRequestChannel);								
+								}								
+
+								if(destinations != null && destinations@length > 0){
+									RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan5A- Alternate Hub Door Scan5 Found "+destinations@length+" doors for: " + roadHubShipmentRoute.routeID+ "H " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									//doors were found. Copy values of doorDestination to shipmentDestination array
+									for(int j=0;j < destinations@length;j++){										
+										if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+											Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+											shipmentDestination[index] = destinations[j];
+											index++;											
+										}else{
+											RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5A-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}								
+																	
+										if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+											RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5A- Alternate Hub Scan5;  3 doors found for: " + roadHubShipmentRoute.routeID+ "-H " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+											return shipmentDestination;
+											//return Util.HashMap.getMapKeys(resultHashMap);
+											//break;
+										}
+									}// end for 
+									// Even If atleast 1 DoorRoute was found with specialHandling check in DoorScan5A, we need to return the result and exit function
+									return shipmentDestination;													
+								}
+								
+								// DoorScan5B
+								if(roadHubShipmentRoute != null){
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B-calling getRoadAlternateRoutingDoors with line route null and shipment and shipmentRoute instances for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS")+"-"+roadHubShipmentRoute.routeID+"-H",incomingRequestChannel);								
+									destinations = RuleFunctions.OTP.getRoadAlternateRoutingDoors(shipment,roadHubShipmentRoute,serviceCenterLocalTimestamp,"H","NULL",incomingRequestChannel);								
+								}								
+							
+								if(destinations != null && destinations@length > 0){
+									RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B-Alternate Hub Door Scan5 Found 1-2 doors for: " + roadHubShipmentRoute.routeID+ "H " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									//doors were found. Copy values of doorDestination to shipmentDestination array
+									for(int j=0;j < destinations@length;j++){										
+										if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+											Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+											shipmentDestination[index] = destinations[j];
+											index++;											
+										}else{
+											RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+										}								
+																	
+										if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+											RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan5B-Alternate Hub Scan5;  3 doors found for: " + roadHubShipmentRoute.routeID+ "-H " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+											return shipmentDestination;
+											//return Util.HashMap.getMapKeys(resultHashMap);
+											//break;
+										}
+									}
+								}
+								
+								if(index > 0){
+								//If any matching DoorRoute entries were found, exit all the door and bay matching logic and return the doors and bays found.	
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- Alternate Group Scan5; Doors found for: " + roadHubShipmentRoute.routeID+ "-H " +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+									return shipmentDestination;
+									//return Util.HashMap.getMapKeys(resultHashMap);
+								}
+								else{
+									// No alternate proper, group,or hub loading doors were found so look for any.
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan6A-calling getRoadAltRoutingDoors with shipment and 3 shipmentRoute instances (P/G/H) for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS"),incomingRequestChannel);									
+									//DoorScan6A
+									//US 521, 21 Nov 2013, DoorScan6A for checking DOorRoutes with specialHandling Codes									
+									destinations = RuleFunctions.OTP.getRoadAltRoutingDoorsSH(shipment,roadProperShipmentRoute,roadGroupShipmentRoute,roadHubShipmentRoute,serviceCenterLocalTimestamp,incomingRequestChannel);
+									
+									if(destinations != null && destinations@length > 0){
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan6A- Alternate ANY Door Scan6 Found "+destinations@length+"doors for: "  +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+										for(int j=0;j < destinations@length;j++){											
+											if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+												Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+												shipmentDestination[index] = destinations[j];
+												index++;												
+											}else{
+												RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan6A-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}								
+											
+											if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+												return shipmentDestination;
+												//return Util.HashMap.getMapKeys(resultHashMap);
+											}
+										}// end for 
+										// Even If atleast 1 DoorRoute was found with specialHandling check in DoorScan6A, we need to return the result and exit function
+										return shipmentDestination;							
+									}
+									else{										
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations- Alternate ANY Door DoorScan6A Found NO doors for: "  +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+									}
+
+									//DoorScan6B
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan6B-calling getRoadAltRoutingDoors with shipment and 3 shipmentRoute instances (P/G/H) for "+ trackingID+"-"+DateTime.format(serviceCenterLocalTimestamp,"MM-dd-yyyy HH:mm:ss.SSS"),incomingRequestChannel);									
+									destinations = RuleFunctions.OTP.getRoadAltRoutingDoors(shipment,roadProperShipmentRoute,roadGroupShipmentRoute,roadHubShipmentRoute,serviceCenterLocalTimestamp,incomingRequestChannel);
+																		
+									if(destinations != null && destinations@length > 0){
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan6B Alternate ANY Door Scan6 Found "+destinations@length+"doors for: "  +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);		
+										for(int j=0;j < destinations@length;j++){											
+											if(! RuleFunctions.OTP.isDoorAddedInResponse(resultHashMap,destinations[j],incomingRequestChannel)){// If the Door returned DOES NOT already exists in return Map, then Add it.
+												Util.HashMap.put(resultHashMap,destinations[j],destinations[j]);
+												shipmentDestination[index] = destinations[j];
+												index++;												
+											}else{
+												RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorID :"+destinations[j]+" is already added in destinationCheck ressponse. Skipping it now.",incomingRequestChannel);
+											}								
+											
+											if(index == 3){// break out of loop since shipmentDestination array size is only 3. 
+												return shipmentDestination;
+												//return Util.HashMap.getMapKeys(resultHashMap);
+											}
+										}// end for
+									}
+									else{										
+										RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentDestinations-DoorScan6B-Alternate ANY Door Scan6 Found NO doors for: "  +serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+									}
+								}
+								
+							}
+						
+						}////////
+					}
+				}			
+			}//
+			// Instance.PropertyArray.clear(shipmentRoutes);
+		}
+		RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentDestinations- No Doors/Bays found for " + serviceCenterID+ " " +trackingID+ " " +trackingSuffixID,incomingRequestChannel);
+		String[] destinations = String []{"No Door or Bay found."};
+		return destinations;
+		
+}	
+}

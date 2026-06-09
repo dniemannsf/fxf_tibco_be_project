@@ -1,0 +1,56 @@
+/**
+ * @description Given serviceCenter, locationCode, and typeCode returns array of DoorRoute concepts
+ */
+String rulefunction RuleFunctions.OTP.queryDoorRoutes {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String doorID;
+		String typeCode;
+	}
+	body {
+		String extIDsForDeletion="";
+		//query returns DoorRoute concepts and return all for serviceCenter and doorID given. results will either be ROAD DoorRoutes, CITY DoorRoutes, or returns nothing. 
+
+		/*String queryString = "select c" +
+	    					" from /Concepts/OTP/DoorRoute as c" +
+	    					" where c.serviceCenterID = \"" +serviceCenterID+ "\""+
+	    					" and c.doorID = \"" +doorID+ "\""+
+	    					" and c.typeCode = \"" +typeCode+"\";";
+	   
+		Object doorRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+		String querystr = "serviceCenterID = \'" + serviceCenterID + "\' and doorID = \'" + doorID + "\' and typeCode = \'"+ typeCode +"\'";
+		RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorRoutes.."+querystr);
+		
+		String querystr1 = "serviceCenterID = \"" + serviceCenterID + "\" and doorID = \"" + doorID + "\" and typeCode = \""+ typeCode +"\"";
+		RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorRoutes.."+querystr1);
+		
+		
+		//Object doorRoutes = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute","serviceCenterID = \'" + serviceCenterID + "\' and doorID = \'" + doorID + "\' and typeCode = \'"+ typeCode +"\'",-1);
+		Object doorRoutes = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute",querystr1,-1);
+		
+		if(Query.Util.sizeOfList(doorRoutes)> 0){
+			while(Query.Util.sizeOfList(doorRoutes)> 0){
+				Concepts.OTP.DoorRoute doorRouteInstance = Query.Util.removeFromList(doorRoutes, 0);
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorRoutes - Found DoorInstance with extID :"+doorRouteInstance.asID);
+				
+				//Concept c;
+				// modified for AS Lock by 3822215
+				/*if(RuleFunctions.Utils.lockConcept(doorRouteInstance@extId,false))
+				{ // attempt local lock
+					// c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", doorRouteInstance@extId);
+					ASFunctions.ASLock(doorRouteInstance@extId,1,c,"DoorRouteSessionLock"); //attempt remote AS lock
+				}*/
+					
+				RuleFunctions.Utils.lockConcept(doorRouteInstance.asID, false);
+				Concept c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", doorRouteInstance.asID);
+				RuleFunctions.AS.safeAssertObject(c);	
+				extIDsForDeletion = extIDsForDeletion +  doorRouteInstance.asID + ",";
+			}			
+		}		
+		RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorRoutes - Returning this :"+extIDsForDeletion);
+		return extIDsForDeletion;
+	}
+}

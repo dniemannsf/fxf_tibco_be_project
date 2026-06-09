@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xs:schema xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/obDoorDefinition" 
+xmlns:xs="http://www.w3.org/2001/XMLSchema" attributeFormDefault="unqualified" elementFormDefault="unqualified" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/obDoorDefinition">
+    <xs:complexType block="extension" name="OB_DOOR_DEFINITION">
+	    <xs:sequence>
+		<xs:element name="DOOR_CC_ID" type="xs:string" minOccurs="0"/>
+		<xs:element name="DOOR_NBR" type="xs:string" minOccurs="0"/>
+		<xs:element name="LINE_DEST_CC_ID" type="xs:string" minOccurs="0"/>
+		<xs:element name="LINE_DEST_TYPE_CD" type="xs:string" minOccurs="0"/>
+		<xs:element name="DEF_TYPE_CD" type="xs:string" minOccurs="0"/>
+		<xs:element name="DEF_TYPE_CD_DESC" type="xs:string" minOccurs="0"/>
+		<xs:element name="ADD_USERID" type="xs:string" minOccurs="0"/>
+		<xs:element name="ADDED_TSP" type="xs:dateTime" minOccurs="0"/>
+	 	<xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+	 	<xs:element  name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/> 
+	 	<xs:element name="DELT_FLG" type="xs:string" minOccurs="0"/> 		        
+	    </xs:sequence>
+    </xs:complexType>
+    <xs:element name="OB_DOOR_DEFINITION" type="tns:OB_DOOR_DEFINITION"/>
+</xs:schema>

@@ -1,0 +1,17 @@
+/**
+ * @description sets the standard JMS properties for outbound move assignment JMS messages
+ */
+void rulefunction RuleFunctions.Assignments.setJMSProperties {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.MoveAssignmentUpdate moveAssignmentUpdate;
+	}
+	body {
+		moveAssignmentUpdate.FX_domain = "ASSIGNMENT";
+		moveAssignmentUpdate.FX_eventCode = "MOVE";
+		moveAssignmentUpdate.FX_sourceSystem = "FXF";
+		moveAssignmentUpdate.eventType = "OPERATIONAL";
+	}
+}

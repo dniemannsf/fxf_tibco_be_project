@@ -1,0 +1,21 @@
+/**
+ * @description creates a external ID for Door route given ServiceCenter, DoorID, and routeID as input parameters
+ * updated 4 Feb 2013, SXJ2820....added lineDest and lineDestType in extID for US 419
+ */
+String rulefunction RuleFunctions.OTP.extIDFunctions.generateOBDoorExtID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String doorID;
+		String lineDest;
+		String lineDestType;
+		String typeCode;
+		String routeID;
+	}
+	body {
+		//return dispatchServiceCenterID +"-"+ trackingID + "-" + trackingSuffixID;
+		return serviceCenterID + "-" +doorID+ "-" + lineDest + "-" + lineDestType + "-" + typeCode + "-"+ routeID; // ANH-013-FAN-H-DC-SGF
+	}
+}

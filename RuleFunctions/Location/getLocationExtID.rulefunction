@@ -1,0 +1,32 @@
+/**
+ * @description generates external ID for locations
+ */
+String rulefunction RuleFunctions.Location.getLocationExtID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String locationType;
+		String locationCode;
+	}
+	body {
+		
+		if(locationType == "DOOR" || locationType == "BAY" || locationType == "YARD" ){
+		 	return RuleFunctions.Location.generateDoorBayYardExtId(serviceCenterID,locationType,locationCode);	
+		}
+		
+		else if(locationType == "CITY"){
+			return RuleFunctions.Location.generateCityExtId(serviceCenterID);	
+		}
+		
+		else if(locationType == "ENROUTE"){
+			return RuleFunctions.Location.generateEnrouteExtId(serviceCenterID,locationCode);	
+		}
+		else{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.getLocationExtID unable to create the Location External ID serviceCenterID: (" +serviceCenterID + ") locationType: (" +locationType + ") locationCode: (" + locationCode + ") ");
+			return null;
+		}
+		
+	}
+}

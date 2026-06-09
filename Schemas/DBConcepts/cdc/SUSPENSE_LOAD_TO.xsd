@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo" 
+ targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo"
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="SUSPENSE_LOAD_TO" block="extension">
+	<xs:sequence>
+	    <xs:element name="FK_SHLT_CCID" type="xs:string" minOccurs="0"/>
+	    <xs:element name="FK_PRO_NUMBER" type="xs:string" minOccurs="0"/>
+	    <xs:element name="FK_SUFFIX_NUMBER" type="xs:string" minOccurs="0"/>
+	    <xs:element name="FK_SUSP_CCID" type="xs:string" minOccurs="0"/>
+	    <xs:element name="FK_SUSPENSE_CODE" type="xs:string" minOccurs="0"/>
+	    <xs:element name="LOAD_TO_FLAG" type="xs:string" minOccurs="0"/>
+	    <xs:element name="CHANGE_ID" type="xs:string" minOccurs="0"/>
+	    <xs:element name="CHANGE_DATE" type="xs:dateTime" minOccurs="0"/>
+	    <xs:element name="CHANGE_TIME" type="xs:string" minOccurs="0"/>
+	    <xs:element name="CUT_TMSTP" type="xs:dateTime" minOccurs="0"/>
+	    <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+	    <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>
+	    <xs:element name="DELT_FLG" type="xs:string" minOccurs="0"/>                                 
+	</xs:sequence>
+    </xs:complexType>
+    <xs:element name="SUSPENSE_LOAD_TO" type="tns:SUSPENSE_LOAD_TO"/>
+</xs:schema>

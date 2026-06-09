@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 http://maven.apache.org/xsd/settings-1.0.0.xsd">
+	<!-- This goes in the root of my maven project so that Jenkins can access 
+		it -->
+	<proxies>
+		<proxy>
+			<id>http</id>
+			<active>true</active>
+			<protocol>http</protocol>
+			<host>internet.proxy.fedex.com</host>
+			<port>3128</port>
+		</proxy>
+		<proxy>
+			<id>https</id>
+			<active>true</active>
+			<protocol>https</protocol>
+			<host>internet.proxy.fedex.com</host>
+			<port>3128</port>
+		</proxy>
+	</proxies>
+	<servers>
+		<server>
+			<id>release</id>
+			<username>${env.NexusUser}</username>
+			<password>${env.NexusPassword}</password>
+		</server>
+		<server>
+			<id>snapshot</id>
+			<username>${env.NexusUser}</username>
+			<password>${env.NexusPassword}</password>
+		</server>
+	</servers>
+	<mirrors>
+		<mirror>
+			<id>fedex-central-proxy</id>
+			<name>FedEx Central Proxy</name>
+			<url>https://nexus.prod.cloud.fedex.com:8443/nexus/content/repositories/central/</url>
+			<mirrorOf>central</mirrorOf>
+		</mirror>
+	</mirrors>
+</settings>

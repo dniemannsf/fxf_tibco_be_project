@@ -1,0 +1,45 @@
+/**
+ * @description Determines if incoming manual kronos event is a current event or a outdated on before we process the event. Only needed in manual kronos process to try to weed out bad data.
+ */
+void rulefunction RuleFunctions.Kronos.validatePunchTimestamp {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.Kronos kronosEvent;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Kronos.validatePunchTimestamp- Employee: " + kronosEvent.employeeID +" PunchType: "+ kronosEvent.punchTypeCode +" Tmstmp: "+ DateTime.format(kronosEvent.punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " ShiftId: " +kronosEvent.punchShiftCode +" Role: " + kronosEvent.currentRoleCode +" Action: " +kronosEvent.action) ;
+			
+			//get offset of server BE instance is running on from globalOverride.cfg file
+			String bEServerLocation = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$bEServerLocation</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>bEServerLocation</variable>\n    </variables>\n</xpath>");
+			int bEServerGMTOffset = RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTOfffset(bEServerLocation);
+			DateTime bEServerCurrGMTimstamp = DateTime.now();// get current time on server BE process is running on.
+			
+			//get offset of service center of the kronosEvent
+			int eventSCGMTOffset = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$kronosEvent/payload/xsd2:timeclkPunchHist/xsd2:evtGmtOfstNbr</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.kronos.messaging/TimeclkPunchHist\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>kronosEvent</variable>\n    </variables>\n</xpath>");
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Kronos.validatePunchTimestamp- bEServerGMTOffset " + String.valueOfInt(bEServerGMTOffset) + "eventSCGMTOffset: " + String.valueOfInt(eventSCGMTOffset) + " bEServerCurrGMTimstamp: " +DateTime.format(bEServerCurrGMTimstamp,"MM-dd-yyyy HH:mm:ss")  );
+			
+			if(eventSCGMTOffset < bEServerGMTOffset){
+				// get hours to subtract from the bEServerCurrGMTimstamp
+				int hoursToSubtract = -eventSCGMTOffset + bEServerGMTOffset;
+				DateTime eventSCCurrGMTimestamp = DateTime.addHour(bEServerCurrGMTimstamp,-hoursToSubtract);
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Kronos.validatePunchTimestamp-  Employee: " + kronosEvent.employeeID +" PunchType: "+ kronosEvent.punchTypeCode +" bEServerCurrGMTimstamp: " + DateTime.format(bEServerCurrGMTimstamp,"MM-dd-yyyy HH:mm:ss") +" hoursToSubtract:" + hoursToSubtract +" eventSCCurrGMTimestamp: " + DateTime.format(eventSCCurrGMTimestamp,"MM-dd-yyyy HH:mm:ss") +" eventPunchTimestamp: " + DateTime.format(kronosEvent.punchTimestamp,"MM-dd-yyyy HH:mm:ss"));
+				
+			}
+			else if(eventSCGMTOffset > bEServerGMTOffset){
+				// get hours to add to the bEServerCurrGMTimstamp 
+				int hoursToAdd = -bEServerGMTOffset + eventSCGMTOffset;
+				DateTime eventSCCurrGMTimestamp = DateTime.addHour(bEServerCurrGMTimstamp,hoursToAdd);
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Kronos.validatePunchTimestamp-  Employee: " + kronosEvent.employeeID +" PunchType: "+ kronosEvent.punchTypeCode +" bEServerCurrGMTimstamp: " + DateTime.format(bEServerCurrGMTimstamp,"MM-dd-yyyy HH:mm:ss")+" hoursToAdd:" + hoursToAdd +" eventSCCurrGMTimestamp: " + DateTime.format(eventSCCurrGMTimestamp,"MM-dd-yyyy HH:mm:ss")+" eventPunchTimestamp: " + DateTime.format(kronosEvent.punchTimestamp,"MM-dd-yyyy HH:mm:ss")  );
+				
+			}
+			
+			
+		
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Kronos.validatePunchTimestamp-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}

@@ -1,0 +1,368 @@
+/**
+ * @description: Updates  trailers properties in cache; also cleans DB2 data
+ * @author Robert Bryant
+ */
+rule Rules.Equipment.trailerUpdate {
+	attribute {
+		priority = 2;
+		forwardChain = true;
+	}
+	declare {
+		Events.Equipment inEquipment;
+		Concepts.Equipment.Trailer trailer;
+	}
+	when {
+		inEquipment.unitType == trailer.type;
+		inEquipment.unitID == trailer.unitID;
+		inEquipment.ownerID == trailer.ownerID;
+	}
+	then {
+		
+		//Update score card 
+			//Concepts.queueStat.lastTimeStmp_equipment = System.currentTimeMillis();
+		RuleFunctions.FdxAppLogger.info("Rules.trailerUpdate -"+	Instance.serializeUsingDefaults(trailer));
+			
+	    RuleFunctions.FdxAppLogger.info("Rules.trailerUpdate - processing trailer update. Updating cache for unitID: (" + inEquipment.unitID + ") OwnerID: (" + inEquipment.ownerID +  ") status: (" + inEquipment.status + ") ");
+		DateTime cutDate = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CUT_DT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		String cutTime = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CUT_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		String dispatchToETATime = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DISP_TO_ETA_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		DateTime dispatchToETADate = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DISP_TO_ETA_DT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		int shipmentCount = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_SHIPMENT_QTY</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		int totalhandlingUnits = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_HU_QTY</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		int totalPieces = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_PIECES_QTY</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		int totalWeight = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_WEIGHT_QTY</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		String closeToDestination = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TO_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+		String headLoadServicCenterID  = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_HEADLOAD_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+		String currentLocationExternalID = RuleFunctions.Location.getLocationExtID(inEquipment.serviceCenterID,inEquipment.locationType,inEquipment.locationCode);
+		DateTime statusStartDate = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_STATUS_DT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		String statusStartTime = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_STATUS_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		
+						
+		if (trailer.DBUpdateTimestamp == null
+					|| trailer.DBUpdateTimestamp < updateTimeStamp
+					|| (trailer.DBUpdateTimestamp == updateTimeStamp
+						&& trailer.DBUpdateSequenceNumber < updateSequenceNumber)){
+			
+			trailer.shopStatus = inEquipment.shopStatus;
+						
+			//rlb0506 US489 added 2/11/2014
+			trailer.changeID = RuleFunctions.Utils.myTrim(inEquipment.changeID);	
+												
+												
+			//rlb0506 Added 4/15/2014 to resolve issues with ACCOPS not publishing correct RACFID in initial equipment message. US489 and US563
+			if(inEquipment.changeID != null && inEquipment.changeID != "EQL"){	
+				trailer.oldStatus2 = trailer.status2;
+				trailer.status2 = inEquipment.status;
+				RuleFunctions.FdxAppLogger.debug("Rules.Equipment.trailerUpdate- VALID RACFID: " +inEquipment.changeID + " " + String.trim(trailer.asID) + " status2= " +inEquipment.status2 + " oldStatus2= " + inEquipment.oldStatus2);
+			}
+			else{
+				RuleFunctions.FdxAppLogger.debug("Rules.Equipment.trailerUpdate- INVALID RACFID: " +inEquipment.changeID + " " + String.trim(trailer.asID) + " status2= " +inEquipment.status2 + " oldStatus2= " + inEquipment.oldStatus2);
+			}
+			
+			//Added by SXJ2820, 30 APR 2012
+			String driverID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_DRIVER_NO</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+			String driverLastName = null;
+			String driverFirstName = null;
+			
+			//Add by rlb0506 6/21/2013 US460
+			trailer.delayMemoFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if (contains($inEquipment/payload/xsd3:EQUIPMENT/DELAY_MEMO_FLG, \"Y\")) then true() else false()</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+			
+			if(driverID != null){
+				//String validatedDriverID = RuleFunctions.Utils.validateDriverID(driverID); RLB0506 1-17-2013 need to remove zeros to look up worker concept; have driverID and employeeID properties now.
+				String employeeID = RuleFunctions.People.getEmployeeIDByDriverID(driverID);
+				String workerExternalId = RuleFunctions.People.generateWorkerExtId(employeeID);		
+				//Concepts.People.Worker worker = Cluster.DataGrid.CacheLoadConceptByExtId(workerExternalId,false);
+				Concepts.People.Worker worker = ASFunctions.getConceptByKey("/Concepts/People/Worker", workerExternalId);
+				if(worker != null){
+					driverLastName = worker.lastName;
+					driverFirstName = worker.firstName;		
+					RuleFunctions.FdxAppLogger.debug("Rules.trailerUpdate - Found the worker for the trailer Driver. FirstName: (" + driverFirstName + " " +driverLastName + ") ");
+				}
+			}
+			
+		//	if((trailer.locationExternalID != null && trailer.locationExternalID != "")) {
+			// set previous location to old location. could be the same location. 
+				trailer.oldServiceCenterID = trailer.serviceCenterID;
+				trailer.oldLocationType = RuleFunctions.Location.getLocationType(trailer.locationExternalID);
+				trailer.oldLocationCode = RuleFunctions.Location.getLocationCode(trailer.locationExternalID);
+				
+		//	}	
+			
+				
+			//added the next 6 lines of code to resolve sequencing issue that result from rerouting. fixed defect 5901
+			
+			
+			String trailerExternalID = RuleFunctions.Equipment.generateEquipmentId(inEquipment.unitType,inEquipment.unitID,inEquipment.ownerID);
+			if(trailer.locationExternalID != currentLocationExternalID && (trailer.locationExternalID != null && trailer.locationExternalID != "")){
+			//remove trailer from previous location
+			
+				// US440 Added 6/17/2013
+				if((trailer.oldLocationType== "DOOR" ||  trailer.oldLocationType == "YARD") && inEquipment.locationType == "CITY"){
+					// trailer has left service center to go into the city
+					RuleFunctions.FdxAppLogger.info("rule.trailerUpdate- Unit " + trailerExternalID + " exited " +trailer.serviceCenterID + " going into CITY");
+					Events.LocalEvents.EquipmentExitCenter trailerExitEvent = Event.createEvent("xslt://{{/Events/LocalEvents/EquipmentExitCenter}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inEquipment\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$inEquipment/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inEquipment/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/unitID\">\n                    <unitID>\n                        <xsl:value-of select=\"$inEquipment/unitID\"/>\n                    </unitID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/ownerID\">\n                    <unitOwnerID>\n                        <xsl:value-of select=\"$inEquipment/ownerID\"/>\n                    </unitOwnerID>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					Event.sendEvent(trailerExitEvent);
+				}
+				else if((trailer.oldLocationType== "DOOR" ||  trailer.oldLocationType == "YARD") && inEquipment.locationType == "ENROUTE"){
+					// trailer has been dispatched to a new service center.
+					RuleFunctions.FdxAppLogger.info("rule.trailerUpdate- Unit " + trailerExternalID + " dispatched from " +trailer.oldServiceCenterID + " to " + trailer.serviceCenterID);
+					Events.LocalEvents.EquipmentExitCenter trailerExitEvent = Event.createEvent("xslt://{{/Events/LocalEvents/EquipmentExitCenter}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"trailer\"/>\n    <xsl:param name=\"inEquipment\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$trailer/oldServiceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$trailer/oldServiceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/unitID\">\n                    <unitID>\n                        <xsl:value-of select=\"$inEquipment/unitID\"/>\n                    </unitID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/ownerID\">\n                    <unitOwnerID>\n                        <xsl:value-of select=\"$inEquipment/ownerID\"/>\n                    </unitOwnerID>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					Event.sendEvent(trailerExitEvent);
+				}
+				else if((trailer.oldLocationType== "DOOR" ||  trailer.oldLocationType == "YARD") && inEquipment.locationType == "YARD" && (trailer.oldServiceCenterID != inEquipment.serviceCenterID)){
+					// trailer has been beamed to a new service center.
+					Events.LocalEvents.EquipmentExitCenter trailerExitEvent = Event.createEvent("xslt://{{/Events/LocalEvents/EquipmentExitCenter}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"trailer\"/>\n    <xsl:param name=\"inEquipment\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$trailer/oldServiceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$trailer/oldServiceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/unitID\">\n                    <unitID>\n                        <xsl:value-of select=\"$inEquipment/unitID\"/>\n                    </unitID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/ownerID\">\n                    <unitOwnerID>\n                        <xsl:value-of select=\"$inEquipment/ownerID\"/>\n                    </unitOwnerID>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					Event.sendEvent(trailerExitEvent);
+				}
+				DateTime startActivityTmstp = RuleFunctions. Utils.dateTimeMerge(statusStartDate,statusStartTime);
+				RuleFunctions.Location.removeEquipmentFromLocation(trailerExternalID,trailer.locationExternalID,currentLocationExternalID,inEquipment.status,startActivityTmstp);
+			}
+			trailer.locationType = inEquipment.locationType;
+			trailer.locationCode = inEquipment.locationCode;
+			trailer.serviceCenterID = inEquipment.serviceCenterID;
+//			trailer.type = inEquipment.unitType;
+//			trailer.unitID = inEquipment.unitID;
+//			trailer.ownerID = inEquipment.ownerID;
+			trailer.locationExternalID = currentLocationExternalID;
+			trailer.oldStatus = trailer.status;
+			trailer.status = inEquipment.status;
+			trailer.DBUpdateTimestamp = updateTimeStamp;
+			trailer.DBUpdateSequenceNumber = updateSequenceNumber;
+			trailer.doorECT = null;
+			
+			//rlb0506 remove ETA date from concept 10/4/2012
+			if(inEquipment.locationType == "ENROUTE"){
+				trailer.dispatchToETADate = RuleFunctions.Utils.dateTimeMerge(dispatchToETADate,dispatchToETATime);
+				trailer.dispatchToETATime = dispatchToETATime;
+			}
+			else{
+				trailer.dispatchToETADate = null;
+				trailer.dispatchToETATime = null;
+			}	
+						
+			//Added by SXJ2820, 30 APR 2012
+			trailer.driverID = RuleFunctions.Utils.validateDriverID(driverID);
+			trailer.driverLastName = driverLastName;
+			trailer.driverFirstName = driverFirstName; 
+			trailer.startActivityDate = RuleFunctions. Utils.dateTimeMerge(statusStartDate,statusStartTime);
+						
+			if((shipmentCount > 0 || totalPieces > 0 || totalWeight > 0 || totalhandlingUnits > 0) && (shipmentCount == 0 || totalPieces == 0 || totalWeight == 0 || totalhandlingUnits == 0)){
+				// clean up for now. we don't want to update the concept with this bad shipment total data
+			    // may be a better way of handling this down the line
+			}
+			else{
+				trailer.shipmentCount = shipmentCount;
+				trailer.totalHandlingUnits = totalhandlingUnits;
+				trailer.totalPieces = totalPieces;
+				trailer.totalWeight = totalWeight;
+			}	
+	
+			if(inEquipment.status == "ARRV"){//trailer ARRIVED at service center 
+				trailer.destinationServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TO_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));					
+				trailer.destinationCloseType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TYPE_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.quadCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOADED_QUAD_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				if(trailer.quadCode == "0000"){
+					trailer.quadCode = "";	
+				}					
+				trailer.headLoadServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_HEADLOAD_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_FROM_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.serviceLevel = inEquipment.serviceType;
+				
+			}
+			else if(inEquipment.status == "CLOR"){//trailer is done loading and ready to go to another service center. So it is Closed To Road.
+				trailer.destinationServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TO_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));					
+				trailer.destinationCloseType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TYPE_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.quadCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOADED_QUAD_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				if(trailer.quadCode == "0000"){
+					trailer.quadCode = "";	
+				}	
+				trailer.headLoadServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_HEADLOAD_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_FROM_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.serviceLevel = inEquipment.serviceType;
+				trailer.cutDate = null;
+				
+			}
+			else if(inEquipment.status == "DISP"){//trailer is dispatched from one service center to another SC. next logical step to CLOR
+				trailer.destinationServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TO_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));					
+				trailer.destinationCloseType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TYPE_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.quadCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOADED_QUAD_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				if(trailer.quadCode == "0000"){
+					trailer.quadCode = "";	
+				}	
+				trailer.headLoadServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_HEADLOAD_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_FROM_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.serviceLevel = inEquipment.serviceType;
+				
+			}
+			else if(inEquipment.status == "CLOC"){//trailer is ClosedToCity. meaning it leaves SC and goes into CITY of that SC to deliver shipment to Customers
+				trailer.destinationServiceCenterID =  RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_CITY_ROUT1_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.destinationCloseType = "";
+				trailer.quadCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOADED_QUAD_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				if(trailer.quadCode == "0000"){
+					trailer.quadCode = "";	
+				}	
+				trailer.headLoadServiceCenterID = "";
+				trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.serviceLevel = "";
+				trailer.cutDate = null;
+				
+			}
+			else if(inEquipment.status == "MTY" || inEquipment.status == "CSTR" ){
+				//MTY - trailer is empty so there are no shipments on trailer
+				//CSTR - trailer has arrived to a service center from the city of that service center and there is freight on the trailer. if there not freight on the trailer the status will be MTY 
+				//UNL - trailer is set up to remove shipments from trailer
+				trailer.destinationServiceCenterID = "";
+				trailer.destinationCloseType = "";
+				trailer.quadCode = "";
+				trailer.headLoadServiceCenterID = "";
+				trailer.originServiceCenterID = "";
+				trailer.serviceLevel = "";
+				if(inEquipment.status == "MTY"){
+					//reset trailer earliest cut time property to null
+					trailer.cutDate = null;
+					trailer.shipmentCountWithSameECT = 0;
+					trailer.doorECT = null;
+					trailer.capacityVolFlag = false;
+				}
+				
+			}
+			else if(inEquipment.status == "UNL"){
+				  String destinationServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TO_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				  
+                 
+                  trailer.quadCode = "";
+                  trailer.serviceLevel = "";
+                  trailer.headLoadServiceCenterID = "";
+				  trailer.destinationServiceCenterID = "";
+				  trailer.destinationCloseType = "";
+				  trailer.cutDate = null;
+               			     
+				  if(shipmentCount > 0 && destinationServiceCenterID == inEquipment.serviceCenterID){
+					//road trailer and there are shipments n the trailer
+				  	trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_FROM_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+			   		
+				  }
+				  else if(shipmentCount == 0 && destinationServiceCenterID == inEquipment.serviceCenterID){
+					//road trailer and there are no shipments on the trailer
+					trailer.originServiceCenterID = "";
+				  }
+				  else if(shipmentCount > 0 && destinationServiceCenterID != inEquipment.serviceCenterID){
+					//City trailer and there are shipments on the trailer
+					trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+			  	  }
+				  else if(shipmentCount == 0 && destinationServiceCenterID != inEquipment.serviceCenterID){
+					//City trailer and there are no shipments on the trailer
+					trailer.originServiceCenterID = "";
+					
+				  }
+				  else{
+				  	trailer.originServiceCenterID = "";
+				  }
+								
+			}
+			else if(inEquipment.status == "DLV"){//DLV - Loading shipments to delivery to CITY. trailer is set up to add shipments that will be delivered in the current service center's CITY area
+				trailer.destinationServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_CITY_ROUT1_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));					
+				trailer.destinationCloseType = "";
+				trailer.quadCode = "";
+				trailer.headLoadServiceCenterID = "";
+				trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.serviceLevel = "";
+				
+				//rlb0506 US593 added 1-4-2014 
+				trailer.doorECT = inEquipment.doorECT;
+			}
+			else if(inEquipment.status == "LOA"){//LOA - Loading shipments to sent on ROAD to another SC. 
+				trailer.destinationServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/ULT_RD_DEST_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));					
+				trailer.destinationCloseType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/ULT_RD_DEST_TYPE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.quadCode = "";
+				trailer.headLoadServiceCenterID = "";
+				trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.serviceLevel = inEquipment.serviceType;
+				//rlb0506 US593 added 1-4-2014 
+				trailer.doorECT = inEquipment.doorECT;
+			}
+			else if(inEquipment.status == "TRPC"){//TRPC - is that status used for LOADING shipments to a what is called a TRAP city. Trap city means shipments will eventually deliver to the current service center's city.
+				trailer.destinationServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_CITY_ROUT1_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));					
+			/// rlb0506 10-4-20012 updated to remove destination type if the trailer is in city trap status per Business.
+			///	trailer.destinationCloseType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd2:EQUIPMENT/CLOSE_TYPE_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.destinationCloseType = "";
+				trailer.quadCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOADED_QUAD_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				if(trailer.quadCode == "0000"){
+					trailer.quadCode = "";	
+				}	
+				trailer.headLoadServiceCenterID =  RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_HEADLOAD_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.serviceLevel = "";
+				
+			}
+			else if(inEquipment.status == "TRPR"){//TRPR - is the status used for LOADING shipment to what is call TRAP road. Trap Road means the shipments will eventually ship to another service center.
+				trailer.destinationServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TO_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));					
+				trailer.destinationCloseType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_TYPE_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.quadCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOADED_QUAD_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				if(trailer.quadCode == "0000"){
+					trailer.quadCode = "";	
+				}
+				trailer.headLoadServiceCenterID =  RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CLOSE_HEADLOAD_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_CC_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				trailer.serviceLevel = inEquipment.serviceType;
+				trailer.doorECT = inEquipment.doorECT;
+			}
+			else{
+				trailer.destinationServiceCenterID = "";
+				trailer.destinationCloseType = "";
+				trailer.quadCode = "";
+				trailer.headLoadServiceCenterID = "";
+				trailer.originServiceCenterID = "";
+				trailer.serviceLevel = "";
+			}
+			
+			if(inEquipment.locationType == "CITY" && inEquipment.oldLocationType == null || inEquipment.oldLocationType == "YARD" || inEquipment.oldLocationType == "DOOR"){
+				
+				
+			}
+			
+			//To allow trailers properties to set based on the actaul status in trailerUpdate rule.( Per Business request on 4/1/2014).
+			//per business to allow only trailers in empty status with a interrupt status of NS or SH to show SHOP. RLB0506
+			 
+			if(inEquipment.shopStatus != null && inEquipment.status == "MTY"){
+				trailer.status = "SHOP";
+			}
+						
+			// removed by RLB0506 per business to allow only trailers in empty status with a interrupt status of NS or SH to show SHOP. 
+			//Added by Arun 1/2/2014 for defect 8484 US-526
+//			else if(inEquipment.status == "SHOP"){
+//				trailer.destinationServiceCenterID = "";
+//				trailer.destinationCloseType = "";
+//				trailer.quadCode = "";
+//				trailer.headLoadServiceCenterID = "";
+//				trailer.originServiceCenterID = "";
+//				trailer.serviceLevel = inEquipment.serviceType;
+//				
+//				//rlb0506 US593 added 1-4-2014 
+//				if(trailer.locationType == "DOOR"){
+//					if (inEquipment.nonShopStatus == "LL" || inEquipment.nonShopStatus == "LO" || inEquipment.nonShopStatus == "TR"){
+//						trailer.doorECT = inEquipment.doorECT;
+//					}
+//					else if (inEquipment.nonShopStatus == "DL" || inEquipment.nonShopStatus == "CL"){
+//						trailer.cutDate = null;
+//						trailer.shipmentCountWithSameECT = 0;
+//					}
+//					else if (inEquipment.nonShopStatus == "EM"){
+//						trailer.cutDate = null;
+//						trailer.shipmentCountWithSameECT = 0;
+//						trailer.capacityVolFlag = false;
+//						trailer.doorECT = null;
+//					}
+//				}
+//			}
+			
+		}
+		else{
+			// remove out of sequence  remember to remove
+			RuleFunctions.FdxAppLogger.info("Rules.trailerUpdate - Equipment event for (" + inEquipment.unitID + ") OwnerID: (" + inEquipment.ownerID +  ") status: (" + inEquipment.status + ") has stale data. Consuming the event ");
+			Event.consumeEvent(inEquipment);
+		}
+	}
+}

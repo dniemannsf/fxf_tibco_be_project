@@ -1,0 +1,65 @@
+/**
+ * @description Returns array of BayRoutes concepts
+ */
+String[] rulefunction RuleFunctions.OTP.getRoadBays {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.Shipment.Shipment shipment;
+		Concepts.Shipment.ShipmentRoute shipmentRoute;
+		String routeType;
+		String incomingRequestChannel;
+	}
+	body {
+		try{
+			String validBays = null;
+												
+		// New Active Spaces query code rlb0506 1/30/2014		
+		/*	String queryString1 = "select c" +
+					" from /Concepts/OTP/BayRoute as c" +
+					" where c.serviceCenterID = \"" +shipmentRoute.dispatchServiceCenterID+ "\""+
+					" and c.typeCode = \"ROAD\""+
+					" and c.routeID = \"" +shipmentRoute.routeID+"\"" +
+					" and c.routeType = \"" +routeType+ "\"" +
+				//	" and c.serviceCode = \"" +shipment.serviceLevel+ "\";";
+					" and c.serviceCode in(\"COMB\",\"" +shipmentRoute.serviceCode+ "\");";
+
+			Object bayRoutes1 = Query.Util.executeInDynamicQuerySession(queryString1, null, false);
+			*/
+			
+			
+			Object bayRoutes1 = ASFunctions.executeQuery("/Concepts/OTP/BayRoute","serviceCenterID = \"" + shipmentRoute.dispatchServiceCenterID + "\" and typeCode = \"ROAD\" and routeID = \"" + shipmentRoute.routeID + "\" and routeType = \"" + routeType + "\" and serviceCode in (\"COMB\", \"" + shipmentRoute.serviceCode + "\")",-1);
+		
+			RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getRoadBays-BayRoutes array 1 length : "+ Query.Util.sizeOfList(bayRoutes1),incomingRequestChannel);
+			
+			if(Query.Util.sizeOfList(bayRoutes1) > 0){
+				//build bay string.
+				while(Query.Util.sizeOfList(bayRoutes1) > 0){
+					Concepts.OTP.BayRoute bayRoute = Query.Util.removeFromList(bayRoutes1, 0);
+					if(validBays == null){
+						validBays =  bayRoute.bayID;
+					}
+					else{
+						validBays = validBays +","+ bayRoute.bayID;
+					}
+				}
+			}			
+			//Sort and return bays
+			if(validBays != null){
+				//return RuleFunctions.Utils.FXFSort.doorBaySort(validBays,"BAY");
+				String[] sortedBays = RuleFunctions.Utils.FXFSort.doorBaySort(validBays,"BAY", incomingRequestChannel);
+				for(int i=0;i<sortedBays@length;i++){
+					sortedBays[i] = sortedBays[i]+":"+shipmentRoute.routeID+":" +routeType; 
+				}
+				return sortedBays;
+			}
+					
+			return null; // no doors were found return null.
+						
+			}catch (Exception e) {
+				RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getRoadBays -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace,incomingRequestChannel);
+			}		
+		return null;
+	}
+}

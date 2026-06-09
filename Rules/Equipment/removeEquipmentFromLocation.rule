@@ -1,0 +1,25 @@
+/**
+ * @description removes a trailer from a location
+ * @author LAOIT751894LT
+ */
+rule Rules.Equipment.removeEquipmentFromLocation {
+	attribute {
+		priority = 1;
+		forwardChain = true;
+	}
+	declare {
+		Events.EquipmentLocation equipmentLocationEvent;
+	}
+	when {
+		
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.Equipment.removeEquipmentFromLocation");
+		String unitID = XPath.executeWithEvent("/*/payload/xsd3:equipmentLocation/equipment/unitID/text()",equipmentLocationEvent,"xsd3=http://www.fedex.com/xmlns/fdfr/fxfops/EquipmentLocation");
+		RuleFunctions.FdxAppLogger.info("Rules.removeEquipmentFromLocation - processing EquipmentLocation Remove Event for (" + unitID + ")");
+ 		RuleFunctions.FdxAppLogger.debug("Rules.removeEquipmentFromLocation - sending EquipmentLocation Remove Event with payload:" + equipmentLocationEvent@payload);
+ 		RuleFunctions.FdxAppLogger.info("Rules.removeEquipmentFromLocation - sending EquipmentLocation Remove Event with payload:...SENDING...equipmentLocationEvent@payload.." + equipmentLocationEvent@payload);
+ 		Event.sendEvent(equipmentLocationEvent);
+ 		RuleFunctions.FdxAppLogger.info("Rules.removeEquipmentFromLocation - sending EquipmentLocation Remove Event with payload:...AFTER SENDING...equipmentLocationEvent@payload.." + equipmentLocationEvent@payload);
+	}
+}

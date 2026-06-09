@@ -1,0 +1,74 @@
+/**
+ * @description 
+ */
+Events.BECacheQueries.OBDoorDefDetailsResponse rulefunction RuleFunctions.BECacheQueries.getOBDoorDefDetails {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.BECacheQueries.OBDoorDefDetailsRequest SOAPEventIn;
+	}
+	body {
+		Events.BECacheQueries.OBDoorDefDetailsResponse SOAPEventOut;
+		try {		
+			Concepts.OTP.OBDoorDefinition[] OBDoorDefDetailsResult = null;
+
+			int numberOfOBDoorDefsReturned = 0;
+						
+			//1- Collect input parameters
+			String serviceCenter = RuleFunctions.Utils.myTrim(String.toUpperCase(XPath.executeWithEvent("/*/payload/xsd4:message/xsd3:Envelope/xsd3:Body/xsd2:OBDoorDetailsRequest/xsd2:serviceCenter/text()",SOAPEventIn,"xsd4=www.tibco.com/be/ontology/Events/BECacheQueries/OBDoorDefDetailsRequest,xsd3=http://schemas.xmlsoap.org/soap/envelope/,xsd2=http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OBDoorDetailsRequest")));
+	
+			RuleFunctions.Utils.FXFlog.logCacheQueryInfo("RuleFunctions.BECacheQueries.getOBDoorDefDetails-Received request with input parameters: serviceCenter"+"-"+serviceCenter);
+
+			if(serviceCenter != "") {
+				//2- get the list of Bays for the rqeusted Service Center
+				
+			// New Active Spaces query code rlb0506 1/30/2014	
+				/*String queryString = "select c" +
+		    					" from /Concepts/OTP/OBDoorDefinition as c" +
+		    					" where c.serviceCenter = \"" +String.toUpperCase(serviceCenter)+"\";";
+									
+		    	Object OBDoorDefConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		    	*/
+		    	//Object OBDoorDefConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition"," serviceCenterID = '" + String.toUpperCase(serviceCenter) + "'",-1);
+				
+				 
+				Object OBDoorDefConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition"," serviceCenter = \"" + String.toUpperCase(serviceCenter) + "\"",-1);
+				
+				if(Query.Util.sizeOfList(OBDoorDefConcepts) > 0){
+					numberOfOBDoorDefsReturned = Query.Util.sizeOfList(OBDoorDefConcepts);
+					RuleFunctions.Utils.FXFlog.logCacheQueryDebug("RuleFunctions.BECacheQueries.getOBDoorDefDetails - number Of OBDoorDefs found in Cache "+ numberOfOBDoorDefsReturned +" for ServiceCenter "+serviceCenter);
+					int ndx = 0;				
+					// 3- populate response array
+					
+					OBDoorDefDetailsResult = Concepts.OTP.OBDoorDefinition[numberOfOBDoorDefsReturned]{};
+					while(Query.Util.sizeOfList(OBDoorDefConcepts) > 0){
+						Concepts.OTP.OBDoorDefinition OBDoorDefInstance = Query.Util.removeFromList(OBDoorDefConcepts,0);
+						OBDoorDefDetailsResult[ndx] = OBDoorDefInstance;
+						ndx++;
+					}				
+				}
+						 
+				//7- PREPARE RESPONSE				
+				SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/OBDoorDefDetailsResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OBDoorDetailsResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns2=\"www.tibco.com/be/ontology/Events/BECacheQueries/OBDoorDefDetailsResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns2 ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"numberOfOBDoorDefsReturned\"/>\n    <xsl:param name=\"OBDoorDefDetailsResult\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns2:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns:OBDoorDetailsResponse>\n                                    <ns:numberOfOBDoorsDefReturned>\n                                        <xsl:value-of select=\"$numberOfOBDoorDefsReturned\"/>\n                                    </ns:numberOfOBDoorsDefReturned>\n                                    <ns:OBDoorDefQueryResults>\n                                        <xsl:for-each select=\"$OBDoorDefDetailsResult/elements\">\n                                            <ns:ObDoorDefinitionDetails>\n                                                <ns:extID>\n                                                    <xsl:value-of select=\"asID\"/>\n                                                </ns:extID>\n                                                <ns:serviceCenter>\n                                                    <xsl:value-of select=\"serviceCenter\"/>\n                                                </ns:serviceCenter>\n                                                <ns:doorID>\n                                                    <xsl:value-of select=\"doorID\"/>\n                                                </ns:doorID>\n                                                <ns:lineDest>\n                                                    <xsl:value-of select=\"lineDest\"/>\n                                                </ns:lineDest>\n                                                <ns:lineDestType>\n                                                    <xsl:value-of select=\"lineDestType\"/>\n                                                </ns:lineDestType>\n                                                <ns:typeCode>\n                                                    <xsl:value-of select=\"typeCode\"/>\n                                                </ns:typeCode>\n                                                <ns:routeID>\n                                                    <xsl:value-of select=\"routeID\"/>\n                                                </ns:routeID>\n                                            </ns:ObDoorDefinitionDetails>\n                                        </xsl:for-each>\n                                    </ns:OBDoorDefQueryResults>\n                                </ns:OBDoorDetailsResponse>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns2:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");					
+			}else{
+				RuleFunctions.Utils.FXFlog.logCacheQueryInfo("RuleFunctions.WebServiceFunctions.getBayDetails-Inside service Center Empty condition");
+				SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/OBDoorDefDetailsResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OBDoorDetailsResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns2=\"www.tibco.com/be/ontology/Events/BECacheQueries/OBDoorDefDetailsResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns2 ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"numberOfOBDoorDefsReturned\"/>\n    <xsl:param name=\"OBDoorDefDetailsResult\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns2:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns:OBDoorDetailsResponse>\n                                    <ns:numberOfOBDoorsDefReturned>\n                                        <xsl:value-of select=\"$numberOfOBDoorDefsReturned\"/>\n                                    </ns:numberOfOBDoorsDefReturned>\n                                    <ns:OBDoorDefQueryResults>\n                                        <xsl:for-each select=\"$OBDoorDefDetailsResult/elements\">\n                                            <ns:ObDoorDefinitionDetails>\n                                                <ns:extID>\n                                                    <xsl:value-of select=\"asID\"/>\n                                                </ns:extID>\n                                                <ns:serviceCenter>\n                                                    <xsl:value-of select=\"serviceCenter\"/>\n                                                </ns:serviceCenter>\n                                                <ns:doorID>\n                                                    <xsl:value-of select=\"doorID\"/>\n                                                </ns:doorID>\n                                                <ns:lineDest>\n                                                    <xsl:value-of select=\"lineDest\"/>\n                                                </ns:lineDest>\n                                                <ns:lineDestType>\n                                                    <xsl:value-of select=\"lineDestType\"/>\n                                                </ns:lineDestType>\n                                                <ns:typeCode>\n                                                    <xsl:value-of select=\"typeCode\"/>\n                                                </ns:typeCode>\n                                                <ns:routeID>\n                                                    <xsl:value-of select=\"routeID\"/>\n                                                </ns:routeID>\n                                            </ns:ObDoorDefinitionDetails>\n                                        </xsl:for-each>\n                                    </ns:OBDoorDefQueryResults>\n                                </ns:OBDoorDetailsResponse>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns2:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");		
+			}			
+		}//End Try
+	catch(Exception e){
+		String error  = e@message;
+		String displayMessage = e@message;
+		RuleFunctions.FdxAppLogger.error("RuleFunctions.WebServiceFunctions.getBayDetails: Exception Occured : Message is : "+e@message);
+		RuleFunctions.FdxAppLogger.error("RuleFunctions.WebServiceFunctions.getBayDetails: Exception Occured : Stack Trace is : "+e@stackTrace);		
+		SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/OBDoorDefDetailsResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OBDoorDetailsResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns2=\"www.tibco.com/be/ontology/Events/BECacheQueries/OBDoorDefDetailsResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns2 ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"displayMessage\"/>\n    <xsl:param name=\"error\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns2:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns:OBDoorDetailsResponse>\n                                    <ns:numberOfOBDoorsDefReturned>\n                                        <xsl:value-of select=\"0\"/>\n                                    </ns:numberOfOBDoorsDefReturned>\n                                    <ns:OBDoorDefQueryResults/>\n                                </ns:OBDoorDetailsResponse>\n                                <ns1:Fault>\n                                    <faultcode>\n                                        <xsl:value-of select=\"$displayMessage\"/>\n                                    </faultcode>\n                                    <faultstring>\n                                        <xsl:value-of select=\"$error\"/>\n                                    </faultstring>\n                                </ns1:Fault>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns2:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+		Event.replyEvent(SOAPEventIn, SOAPEventOut);
+		return SOAPEventOut;		 						
+	} //end catch
+	
+			//9- Send Response
+			Event.replyEvent(SOAPEventIn, SOAPEventOut);
+			return SOAPEventOut;		 
+			
+	}// end body
+}

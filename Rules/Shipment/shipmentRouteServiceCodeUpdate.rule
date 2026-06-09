@@ -1,0 +1,54 @@
+/**
+ * @description updates shipmentroute.serviceCode property 
+ * @author SXJ2820, Mar 29, 2013
+ */
+rule Rules.Shipment.shipmentRouteServiceCodeUpdate {
+	attribute {
+		priority = 6;
+		forwardChain = true;
+	}
+	declare {
+		Events.LocalEvents.ShipmentRouteServiceCodeUpdate inShipmentRouteServiceCodeUpdate;
+		Concepts.Shipment.ShipmentRoute shipmentRoute;
+	}
+	when {
+		//inShipmentRouteServiceCodeUpdate.shipmentTrackingID == shipmentRoute.trackingID;
+		//inShipmentRouteServiceCodeUpdate.shipmentTrackingSuffixID == shipmentRoute.trackingIDSuffix;
+		inShipmentRouteServiceCodeUpdate.shipmentRouteExtID == shipmentRoute.asID;
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentRouteServiceCodeUpdate- for  "+inShipmentRouteServiceCodeUpdate.shipmentRouteExtID + " DisptachCenter:" + inShipmentRouteServiceCodeUpdate.currentServiceCenter+ " DestCenter: " +inShipmentRouteServiceCodeUpdate.destinationServiceCenter+ " routeType: " +shipmentRoute.routeType);
+		
+		String serviceLevelCode = null;
+		if(shipmentRoute.routeType == "P"){// currently code only does service center adjustments for proper routes
+		RuleFunctions.FdxAppLogger.debug("Rules.Shipment.shipmentRouteServiceCodeUpdate- "+inShipmentRouteServiceCodeUpdate.shipmentRouteExtID+ " Call getServiceCode()" ); 
+		serviceLevelCode = RuleFunctions.OTP.getServiceCode(inShipmentRouteServiceCodeUpdate.currentServiceCenter,
+																	inShipmentRouteServiceCodeUpdate.destinationServiceCenter,
+																	shipmentRoute.routeType,
+																	inShipmentRouteServiceCodeUpdate.shipmentTrackingID,
+																	inShipmentRouteServiceCodeUpdate.shipmentTrackingSuffixID);
+		}
+		else{// Group and Hub routes take the service level from shipment. 
+			String shipmentExtId = RuleFunctions.Shipment.generateShipmentExtId(inShipmentRouteServiceCodeUpdate.shipmentTrackingID,inShipmentRouteServiceCodeUpdate.shipmentTrackingSuffixID);
+			
+			Concepts.Shipment.Shipment shipment = Instance.getByExtId(shipmentExtId);
+			RuleFunctions.FdxAppLogger.debug("Rules.Shipment.shipmentRouteServiceCodeUpdate- "+inShipmentRouteServiceCodeUpdate.shipmentRouteExtID+ " Get serice code from shipment " ); 
+			
+			if(shipment == null){
+				shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtId);
+				RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentRouteServiceCodeUpdate: BEFORE ASSERTING SHIPMENT ");
+				RuleFunctions.AS.safeAssertObject(shipment);
+			}
+			
+			if(shipment != null){
+				serviceLevelCode = String.trim(shipment.serviceLevel);
+			}
+			
+		}
+		
+		//Update service Code for shipmentRoute 
+		shipmentRoute.serviceCode = serviceLevelCode;	
+		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentRouteServiceCodeUpdate: ShipmentRoute: " + shipmentRoute.asID+ " shipmentRoute.serviceCode: "+shipmentRoute.serviceCode);
+			 	
+	}
+}

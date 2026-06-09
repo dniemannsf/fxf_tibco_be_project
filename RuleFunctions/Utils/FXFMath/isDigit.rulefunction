@@ -1,0 +1,20 @@
+/**
+ * @description returns true if the input string is a number. false if it isn't
+ */
+boolean rulefunction RuleFunctions.Utils.FXFMath.isDigit {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String digit;
+	}
+	body {
+		try{
+			int myNumber = Number.intValue(digit,10);
+		}catch(Exception e){
+			// RuleFunctions.FdxAppLogger.error("RuleFunctions.Utils.FXFMath.isDigit - " + digit + " is not a number!");
+			return false;						
+		}
+		return true;
+	}
+}

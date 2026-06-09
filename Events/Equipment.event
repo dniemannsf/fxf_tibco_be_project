@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="Equipment" description="Inbound events from equipment table" GUID="55638BD1-36DE-4F61-BEDA-468150B350A6" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:EQUIPMENT&quot;/&gt;" channelURI="/Channels/DYInEquipment" destinationName="InboundEquipmentUpdate">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="unitID" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="ownerID" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="locationType" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="locationCode" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="unitType" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="serviceType" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="status" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="quadCode" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="oldLocationType" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="doorID" ownerProjectName="DockOperations" type="long" ownerPath="/Events/Equipment"/>
+  <properties name="unitSubType" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="action" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="doorECT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/Equipment"/>
+  <properties name="oldStatus" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="nonShopStatus" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="changeID" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="shopStatus" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="oldStatus2" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="status2" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="currLocation" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <properties name="oldLocation" ownerProjectName="DockOperations" ownerPath="/Events/Equipment"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/cdc/equipment"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\EQUIPMENT.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/equipment"/>
+  <expiryAction name="InboundEquimpentEvent_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="inboundequimpentevent" type="/Events/Equipment"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

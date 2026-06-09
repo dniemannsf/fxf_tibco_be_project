@@ -1,0 +1,134 @@
+/**
+ * @description Preprocessor to process log in and log off events from MT
+ */
+void rulefunction RuleFunctions.SupervisorAction.PreProcSupervisorAction {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+		Events.SupervisorAction.SupervisorLogAction supervisorlogaction;
+	}
+	body {
+	
+	try{	
+	// debug log out the payload	
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.SupervisorAction.preProcSupervisorAction- " + supervisorlogaction@payload);
+	
+		
+		//Set event properties from the payload
+		//review comment from Robert - append extid with SUP
+		String supervisorid = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SupervisorAction/employeeId/text()",supervisorlogaction,"xsd3=http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction"));
+		String SupExtId = RuleFunctions.SupervisorAction.CreateSupExtId(supervisorid);
+
+RuleFunctions.FdxAppLogger.info("RuleFunctions.SupervisorAction.preProcSupervisorAction- " + supervisorlogaction@payload);
+RuleFunctions.FdxAppLogger.info("RuleFunctions.SupervisorAction.PreProcSupervisorAction checking..SupExtId.."+SupExtId);		
+		
+		supervisorlogaction.SupervisorId=supervisorid;
+		supervisorlogaction.ServiceCenterId = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SupervisorAction/serviceCenterId/text()",supervisorlogaction,"xsd3=http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction"));
+		//supervisorlogaction.LoggedInFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$supervisorlogaction/payload/xsd3:SupervisorAction/loggedInFlg</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>supervisorlogaction</variable>\n    </variables>\n</xpath>");
+		//int TimeDiffSecs=RuleFunctions.Utils.getTimeDiffInSeconds(supervisorlogaction.LoggedInTimestamp,DateTime.now());
+		//supervisorlogaction.MinsToLogOff = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if(floor($globalVariables/ApplicationConfiguration/WaitTimes/AutoLogOffInterval\n-\n($TimeDiffSecs div 60 ))&lt;=0)\nthen\n1\nelse\nfloor($globalVariables/ApplicationConfiguration/WaitTimes/AutoLogOffInterval\n-\n($TimeDiffSecs div 60 ))</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n        <variable>TimeDiffSecs</variable>\n        <variable>globalVariables</variable>\n        <variable>TimeDiffSecs</variable>\n    </variables>\n</xpath>");
+		//String LoggedInTimestamp1 = XPath.executeWithEvent("/*/payload/xsd3:SupervisorAction/loginTmstp/text()",supervisorlogaction,"xsd3=http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction");
+		//String AutoLogoffAtTimestamp1 = XPath.executeWithEvent("/*/payload/xsd3:SupervisorAction/autologOffAtTmstp/text()",supervisorlogaction,"xsd3=http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction");
+		//supervisorlogaction.LoggedInTimestamp = DateTime.parseString(LoggedInTimestamp1, "yyyy-MM-dd'T'HH:mm:ss.SSS");
+		
+		//supervisorlogaction.AutoLogoffAtTimestamp = DateTime.parseString(AutoLogoffAtTimestamp1, "yyyy-MM-dd'T'HH:mm:ss.SSS");
+//RuleFunctions.FdxAppLogger.info("Checking Timestamp..LoggedInTimestamp1"+LoggedInTimestamp1+"supervisorlogaction.LoggedInTimestamp "+supervisorlogaction.LoggedInTimestamp);		
+		
+		supervisorlogaction.LoggedInFlag=XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$supervisorlogaction/payload/xsd3:SupervisorAction/loggedInFlg</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>supervisorlogaction</variable>\n    </variables>\n</xpath>");
+		supervisorlogaction.LoggedInTimestamp=XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$supervisorlogaction/payload/xsd3:SupervisorAction/loginTmstp</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>supervisorlogaction</variable>\n    </variables>\n</xpath>");	
+		supervisorlogaction.AutoLogoffAtTimestamp=XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$supervisorlogaction/payload/xsd3:SupervisorAction/autologOffAtTmstp</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>supervisorlogaction</variable>\n    </variables>\n</xpath>");
+		int TimeDiffSecs=RuleFunctions.Utils.getTimeDiffInSeconds(supervisorlogaction.LoggedInTimestamp,DateTime.now());
+		supervisorlogaction.MinsToLogOff=XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if(floor($globalVariables/ApplicationConfiguration/WaitTimes/AutoLogOffInterval\n-\n($TimeDiffSecs div 60 ))&lt;=0)\nthen\n1\nelse\nfloor($globalVariables/ApplicationConfiguration/WaitTimes/AutoLogOffInterval\n-\n($TimeDiffSecs div 60 ))</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n        <variable>TimeDiffSecs</variable>\n        <variable>globalVariables</variable>\n        <variable>TimeDiffSecs</variable>\n    </variables>\n</xpath>");
+
+
+
+
+RuleFunctions.FdxAppLogger.info("Checking Timestamp..LoggedInTimestamp"+supervisorlogaction.LoggedInTimestamp+"supervisorlogaction.LoggedInTimestamp "+supervisorlogaction.LoggedInTimestamp);
+RuleFunctions.FdxAppLogger.info("Checking Timestamp..supervisorlogaction.MinsToLogOff"+supervisorlogaction.MinsToLogOff+"..supervisorlogaction.LoggedInTimestamp "+supervisorlogaction.LoggedInTimestamp);
+			
+		
+		String State = "Start";
+		//Lock concept
+		
+		//Concepts.People.SupervisorAction logactn;
+		// modified for AS Lock by 3822215
+		boolean SupLock = false;
+		if(RuleFunctions.Utils.lockConcept(SupExtId,false))
+		{ // attempt local lock
+			//logactn = ASFunctions.getConceptByKey("/Concepts/People/SupervisorAction", SupExtId);
+			SupLock = ASFunctions.ASLock(SupExtId,1,"SupervisorAction"); //attempt remote AS lock
+		}
+					
+		//boolean SupLock = RuleFunctions.Utils.lockConcept(SupExtId,false);
+			
+		if(SupLock)
+		{
+			//comment below before deploying in dev or qa - InMemory
+			//Concepts.People.SupervisorAction logactn = Instance.getByExtId(supervisorid);
+			//uncomment below before deploying in dev or qa - Cache Oracle Coherence
+			Concepts.People.SupervisorAction logactn = Instance.getByExtId(SupExtId); 
+			
+			if(logactn == null)
+			{
+				logactn = ASFunctions.getConceptByKey("/Concepts/People/SupervisorAction", SupExtId);
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.SupervisorAction.preProcSupervisorAction BEFORE Asserting "+logactn);
+				//RuleFunctions.AS.safeAssertObject(logactn);
+			}
+			
+	
+RuleFunctions.FdxAppLogger.info("RuleFunctions.SupervisorAction.preProcSupervisorAction..logactn..");																				
+	
+			//Create concept only if the event is for a login and if the concept is not already present in cache
+			if(logactn==null)
+			{
+				if(supervisorlogaction.LoggedInFlag==true)
+				{
+					RuleFunctions.FdxAppLogger.info("RuleFunctions.SupervisorAction.preProcSupervisorAction creating concept for " + supervisorid+ " logged in at " + supervisorlogaction.LoggedInTimestamp);
+			
+					logactn=Instance.createInstance("xslt://{{/Concepts/People/SupervisorAction}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"SupExtId\"/>\n    <xsl:param name=\"supervisorlogaction\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"TimeDiffSecs\"/>\n    <xsl:param name=\"State\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$SupExtId\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$supervisorlogaction/SupervisorId\">\n                    <SupervisorId>\n                        <xsl:value-of select=\"$supervisorlogaction/SupervisorId\"/>\n                    </SupervisorId>\n                </xsl:if>\n                <xsl:if test=\"$supervisorlogaction/LoggedInTimestamp\">\n                    <LoginTimestamp>\n                        <xsl:value-of select=\"$supervisorlogaction/LoggedInTimestamp\"/>\n                    </LoginTimestamp>\n                </xsl:if>\n                <xsl:if test=\"$supervisorlogaction/AutoLogoffAtTimestamp\">\n                    <AutoLogoffAtTimestamp>\n                        <xsl:value-of select=\"$supervisorlogaction/AutoLogoffAtTimestamp\"/>\n                    </AutoLogoffAtTimestamp>\n                </xsl:if>\n                <xsl:if test=\"$supervisorlogaction/LoggedInFlag\">\n                    <LoggedInFlag>\n                        <xsl:value-of select=\"$supervisorlogaction/LoggedInFlag\"/>\n                    </LoggedInFlag>\n                </xsl:if>\n                <MinsToLogoff>\n                    <xsl:value-of select=\"if(floor($globalVariables/ApplicationConfiguration/WaitTimes/AutoLogOffInterval&#xA;-&#xA;($TimeDiffSecs div 60 ))&lt;=0)&#xA;then&#xA;1&#xA;else&#xA;floor($globalVariables/ApplicationConfiguration/WaitTimes/AutoLogOffInterval&#xA;-&#xA;($TimeDiffSecs div 60 ))\"/>\n                </MinsToLogoff>\n                <xsl:if test=\"$supervisorlogaction/ServiceCenterId\">\n                    <ServiceCentreId>\n                        <xsl:value-of select=\"$supervisorlogaction/ServiceCenterId\"/>\n                    </ServiceCentreId>\n                </xsl:if>\n                <SM_STATE>\n                    <xsl:value-of select=\"&quot;START&quot;\"/>\n                </SM_STATE>\n                <state>\n                    <xsl:value-of select=\"$State\"/>\n                </state>\n                <asID>\n                    <xsl:value-of select=\"$SupExtId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					
+					//logactn=Instance.createInstance("xslt://{{/Concepts/People/SupervisorAction}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"supervisorlogaction\"/>\n    <xsl:param name=\"TimePastLogin\"/>\n    <xsl:param name=\"Hour\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"Days\"/>\n    <xsl:param name=\"Mins\"/>\n    <xsl:param name=\"SupExtId\"/>\n    <xsl:param name=\"tologoff\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:variable name=\"TimePastLogin\" select=\"current-dateTime()-$supervisorlogaction/LoggedInTimestamp\"/>\n                <xsl:variable name=\"Days\" select=\"if(string-length(substring-before(substring-after($TimePastLogin, \'P\'), \'D\'))>0)&#xA;then&#xA;number(substring-before(substring-after($TimePastLogin, \'P\'), \'D\'))&#xA;else&#xA;0\"/>\n                <xsl:variable name=\"Hour\" select=\"if(string-length(substring-before(substring-after($TimePastLogin, \'T\'), \'H\'))>0)&#xA;then&#xA;number(substring-before(substring-after($TimePastLogin, \'T\'), \'H\'))&#xA;else&#xA;0\"/>\n                <xsl:variable name=\"Mins\" select=\"if($Hour>0)&#xA;then&#xA;(&#xA;if(string-length(substring-before(substring-after($TimePastLogin, \'H\'), \'M\'))>0)&#xA;then&#xA;number(substring-before(substring-after($TimePastLogin, \'H\'), \'M\'))&#xA;else&#xA;0 )&#xA;else&#xA;(&#xA;if(string-length(substring-before(substring-after($TimePastLogin, \'T\'), \'M\'))>0)&#xA;then&#xA;number(substring-before(substring-after($TimePastLogin, \'T\'), \'M\'))&#xA;else&#xA;0 )\"/>\n                <xsl:variable name=\"tologoff\" select=\"$globalVariables/ApplicationConfiguration/WaitTimes/AutoLogOffInterval&#xA;-&#xA;(($Days*1440)+($Hour*60)+($Mins))\"/>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$SupExtId\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$supervisorlogaction/SupervisorId\">\n                    <SupervisorId>\n                        <xsl:value-of select=\"$supervisorlogaction/SupervisorId\"/>\n                    </SupervisorId>\n                </xsl:if>\n                <xsl:if test=\"$supervisorlogaction/LoggedInTimestamp\">\n                    <LoginTimestamp>\n                        <xsl:value-of select=\"$supervisorlogaction/LoggedInTimestamp\"/>\n                    </LoginTimestamp>\n                </xsl:if>\n                <xsl:if test=\"$supervisorlogaction/AutoLogoffAtTimestamp\">\n                    <AutoLogoffAtTimestamp>\n                        <xsl:value-of select=\"$supervisorlogaction/AutoLogoffAtTimestamp\"/>\n                    </AutoLogoffAtTimestamp>\n                </xsl:if>\n                <xsl:if test=\"$supervisorlogaction/LoggedInFlag\">\n                    <LoggedInFlag>\n                        <xsl:value-of select=\"$supervisorlogaction/LoggedInFlag\"/>\n                    </LoggedInFlag>\n                </xsl:if>\n                <MinsToLogoff>\n                    <xsl:value-of select=\"if($tologoff&lt;0 or upper-case(number($tologoff))=\'NAN\')&#xA;then&#xA;1&#xA;else&#xA;$tologoff\"/>\n                </MinsToLogoff>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+				}
+				else
+				{
+						
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.SupervisorAction.preProcSupervisorAction Logout event received for " + supervisorlogaction.SupervisorId + " ,Event will be consumed concept not present in cache");
+						Event.consumeEvent(supervisorlogaction);
+						
+						ASFunctions.ASUnlockWithConceptType(SupExtId,"SupervisorAction");
+						RuleFunctions.Utils.unlockConcept(SupExtId,false);
+				
+				}
+					
+			}
+			else
+			{
+				RuleFunctions.AS.safeAssertObject(logactn);
+			}
+				
+		}
+		else
+		{
+				//on failure to acquire lock
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.SupervisorAction.preProcSupervisorAction Consuming event for supervisor log in Failed Lock" + supervisorlogaction.SupervisorId );
+				//wait for 100 ms before rerouting the event - review comment from Robert to remove the below wait time
+				//Engine.sleep(100);
+				if(Event.routeTo(supervisorlogaction,"/Channels/DYInSupervisorAction/InboundSupActnDest",null) == null)
+				{
+						RuleFunctions.FdxAppLogger.error("RuleFunctions.SupervisorAction.PreProcSupervisorAction- REROUTING EVENT FAILED FOR: (" + supervisorlogaction.SupervisorId + ") ");
+				}
+				Event.consumeEvent(supervisorlogaction);
+			}
+		
+	
+			// when the event is for log out do nothing as the state machine will take care
+		
+		
+	}
+catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.SupervisorAction.PreProcSupervisorAction -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace + e@stackTrace + " : event payoad is : (" + supervisorlogaction@payload + ") ");
+		}		
+	}
+}

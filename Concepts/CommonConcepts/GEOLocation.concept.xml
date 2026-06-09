@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/CommonConcepts/" folder="/Concepts/CommonConcepts/" name="GEOLocation" description="concept that holds geo locations in cache. not yet being used" GUID="37F9BFCC-96DF-2143-A851-1B46472E0508" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="latitude" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/CommonConcepts/GEOLocation"/>
+  <properties name="longitude" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/CommonConcepts/GEOLocation"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/CommonConcepts/GEOLocation"/>
+</element:Concept>

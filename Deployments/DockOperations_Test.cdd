@@ -1,0 +1,1153 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<cluster xmlns="http://tibco.com/businessevents/configuration/5.5">
+    <revision>
+        <version>1043</version>
+        <author>RLB0506</author>
+        <date>2019/11/08 16:58:22</date>
+        <comment/>
+    </revision>
+    <name>DockOperations</name>
+    <message-encoding>UTF-8</message-encoding>
+    <object-management>
+        <memory-manager/>
+        <db-concepts>
+            <db-uris>
+                <uri>/SharedResources/JDBCConnections/ACCOPS.sharedjdbc</uri>
+                <uri>/SharedResources/JDBCConnections/EDENDYDB.sharedjdbc</uri>
+                <uri>/SharedResources/JDBCConnections/DIMDB.sharedjdbc</uri>
+            </db-uris>
+            <check-interval>60</check-interval>
+            <inactivity-timeout>0</inactivity-timeout>
+            <initial-size>0</initial-size>
+            <max-size>20</max-size>
+            <min-size>0</min-size>
+            <property-check-interval>900</property-check-interval>
+            <retry-count>-1</retry-count>
+            <wait-timeout>1</wait-timeout>
+        </db-concepts>
+    </object-management>
+    <rulesets>
+        <rules id="all-rules">
+            <uri>/</uri>
+        </rules>
+        <rules id="rule-collection1">
+            <uri>/Rules/OTP/doorUpdateDoorRoutes</uri>
+            <uri>/Rules/OTP/doorRouteDelete</uri>
+            <uri>/Rules/OTP/bayRouteUpdate</uri>
+            <uri>/Rules/OTP/bayRouteDelete</uri>
+            <uri>/Rules/WorkerShift/workerShiftChange</uri>
+            <uri>/Rules/Kronos/punchTransferShift</uri>
+            <uri>/Rules/Kronos/punchOutForMeal</uri>
+            <uri>/Rules/Kronos/punchOutEndDay</uri>
+            <uri>/Rules/Kronos/punchInFromMeal</uri>
+            <uri>/Rules/Kronos/punchInBeginDay</uri>
+            <uri>/Rules/Shipment/unloadShipmentScan</uri>
+            <uri>/Rules/Shipment/loadShipmentScan</uri>
+            <uri>/Rules/Equipment/tractorUpdate</uri>
+            <uri>/Rules/Equipment/dollyUpdate</uri>
+            <uri>/Rules/OTP/serviceCenterUpdateByTFMTB036</uri>
+            <uri>/Rules/OTP/serviceCenterUpdateByCustCenterMisc</uri>
+            <uri>/Rules/OTP/obDoorDefinitionDelete</uri>
+            <uri>/Rules/OTP/deleteAllDoorRoutes</uri>
+            <uri>/Rules/OTP/deleteAllBayRoutes</uri>
+            <uri>/Rules/OTP/custCenterGroupDelete</uri>
+            <uri>/Rules/OTP/calenderUpdate</uri>
+            <uri>/Rules/Assignments/completeMoveAssingment</uri>
+            <uri>/Rules/Assignments/cancelMoveAssignment</uri>
+            <uri>/Rules/Shipment/shipmentSuspenseRouteUpdate</uri>
+            <uri>/Rules/Shipment/properShipmentRouteUpdate</uri>
+            <uri>/Rules/Shipment/shipmentLocationUpdate</uri>
+            <uri>/Rules/Shipment/shipmentDistressedUpdate</uri>
+            <uri>/Rules/Shipment/shipmentDetailsUpdate</uri>
+            <uri>/Rules/Shipment/shipmentCityRouteUpdate</uri>
+            <uri>/Rules/Shipment/shipmentAlternateRoutingUpdate</uri>
+            <uri>/Rules/Shipment/deliveryRouteECTUpdate</uri>
+            <uri>/Rules/OTP/shipmentDetailsUpdateOnParsShipment</uri>
+            <uri>/Rules/OTP/doorRouteUpdateByObDoorDefEvent</uri>
+            <uri>/Rules/Location/yardAddDelete</uri>
+            <uri>/Rules/Location/doorDelete</uri>
+            <uri>/Rules/Location/cityAddTrailer</uri>
+            <uri>/Rules/Location/bayAddDelete</uri>
+            <uri>/Rules/Equipment/yardAddUpdateTrailer</uri>
+            <uri>/Rules/Equipment/trailerUpdate</uri>
+            <uri>/Rules/Equipment/enrouteRoadAddTrailer</uri>
+            <uri>/Rules/Equipment/enrouteCityAddTrailer</uri>
+            <uri>/Rules/Equipment/doorAddTrailer</uri>
+            <uri>/Rules/Assignments/moveAssignmentUpdate</uri>
+            <uri>/Rules/Equipment/doorRemoveTrailer</uri>
+            <uri>/Rules/OTP/deleteBayDoorRoutes</uri>
+            <uri>/Rules/WorkerShift/manualPunchEndDay</uri>
+            <uri>/Rules/WorkerShift/manualPunchBeginDay</uri>
+            <uri>/Rules/Shipment/hubShipmentRouteUpdate</uri>
+            <uri>/Rules/Shipment/groupShipmentRouteUpdate</uri>
+            <uri>/Rules/WorkerShift/workerAtLunchShiftChange</uri>
+            <uri>/Rules/Shipment/shipmentDelete</uri>
+            <uri>/Rules/OTP/doorRouteSHCodeUpdateByObDoorDefEvent</uri>
+            <uri>/Rules/Shipment/shipmentItemUpdate</uri>
+            <uri>/Rules/Location/doorStatusMTY</uri>
+            <uri>/Rules/Location/doorStatusNOT</uri>
+            <uri>/Rules/Equipment/trailerStatusLocHistory</uri>
+            <uri>/Rules/OTP/setDelayStatCodes</uri>
+            <uri>/Rules/Shipment/shpValueAuditUpdate</uri>
+            <uri>/Rules/VFS/updateCMShipment</uri>
+            <uri>/Rules/Shipment/deleteShipItem</uri>
+            <uri>/Rules/Equipment/cityAddTrailer</uri>
+            <uri>/Rules/Location/updateBayTotals</uri>
+            <uri>/Rules/Shipment/bayAddRemoveShipment</uri>
+            <uri>/Rules/Shipment/ServiceCodeUpdate</uri>
+        </rules>
+        <rules id="rule_no_message_alert">
+            <uri>/Rules/NoMessageAlert/checkInboundMessageStatus</uri>
+        </rules>
+        <rules id="Kronos">
+            <uri>/Rules/Kronos/punchTransferShift</uri>
+            <uri>/Rules/Kronos/punchOutEndDay</uri>
+            <uri>/Rules/Kronos/punchInFromMeal</uri>
+            <uri>/Rules/Kronos/punchInBeginDay</uri>
+            <uri>/Rules/Kronos/punchOutForMeal</uri>
+        </rules>
+    </rulesets>
+    <function-groups>
+        <functions id="all-functions">
+            <uri>/</uri>
+        </functions>
+        <functions id="startup">
+            <uri>/RuleFunctions/Startup/ApplicationInfo</uri>
+            <uri>/RuleFunctions/Startup/loadDoorBayYard</uri>
+            <uri>/RuleFunctions/Startup/loadEquipment</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadServiceCenters</uri>
+            <uri>/RuleFunctions/Startup/loadShipments</uri>
+            <uri>/RuleFunctions/Startup/loadDistressShipmentData</uri>
+            <uri>/RuleFunctions/Startup/loadAlternateRouting</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadOBDoorDefinition</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadCalender</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadServiceAdjustment</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadSysCode</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadCustCenterGroup</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadParsShipment</uri>
+            <uri>/RuleFunctions/Startup/loadWorkers</uri>
+            <uri>/RuleFunctions/Startup/loadShipmentCityRoute</uri>
+            <uri>/RuleFunctions/Startup/loadShipmentRoute</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadDoorRoute</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadBayRoute</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadDoorRouteRoad</uri>
+            <uri>/RuleFunctions/Startup/OTP/loadBayRouteRoad</uri>
+            <uri>/RuleFunctions/Startup/loadShipmentItems</uri>
+            <uri>/RuleFunctions/Startup/loadSupervisorProfile</uri>
+            <uri>/RuleFunctions/Startup/loadMoveAssignments</uri>
+            <uri>/RuleFunctions/Startup/loadMoveEquipment</uri>
+        </functions>
+        <functions id="no_message_alert">
+            <uri>/RuleFunctions/Startup/NoMessageAlert/sendNoMessageAlertEvent</uri>
+        </functions>
+        <functions id="TestStartup">
+            <uri>/RuleFunctions/Startup/loadDoorBayYard</uri>
+            <uri>/RuleFunctions/Startup/loadEquipment</uri>
+            <uri>/RuleFunctions/Startup/loadMoveAssignments</uri>
+            <uri>/RuleFunctions/Startup/loadMoveEquipment</uri>
+        </functions>
+        <functions id="dim-startup"/>
+    </function-groups>
+    <destination-groups>
+        <destinations id="ACCOPS_MULTI_CONNECTIONS">
+            <destination id="InboundShipmentUpdate_AC95BBD">
+                <pre-processor>/RuleFunctions/Shipment/preProcShipmentEvent</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInShipment/InboundShipmentUpdate</uri>
+            </destination>
+            <destination id="InboundLocationUpdate_742C680F">
+                <pre-processor>/RuleFunctions/Location/preProcLocationEvent</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInLocationMaster/InboundLocationUpdate</uri>
+            </destination>
+            <destination id="InboundShipmentLocationUpdate_50BA95A0">
+                <pre-processor>/RuleFunctions/Shipment/preProcShipmentLocationEvent</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInShipmentLocation/InboundShipmentLocationUpdate</uri>
+            </destination>
+            <destination id="InboundShipmentRouteUpdate_25DD7680">
+                <pre-processor>/RuleFunctions/Shipment/preProcShipmentRoutes</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInShipmentRoute/InboundShipmentRouteUpdate</uri>
+            </destination>
+            <destination id="InboundEquipmentUpdate_36FDA8F3">
+                <pre-processor>/RuleFunctions/Equipment/preProcEquipmentEvent</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInEquipment/InboundEquipmentUpdate</uri>
+            </destination>
+            <destination id="InboundShipmentMovementUpdate_4E5D4660">
+                <pre-processor>/RuleFunctions/Shipment/preProcShipmentAlternateRouting</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInSHPMovement/InboundShipmentMovementUpdate</uri>
+            </destination>
+            <destination id="InboundShipmentDistressUpdate_5DD99CEA">
+                <pre-processor>/RuleFunctions/Shipment/preProcDistressedShipment</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInSHPDistress/InboundShipmentDistressUpdate</uri>
+            </destination>
+            <destination id="InboundLocationDelete_5DD8F444">
+                <pre-processor>/RuleFunctions/Location/preProcLocationDeleteEvent</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInLocationDelete/InboundLocationDelete</uri>
+            </destination>
+            <destination id="InboundShipmentLoadToUpdate_4EA733A5">
+                <pre-processor>/RuleFunctions/Shipment/preProcShipmentCityRoute</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInShipmentLoadTo/InboundShipmentLoadToUpdate</uri>
+            </destination>
+            <destination id="InboundSuspenseLoadToUpdate_24981FF">
+                <pre-processor>/RuleFunctions/Shipment/preProcShipmentSuspenseRoute</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInSuspenseLoadTo/InboundSuspenseLoadToUpdate</uri>
+            </destination>
+            <destination id="InboundObDoorDefinitionUpdate_6227CF17">
+                <pre-processor>/RuleFunctions/OTP/preProcObDoorDefinitionEvent</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInOBDoorDefinition/InboundObDoorDefinitionUpdate</uri>
+            </destination>
+            <destination id="InboundAFCalenderUpdate_24B90F4F">
+                <pre-processor>/RuleFunctions/OTP/preProcCalenderEvent</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInAFCalender/InboundAFCalenderUpdate</uri>
+            </destination>
+            <destination id="InboundTFMTB036Update_4456E65">
+                <pre-processor>/RuleFunctions/OTP/preProcServiceCenter_TFMTB036Event</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInTFMTB036/InboundTFMTB036Update</uri>
+            </destination>
+            <destination id="InboundCUST_CENTER_MISCUpdate_68DE0707">
+                <pre-processor>/RuleFunctions/OTP/preProcServiceCenter_CustCenterMiscEvent</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInCustCenterMisc/InboundCUST_CENTER_MISCUpdate</uri>
+            </destination>
+            <destination id="InboundCustCenterGroupUpdate_4A1CC7FE">
+                <pre-processor>/RuleFunctions/OTP/preProcCustCenterGroupEvent</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInCustCenterGroup/InboundCustCenterGroupUpdate</uri>
+            </destination>
+            <destination id="InboundParsShipmentUpdate_128DE474">
+                <pre-processor>/RuleFunctions/OTP/preProcParsShipmentEvent</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInParsShipment/InboundParsShipmentUpdate</uri>
+            </destination>
+            <destination id="InboundShipmentDeleteAuditUpdate_46818B42">
+                <pre-processor>/RuleFunctions/Shipment/preProcShipmentDeleteAudit</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInShipmentDeleteAudit/InboundShipmentDeleteAuditUpdate</uri>
+            </destination>
+            <destination id="InboundShipmentItemUpdate_7BB19FA4">
+                <pre-processor>/RuleFunctions/Shipment/preProcShipmentItemEvent</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInShipmentItem/InboundShipmentItemUpdate</uri>
+            </destination>
+            <destination id="InboundShpValueAudit_61EF76ED">
+                <pre-processor>/RuleFunctions/Shipment/preProcShpValueAudit</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInShpValueAudit/InboundShpValueAudit</uri>
+            </destination>
+            <destination id="InShipPickupHist_56A1E886">
+                <pre-processor>/RuleFunctions/VFS/preProcShipPickupHist</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/InVFS/InShipPickupHist</uri>
+            </destination>
+        </destinations>
+        <destinations id="ERROR"/>
+        <destinations id="NO_MESSAGE_ALERT">
+            <destination id="InboundNoMessage_FBE0D6D">
+                <pre-processor>/RuleFunctions/NoMessageAlert/preProcNoMessageAlert</pre-processor>
+                <queue-size>10</queue-size>
+                <thread-count>1</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundNoMessage</uri>
+            </destination>
+        </destinations>
+        <destinations id="EDENDY_MULTI_CONNECTIONS">
+            <destination id="InboundMoveAssignmentUpdate_595B5693">
+                <pre-processor>/RuleFunctions/Assignments/MoveAssignmentPreprocess</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInMoveAssignmentUpdate/InboundMoveAssignmentUpdate</uri>
+            </destination>
+            <destination id="InboundMovesForDriverRS_102B8893">
+                <pre-processor>/RuleFunctions/Assignments/preProcMovesForDriverRS</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInMovesForDriverRs/InboundMovesForDriverRS</uri>
+            </destination>
+            <destination id="InboundSupActnDest_4DD92E93">
+                <pre-processor>/RuleFunctions/SupervisorAction/PreProcSupervisorAction</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInSupervisorAction/InboundSupActnDest</uri>
+            </destination>
+            <destination id="InboundMoveAssignmentCompletedRS_B6A1593">
+                <pre-processor>/RuleFunctions/Assignments/preProcMoveAssignmentCompletedRS</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInMoveAssignmentCompleted/InboundMoveAssignmentCompletedRS</uri>
+            </destination>
+            <destination id="InboundUpdateTrailerLocationRS_6D16A6D">
+                <pre-processor>/RuleFunctions/Assignments/preProcUpdateTrailerLocationRS</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInUpdateTrailerLocation/InboundUpdateTrailerLocationRS</uri>
+            </destination>
+            <destination id="InboundWorkerShift_59B130FE">
+                <pre-processor>/RuleFunctions/WorkerShift/preProcWorkerShiftEvent</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInWorkerShiftText/InboundWorkerShift</uri>
+            </destination>
+        </destinations>
+        <destinations id="KRONOS_MULTI_CONNECTIONS">
+            <destination id="InboundKronosUpdate_32A5CC61">
+                <pre-processor>/RuleFunctions/Kronos/preProcKronosPunchUpdate</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/DYInKronos/InboundKronosUpdate</uri>
+            </destination>
+        </destinations>
+        <destinations id="LOCAL">
+            <destination id="InboundDeliveryRouteECTUpdate_3ACA2013">
+                <pre-processor>/RuleFunctions/Local/preProcDeliveryRouteECTUpdate</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundDeliveryRouteECTUpdate</uri>
+            </destination>
+            <destination id="InboundShipmentCredit_5DA7D5AE">
+                <pre-processor>/RuleFunctions/Shipment/preProcShipmentCredit</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundShipmentCredit</uri>
+            </destination>
+            <destination id="InboundDoorRemoveEquipment_4538F78C">
+                <pre-processor>/RuleFunctions/Local/preProDoorRemoveEquipment</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundDoorRemoveEquipment</uri>
+            </destination>
+            <destination id="InboundEquipmentExitCenter_55FDD2B">
+                <pre-processor>/RuleFunctions/Equipment/preProcEquipmentExitCenter</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundEquipmentExitCenter</uri>
+            </destination>
+            <destination id="InboundBayDoorRouteDelete_22408B85">
+                <pre-processor>/RuleFunctions/Local/preProcDeleteBayDoorRoutes</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundBayDoorRouteDelete</uri>
+            </destination>
+            <destination id="InboundShipmentRouteServiceCodeUpdate_318AF4D4">
+                <pre-processor>/RuleFunctions/Local/preProcShipmentRouteServiceCodeUpdate</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundShipmentRouteServiceCodeUpdate</uri>
+            </destination>
+            <destination id="InboundHubShipmentRoute_2E218D03">
+                <pre-processor>/RuleFunctions/Local/preProcHubShipmentRoute</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundHubShipmentRoute</uri>
+            </destination>
+            <destination id="InboundGroupShipmentRoute_484CFCFD">
+                <pre-processor>/RuleFunctions/Local/preProcGroupShipmentRoute</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundGroupShipmentRoute</uri>
+            </destination>
+            <destination id="InboundProperShipmentRoute_43E697FD">
+                <pre-processor>/RuleFunctions/Local/preProcProperShipmentRoute</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundProperShipmentRoute</uri>
+            </destination>
+            <destination id="InboundTrailerCapacityVolume_3FD085E5">
+                <pre-processor>/RuleFunctions/Local/preProcTrailerCapacityVolume</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundTrailerCapacityVolume</uri>
+            </destination>
+            <destination id="InboundSetDelayStatusCodes_7A80B71">
+                <pre-processor>/RuleFunctions/Local/preProcSetDelayStatusCodes</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundSetDelayStatusCodes</uri>
+            </destination>
+            <destination id="InboundOBDestinationGCorDC_65D056D6">
+                <pre-processor>/RuleFunctions/OTP/PreProcCreateOBDestinationGCorDCDoorRoutes</pre-processor>
+                <queue-size>768</queue-size>
+                <thread-count>6</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundOBDestinationGCorDC</uri>
+            </destination>
+            <destination id="InboundUpdateBayTotals_43076108">
+                <pre-processor>/RuleFunctions/Local/preProcUpdateBayTotals</pre-processor>
+                <queue-size>1536</queue-size>
+                <thread-count>12</thread-count>
+                <threading-model>workers</threading-model>
+                <thread-affinity-rule-function/>
+                <uri>/Channels/Local/InboundUpdateBayTotals</uri>
+            </destination>
+        </destinations>
+    </destination-groups>
+    <process-groups/>
+    <log-configs>
+        <log-config id="logConfig">
+            <enabled>true</enabled>
+            <roles>*:info</roles>
+            <files>
+                <enabled>true</enabled>
+                <dir>logs</dir>
+                <name>DockOperations.log</name>
+                <max-number>10</max-number>
+                <max-size>50000000</max-size>
+                <append>true</append>
+            </files>
+            <terminal>
+                <enabled/>
+                <sys-out-redirect/>
+                <sys-err-redirect/>
+                <encoding/>
+            </terminal>
+            <line-layout>
+                <enabled>false</enabled>
+                <class/>
+                <arg/>
+            </line-layout>
+        </log-config>
+        <log-config id="LogConfig_NoMessageAlert">
+            <enabled>true</enabled>
+            <roles>*:info</roles>
+            <files>
+                <enabled>true</enabled>
+                <dir>logs</dir>
+                <name>NoIncomingMessageAlert.log</name>
+                <max-number>10</max-number>
+                <max-size>50000000</max-size>
+                <append>false</append>
+            </files>
+            <terminal>
+                <enabled/>
+                <sys-out-redirect/>
+                <sys-err-redirect/>
+                <encoding/>
+            </terminal>
+            <line-layout>
+                <enabled>false</enabled>
+                <class/>
+                <arg/>
+            </line-layout>
+        </log-config>
+        <log-config id="LogConfig_OTP">
+            <enabled>true</enabled>
+            <roles>*:info</roles>
+            <files>
+                <enabled>true</enabled>
+                <dir>logs</dir>
+                <name>OTPEngine.log</name>
+                <max-number>10</max-number>
+                <max-size>50000000</max-size>
+                <append>true</append>
+            </files>
+            <terminal>
+                <enabled/>
+                <sys-out-redirect/>
+                <sys-err-redirect/>
+                <encoding/>
+            </terminal>
+            <line-layout>
+                <enabled>false</enabled>
+                <class/>
+                <arg/>
+            </line-layout>
+        </log-config>
+        <log-config id="LogConfig_DIM">
+            <enabled>true</enabled>
+            <roles>*:info</roles>
+            <files>
+                <enabled>true</enabled>
+                <dir>logs</dir>
+                <name>DIMEngine.log</name>
+                <max-number>10</max-number>
+                <max-size>50000000</max-size>
+                <append>true</append>
+            </files>
+            <terminal>
+                <enabled/>
+                <sys-out-redirect/>
+                <sys-err-redirect/>
+                <encoding/>
+            </terminal>
+            <line-layout>
+                <enabled>false</enabled>
+                <class/>
+                <arg/>
+            </line-layout>
+        </log-config>
+    </log-configs>
+    <agent-classes>
+        <inference-agent-class id="inference-class">
+            <rules>
+                <uri>/Rules/Shipment/shipmentRouteServiceCodeUpdate</uri>
+            </rules>
+            <destinations>
+                <destination id="InboundShipmentRouteServiceCodeUpdate_32573C70">
+                    <pre-processor>/RuleFunctions/Local/preProcShipmentRouteServiceCodeUpdate</pre-processor>
+                    <queue-size>768</queue-size>
+                    <thread-count>12</thread-count>
+                    <threading-model>workers</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/Local/InboundShipmentRouteServiceCodeUpdate</uri>
+                </destination>
+                <destination id="InboundSetDepartStartEndTmstp_3A630F9D">
+                    <pre-processor>/RuleFunctions/Local/preProcSetDepartStartEndTmstp</pre-processor>
+                    <queue-size>768</queue-size>
+                    <thread-count>12</thread-count>
+                    <threading-model>workers</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/Local/InboundSetDepartStartEndTmstp</uri>
+                </destination>
+            </destinations>
+            <startup>
+                <ref>startup</ref>
+            </startup>
+            <shutdown/>
+            <local-cache>
+                <eviction>
+                    <max-size/>
+                    <max-time/>
+                </eviction>
+            </local-cache>
+            <shared-queue>
+                <size>1024</size>
+                <workers>10</workers>
+            </shared-queue>
+            <load>
+                <max-active/>
+            </load>
+            <concurrent-rtc>true</concurrent-rtc>
+            <check-for-duplicates>false</check-for-duplicates>
+            <businessworks>
+                <uri/>
+            </businessworks>
+            <property-group>
+                <property name="Agent.AgentClassName.threadcount" value="12"/>
+                <property name="com.tibco.cep.runtime.scheduler.default.numThreads" value="12"/>
+                <property name="com.tibco.cep.runtime.scheduler.queueSize" value="1536"/>
+            </property-group>
+        </inference-agent-class>
+        <inference-agent-class id="inference2-class">
+            <rules>
+                <ref>rule-collection1</ref>
+            </rules>
+            <destinations>
+                <ref>LOCAL</ref>
+                <ref>ACCOPS_MULTI_CONNECTIONS</ref>
+                <ref>EDENDY_MULTI_CONNECTIONS</ref>
+                <ref>KRONOS_MULTI_CONNECTIONS</ref>
+            </destinations>
+            <startup/>
+            <shutdown/>
+            <local-cache>
+                <eviction>
+                    <max-size/>
+                    <max-time/>
+                </eviction>
+            </local-cache>
+            <shared-queue>
+                <size>1024</size>
+                <workers>10</workers>
+            </shared-queue>
+            <load>
+                <max-active/>
+            </load>
+            <concurrent-rtc>true</concurrent-rtc>
+            <check-for-duplicates>false</check-for-duplicates>
+            <businessworks>
+                <uri/>
+            </businessworks>
+            <property-group>
+                <property name="Agent.inference-class.threadcount" value="16"/>
+                <property name="Agent.inference-class.enableParallelOps" value="true"/>
+                <property name="Agent.inference-class.cacheOpsQueueSize" value="128"/>
+            </property-group>
+        </inference-agent-class>
+        <inference-agent-class id="no_message_alert-class">
+            <rules>
+                <ref>rule_no_message_alert</ref>
+            </rules>
+            <destinations>
+                <ref>NO_MESSAGE_ALERT</ref>
+            </destinations>
+            <startup>
+                <ref>no_message_alert</ref>
+            </startup>
+            <shutdown/>
+            <local-cache>
+                <eviction>
+                    <max-size/>
+                    <max-time/>
+                </eviction>
+            </local-cache>
+            <shared-queue>
+                <size>1024</size>
+                <workers>10</workers>
+            </shared-queue>
+            <load>
+                <max-active/>
+            </load>
+            <concurrent-rtc>false</concurrent-rtc>
+            <check-for-duplicates>false</check-for-duplicates>
+            <businessworks>
+                <uri/>
+            </businessworks>
+            <property-group/>
+        </inference-agent-class>
+        <inference-agent-class id="OTPService-class">
+            <rules>
+                <ref>all-rules</ref>
+            </rules>
+            <destinations>
+                <destination id="OTPDestinationCheck_45F445EA">
+                    <pre-processor>/RuleFunctions/OTP/destinationCheckService</pre-processor>
+                    <queue-size>768</queue-size>
+                    <thread-count>12</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/OTPDestinationCheck</uri>
+                </destination>
+                <destination id="OTPReqRes_11B64D45">
+                    <pre-processor>/RuleFunctions/OTP/getOTPDoorsService</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/OTPReqRes</uri>
+                </destination>
+                <destination id="BayDetailsReqRes_6236B7CC">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getBayDetails</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/BayDetailsReqRes</uri>
+                </destination>
+                <destination id="ShipmentDetailsReqRes_4F203C98">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getShipmentDetails</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/ShipmentDetailsReqRes</uri>
+                </destination>
+                <destination id="DoorRoutesReqRes_3C2340F4">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getDoorRouteDetails</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/DoorRoutesReqRes</uri>
+                </destination>
+                <destination id="CSMPollReqRes_57C3AF08">
+                    <pre-processor>/RuleFunctions/CSMHeartbeat/preProcCSMPollRequest</pre-processor>
+                    <queue-size>64</queue-size>
+                    <thread-count>2</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/CSMPollReqRes</uri>
+                </destination>
+                <destination id="ShipmentRouteDetailsReqRes_697FBE73">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getShipmentRouteDetails</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/ShipmentRouteDetailsReqRes</uri>
+                </destination>
+                <destination id="ServiceAdjustmentDetailsReqRes_5BF4EFC0">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getServiceAdjustmentDetails</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/ServiceAdjustmentDetailsReqRes</uri>
+                </destination>
+                <destination id="MoveEquipmentDetailsReqRes_4410449D">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getMoveEquipmentDetails</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/MoveEquipmentDetailsReqRes</uri>
+                </destination>
+                <destination id="MoveAssignmentDetailsReqRes_69B2199D">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getMoveAssignmentsDetails</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/MoveAssignmentDetailsReqRes</uri>
+                </destination>
+                <destination id="BayRoutesReqRes_3A736956">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getBayRouteDetails</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/BayRoutesReqRes</uri>
+                </destination>
+                <destination id="DoorDetailsReqRes_59BBC70C">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getDoorDetails</pre-processor>
+                    <queue-size>384</queue-size>
+                    <thread-count>6</thread-count>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/DoorDetailsReqRes</uri>
+                </destination>
+                <destination id="TrailerDetailsReqRes_66016E2B">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getTrailerDetails</pre-processor>
+                    <queue-size/>
+                    <thread-count/>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/TrailerDetailsReqRes</uri>
+                </destination>
+                <destination id="OBDoorDefDetailsReqRes_191DE3DD">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getOBDoorDefDetails</pre-processor>
+                    <queue-size/>
+                    <thread-count/>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/OBDoorDefDetailsReqRes</uri>
+                </destination>
+                <destination id="WorkerShiftDetailsReqRes_5D1EDF8">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getWorkerShiftDetails</pre-processor>
+                    <queue-size/>
+                    <thread-count/>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/WorkerShiftDetailsReqRes</uri>
+                </destination>
+                <destination id="ShipmentItemReqRes_63B5E827">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getShipmentItemDetails</pre-processor>
+                    <queue-size/>
+                    <thread-count/>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/ShipmentItemReqRes</uri>
+                </destination>
+                <destination id="ServiceCenterReqRes_9017471">
+                    <pre-processor>/RuleFunctions/BECacheQueries/getServiceCenterDetails</pre-processor>
+                    <queue-size/>
+                    <thread-count/>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/ServiceCenterReqRes</uri>
+                </destination>
+                <destination id="InboundScheduleDataCleanUp_1EA61743">
+                    <pre-processor>/RuleFunctions/Schedulers/scheduledDataCleanUp</pre-processor>
+                    <queue-size>10</queue-size>
+                    <thread-count>1</thread-count>
+                    <threading-model>workers</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/Local/InboundScheduleDataCleanUp</uri>
+                </destination>
+                <destination id="InboundGenericWaitType_4BE6A005">
+                    <pre-processor>/RuleFunctions/Local/preProcGenericWiatType</pre-processor>
+                    <queue-size>10</queue-size>
+                    <thread-count>1</thread-count>
+                    <threading-model>workers</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/Local/InboundGenericWaitType</uri>
+                </destination>
+                <destination id="ManifestDestinationCheck_3C88964C">
+                    <pre-processor>/RuleFunctions/OTP/manifestDestinationCheckService</pre-processor>
+                    <queue-size/>
+                    <thread-count/>
+                    <threading-model>caller</threading-model>
+                    <thread-affinity-rule-function/>
+                    <uri>/Channels/OTPQueryHTTP/ManifestDestinationCheck</uri>
+                </destination>
+            </destinations>
+            <startup>
+                <uri>/RuleFunctions/Startup/OTP/loadDoorDistanceData</uri>
+            </startup>
+            <shutdown/>
+            <local-cache>
+                <eviction>
+                    <max-size/>
+                    <max-time/>
+                </eviction>
+            </local-cache>
+            <shared-queue>
+                <size>1024</size>
+                <workers>10</workers>
+            </shared-queue>
+            <load>
+                <max-active/>
+            </load>
+            <concurrent-rtc>true</concurrent-rtc>
+            <check-for-duplicates>false</check-for-duplicates>
+            <businessworks>
+                <uri/>
+            </businessworks>
+            <property-group/>
+        </inference-agent-class>
+    </agent-classes>
+    <processing-units>
+        <processing-unit id="DOCKOPS_NO_MESSAGE_ALERT">
+            <agents>
+                <agent>
+                    <ref>no_message_alert-class</ref>
+                    <key>NO_MESSAGE_ALERT</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>LogConfig_NoMessageAlert</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>false</db-concepts>
+            <property-group/>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_OTP_01">
+            <agents>
+                <agent>
+                    <ref>OTPService-class</ref>
+                    <key>DY-INF_OTP_01</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>LogConfig_OTP</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/otp1_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_STARTUP">
+            <agents>
+                <agent>
+                    <ref>inference-class</ref>
+                    <key>DY-STARTUP-00</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/startup_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_01">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-01</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf1_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_02">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-02</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf2_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_03">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-03</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf3_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_04">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-04</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf4_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_05">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-05</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf5_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_06">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-06</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf6_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_07">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-07</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf7_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_08">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-08</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf8_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_09">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-09</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf9_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_10">
+            <agents>
+                <agent>
+                    <ref>inference2-class</ref>
+                    <key>DY-INF-10</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>logConfig</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/inf10_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_OTP_02">
+            <agents>
+                <agent>
+                    <ref>OTPService-class</ref>
+                    <key>DY-INF_OTP_02</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>LogConfig_OTP</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/otp2_port%%"/>
+            </property-group>
+        </processing-unit>
+        <processing-unit id="DOCKOPS_INF_OTP_03">
+            <agents>
+                <agent>
+                    <ref>OTPService-class</ref>
+                    <key>DY-INF_OTP_03</key>
+                    <priority>4</priority>
+                </agent>
+            </agents>
+            <logs>LogConfig_OTP</logs>
+            <hot-deploy>false</hot-deploy>
+            <cache-storage-enabled>false</cache-storage-enabled>
+            <db-concepts>true</db-concepts>
+            <property-group>
+                <property name="be.engine.jmx.connector.port" value="%%Connections/JMX/InferencePU/otp3_port%%"/>
+            </property-group>
+        </processing-unit>
+    </processing-units>
+    <load-balancer-configs>
+        <pair-configs/>
+        <adhoc-configs/>
+    </load-balancer-configs>
+    <property-group>
+        <property-group comment="" name="auth">
+            <property name="be.mm.auth.type" value="file"/>
+            <property name="be.mm.auth.file.location" value="C:/TIBCOBE55/be/5.5/mm/config/users.pwd"/>
+            <property name="java.security.auth.login.config" value="C:/TIBCOBE55/be/5.5/mm/config/jaas-config.config"/>
+        </property-group>
+        <property name="com.tibco.be.metric.publish.enable" value="false"/>
+        <property name="be.jms.reconnect.timeout" value="30"/>
+        <property name="be.channel.jms.sender.session.pool.maxsize" value="17"/>
+        <property name="be.engine.cluster.as.hostaware.enable" value="false"/>
+        <property name="be.channel.tibjms.queue.disabled" value="/Channels/OutVFS/OutboundCMShipment"/>
+        <property name="be.channel.tibjms.topic.disabled" value="/Channels/InVFS/InShipPickupHist"/>
+    </property-group>
+</cluster>

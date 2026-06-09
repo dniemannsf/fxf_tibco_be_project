@@ -1,0 +1,400 @@
+/**
+ * @description Loads city shipment routes from SHIPMENT_LOAD_TO AND SUSPENSE_LOAD_TO DB2 ACCOPS tables to be use for city earliest cut time.
+ */
+void rulefunction RuleFunctions.Startup.loadShipmentCityRoute {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		
+		String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentRouteDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		///Load REGULAR shipment city routes
+		try {	
+		RuleFunctions.FdxAppLogger.info("ShipmentCityRoute load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		DateTime loadShipmentCityRouteStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadShipmentCityRoute*****");
+		
+		int activeSpacesCommitBatchSize = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/activeSpacesCommitBatchSize</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		
+		RuleFunctions.FdxAppLogger.info("loadShipmentCityRoute load start: activeSpacesCommitBatchSize.."+activeSpacesCommitBatchSize);
+		
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		
+		// 16 NOV 2012, SXJ2820 updated query ....added this condition in it as oer OTP CityRoutingRequirements
+		// "AND B.CUSTOMER_CENTER_ID = B.DEST_TERMINAL_ID " +
+		
+		Concept[] records = null;
+		if(dbOwner == "PROD"){
+			RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			//Application is running in the production envrironment. So we want to pull data from production database using production query.
+			records = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/SHIPMENT_LOAD_TO",
+				"SELECT  B.CUSTOMER_CENTER_ID,B.FK_PRO_NUMBER,B.FK_SUFFIX_NUMBER,B.CITY_LOAD_ROUTEID,B.CUT_TMSTP " +
+//				"FROM SHIPMENT_LOCATION A, SHIPMENT_LOAD_TO B , SHIPMENT D, EQUIPMENT C " +
+				"FROM SHIPMENT_LOCATION A, SHIPMENT_LOAD_TO B ,  EQUIPMENT C " +
+				"WHERE A.FK_PRO_NUMBER = B.FK_PRO_NUMBER " +
+				"AND A.FK_SUFFIX_NUMBER = B.FK_SUFFIX_NUMBER " +
+//				"AND A.FK_PRO_NUMBER = D.PRO_NUMBER " +
+//				"AND A.FK_SUFFIX_NUMBER = D.SUFFIX_NUMBER " +
+				"AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID " +
+				"AND A.FK_UNIT_NUMBER = C.UNIT_NO " +
+				"AND A.FK_UNIT_TYPE = C.UNIT_TYPE " +
+				"AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID " + 
+//				"AND D.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' "	+
+				"AND B.CUSTOMER_CENTER_ID = B.DEST_TERMINAL_ID " +				
+				//"AND C.CURR_CC_ID " + serviceCenters + " " +
+				"WITH UR",false);
+			
+		}
+		else{
+			//Application is running in the TEST/QA envrironment. So we want to pull data from TEST/QA database using TEST/QA specific query.
+			RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			records = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/SHIPMENT_LOAD_TO",
+				"SELECT  B.CUSTOMER_CENTER_ID,B.FK_PRO_NUMBER,B.FK_SUFFIX_NUMBER,B.CITY_LOAD_ROUTEID,B.CUT_TMSTP " +
+				//"FROM SHIPMENT_LOCATION A, SHIPMENT_LOAD_TO B , SHIPMENT D, EQUIPMENT C " +
+				"FROM SHIPMENT_LOCATION A, SHIPMENT_LOAD_TO B ,  EQUIPMENT C " +
+				"WHERE A.FK_PRO_NUMBER = B.FK_PRO_NUMBER " +
+				"AND A.FK_SUFFIX_NUMBER = B.FK_SUFFIX_NUMBER " +
+//				"AND A.FK_PRO_NUMBER = D.PRO_NUMBER " +
+//				"AND A.FK_SUFFIX_NUMBER = D.SUFFIX_NUMBER " +
+				"AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID " +
+				"AND A.FK_UNIT_NUMBER = C.UNIT_NO " +
+				"AND A.FK_UNIT_TYPE = C.UNIT_TYPE " +
+				"AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID " + 
+//				"AND D.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' "	+
+				"AND B.CUSTOMER_CENTER_ID = B.DEST_TERMINAL_ID " +
+			//	"AND A.FK_PRO_NUMBER = '400101357317' " +
+				"AND C.CURR_CC_ID " + serviceCenters + " " +
+				"WITH UR",false);
+		}
+				
+			if(records != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of shipmentCityRoute records fetched: " + 
+					records@length);
+				
+								DateTime batchShipmentRouteStartTime = DateTime.now();
+				//for batch
+				int shipmentRouteListIndex = 0;
+				
+				Object[] shipmentRouteList = Object[records@length]{};
+				if(activeSpacesCommitBatchSize > 0)
+				{
+					shipmentRouteList = Object[activeSpacesCommitBatchSize]{};
+				}
+				int batchNumber = 0;
+				
+				
+				int shipmentCityRouteCount = 0;
+				for (int i = 0; i < records@length; i++) 
+				{
+					Concepts.HRO_DBT2.FFTA.SHIPMENT_LOAD_TO temp  = records[i];
+					String cityRouteID = RuleFunctions.Utils.myTrim(temp.CITY_LOAD_ROUTEID);
+										
+					//check to see if the CITY_LOAD_ROUTEID from DB2 is not null;
+					if(cityRouteID != null || cityRouteID != "UNKNOWN")
+					{
+						DateTime cutTime= temp.CUT_TMSTP;
+						// check cutTime to see if it's 0001-01-01 meaning cut time has not been set for city route. if so set cutTime equal to null
+						if(DateTime.equals(DateTime.parseString(DateTime.format(cutTime,"yyyy-MM-dd"),"yyyy-MM-dd"),DateTime.parseString("0001-01-01","yyyy-MM-dd")))
+						{
+							//RuleFunctions.FdxAppLogger.debug("cityCutTime:" + DateTime.format(cutTime,"yyyy-MM-dd HH:mm"));
+							cutTime = null;
+						}
+						
+						//cut time was set for city route so create a shipment concept for it
+						//RuleFunctions.FdxAppLogger.debug("cityCutTime:" + DateTime.format(cutTime,"yyyy-MM-dd HH:mm"));
+					    // RuleFunctions.FdxAppLogger.debug("SC:" + dispatchServiceCenterID+ " trackingID:" + trackingID+ " trackingSuffixID:" + trackingSuffixID+ " cityRouteID:" +cityRouteID);
+						String dispatchServiceCenterID = String.trim(temp.CUSTOMER_CENTER_ID );
+						String trackingID = String.trim(temp.FK_PRO_NUMBER);
+						String trackingSuffixID = String.trim(temp.FK_SUFFIX_NUMBER);	
+						//String shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(dispatchServiceCenterID,trackingID,trackingSuffixID,cityRouteID);
+						// 15 NOV 2012, SXJ2820 updated extId creation as per OTP US 418 requirements for City Routing
+						String shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(RuleFunctions.Utils.myTrim(dispatchServiceCenterID),RuleFunctions.Utils.myTrim(trackingID),RuleFunctions.Utils.myTrim(trackingSuffixID),"*CITY*");
+						
+						Concepts.Shipment.ShipmentRoute shipmentRoute = RuleFunctions.Instance.getByExtIdByUri(shipmentRouteExternalID, "/Concepts/Shipment/ShipmentRoute");
+						
+						if(shipmentRoute == null)
+						{
+							shipmentCityRouteCount++;
+							// 6 Nov 2012, SXJ2820...set loadToFLag to FALSE for OTP city Loading requirements
+							shipmentRoute = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteExternalID\"/>\n    <xsl:param name=\"trackingID\"/>\n    <xsl:param name=\"trackingSuffixID\"/>\n    <xsl:param name=\"dispatchServiceCenterID\"/>\n    <xsl:param name=\"cityRouteID\"/>\n    <xsl:param name=\"cutTime\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </xsl:attribute>\n                <trackingID>\n                    <xsl:value-of select=\"$trackingID\"/>\n                </trackingID>\n                <trackingIDSuffix>\n                    <xsl:value-of select=\"$trackingSuffixID\"/>\n                </trackingIDSuffix>\n                <dispatchServiceCenterID>\n                    <xsl:value-of select=\"$dispatchServiceCenterID\"/>\n                </dispatchServiceCenterID>\n                <routeType>\n                    <xsl:value-of select=\"&quot;CITY&quot;\"/>\n                </routeType>\n                <routeID>\n                    <xsl:value-of select=\"$cityRouteID\"/>\n                </routeID>\n                <earliestCutTimestamp>\n                    <xsl:value-of select=\"$cutTime\"/>\n                </earliestCutTimestamp>\n                <loadToFlag>\n                    <xsl:value-of select=\"false()\"/>\n                </loadToFlag>\n                <asID>\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						}
+				    							
+						if(activeSpacesCommitBatchSize == 0)
+						{
+							RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute..activeSpacesCommitBatchSize == 0"+activeSpacesCommitBatchSize);
+						
+							shipmentRouteList[shipmentRouteListIndex] = shipmentRoute;
+							shipmentRouteListIndex++;
+						}
+						else if(activeSpacesCommitBatchSize == 1)
+						{
+							RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute..activeSpacesCommitBatchSize == 1"+activeSpacesCommitBatchSize);
+							//RuleFunctions.AS.Shipment.putShipment(shipment);
+							ASFunctions.saveConcept(shipmentRoute,RuleFunctions.Helper.getConceptTTL(shipmentRoute));
+						}
+						else if(activeSpacesCommitBatchSize > 1  )
+						{
+							if(shipmentRouteListIndex == (activeSpacesCommitBatchSize -1))
+							{
+									shipmentRouteList[shipmentRouteListIndex] = shipmentRoute;
+									//RuleFunctions.AS.Common.saveAllConcepts(shipmentRouteList,"SHIPMENT",-1);
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentCityRoute..BEFORE BATCH INSERT..");
+									ASFunctions.saveAllConcepts(shipmentRouteList,"ShipmentRoute",-1);
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentCityRoute..AFTER BATCH INSERT..");		
+									shipmentRouteList = Object[activeSpacesCommitBatchSize]{};
+									shipmentRouteListIndex = 0;
+									batchNumber = batchNumber + 1; 
+								    
+								
+									DateTime BatchShipmentRouteEndTime = DateTime.now();
+									long batchLoadTime = DateTime.getTimeInMillis(BatchShipmentRouteEndTime) - DateTime.getTimeInMillis(batchShipmentRouteStartTime);
+									
+								/*	RuleFunctions.FdxAppLogger.info("=============================================");
+									//RuleFunctions.FdxAppLogger.info("ShipmentRoute total: " + String.valueOfInt(shipmentRouteCount));
+									RuleFunctions.FdxAppLogger.info("ShipmentRoute Batch size : " + activeSpacesCommitBatchSize);
+									RuleFunctions.FdxAppLogger.info("ShipmentRoute Batch Number : " + batchNumber);
+									RuleFunctions.FdxAppLogger.info("ShipmentRoute shipmentRouteListIndex  : shipmentRouteListIndex" + shipmentRouteListIndex);
+									RuleFunctions.FdxAppLogger.info("ShipmentRoute batch complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+									RuleFunctions.FdxAppLogger.info("ShipmentRoute Batch time lapse   for the BatchNumber :->"+batchNumber+"..is :-->" + DateTime.format(DateTime.parseLong(batchLoadTime),"mm:ss"));	
+									RuleFunctions.FdxAppLogger.info("=============================================");
+								*/
+									//batchShipmentRouteStartTime = DateTime.now();
+							
+							}
+							else
+							{
+								shipmentRouteList[shipmentRouteListIndex] = shipmentRoute;
+								shipmentRouteListIndex++;
+							}
+						}
+					
+				    		// changes to improve startup perf - 3822215
+				  	  		Instance.deleteInstance(shipmentRoute);
+					}
+				}
+				
+				if((activeSpacesCommitBatchSize == 0 || activeSpacesCommitBatchSize > 1) && shipmentRouteList != null)
+				{
+					RuleFunctions.FdxAppLogger.info("Saving All or remainder ShipmentRoute concepts..shipmentRouteList@length"+shipmentRouteList@length);
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentCityRoute..BEFORE BATCH INSERT..");					
+					ASFunctions.saveAllConcepts(shipmentRouteList,"ShipmentRoute",-1);
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentCityRoute..AFTER BATCH INSERT..");
+					
+				}
+				
+				DateTime loadShipmentCityRouteEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadShipmentCityRouteEndTime) - DateTime.getTimeInMillis(loadShipmentCityRouteStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("ShipmentCityRoute total: Siva Completed ##### " + String.valueOfInt(shipmentCityRouteCount));
+				RuleFunctions.FdxAppLogger.info("ShipmentCityRoute load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("ShipmentCityRoute load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+			}
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured########loadShipmentCityRoute"  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentCityRoute - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+		
+	///Load SUSPENSE shipment city routes	
+		try {
+			RuleFunctions.FdxAppLogger.info("ShipmentSuspenseRoute load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+			RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+			DateTime loadShipmentSuspenseRouteStartTime = DateTime.now();	
+			Concept[] records = null;
+		if(dbOwner == "PROD"){
+			RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			//Application is running in the production envrironment. So we want to pull data from production database using production query.
+			records = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/SUSPENSE_LOAD_TO",
+				"SELECT  B.FK_SHLT_CCID,B.FK_SUSP_CCID,B.FK_PRO_NUMBER,B.FK_SUFFIX_NUMBER,B.FK_SUSPENSE_CODE,B.CUT_TMSTP,B.LOAD_TO_FLAG " +
+//				"FROM SHIPMENT_LOCATION A, SUSPENSE_LOAD_TO B , SHIPMENT D, EQUIPMENT C " +
+				"FROM SHIPMENT_LOCATION A, SUSPENSE_LOAD_TO B , EQUIPMENT C " +
+				"WHERE A.FK_PRO_NUMBER = B.FK_PRO_NUMBER " +
+				"AND A.FK_SUFFIX_NUMBER = B.FK_SUFFIX_NUMBER " +
+//				"AND A.FK_PRO_NUMBER = D.PRO_NUMBER " +
+//				"AND A.FK_SUFFIX_NUMBER = D.SUFFIX_NUMBER " +
+				"AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID " +
+				"AND A.FK_UNIT_NUMBER = C.UNIT_NO " +
+				"AND A.FK_UNIT_TYPE = C.UNIT_TYPE " +
+				"AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID " + 
+//				"AND D.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' "	+
+				//"AND C.CURR_CC_ID " + serviceCenters + " " +
+				"WITH UR",false);
+			
+		}
+		else{
+			//Application is running in the TEST/QA envrironment. So we want to pull data from TEST/QA database using TEST/QA specific query.
+			RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			records = Database.queryUsingSQL("/Concepts/HRO_DBT2/FFTA/SUSPENSE_LOAD_TO"	,
+				"SELECT  B.FK_SHLT_CCID, B.FK_SUSP_CCID,B.FK_PRO_NUMBER,B.FK_SUFFIX_NUMBER,B.FK_SUSPENSE_CODE,B.CUT_TMSTP,B.LOAD_TO_FLAG " +
+//				"FROM SHIPMENT_LOCATION A, SUSPENSE_LOAD_TO B , SHIPMENT D, EQUIPMENT C " +
+				"FROM SHIPMENT_LOCATION A, SUSPENSE_LOAD_TO B , EQUIPMENT C " +
+				"WHERE A.FK_PRO_NUMBER = B.FK_PRO_NUMBER " +
+				"AND A.FK_SUFFIX_NUMBER = B.FK_SUFFIX_NUMBER " +
+//				"AND A.FK_PRO_NUMBER = D.PRO_NUMBER " +
+//				"AND A.FK_SUFFIX_NUMBER = D.SUFFIX_NUMBER " +
+				"AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID " +
+				"AND A.FK_UNIT_NUMBER = C.UNIT_NO " +
+				"AND A.FK_UNIT_TYPE = C.UNIT_TYPE " +
+				"AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID " + 
+//				"AND D.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' "	+
+				"AND C.CURR_CC_ID " + serviceCenters + " " +
+				"WITH UR",false);
+				
+			
+		}
+				
+			if(records != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of shipmentSuspenseRoute records fetched: " + 
+					records@length);
+				int shipmentRouteListIndex = 0;
+						int activeSpacesCommitBatchSize = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/activeSpacesCommitBatchSize</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+				
+				Object[] shipmentRouteList = Object[records@length]{};
+				if(activeSpacesCommitBatchSize > 0)
+				{
+					shipmentRouteList = Object[activeSpacesCommitBatchSize]{};
+				}
+				DateTime batchShipmentRouteStartTime = DateTime.now();
+				int batchNumber = 0;
+				int shipmentSuspenseRouteCount = 0;
+				for (int i = 0; i < records@length; i++) {
+					Concepts.HRO_DBT2.FFTA.SUSPENSE_LOAD_TO temp  = records[i];
+					DateTime earliestCutTimestamp = temp.CUT_TMSTP;
+					
+					// check cutTime to see if it's 0001-01-01 meaning cut time has not been set for city route. if so set cutTime equal to null
+					if(DateTime.equals(DateTime.parseString(DateTime.format(earliestCutTimestamp,"yyyy-MM-dd"),"yyyy-MM-dd"),DateTime.parseString("0001-01-01","yyyy-MM-dd"))){
+						//RuleFunctions.FdxAppLogger.debug("cityCutTime:" + DateTime.format(cutTime,"yyyy-MM-dd HH:mm"));
+						earliestCutTimestamp = null;
+					}
+					
+					//Cut time has been set for suspense route so create a shipment route for it
+					//RuleFunctions.FdxAppLogger.debug("cityCutTime:" + DateTime.format(cutTime,"yyyy-MM-dd HH:mm"));
+					// RuleFunctions.FdxAppLogger.debug("SC:" + dispatchServiceCenterID+ " trackingID:" + trackingID+ " trackingSuffixID:" + trackingSuffixID+ " suspenseRouteID:" +suspenseRouteID);
+					String dispatchServiceCenterID =  RuleFunctions.Utils.myTrim(temp.FK_SUSP_CCID);
+					String trackingID = RuleFunctions.Utils.myTrim(temp.FK_PRO_NUMBER);
+					String trackingSuffixID =RuleFunctions.Utils.myTrim(temp.FK_SUFFIX_NUMBER);
+					String suspenseRouteID = RuleFunctions.Utils.myTrim(temp.FK_SUSPENSE_CODE);
+					String loadToFlag = RuleFunctions.Utils.myTrim(temp.LOAD_TO_FLAG);	
+					String shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(RuleFunctions.Utils.myTrim(dispatchServiceCenterID),RuleFunctions.Utils.myTrim(trackingID),RuleFunctions.Utils.myTrim(trackingSuffixID), RuleFunctions.Utils.myTrim(suspenseRouteID)); 
+					
+					//Nov 5 2012, SXJ2820, added logic for routeType as per OTP City Routing requirements
+					String routeType = "";
+					if(String.equals(loadToFlag, "Y")){
+						routeType = "ALTERNATE";
+					} else {
+						routeType = "SUSPENSE";
+					}
+					
+					Concepts.Shipment.ShipmentRoute shipmentRoute = RuleFunctions.Instance.getByExtIdByUri(shipmentRouteExternalID, "/Concepts/Shipment/ShipmentRoute");
+					
+					if(shipmentRoute == null){
+						shipmentSuspenseRouteCount++;
+						//Nov 5 2012, SXJ2820, Added mapping for routeType
+						shipmentRoute = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteExternalID\"/>\n    <xsl:param name=\"trackingID\"/>\n    <xsl:param name=\"trackingSuffixID\"/>\n    <xsl:param name=\"dispatchServiceCenterID\"/>\n    <xsl:param name=\"routeType\"/>\n    <xsl:param name=\"suspenseRouteID\"/>\n    <xsl:param name=\"earliestCutTimestamp\"/>\n    <xsl:param name=\"loadToFlag\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </xsl:attribute>\n                <trackingID>\n                    <xsl:value-of select=\"$trackingID\"/>\n                </trackingID>\n                <trackingIDSuffix>\n                    <xsl:value-of select=\"$trackingSuffixID\"/>\n                </trackingIDSuffix>\n                <dispatchServiceCenterID>\n                    <xsl:value-of select=\"$dispatchServiceCenterID\"/>\n                </dispatchServiceCenterID>\n                <routeType>\n                    <xsl:value-of select=\"$routeType\"/>\n                </routeType>\n                <routeID>\n                    <xsl:value-of select=\"$suspenseRouteID\"/>\n                </routeID>\n                <earliestCutTimestamp>\n                    <xsl:value-of select=\"$earliestCutTimestamp\"/>\n                </earliestCutTimestamp>\n                <loadToFlag>\n                    <xsl:value-of select=\"contains(string($loadToFlag), &quot;Y&quot;)\"/>\n                </loadToFlag>\n                <asID>\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					}
+					
+						
+					
+				    							
+						if(activeSpacesCommitBatchSize == 0)
+					{
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute..activeSpacesCommitBatchSize == 0"+activeSpacesCommitBatchSize);
+						
+						shipmentRouteList[shipmentRouteListIndex] = shipmentRoute;
+						shipmentRouteListIndex++;
+					}
+					else if(activeSpacesCommitBatchSize == 1)
+					{
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute..activeSpacesCommitBatchSize == 1"+activeSpacesCommitBatchSize);
+						//RuleFunctions.AS.Shipment.putShipment(shipment);
+						ASFunctions.saveConcept(shipmentRoute,RuleFunctions.Helper.getConceptTTL(shipmentRoute));
+					}
+					else if(activeSpacesCommitBatchSize > 1  )
+					{
+						if(shipmentRouteListIndex == (activeSpacesCommitBatchSize -1))
+						{
+							shipmentRouteList[shipmentRouteListIndex] = shipmentRoute;
+							//RuleFunctions.AS.Common.saveAllConcepts(shipmentRouteList,"SHIPMENT",-1);
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentCityRoute.SUSPENSE LOAD.BEFORE BATCH INSERT..");				
+							ASFunctions.saveAllConcepts(shipmentRouteList,"ShipmentRoute",-1);
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentCityRoute.SUSPENSE LOAD.AFTER BATCH INSERT..");							
+							shipmentRouteList = Object[activeSpacesCommitBatchSize]{};
+							shipmentRouteListIndex = 0;
+							batchNumber = batchNumber + 1; 
+						    
+						
+							DateTime BatchShipmentRouteEndTime = DateTime.now();
+							long batchLoadTime = DateTime.getTimeInMillis(BatchShipmentRouteEndTime) - DateTime.getTimeInMillis(batchShipmentRouteStartTime);
+							
+							/*RuleFunctions.FdxAppLogger.info("=============================================");
+							//RuleFunctions.FdxAppLogger.info("ShipmentRoute total: " + String.valueOfInt(shipmentRouteCount));
+							RuleFunctions.FdxAppLogger.info("ShipmentRoute Batch size : #### Completed -->" + activeSpacesCommitBatchSize);
+							RuleFunctions.FdxAppLogger.info("ShipmentRoute Batch Number : " + batchNumber);
+							RuleFunctions.FdxAppLogger.info("ShipmentRoute shipmentRouteListIndex  : shipmentRouteListIndex" + shipmentRouteListIndex);
+							RuleFunctions.FdxAppLogger.info("ShipmentRoute batch complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+							RuleFunctions.FdxAppLogger.info("ShipmentRoute Batch time lapse   for the BatchNumber :->"+batchNumber+"..is :-->" + DateTime.format(DateTime.parseLong(batchLoadTime),"mm:ss"));	
+							RuleFunctions.FdxAppLogger.info("=============================================");
+						*/
+							//batchShipmentRouteStartTime = DateTime.now();
+							
+						}
+						else
+						{
+							shipmentRouteList[shipmentRouteListIndex] = shipmentRoute;
+							shipmentRouteListIndex++;
+						}
+					}
+					
+				    		// changes to improve startup perf - 3822215
+				  	  		Instance.deleteInstance(shipmentRoute);
+					
+				}
+				if((activeSpacesCommitBatchSize == 0 || activeSpacesCommitBatchSize > 1) && shipmentRouteList != null)
+				{
+					RuleFunctions.FdxAppLogger.info("Saving All or remainder  ShipmentRoute suspense concepts..shipmentRouteList@length"+shipmentRouteList@length);
+					
+					ASFunctions.saveAllConcepts(shipmentRouteList,"ShipmentRoute",-1);
+				}
+			
+				DateTime loadShipmentSuspenseRouteEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadShipmentSuspenseRouteEndTime) - DateTime.getTimeInMillis(loadShipmentSuspenseRouteStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("ShipmentSuspenseRoute total: #### Completed -->" + String.valueOfInt(shipmentSuspenseRouteCount));
+				RuleFunctions.FdxAppLogger.info("ShipmentSuspenseRoute load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("ShipmentSuspenseRoute load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+			}
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured########loadShipmentSuspenseRoute"  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentSuspenseRoute - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+		
+	}
+}

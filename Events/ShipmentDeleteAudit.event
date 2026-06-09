@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="ShipmentDeleteAudit" description="Events from shipment Delete Audit table in DB2" GUID="B635089F-190F-F096-B800-E612E7A0C5C1" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:SHP_DELETE_AUDIT&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInShipmentDeleteAudit" destinationName="InboundShipmentDeleteAuditUpdate">
+  <extendedProperties/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentLocation"/>
+  <properties name="trackingIDSuffix" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentLocation"/>
+  <properties name="shipmentExtID" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentDeleteAudit"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shpDeleteAudit"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\SHP_DELETE_AUDIT.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shpDeleteAudit"/>
+  <expiryAction name="InboundShipmentLocationEvent_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="inboundshipmentlocationevent" type="/Events/ShipmentLocation"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

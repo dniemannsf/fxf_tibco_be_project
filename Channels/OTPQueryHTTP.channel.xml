@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?><channel:Channel xmlns:channel="http:///com/tibco/cep/designtime/core/model/service/channel" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Channels/" folder="/Channels/" name="OTPQueryHTTP" description="Channel for OTP Web service requests from DockYard Supervisor app" GUID="BC290734-01CB-7BB7-753C-04C7F98354EC" ownerProjectName="DockOperations">
+  <driver configMethod="REFERENCE" reference="/SharedResources/HTTPConnection/HTTPConnection1.sharedhttp" label="HTTP" channel="/" xmlns:xsi="http://www.w3.org/2001/XMLSchema" xsi:type="channel:HttpChannelDriverConfig">
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="OTPReqRes" description="" GUID="9FCD6C6B-6E43-668E-4049-C7C950A46E20" ownerProjectName="DockOperations" eventURI="/Events/OTP/OTPRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="OTPDestinationCheck" description="" GUID="ED575E8E-0AA0-9B99-4B89-A17A3B969EDF" ownerProjectName="DockOperations" eventURI="/Events/OTP/OTPDestinationCheckRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="BayDetailsReqRes" description="" GUID="36233AE7-AE6E-30EC-40B0-27DE3F914649" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/BayDetailsRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="ShipmentDetailsReqRes" description="" GUID="5451C74B-EE41-B6A3-CAE1-289ED5AE4157" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/ShipmentDetailsRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="MoveAssignmentDetailsReqRes" description="" GUID="A0CA5AFE-E939-7510-9379-A60E363F4F9E" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/MoveAssignmentsRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="DoorRoutesReqRes" description="" GUID="5CA982BA-0486-77CB-2800-8D4CD81CD7A3" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/DoorRoutesRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="MoveEquipmentDetailsReqRes" description="" GUID="26F8A384-CA70-323F-084A-1979B8B642AA" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/MoveEquipmentsRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="CSMPollReqRes" description="Destination on which CSM Poll requests are received when CSM pings this engine for its heartbeat" GUID="B72244B0-EA3A-4C5B-60C8-5532D1BEE386" ownerProjectName="DockOperations" eventURI="/Events/CSMHeartbeat/CSMPollRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.RESTMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="ServiceAdjustmentDetailsReqRes" description="" GUID="D7131B54-3BE0-0CDB-E737-B794320B5C4F" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/ServiceAdjustmentDetailsRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="ShipmentRouteDetailsReqRes" description="" GUID="B376143B-E8EB-E90B-8668-3CCDBE89D397" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/ShipmentRouteDetailsRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="BayRoutesReqRes" description="" GUID="88FED4C5-BF35-4554-362A-BF004DBB6CB5" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/BayRoutesRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="DoorDetailsReqRes" description="" GUID="168FF7BB-451F-558A-5DFD-F9287A232DA7" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/DoorDetailsRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="TrailerDetailsReqRes" description="" GUID="46EB82E6-7FCD-37E5-43C9-45E9A61EC939" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/TrailerDetailsRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="OBDoorDefDetailsReqRes" description="" GUID="466DFEEE-1867-0FA6-5445-C67EA109DF9C" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/OBDoorDefDetailsRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" folder="/Channels/OTPQueryHTTP/" name="WorkerShiftDetailsReqRes" description="" GUID="BBA971AF-1D0B-8AEA-3EBC-0BCE8ED990C5" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/WorkerShiftRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="ServiceCenterReqRes" description="" GUID="A9F78AC1-8302-F26E-F3DF-A0D07C8A2FE2" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/ServiceCenterRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="ShipmentItemReqRes" description="" GUID="C6FAE16A-7BEA-1097-A2FC-C282AC337878" ownerProjectName="DockOperations" eventURI="/Events/BECacheQueries/ShipmentItemRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <destinations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="ManifestDestinationCheck" description="" GUID="CD811F0A-D5A7-F85D-5213-EE3CCA786C36" ownerProjectName="DockOperations" eventURI="/Events/OTP/ManifestDestinationCheckRequest" serializerDeserializerClass="com.tibco.cep.driver.http.serializer.SOAPMessageSerializer" driverConfig="//@driver">
+      <properties>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="NEVER"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.PageFlow" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.contextPath" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.pageFlowFunction" value=""/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.jsonPayload" value="false"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+        <properties xsi:type="designtime:SimpleProperty" name="be.http.IncludeEventType" value="ALWAYS"/>
+      </properties>
+    </destinations>
+    <extendedConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <properties name="serverType" value="TOMCAT"/>
+    </extendedConfiguration>
+    <driverType xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="channel:DriverTypeInfo" driverTypeName="HTTP"/>
+    <choice xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" value="TOMCAT">
+      <extendedConfiguration>
+        <properties name="be.http.connectorType" value="NIO"/>
+        <properties name="be.http.connectorInstances" value="1"/>
+        <properties name="be.http.debug" value="false"/>
+        <properties name="be.http.debugFolder" value=""/>
+        <properties name="be.http.debugLogPattern" value="%{yyyy MMM dd HH:mm:ss.SSS 'GMT'X}t %A %I [%m] '%U' [%s] %bbytes %Dms"/>
+        <properties name="be.http.connectionTimeout" value="60000"/>
+        <properties name="be.http.acceptCount" value="100"/>
+        <properties name="be.http.socketBufferSize" value="9000"/>
+        <properties name="be.http.maxProcessors" value="-1"/>
+        <properties name="be.http.connectionLinger" value="-1"/>
+        <properties name="be.http.enableDNSLookups" value="false"/>
+        <properties name="be.http.tcpNoDelay" value="true"/>
+        <properties name="be.http.compression" value="off"/>
+        <properties name="be.http.useBodyEncodingForURI" value="false"/>
+        <properties name="be.http.URIEncoding" value=""/>
+        <properties name="be.http.maxKeepAliveRequests" value="-1"/>
+        <properties name="be.http.maxHttpHeaderSize" value="4096"/>
+        <properties name="be.http.maxPostSize" value="2097152"/>
+        <properties name="be.http.maxSavePostSize" value="4096"/>
+        <properties name="be.http.scheme" value=""/>
+        <properties name="be.http.sessionTimeout" value="1800"/>
+        <properties name="be.http.maxSpareThreads" value="50"/>
+        <properties name="be.http.minSpareThreads" value="4"/>
+        <properties name="be.http.compressableMimeType" value="text/html,text/xml,text/plain"/>
+        <properties name="be.http.restrictedUserAgents" value=""/>
+        <properties name="be.http.docRoot" value=""/>
+        <properties name="be.http.docPage" value=""/>
+        <properties name="be.http.ssl_server_keymanageralgorithm" value=""/>
+        <properties name="be.http.ssl_server_trustmanageralgorithm" value=""/>
+        <properties name="be.http.ssl_server_enabledprotocols" value="TLSv1,TLSv1.1,TLSv1.2"/>
+        <properties name="be.http.ssl_server_ciphers" value=""/>
+        <properties name="be.http.serverHeader" value="Apache-Coyote/1.1"/>
+      </extendedConfiguration>
+    </choice>
+  </driver>
+</channel:Channel>

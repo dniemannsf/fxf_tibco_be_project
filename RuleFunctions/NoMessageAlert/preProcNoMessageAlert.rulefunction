@@ -1,0 +1,202 @@
+/**
+ * @description receives NoMessage event to trigger to the start of routine to check cache for EquipmentOK concept
+ */
+void rulefunction RuleFunctions.NoMessageAlert.preProcNoMessageAlert {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.NoMessageAlert.StartNoMessageAlert startNoMessageAlert;
+	}
+	body {
+		boolean queueConceptLock = false;
+		
+		//get time for engine to sleep. configurable thru configuration file
+		int sleepTime = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/SleepTime</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean monitorEquipmentQueueFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorEquipmentQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean monitorShipmentQueueFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorShipmentQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean monitorShipmentRouteFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorShipmentRouteQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean monitorShimentLocationFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorShipmentLocationQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean monitorLocationMasterFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorLocationMasterQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+	
+		
+		//Make DOCKOPS_NO_MESSAGE processing unit sleep for 2 minutes;
+		Engine.sleep(sleepTime);	// move sleep time to the beginning of the process so unlocking of concepts will be handle at end of RTC cycle. 
+		String intevalTime = String.valueOfInt(sleepTime/60000);
+		
+		if(monitorEquipmentQueueFlag){
+			//load the queueOK concepts into memory	
+			
+			// modified for AS Lock by 3822215
+			//Concepts.NoMessageAlert.EquipmentOK equipmentOK;
+			if(RuleFunctions.Utils.lockConceptNoRetry("EquipmentQueue",false))
+			{ // attempt local lock
+				queueConceptLock = ASFunctions.ASLock("EquipmentQueue",1,"EquipmentOK"); //attempt remote AS lock
+			}
+			
+			//queueConceptLock = RuleFunctions.Utils.lockConceptNoRetry("EquipmentQueue",false);
+			if(queueConceptLock){//if lock fails then we know Dock/Yard is updating so we are getting messages
+				Concepts.NoMessageAlert.EquipmentOK equipmentOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/EquipmentOK", "EquipmentQueue");
+				//equipmentOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/EquipmentOK", "EquipmentQueue");
+				//RuleFunctions.AS.safeAssertObject(equipmentOK);
+				if(equipmentOK != null){
+					RuleFunctions.AS.safeAssertObject(equipmentOK);
+					Instance.deleteInstance(equipmentOK);
+					ASFunctions.removeConcept(equipmentOK);
+				}
+				else
+				{
+					ASFunctions.ASUnlockWithConceptType("EquipmentQueue","EquipmentOK");
+					RuleFunctions.Utils.unlockConcept("EquipmentQueue",false);
+					//no messages are being recieved to Equipment queue. log error message for OVO alert
+					System.debugOut("NO EQUIPMENT MESSAGE RECEIVED WITHIN " + intevalTime+ " MINUTES: FDFR.CDC.EQUIPMENT.FXFOPS_NOT_OK");
+					
+				}
+				// RuleFunctions.Utils.unlockConcept("EquipmentQueue",false);
+			}
+		}
+		
+		if(monitorShipmentQueueFlag){
+			//check FDFR.CDC.SHIPMENT.FXFOPS queue
+			
+			// modified for AS Lock by 3822215
+			//Concepts.NoMessageAlert.ShipmentOK shipmentOK;
+			if(RuleFunctions.Utils.lockConceptNoRetry("ShipmentQueue",false))
+			{ // attempt local lock
+				queueConceptLock = ASFunctions.ASLock("ShipmentQueue",1,"ShipmentOK"); //attempt remote AS lock
+				
+			}
+			
+			//queueConceptLock = RuleFunctions.Utils.lockConceptNoRetry("ShipmentQueue",false);
+			if(queueConceptLock){//if lock fails then we know Dock/Yard is updating so we are getting messages
+				Concepts.NoMessageAlert.ShipmentOK shipmentOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentOK", "ShipmentQueue");
+				//shipmentOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentOK", "ShipmentQueue");
+				//RuleFunctions.AS.safeAssertObject(shipmentOK);
+				
+				if(shipmentOK != null)
+				{
+					RuleFunctions.AS.safeAssertObject(shipmentOK);
+					Instance.deleteInstance(shipmentOK);
+					ASFunctions.removeConcept(shipmentOK);
+				}
+				else
+				{
+					ASFunctions.ASUnlockWithConceptType("ShipmentQueue","ShipmentOK");
+					RuleFunctions.Utils.unlockConcept("ShipmentQueue",false);
+					//need to use unlock and write wrapper.
+					// ASFunctions.ASUnlock(bayExternalID,shipment);
+					//no messages are being recieved to Shipment queue. log error message for OVO alert
+					System.debugOut("NO SHIPMENT MESSAGE RECEIVED WITHIN " + intevalTime+ " MINUTES: FDFR.CDC.SHIPMENT.FXFOPS_NOT_OK");
+				}
+				// RuleFunctions.Utils.unlockConcept("ShipmentQueue",false);
+			}
+		}
+		
+		if(monitorShimentLocationFlag){
+			//check FDFR.CDC.SHIPMENT_LOCATION.FXFOPS queue
+			
+			// modified for AS Lock by 3822215
+			//Concepts.NoMessageAlert.ShipmentLocationOK shipmentLocationOK;
+			if(RuleFunctions.Utils.lockConceptNoRetry("ShipmentLocationQueue",false))
+			{ // attempt local lock
+				queueConceptLock = ASFunctions.ASLock("ShipmentLocationQueue",1,"ShipmentLocationOK"); //attempt remote AS lock
+				
+			}
+			
+			//queueConceptLock = RuleFunctions.Utils.lockConceptNoRetry("ShipmentLocationQueue",false);
+			if(queueConceptLock){//if lock fails then we know Dock/Yard is updating so we are getting messages
+				Concepts.NoMessageAlert.ShipmentLocationOK shipmentLocationOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentLocationOK", "ShipmentLocationQueue");
+				//shipmentLocationOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentLocationOK", "ShipmentLocationQueue");
+				//RuleFunctions.AS.safeAssertObject(shipmentLocationOK);
+				if(shipmentLocationOK != null)
+				{
+					RuleFunctions.AS.safeAssertObject(shipmentLocationOK);
+					Instance.deleteInstance(shipmentLocationOK);
+					ASFunctions.removeConcept(shipmentLocationOK);
+				}
+				else
+				{
+					ASFunctions.ASUnlockWithConceptType("ShipmentLocationQueue","ShipmentLocationOK");
+					RuleFunctions.Utils.unlockConcept("ShipmentLocationQueue",false);
+					//no messages are being recieved to Shipment Location queue. log error message for OVO alert
+					System.debugOut("NO SHIPMENT LOCATION MESSAGE RECEIEVED WITHIN " + intevalTime+ " MINUTES: FDFR.CDC.SHIPMENT_LOCATION.FXFOPS_NOT_OK");
+				}
+				//RuleFunctions.Utils.unlockConcept("ShipmentLocationQueue",false);
+			}
+		}
+		
+		if(monitorShipmentRouteFlag){
+			//check FDFR.CDC.SHIPMENT_ROUTE.FXFOPS queue
+			// modified for AS Lock by 3822215
+			//Concepts.NoMessageAlert.ShipmentRouteOK shipmentRouteOK;
+			if(RuleFunctions.Utils.lockConceptNoRetry("ShipmentRouteQueue",false))
+			{ // attempt local lock
+				queueConceptLock = ASFunctions.ASLock("ShipmentRouteQueue",1,"ShipmentRouteOK"); //attempt remote AS lock
+				
+			}
+			
+			//queueConceptLock = RuleFunctions.Utils.lockConceptNoRetry("ShipmentRouteQueue",false);
+			if(queueConceptLock){//if lock fails then we know Dock/Yard is updating so we are getting messages
+				Concepts.NoMessageAlert.ShipmentRouteOK shipmentRouteOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentRouteOK", "ShipmentRouteQueue");
+				//shipmentRouteOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentRouteOK", "ShipmentRouteQueue");
+				//RuleFunctions.AS.safeAssertObject(shipmentRouteOK);
+				if(shipmentRouteOK != null)
+				{
+					RuleFunctions.AS.safeAssertObject(shipmentRouteOK);
+					Instance.deleteInstance(shipmentRouteOK);
+					ASFunctions.removeConcept(shipmentRouteOK);
+				}
+				else
+				{
+					ASFunctions.ASUnlockWithConceptType("ShipmentRouteQueue","ShipmentRouteOK");
+					RuleFunctions.Utils.unlockConcept("ShipmentRouteQueue",false);
+					//no messages are being recieved to Shipment Route queue. log error message for OVO alert
+					System.debugOut("NO SHIPMENT ROUTE MESSAGE RECEIVED WITHIN " + intevalTime+ " MINUTES: FDFR.CDC.SHIPMENT_ROUTE.FXFOPS_NOT_OK");
+				}
+				//RuleFunctions.Utils.unlockConcept("ShipmentRouteQueue",false);
+			}
+		}
+		
+		if(monitorLocationMasterFlag){
+			//check FDFR.CDC.LOCATION_MASTER.FXFOPS queue
+			
+			// modified for AS Lock by 3822215
+			Concepts.NoMessageAlert.LocationMasterOK locationMasterOK;
+			if(RuleFunctions.Utils.lockConceptNoRetry("LocationMasterQueue",false))
+			{ // attempt local lock
+				queueConceptLock = ASFunctions.ASLock("LocationMasterQueue",1,"LocationMasterOK"); //attempt remote AS lock
+				
+			}
+			
+			//queueConceptLock = RuleFunctions.Utils.lockConceptNoRetry("LocationMasterQueue",false);
+			if(queueConceptLock){//if lock fails then we know Dock/Yard is updating so we are getting messages
+				//Concepts.NoMessageAlert.LocationMasterOK locationMasterOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/LocationMasterOK", "LocationMasterQueue");
+				locationMasterOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/LocationMasterOK", "LocationMasterQueue");
+				//RuleFunctions.AS.safeAssertObject(locationMasterOK);
+				if(locationMasterOK != null)
+				{
+					RuleFunctions.AS.safeAssertObject(locationMasterOK);
+					Instance.deleteInstance(locationMasterOK);
+					ASFunctions.removeConcept(locationMasterOK);
+				}
+				else
+				{
+					
+					ASFunctions.ASUnlockWithConceptType("LocationMasterQueue","LocationMasterOK");
+					RuleFunctions.Utils.unlockConcept("LocationMasterQueue",false);
+					//no messages are being recieved to Location Master queue. log error message for OVO alert
+					//need to write Unlock wrapper in this case 
+					//ASFunctions.ASUnlock(bayExternalID,shipment);
+					System.debugOut("NO LOCATION MASTER MESSAGE RECEIVED WITHIN " + intevalTime+ " MINUTES: FDFR.CDC.LOCATION_MASTER.FXFOPS_NOT_OK");
+				}
+				// RuleFunctions.Utils.unlockConcept("LocationMasterQueue",false);
+			}
+		}
+		
+		//reroute event for check
+		if(Event.routeTo(startNoMessageAlert,"/Channels/Local/InboundNoMessage",null) == null){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.NoMessageAlert.preProcNoMessageAlert - REROUTING EVENT FAILED FOR StartNoMessageAlert");
+		
+		}
+	}
+}

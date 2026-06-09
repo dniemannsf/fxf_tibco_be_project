@@ -1,0 +1,56 @@
+/**
+ * @description Updates Door Route concept for baed on the ObDoorDefinition Events of type IN
+ * @author SXJ2820
+ * // 11/12/2013...updated this rule to handle ADD & DELETE actions
+ */
+rule Rules.OTP.doorRouteUpdateByObDoorDefEvent {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.OTP.ObDoorDefinition inObDoorDefinition; 
+		Concepts.OTP.DoorRoute doorRoute; 
+	}
+	when { 
+		inObDoorDefinition.serviceCenter == doorRoute.serviceCenterID;
+		inObDoorDefinition.doorID == doorRoute.doorID;
+		inObDoorDefinition.typeCode == "IN";	
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.doorRouteUpdateByObDoorDefEvent:  processing ObDoorDefinition Event for DoorID :"+inObDoorDefinition.doorID+"-"+doorRoute.asID+"-"+inObDoorDefinition.actionCode); 
+																													
+		if(doorRoute != null){ 
+			RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteUpdateByObDoorDefEvent- updating DoorRoute with ExtID: "+doorRoute.asID);
+			if(inObDoorDefinition.actionCode == "ADD"){
+				if(inObDoorDefinition.routeID == "ADMIS"){
+					doorRoute.checkInternationalADMIS = true; 
+				}else if(inObDoorDefinition.routeID == "ACCEPT"){
+					doorRoute.checkInternationalACCEPT = true;
+				}else if(inObDoorDefinition.routeID == "NOKLOD"){
+					doorRoute.checkInternationalNOKLOD = true;
+				}else if(inObDoorDefinition.routeID == "OKLOAD"){
+					doorRoute.checkInternationalOKLOAD = true;
+				}else if(inObDoorDefinition.routeID == "REJECT"){
+					doorRoute.checkInternationalREJECT = true;
+				}
+				doorRoute.checkInternational = inObDoorDefinition.routeID;			
+			}else if(inObDoorDefinition.actionCode == "DELETE"){
+				if(inObDoorDefinition.routeID == "ADMIS"){
+					doorRoute.checkInternationalADMIS = false; 
+				}else if(inObDoorDefinition.routeID == "ACCEPT"){
+					doorRoute.checkInternationalACCEPT = false;
+				}else if(inObDoorDefinition.routeID == "NOKLOD"){
+					doorRoute.checkInternationalNOKLOD = false;
+				}else if(inObDoorDefinition.routeID == "OKLOAD"){
+					doorRoute.checkInternationalOKLOAD = false;
+				}else if(inObDoorDefinition.routeID == "REJECT"){
+					doorRoute.checkInternationalREJECT = false;
+				}
+				doorRoute.checkInternational = "";						
+			}
+		}else{
+			//RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteUpdateByObDoorDefEvent- DoorRoute with ExtID: "+doorRouteExtID+" Not found.");
+		}
+	}
+}

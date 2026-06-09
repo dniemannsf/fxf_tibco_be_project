@@ -1,0 +1,207 @@
+/**
+ * @description Loads location master tables from DB2
+ */
+void rulefunction RuleFunctions.Startup.loadDoorBayYard {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		Concepts.StartUp.Inference1CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference1CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf1loadStats&quot;\"/>\n                </xsl:attribute>\n                <asID>\n                    <xsl:value-of select=\"&quot;inf1loadStats&quot;\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		
+		RuleFunctions.FdxAppLogger.info("CACHE LOAD STARTED: loadDoorBayYard " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		RuleFunctions.FdxAppLogger.info("Locations load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		cacheStats.loadStartTime  = DateTime.now();
+		DateTime loadLocationStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadDoorBayYard - loading Doors Bays and Yard location *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	               
+			Concept[] records = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER",
+				"SELECT CUST_CENTER_ID, " +
+				"LOCATION_CODE, " +
+				"LOCATION_TYPE_CODE, " +
+				"ACTIVITY_CODE, " +
+				"ACTIVITY_START_DT, " +
+				"ACTIVITY_START_TM, " +
+				"CITY_ROUTE1_ID, "+ 
+				"CITY_ROUTE2_ID, "+
+				"CITY_ROUTE3_ID, "+
+				"ROAD_DEST1_ID, ROAD_DEST1_CODE,ROAD_DEST2_ID, ROAD_DEST2_CODE,ROAD_DEST3_ID, ROAD_DEST3_CODE, "+ //ADDED FOR US419
+				"ULT_ROAD_DEST_ID,ULT_ROAD_DEST_CD,DEPART_CYCLE_CODE,CUT_DATE, CUT_TIME, "+ //ADDED FOR US419
+				"SVC_LEVEL_CD,RD_DEST1_SVC_LV_CD,RD_DEST2_SVC_LV_CD,RD_DEST3_SVC_LV_CD "+ //ADDED FOR US419
+				"FROM LOCATION_MASTER " +
+				"WHERE CUST_CENTER_ID IN (SELECT TF_TRMID " +
+				"FROM TFMTB036 " +
+				"WHERE TF_CMPNY = '1'" +
+				"AND TF_DATEA < CURRENT DATE "+ // Additional line added to new query in OTP spreadsheet. brings back over 2000 less results. Consult with Keith.//ADDED FOR US419
+				"AND TF_DATEB > CURRENT DATE) " +
+				"AND LOCATION_TYPE_CODE IN ('DOOR','BAY','YARD','MISC') " +
+				"AND LOCATION_CODE !='' " +
+				//"and CUST_CENTER_ID = 'MCN' " +
+				"AND CUST_CENTER_ID " + serviceCenters + " " +
+				//"AND CUST_CENTER_ID IN ('MCN', 'SBO', 'CGT', 'BMM', 'NSL','BHM', 'JOP', 'HRU') " +
+				"ORDER BY LOCATION_CODE " +
+				"WITH UR ",
+				false);
+				
+			
+			
+			if(records != null && records@length > 0){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+					records@length);
+			int doorCount,bayCount,yardCount = 0;
+				for (int i = 0; i < records@length; i++) {
+					Concepts.HRO_DBT2.FFTA.LOCATION_MASTER temp  = records[i];
+					if(temp.CUST_CENTER_ID != null && temp.LOCATION_CODE != null && temp.LOCATION_TYPE_CODE != null){
+						String center = RuleFunctions.Utils.myTrim(temp.CUST_CENTER_ID );
+						String locationCode = RuleFunctions.Utils.myTrim(temp.LOCATION_CODE);
+						String locationType = RuleFunctions.Utils.myTrim(temp.LOCATION_TYPE_CODE);
+						String activityCode = RuleFunctions.Utils.myTrim(temp.ACTIVITY_CODE);
+						String route1Id = RuleFunctions.Utils.myTrim(temp.CITY_ROUTE1_ID);
+						String route2Id = RuleFunctions.Utils.myTrim(temp.CITY_ROUTE2_ID);
+						String route3Id = RuleFunctions.Utils.myTrim(temp.CITY_ROUTE3_ID);
+						String roadDest1ID = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_ID);
+						String roadDest1Type = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_CODE);
+						String roadDest2ID = RuleFunctions.Utils.myTrim(temp.ROAD_DEST2_ID);
+						String roadDest2Type = RuleFunctions.Utils.myTrim(temp.ROAD_DEST2_CODE);
+						String roadDest3ID = RuleFunctions.Utils.myTrim(temp.ROAD_DEST3_ID);
+						String roadDest3Type = RuleFunctions.Utils.myTrim(temp.ROAD_DEST3_CODE);
+						String ultRoadDestID = RuleFunctions.Utils.myTrim(temp.ULT_ROAD_DEST_ID);
+						String ultRoadDestCD = RuleFunctions.Utils.myTrim(temp.ULT_ROAD_DEST_CD);
+						String strCutTime = RuleFunctions.Utils.myTrim(temp.CUT_TIME);
+						DateTime tempDate = RuleFunctions.Utils.dateTimeMerge(temp.CUT_DATE,strCutTime);
+						DateTime cutTimestamp = RuleFunctions.Utils.BEFormatDateTime(tempDate);
+						String serviceCode = RuleFunctions.Utils.myTrim(temp.SVC_LEVEL_CD);
+						String departCycle =  RuleFunctions.Utils.myTrim(temp.DEPART_CYCLE_CODE);
+						String rdDest1SvcLvCD =  RuleFunctions.Utils.myTrim(temp.RD_DEST1_SVC_LV_CD);
+						String rdDest2SvcLvCD =  RuleFunctions.Utils.myTrim(temp.RD_DEST2_SVC_LV_CD);
+						String rdDest3SvcLvCD =  RuleFunctions.Utils.myTrim(temp.RD_DEST3_SVC_LV_CD);
+						if(locationType == "BAY"){
+							locationCode = String.substringAfter(locationCode, "B");
+						}
+						if (center == null || locationType == null || locationCode == null || String.length(locationCode) == 0){
+							//RuleFunctions.FdxAppLogger.info("loadDoorBayYard, something is null, center: " + center + " locationtype: " + locationType + " locationCode: " + locationCode );
+							continue;
+						} 
+						
+						String externalId = RuleFunctions.Location.generateDoorBayYardExtId(
+						RuleFunctions.Utils.myTrim(center),RuleFunctions.Utils.myTrim(locationType),RuleFunctions.Utils.myTrim(locationCode));
+//						RuleFunctions.FdxAppLogger.debug("Door ExtId: " + externalId );
+						if(locationType == "DOOR" && RuleFunctions.Utils.FXFMath.isDigit(locationCode)){
+							//Concepts.Location.Door door = Cluster.DataGrid.CacheLoadConceptByExtId(externalId,false);
+							
+							//Concepts.Location.Door door = RuleFunctions.Instance.getByExtIdByUri(externalId, "/Concepts/Location/Door");
+							Concepts.Location.Door door = Instance.getByExtId(externalId);
+							if(door == null){
+							 	//Create Door Concept
+							 	doorCount++;
+							 	door = Instance.createInstance("xslt://{{/Concepts/Location/Door}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"externalId\"/>\n    <xsl:param name=\"center\"/>\n    <xsl:param name=\"locationCode\"/>\n    <xsl:param name=\"activityCode\"/>\n    <xsl:param name=\"route1Id\"/>\n    <xsl:param name=\"route2Id\"/>\n    <xsl:param name=\"route3Id\"/>\n    <xsl:param name=\"roadDest1ID\"/>\n    <xsl:param name=\"roadDest1Type\"/>\n    <xsl:param name=\"roadDest2ID\"/>\n    <xsl:param name=\"roadDest2Type\"/>\n    <xsl:param name=\"roadDest3ID\"/>\n    <xsl:param name=\"roadDest3Type\"/>\n    <xsl:param name=\"ultRoadDestID\"/>\n    <xsl:param name=\"ultRoadDestCD\"/>\n    <xsl:param name=\"cutTimestamp\"/>\n    <xsl:param name=\"serviceCode\"/>\n    <xsl:param name=\"departCycle\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$externalId\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$center\"/>\n                </serviceCenterID>\n                <ID>\n                    <xsl:value-of select=\"$locationCode\"/>\n                </ID>\n                <status>\n                    <xsl:value-of select=\"$activityCode\"/>\n                </status>\n                <route1Id>\n                    <xsl:value-of select=\"$route1Id\"/>\n                </route1Id>\n                <route2Id>\n                    <xsl:value-of select=\"$route2Id\"/>\n                </route2Id>\n                <route3Id>\n                    <xsl:value-of select=\"$route3Id\"/>\n                </route3Id>\n                <roadDestination1ID>\n                    <xsl:value-of select=\"$roadDest1ID\"/>\n                </roadDestination1ID>\n                <roadDestination1Type>\n                    <xsl:value-of select=\"$roadDest1Type\"/>\n                </roadDestination1Type>\n                <roadDestination2ID>\n                    <xsl:value-of select=\"$roadDest2ID\"/>\n                </roadDestination2ID>\n                <roadDestination2Type>\n                    <xsl:value-of select=\"$roadDest2Type\"/>\n                </roadDestination2Type>\n                <roadDestination3ID>\n                    <xsl:value-of select=\"$roadDest3ID\"/>\n                </roadDestination3ID>\n                <roadDestination3Type>\n                    <xsl:value-of select=\"$roadDest3Type\"/>\n                </roadDestination3Type>\n                <ultimateDestinationID>\n                    <xsl:value-of select=\"$ultRoadDestID\"/>\n                </ultimateDestinationID>\n                <ultimateDestinationType>\n                    <xsl:value-of select=\"$ultRoadDestCD\"/>\n                </ultimateDestinationType>\n                <cutTimestamp>\n                    <xsl:value-of select=\"$cutTimestamp\"/>\n                </cutTimestamp>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceCode\"/>\n                </serviceCode>\n                <cycleCode>\n                    <xsl:value-of select=\"$departCycle\"/>\n                </cycleCode>\n                <asID>\n                    <xsl:value-of select=\"$externalId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							 	//RuleFunctions.FdxAppLogger.debug("Door ExtId: " + externalId );
+							 	//ASFunctions.saveConcept(door,RuleFunctions.Helper.getConceptTTL(door));
+							 }
+							 	ASFunctions.saveConcept(door,RuleFunctions.Helper.getConceptTTL(door));
+							 	// changes to improve startup perf - 3822215
+								Instance.deleteInstance(door);
+						}
+						
+						if(locationType == "BAY"){
+							//Concepts.Location.Bay bay = Cluster.DataGrid.CacheLoadConceptByExtId(externalId,false);
+							//Concepts.Location.Bay bay = RuleFunctions.Instance.getByExtIdByUri(externalId, "/Concepts/Location/Bay");
+							Concepts.Location.Bay bay = Instance.getByExtId(externalId);
+							
+							if (bay == null) {
+								//Create Bay Concept
+								bayCount++;
+								bay = Instance.createInstance("xslt://{{/Concepts/Location/Bay}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"externalId\"/>\n    <xsl:param name=\"locationCode\"/>\n    <xsl:param name=\"center\"/>\n    <xsl:param name=\"route1Id\"/>\n    <xsl:param name=\"route2Id\"/>\n    <xsl:param name=\"route3Id\"/>\n    <xsl:param name=\"roadDest1ID\"/>\n    <xsl:param name=\"roadDest1Type\"/>\n    <xsl:param name=\"roadDest2ID\"/>\n    <xsl:param name=\"roadDest2Type\"/>\n    <xsl:param name=\"roadDest3ID\"/>\n    <xsl:param name=\"roadDest3Type\"/>\n    <xsl:param name=\"rdDest1SvcLvCD\"/>\n    <xsl:param name=\"rdDest2SvcLvCD\"/>\n    <xsl:param name=\"rdDest3SvcLvCD\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$externalId\"/>\n                </xsl:attribute>\n                <bayID>\n                    <xsl:value-of select=\"$locationCode\"/>\n                </bayID>\n                <shipmentCount>\n                    <xsl:value-of select=\"0\"/>\n                </shipmentCount>\n                <totalPieces>\n                    <xsl:value-of select=\"0\"/>\n                </totalPieces>\n                <totalWeight>\n                    <xsl:value-of select=\"0\"/>\n                </totalWeight>\n                <totalHandlingUnits>\n                    <xsl:value-of select=\"0\"/>\n                </totalHandlingUnits>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$center\"/>\n                </serviceCenterID>\n                <route1Id>\n                    <xsl:value-of select=\"$route1Id\"/>\n                </route1Id>\n                <route2Id>\n                    <xsl:value-of select=\"$route2Id\"/>\n                </route2Id>\n                <route3Id>\n                    <xsl:value-of select=\"$route3Id\"/>\n                </route3Id>\n                <roadDestination1ID>\n                    <xsl:value-of select=\"$roadDest1ID\"/>\n                </roadDestination1ID>\n                <roadDestination1Type>\n                    <xsl:value-of select=\"$roadDest1Type\"/>\n                </roadDestination1Type>\n                <roadDestination2ID>\n                    <xsl:value-of select=\"$roadDest2ID\"/>\n                </roadDestination2ID>\n                <roadDestination2Type>\n                    <xsl:value-of select=\"$roadDest2Type\"/>\n                </roadDestination2Type>\n                <roadDestination3ID>\n                    <xsl:value-of select=\"$roadDest3ID\"/>\n                </roadDestination3ID>\n                <roadDestination3Type>\n                    <xsl:value-of select=\"$roadDest3Type\"/>\n                </roadDestination3Type>\n                <service1Code>\n                    <xsl:value-of select=\"$rdDest1SvcLvCD\"/>\n                </service1Code>\n                <service2Code>\n                    <xsl:value-of select=\"$rdDest2SvcLvCD\"/>\n                </service2Code>\n                <service3Code>\n                    <xsl:value-of select=\"$rdDest3SvcLvCD\"/>\n                </service3Code>\n                <asID>\n                    <xsl:value-of select=\"$externalId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								//RuleFunctions.FdxAppLogger.debug("Bay ExtId: " + externalId );	
+								//ASFunctions.saveConcept(bay,RuleFunctions.Helper.getConceptTTL(bay));
+							}
+							//RuleFunctions.FdxAppLogger.info("Saving Bay: " + externalId );
+							//ASFunctions.saveConcept(bay,RuleFunctions.Helper.getConceptTTL(bay));
+							// changes to improve startup perf - 3822215
+							ASFunctions.saveConcept(bay,RuleFunctions.Helper.getConceptTTL(bay));
+							Instance.deleteInstance(bay);
+						}
+						if(locationType == "YARD"){
+							//Concepts.Location.Yard yard = Cluster.DataGrid.CacheLoadConceptByExtId(externalId,false);
+							//Concepts.Location.Yard yard = RuleFunctions.Instance.getByExtIdByUri(externalId, "/Concepts/Location/Yard");
+							Concepts.Location.Yard yard = Instance.getByExtId(externalId);
+							if (yard == null) {
+								//Create Yard Concept
+								yardCount++;
+								yard = Instance.createInstance("xslt://{{/Concepts/Location/Yard}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"externalId\"/>\n    <xsl:param name=\"center\"/>\n    <xsl:param name=\"locationCode\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$externalId\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$center\"/>\n                </serviceCenterID>\n                <yardZoneID>\n                    <xsl:value-of select=\"$locationCode\"/>\n                </yardZoneID>\n                <asID>\n                    <xsl:value-of select=\"$externalId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							   	//RuleFunctions.FdxAppLogger.debug("Yard ExtId: " + externalId );	
+								//ASFunctions.saveConcept(yard,RuleFunctions.Helper.getConceptTTL(yard));
+								ASFunctions.saveConcept(yard,RuleFunctions.Helper.getConceptTTL(yard));
+								//RuleFunctions.FdxAppLogger.info("created concept Yard: " + externalId );	
+								// changes to improve startup perf - 3822215
+								Instance.deleteInstance(yard);
+							}
+							else{
+								ASFunctions.saveConcept(yard,RuleFunctions.Helper.getConceptTTL(yard));
+								// changes to improve startup perf - 3822215
+								Instance.deleteInstance(yard);
+							}
+						}
+						
+						if(locationType == "MISC"){
+							if(locationCode == "YARD"){
+								externalId = RuleFunctions.Location.generateDoorBayYardExtId(center,"YARD",locationCode);
+								//Concepts.Location.Yard yard = Cluster.DataGrid.CacheLoadConceptByExtId(externalId,false);
+								//Concepts.Location.Yard yard = RuleFunctions.Instance.getByExtIdByUri(externalId, "/Concepts/Location/Yard");
+								Concepts.Location.Yard yard = Instance.getByExtId(externalId);
+								if (yard == null) {
+									//Create default yard Concept
+									yardCount++;
+									yard = Instance.createInstance("xslt://{{/Concepts/Location/Yard}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"externalId\"/>\n    <xsl:param name=\"center\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$externalId\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$center\"/>\n                </serviceCenterID>\n                <yardZoneID>\n                    <xsl:value-of select=\"&quot;YARD&quot;\"/>\n                </yardZoneID>\n                <asID>\n                    <xsl:value-of select=\"$externalId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								   	//RuleFunctions.FdxAppLogger.debug("Yard ExtId: " + externalId );
+								   	ASFunctions.saveConcept(yard,RuleFunctions.Helper.getConceptTTL(yard));
+								   	// changes to improve startup perf - 3822215
+									Instance.deleteInstance(yard);
+								}
+								else{
+									ASFunctions.saveConcept(yard,RuleFunctions.Helper.getConceptTTL(yard));
+									// changes to improve startup perf - 3822215
+									Instance.deleteInstance(yard);
+								}
+							}
+						}
+					//	RuleFunctions.FdxAppLogger.info(center + " locations loaded.");
+					}
+					Instance.deleteInstance(temp);
+				}
+				DateTime loadLocationEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadLocationEndTime) - DateTime.getTimeInMillis(loadLocationStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("Door total: "+String.valueOfInt(doorCount));
+				RuleFunctions.FdxAppLogger.info("Bay total: "+String.valueOfInt(bayCount));
+				RuleFunctions.FdxAppLogger.info("Yard Zone total: "+String.valueOfInt(yardCount));
+				RuleFunctions.FdxAppLogger.info("Locations load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("Locations load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				
+			
+			}
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured########loadDoorBayYard"  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorBayYard - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+		
+	}
+}

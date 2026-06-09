@@ -1,0 +1,43 @@
+/**
+ * @Takes moveEquipmentExternalID as input and deletes the corresponding concept from cache
+ *
+ */
+ // May 15, 2012 Richard Miller Update the Move Equipment to Move Equipment concept 
+void rulefunction RuleFunctions.Assignments.deleteMoveEquipment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String moveEquipmentExternalID;
+	}
+	body {
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.deleteMoveEquipcment- checking for concept with moveEquipmentExternalID:" + moveEquipmentExternalID);
+	   //Concepts.Assignments.MoveEquipment moveEquipment = ASFunctions.getConceptByKey("/Concepts/Assignments/MoveEquipment", moveEquipmentExternalID);
+	   
+	   Concepts.Assignments.MoveEquipment moveEquipment = Instance.getByExtId(moveEquipmentExternalID);
+	   if(moveEquipment != null){
+	   	//RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.deleteMoveEquipcment- found concept:");
+	   	//RuleFunctions.AS.safeAssertObject(moveEquipment);
+	   	RuleFunctions.AS.safeAssertObject(moveEquipment);
+	   	//found move location concept now delete it. 
+	   	//Added to delete FutureDoorDefintion concept RLB0506 B-42938 5/19/2015
+	   		if(moveEquipment.futureDoorDefExtId != null){
+		   	Concepts.Assignments.DoorDefintion deleteDoorDef =  Instance.getByExtId(moveEquipment.futureDoorDefExtId);
+		   	 if(deleteDoorDef != null){
+		   	 	RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.deleteMoveEquipment- Deleted doorDef " +deleteDoorDef.asID+ "for moveID " + moveEquipment.moveAssignmentID);
+		   	 	Instance.deleteInstance(deleteDoorDef);
+		   	 	ASFunctions.removeConcept(deleteDoorDef);
+		   	 }
+	   	 }
+	   	 RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.deleteMoveEquipment- Deleted moveEquipment for moveID " + moveEquipment.moveAssignmentID + "::" + moveEquipment@extId );
+	   	 
+	   	 
+	   	 
+	   	// Concepts.Assignments.MoveEquipment moveEquipment2 = Instance.createInstance("xslt://{{/Concepts/Assignments/MoveEquipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveEquipment\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:if test=\"$moveEquipment/asID\">\n                    <xsl:attribute name=\"extId\">\n                        <xsl:value-of select=\"$moveEquipment/asID\"/>\n                    </xsl:attribute>\n                </xsl:if>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+	   	  
+	   	 ASFunctions.removeConcept(moveEquipment);
+	   	// Instance.deleteInstance(moveEquipment2);
+	   	 Instance.deleteInstance(moveEquipment);
+	   }
+	}
+}

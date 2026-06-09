@@ -1,0 +1,45 @@
+/**
+ * @description 
+ */
+Events.OTP.OTPResponse rulefunction RuleFunctions.OTP.getOTPDoorListTestStub {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+//		Events.OTP.OTPRequest SOAPEventIn;
+	}
+	body {
+			// 2 - prepare list of available doors
+			String[] avaDoors = {"1","14","15","16","17"};
+			
+			//3- prepare an array if loading doors			
+			Concepts.OTP.ShipmentLoadLocation newShipmentLoadLocation = Instance.createInstance("xslt://{{/Concepts/OTP/ShipmentLoadLocation}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <trackingID>\n                    <xsl:value-of select=\"&quot;R90909090&quot;\"/>\n                </trackingID>\n                <trackingIDSuffix>\n                    <xsl:value-of select=\"&quot;R0&quot;\"/>\n                </trackingIDSuffix>\n                <HandlingUnits>\n                    <xsl:value-of select=\"&quot;15&quot;\"/>\n                </HandlingUnits>\n                <DestinationCode>\n                    <xsl:value-of select=\"&quot;LOU&quot;\"/>\n                </DestinationCode>\n                <loadingDoors1>\n                    <xsl:value-of select=\"&quot;18&quot;\"/>\n                </loadingDoors1>\n                <loadingDoors2>\n                    <xsl:value-of select=\"&quot;19&quot;\"/>\n                </loadingDoors2>\n                <loadingDoors3>\n                    <xsl:value-of select=\"&quot;20&quot;\"/>\n                </loadingDoors3>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+			Object[] loadingLocationsArray = Object[]{1};
+			loadingLocationsArray[0] = newShipmentLoadLocation;
+			
+			//4 - Calling getOTP function and parsing the result
+			String[]  otpResponseArray = JavaCustomFunctions.getListOfOptimalDoors(avaDoors,loadingLocationsArray,"LOU","");
+			
+			// Create output array
+			Concepts.OTP.OptimalDoor[] otpFinalResult = Concepts.OTP.OptimalDoor[otpResponseArray@length]{};
+			
+			//Parse the response  
+			for(int i=0; i<otpResponseArray@length; i++){
+				String delimitedString = otpResponseArray[i];				
+				String[] tokens = String.tokenize(delimitedString,"++");
+				String sequenceId = String.valueOfInt((Number.intValue(tokens[0],10)+1));				
+				String doorId = tokens[1];
+				String totalRunFeet = tokens[2];
+				String additionalRunFeet = tokens[3];
+				String unloadTime = tokens[4];
+				String additionalUnloadTime = tokens[5];
+				
+				//String extID = serviceCenter+"-"+doorId;
+				Concepts.OTP.OptimalDoor optimalDoor = Instance.createInstance("xslt://{{/Concepts/OTP/OptimalDoor}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"sequenceId\"/>\n    <xsl:param name=\"doorId\"/>\n    <xsl:param name=\"totalRunFeet\"/>\n    <xsl:param name=\"additionalRunFeet\"/>\n    <xsl:param name=\"unloadTime\"/>\n    <xsl:param name=\"additionalUnloadTime\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <sequenceID>\n                    <xsl:value-of select=\"$sequenceId\"/>\n                </sequenceID>\n                <doorID>\n                    <xsl:value-of select=\"$doorId\"/>\n                </doorID>\n                <totalRunFeet>\n                    <xsl:value-of select=\"$totalRunFeet\"/>\n                </totalRunFeet>\n                <additionalRunFeet>\n                    <xsl:value-of select=\"$additionalRunFeet\"/>\n                </additionalRunFeet>\n                <unloadTime>\n                    <xsl:value-of select=\"$unloadTime\"/>\n                </unloadTime>\n                <additionalUnloadTime>\n                    <xsl:value-of select=\"$additionalUnloadTime\"/>\n                </additionalUnloadTime>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+				otpFinalResult[i] = optimalDoor;			
+			}
+		// SENDING RESPONSE
+		Events.OTP.OTPResponse SOAPEventOut;
+		return SOAPEventOut;		 
+	}
+}

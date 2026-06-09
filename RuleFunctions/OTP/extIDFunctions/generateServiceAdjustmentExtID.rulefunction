@@ -1,0 +1,17 @@
+/**
+ * @description creates an external ID for ServiceAdjustment concept
+ * SXJ2820, 22 Jan 2013
+ */
+String rulefunction RuleFunctions.OTP.extIDFunctions.generateServiceAdjustmentExtID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String currentServiceCenter;
+		String destServiceCenter;
+		String sourceCode;
+	}
+	body {
+		return currentServiceCenter + "-" +destServiceCenter+ "-" +sourceCode; //TOL-WNP-CS-CO/GROUP
+	}
+}

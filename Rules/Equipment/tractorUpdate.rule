@@ -1,0 +1,119 @@
+/**
+ * @description Process Equipment event that are tractors. Updates related Tractor concept and publishes out tractor event.
+ * @author LAOIT751894LT
+ */
+rule Rules.Equipment.tractorUpdate {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.Equipment inEquipment;
+		Concepts.Equipment.Tractor tractor;
+	}
+	when {
+		inEquipment.unitType == "PO";
+		inEquipment.unitID == tractor.unitID;
+		inEquipment.ownerID == tractor.ownerID;
+	}
+	then {
+		try{
+			RuleFunctions.FdxAppLogger.info("Rules.Equipment.tractorUpdate- RTC Processing tractor update. Updating cache for unitID: (" + inEquipment.unitID + ") OwnerID: (" + inEquipment.ownerID +  ") status: (" + inEquipment.status +  ") locationType: (" + inEquipment.locationType +  ") locationCode: (" + inEquipment.locationCode + ") ");
+			//String updateTimeStamp1 = XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/DB_LOAD_TSP/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+			//DateTime updateTimeStamp = DateTime.parseString(updateTimeStamp1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+			long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		   
+		   DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		    
+			if (tractor.DBUpdateTimestamp == null
+					|| tractor.DBUpdateTimestamp < updateTimeStamp
+					|| (tractor.DBUpdateTimestamp == updateTimeStamp
+						&& tractor.DBUpdateSequenceNumber < updateSequenceNumber)){
+				tractor.DBUpdateTimestamp = updateTimeStamp;
+				tractor.DBUpdateSequenceNumber = updateSequenceNumber;
+				
+				//String statusDate1 = XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_STATUS_DT/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+				//DateTime statusDate = DateTime.parseString(statusDate1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+				//String statusTime = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_STATUS_TM/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+				DateTime statusDate = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_STATUS_DT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+				String statusTime = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CURR_STATUS_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>"));
+				
+				String oldExternalLocationId = RuleFunctions.Location.getLocationExtID(tractor.serviceCenterID,tractor.locationType,tractor.locationCode);
+				String tractorExternalLocationID = RuleFunctions.Location.getLocationExtID(inEquipment.serviceCenterID,inEquipment.locationType,inEquipment.locationCode);
+				boolean publishEvent = false;
+				
+				//check to see if tractor has new location or tractor status has changed. 
+				
+				if(inEquipment.status != tractor.status ){
+					//Dolly has changed status
+					tractor.status = inEquipment.status;
+					publishEvent = true;
+					tractor.activityTimestamp = RuleFunctions.Utils.dateTimeMerge(statusDate,statusTime);
+				}
+				
+				if(tractor.locationType != null){
+					//Tractor has old/current location
+					String oldLocationType = RuleFunctions.Utils.FXFString.copyString(tractor.locationType);
+					String oldServiceCenterID = RuleFunctions.Utils.FXFString.copyString(tractor.serviceCenterID);
+					
+					//Update location properties in Tractor concept
+				   	tractor.oldLocationType = oldLocationType;
+					tractor.oldLocationCode = oldLocationType;
+					tractor.oldServiceCenterID = oldServiceCenterID;
+					tractor.locationExternalID = tractorExternalLocationID;
+					tractor.locationType = inEquipment.locationType;
+					tractor.locationCode = inEquipment.locationCode;
+					tractor.serviceCenterID = inEquipment.serviceCenterID;
+					tractor.activityTimestamp = RuleFunctions.Utils.dateTimeMerge(statusDate,statusTime);
+					publishEvent = true;	
+					
+					
+				}
+				else{
+					// Update current properties only. new equipment. should be very rare.
+					//Update location properties in Tractor concept
+				   	tractor.oldLocationType = inEquipment.locationType;
+					tractor.oldLocationCode = inEquipment.locationCode;
+					tractor.oldServiceCenterID = inEquipment.serviceCenterID;
+					tractor.locationExternalID = tractorExternalLocationID;
+					tractor.locationType = inEquipment.locationType;
+					tractor.locationCode = inEquipment.locationCode;
+					tractor.serviceCenterID = inEquipment.serviceCenterID;
+					tractor.activityTimestamp = RuleFunctions.Utils.dateTimeMerge(statusDate,statusTime);
+					publishEvent = true;			
+					
+				}
+				
+				if(publishEvent){
+					
+					//Either location or status of tractor changed so we need to publish the event. So we only publish messages that we are interested in.
+					Events.BEEquipment tractorEvent = Event.createEvent("xslt://{{/Events/BEEquipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEvent\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"tractor\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;EQUIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;TRACTOR&quot;\"/>\n                </FX_eventCode>\n                <xsl:if test=\"$tractor/locationType\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$tractor/locationType\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <xsl:if test=\"$tractor/oldServiceCenterID\">\n                    <fromServiceCenterId>\n                        <xsl:value-of select=\"$tractor/oldServiceCenterID\"/>\n                    </fromServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$tractor/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$tractor/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <payload>\n                    <ns:equipment>\n                        <currLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$tractor/locationType\"/>\n                            </locationName>\n                            <xsl:if test=\"$tractor/locationCode\">\n                                <locationCode>\n                                    <xsl:value-of select=\"$tractor/locationCode\"/>\n                                </locationCode>\n                            </xsl:if>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$tractor/serviceCenterID\"/>\n                            </serviceCenterID>\n                        </currLocation>\n                        <oldLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$tractor/oldLocationType\"/>\n                            </locationName>\n                            <xsl:if test=\"$tractor/oldLocationCode\">\n                                <locationCode>\n                                    <xsl:value-of select=\"$tractor/oldLocationCode\"/>\n                                </locationCode>\n                            </xsl:if>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$tractor/oldServiceCenterID\"/>\n                            </serviceCenterID>\n                        </oldLocation>\n                        <tractor>\n                            <xsl:if test=\"$tractor/status\">\n                                <status>\n                                    <xsl:value-of select=\"$tractor/status\"/>\n                                </status>\n                            </xsl:if>\n                            <tmstp>\n                                <xsl:value-of select=\"$tractor/activityTimestamp\"/>\n                            </tmstp>\n                            <unitId>\n                                <xsl:value-of select=\"$tractor/unitID\"/>\n                            </unitId>\n                            <xsl:if test=\"$tractor/ownerID\">\n                                <unitOwnerId>\n                                    <xsl:value-of select=\"$tractor/ownerID\"/>\n                                </unitOwnerId>\n                            </xsl:if>\n                        </tractor>\n                        <type>\n                            <xsl:value-of select=\"&quot;PO&quot;\"/>\n                        </type>\n                    </ns:equipment>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					RuleFunctions.FdxAppLogger.info("Rules.Equipment.tractorUpdate- RTC Sending Tractor event for " + tractor.asID + " oldLocation:" + oldExternalLocationId +  " currLocation:" + tractor.locationExternalID + " status:" +tractor.status); 
+					RuleFunctions.FdxAppLogger.debug(tractorEvent@payload);
+					RuleFunctions.FdxAppLogger.info("Rules.Equipment.tractorUpdate- RTC SENDING tractorEvent@payload.."+tractorEvent@payload);
+					Event.sendEvent(tractorEvent);
+					RuleFunctions.FdxAppLogger.info("Rules.Equipment.tractorUpdate- RTC AFTER SENDING tractorEvent@payload.."+tractorEvent@payload);
+					//Event.consumeEvent(tractorEvent);
+									
+				}
+							
+			}
+			else{
+			// remove out of sequence  remember to remove
+				RuleFunctions.FdxAppLogger.info("Rules.Equipment.tractorUpdate - Equipment event for (" + inEquipment.unitID + ") OwnerID: (" + inEquipment.ownerID +  ") status: (" + inEquipment.status + ") has stale data. Consuming tractor the event ");
+				Event.consumeEvent(inEquipment);
+			}
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.Equipment.tractorUpdate -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+		/*finally
+		{
+			//ASFunctions.ASUnlockWithConceptType(tractor.asID,"Tractor");
+			Instance.deleteInstance(tractor);
+			//RuleFunctions.Utils.unlockConcept(tractor.asID,,false);
+			//ASFunctions.ASUnlock(tractor.asID,"Tractor");
+		}*/	
+		
+	}
+}

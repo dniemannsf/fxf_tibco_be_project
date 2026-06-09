@@ -1,0 +1,30 @@
+/**
+ * @description Rule function to be used for timeout of autologoff state machine in case of concurrency - place holder for future extension
+ */
+void rulefunction RuleFunctions.SupervisorAction.PreProcAutologOffSMTimeout {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+		Concepts.People.SupervisorAction supervisoraction;
+	}
+	body {
+		
+    
+       
+	//Lock concept - more logic can be added for future extension - build EXT Id inline
+	
+					// modified for AS Lock by 3822215
+					/*boolean SupLock = false;
+					if(RuleFunctions.Utils.lockConcept(RuleFunctions.SupervisorAction.CreateSupExtId(supervisoraction.SupervisorId),false))
+					{ // attempt local lock
+						SupLock = ASFunctions.ASLock(RuleFunctions.SupervisorAction.CreateSupExtId(supervisoraction.SupervisorId),1,supervisoraction); //attempt remote AS lock
+					}*/
+	
+					boolean SupLock = RuleFunctions.Utils.lockConcept(RuleFunctions.SupervisorAction.CreateSupExtId(supervisoraction.SupervisorId),false);
+	
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.SupervisorAction.PreProcAutologOffSMTimeout for Sup : " + supervisoraction.SupervisorId + " ,Lock status = "+ SupLock);
+		
+}
+}

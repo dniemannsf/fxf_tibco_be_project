@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:SHP_DELETE_AUDIT xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/shpDeleteAudit" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fedex.com/xmlns/fdfr/cdc/shpDeleteAudit SHP_DELETE_AUDIT.xsd ">
+  <PRO_NUMBER>PRO_NUMBER</PRO_NUMBER>
+  <SUFFIX_NUMBER>SUFFIX_NUMBER</SUFFIX_NUMBER>
+  <ACTIVITY_TIMESTAMP>2001-12-31T12:00:00</ACTIVITY_TIMESTAMP>
+  <ACTIVITY_DATE>2001-12-31T12:00:00</ACTIVITY_DATE>
+  <ACTIVITY_TIME>ACTIVITY_TIME</ACTIVITY_TIME>
+  <ACTIVITY_USERID>ACTIVITY_USERID</ACTIVITY_USERID>
+  <DB_LOAD_TSP>2001-12-31T12:00:00</DB_LOAD_TSP>
+  <LOAD_SEQ_NBR>0</LOAD_SEQ_NBR>
+</tns:SHP_DELETE_AUDIT>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterRequest"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterRequest"
+	 elementFormDefault="unqualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="serviceCenterRequest">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="serviceCenterId"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="serviceCenterId" type="xs:string"/>
+</xs:schema>

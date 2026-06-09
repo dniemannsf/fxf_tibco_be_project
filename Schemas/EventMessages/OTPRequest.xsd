@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPRequest"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPRequest"
+	 elementFormDefault="unqualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="OTPRequest">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="unitType"/>
+				<xs:element ref="trailerNumber"/>
+				<xs:element ref="trailerOwnerID" minOccurs="0"/>
+				<xs:element ref="serviceCenterID"/>
+				<xs:element ref="listOfExcludedShipments" minOccurs="0"/>
+				<xs:element ref="excludeDoorsWithMAs"/>
+				<xs:element ref="isOptimalDoorCall" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="unitType" type="xs:string"/>
+	<xs:element name="trailerNumber" type="xs:string"/>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="trailerOwnerID" type="xs:string"/>
+	<xs:element name="listOfExcludedShipments" type="xs:string"/>
+	<xs:element name="excludeDoorsWithMAs" type="xs:boolean"/>
+	<xs:element name="isOptimalDoorCall" type="xs:boolean"/>
+</xs:schema>

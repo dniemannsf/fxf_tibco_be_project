@@ -1,0 +1,57 @@
+/**
+ * @description Given unitID and unitOwnerID, queries move equipment cache to see if a move exist for equipment
+ */
+void rulefunction RuleFunctions.Equipment.preProcEquipmentExitCenter {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.LocalEvents.EquipmentExitCenter equipmentExitCenter;
+	}
+	body {
+			// US440 06-03-2013
+			try{
+				String serviceCenterID = equipmentExitCenter.serviceCenterID;
+				String unitID = equipmentExitCenter.unitID;
+				String unitOwnerID = equipmentExitCenter.unitOwnerID;
+				
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentExitCenter- " + equipmentExitCenter +"  unitID:" + unitID  +  " unitOwnerID:" + unitOwnerID);
+
+			 // New Active Spaces query code rlb0506 1/30/2014
+				/*String queryString = "select c" +
+		    					" from /Concepts/Assignments/MoveEquipment as c" +
+		    					" where c.trailerID = \"" +unitID+ "\""+
+		    					//" and c.serviceCenterID = \"" +serviceCenterID+ "\""+
+		    					//" and c.trailerOwnerID = \"" +unitOwnerID+"\";";
+		    					" and c.serviceCenterID = \"" +serviceCenterID+"\";";
+				
+				Object resultList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+				*/
+				//Object resultList = ASFunctions.executeQuery("/Concepts/Assignments/MoveEquipment","trailerID = '" + unitID + "' and serviceCenterID = '" + serviceCenterID + "'",-1);
+				Object resultList = ASFunctions.executeQuery("/Concepts/Assignments/MoveEquipment","trailerID = \"" + unitID + "' and serviceCenterID = \"" + serviceCenterID + "\"",-1);
+				
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentExitCenter- Found  " + String.valueOfInt(Query.Util.sizeOfList(resultList)) + " moveAssignments for unit " + unitID + " exiting " + serviceCenterID);
+				
+				int ndx = 0;
+				if(Query.Util.sizeOfList(resultList) > 0){
+					while(Query.Util.sizeOfList(resultList) > 0){
+						Concepts.Assignments.MoveEquipment moveEquip= Query.Util.removeFromList(resultList, 0);
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentExitCenter- Found moveAssignmentID " + String.valueOfInt(moveEquip.moveAssignmentID) + " for unit " + unitID + " exiting " + serviceCenterID);
+						Events.MoveRequestAction moveActionEvent = Event.createEvent("xslt://{{/Events/MoveRequestAction}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/MoveRequestAction\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveEquip\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"&quot;FXF&quot;\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;ASSIGNMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;MOVE-ACTION&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"&quot;XR&quot;\"/>\n                </FX_subEventCode>\n                <payload>\n                    <ns:moveAction>\n                        <moveID>\n                            <xsl:value-of select=\"$moveEquip/moveAssignmentID\"/>\n                        </moveID>\n                        <moveAction>\n                            <xsl:value-of select=\"2\"/>\n                        </moveAction>\n                    </ns:moveAction>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentExitCenter- Sending MoveAction Cancel Event for MA: " +String.valueOfInt(moveEquip.moveAssignmentID) + " for unit " + unitID + " exiting " + serviceCenterID);
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentExitCenter- Sending MoveAction Cancel Event for MA: SENDING moveActionEvent@payload"+moveActionEvent@payload);
+						Event.sendEvent(moveActionEvent);
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentExitCenter- Sending MoveAction Cancel Event for MA: AFTER SENDING moveActionEvent@payload"+moveActionEvent@payload);
+						ndx++;
+					}
+				}
+				else{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentExitCenter- No move assignment were found for unit " + unitID );
+				}
+				
+				
+			}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Equipment.preProcEquipmentExitCenter-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace + " : event payoad is : (" + equipmentExitCenter@payload + ") ");
+		}	
+	}
+}

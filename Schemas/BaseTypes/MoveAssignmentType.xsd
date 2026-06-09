@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xsd:schema xmlns:eq="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/equipmentType" 
+xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" 
+targetNamespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType" 
+xmlns:me="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/equipmentType">
+
+
+	<xsd:import namespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/equipmentType" schemaLocation="EquipmentType.xsd"/>
+	<xsd:annotation>
+		<xsd:appinfo>EdenDYMidTier</xsd:appinfo>
+		<xsd:documentation xml:lang="en">
+			This Schema defines the attributes for a move.
+		</xsd:documentation>
+	</xsd:annotation>
+
+	<xsd:complexType name="moveAssignmentType">
+       <xsd:sequence>
+			<xsd:element name="accptedFName" type="xsd:string" />
+			<xsd:element name="accptedLName" type="xsd:string" />
+			<xsd:element name="acceptedTmstp" type="xsd:dateTime" />
+			<xsd:element name="childMoveId" type="xsd:int" />
+			<xsd:element name="childMoveCreatedTmstp" type="xsd:dateTime" />
+			<xsd:element name="completedTmstp" type="xsd:dateTime" />
+			<xsd:element name="createdTmstp" type="xsd:dateTime" />
+			<xsd:element name="driverEmplId" type="xsd:string" />
+			<xsd:element name="driverEquipId" type="xsd:string" />
+			<xsd:element name="driverType" type="xsd:string" />
+			<xsd:element name="hostlerDropLocCd" type="xsd:string" />
+         	<xsd:element name="hostlerDropLocTypeCd" type="xsd:string" />    
+			<xsd:element name="hostlerReasonId" type="xsd:int" />
+			<xsd:element name="hostlerReasonText" type="xsd:string" />
+			<xsd:element name="instructionDesc" type="xsd:string" />
+			<xsd:element name="manualFlg" type="xsd:boolean" />
+			<xsd:element name="moveAssignmentId" type="xsd:int" />
+			<xsd:element name="moveEquipment" type="me:equipmentType" minOccurs="1" maxOccurs="unbounded"/>
+			<xsd:element name="moveStatus" type="xsd:string" maxOccurs="1" minOccurs="1" />
+			<xsd:element name="moveStatusComments" type="xsd:string" />
+			<xsd:element name="moveType" type="xsd:string" />
+			<xsd:element name="notStartedTmstp" type="xsd:dateTime" />
+			<xsd:element name="parentMoveId" type="xsd:int" />
+			<xsd:element name="parentMoveCreatedTmstp" type="xsd:dateTime" />
+			<xsd:element name="priority" type="xsd:int" />
+			<xsd:element name="responseDesc" type="xsd:string" />
+			<xsd:element name="serviceCenterId" type="xsd:string" />
+			<xsd:element name="supervisorId" type="xsd:string" />
+		</xsd:sequence>
+   </xsd:complexType>
+
+
+</xsd:schema>

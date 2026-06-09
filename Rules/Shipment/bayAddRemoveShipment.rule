@@ -1,0 +1,76 @@
+/**
+ * @description Publish totals for a bay when shipment is added to the bay.
+ * @author LALIT751894LT3
+ */
+rule Rules.Shipment.bayAddRemoveShipment {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.ShipmentLocation inShipmentLocation;
+		Concepts.Shipment.Shipment shipment;
+		
+	}
+	when {
+		inShipmentLocation.type == "BAY" || inShipmentLocation.oldType == "BAY";
+		inShipmentLocation.trackingID  == shipment.trackingID;
+		inShipmentLocation.trackingIDSuffix == shipment.trackingIDSuffix;
+	}
+	then {
+		String shipmentExtId= RuleFunctions.Shipment.generateShipmentExtId(inShipmentLocation.trackingID,inShipmentLocation.trackingIDSuffix); 
+		
+		int shipCnt = 0;
+		double shipHU = 0;
+		double shipWgt = 0;
+		double shipTP = 0;
+		try{
+			
+			RuleFunctions.FdxAppLogger.debug("Rules.Shipment.bayAddRemoveShipment- Shipment: " +shipmentExtId+ " fromType: " +inShipmentLocation.oldType+ " toType: " +inShipmentLocation.type);		
+			
+			// shipment removed from a bay	
+			if(inShipmentLocation.oldType == "BAY"){
+				Concepts.Location.Bay oldBay = Instance.getByExtId(inShipmentLocation.oldContainerExternalID);
+				
+				if(oldBay == null){
+					oldBay = ASFunctions.getConceptByKey("/Concepts/Location/Bay", inShipmentLocation.oldContainerExternalID);
+					RuleFunctions.AS.safeAssertObject(oldBay);
+				}
+				
+				if(oldBay != null){
+										
+					shipCnt =  1;
+					shipHU = shipment.totalHandlingUnits;
+					shipWgt = shipment.totalWeight;
+					shipTP = shipment.totalPieces;
+
+					Events.LocalEvents.UpdateBayTotals updateBayTotals = Event.createEvent("xslt://{{/Events/LocalEvents/UpdateBayTotals}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inShipmentLocation\"/>\n    <xsl:param name=\"shipCnt\"/>\n    <xsl:param name=\"shipHU\"/>\n    <xsl:param name=\"shipWgt\"/>\n    <xsl:param name=\"shipmentExtId\"/>\n    <xsl:param name=\"shipTP\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$inShipmentLocation/oldContainerExternalID\">\n                    <bayExtId>\n                        <xsl:value-of select=\"$inShipmentLocation/oldContainerExternalID\"/>\n                    </bayExtId>\n                </xsl:if>\n                <shipCnt>\n                    <xsl:value-of select=\"$shipCnt\"/>\n                </shipCnt>\n                <shipHU>\n                    <xsl:value-of select=\"$shipHU\"/>\n                </shipHU>\n                <shipWgt>\n                    <xsl:value-of select=\"$shipWgt\"/>\n                </shipWgt>\n                <action>\n                    <xsl:value-of select=\"&quot;UPDATE&quot;\"/>\n                </action>\n                <shipmentId>\n                    <xsl:value-of select=\"$shipmentExtId\"/>\n                </shipmentId>\n                <addRemove>\n                    <xsl:value-of select=\"&quot;REMOVE&quot;\"/>\n                </addRemove>\n                <shipTP>\n                    <xsl:value-of select=\"$shipTP\"/>\n                </shipTP>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.bayAddRemoveShipment- RTC Sending event removing " +shipmentExtId+ " from " + inShipmentLocation.oldContainerExternalID + " ShipCnt:" +shipCnt  +" HU:"+shipHU+" shipWgt: "+ shipWgt +" shipTP: " +shipTP);	
+					
+					Event.sendEvent(updateBayTotals);
+				}
+				else{
+					RuleFunctions.FdxAppLogger.error("Rules.Shipment.bayAddRemoveShipment- Bay " +inShipmentLocation.oldContainerExternalID+ " not found!!");
+				}
+			}
+			
+			//shipment added to a bay
+			if(inShipmentLocation.type == "BAY"){
+//				boolean shipmentFound = false;
+				shipCnt =  1;
+				shipHU = shipment.totalHandlingUnits;
+				shipWgt = shipment.totalWeight;
+				shipTP = shipment.totalPieces;
+				
+				Events.LocalEvents.UpdateBayTotals updateBayTotals = Event.createEvent("xslt://{{/Events/LocalEvents/UpdateBayTotals}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inShipmentLocation\"/>\n    <xsl:param name=\"shipCnt\"/>\n    <xsl:param name=\"shipHU\"/>\n    <xsl:param name=\"shipWgt\"/>\n    <xsl:param name=\"shipmentExtId\"/>\n    <xsl:param name=\"shipTP\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$inShipmentLocation/containerExternalID\">\n                    <bayExtId>\n                        <xsl:value-of select=\"$inShipmentLocation/containerExternalID\"/>\n                    </bayExtId>\n                </xsl:if>\n                <shipCnt>\n                    <xsl:value-of select=\"$shipCnt\"/>\n                </shipCnt>\n                <shipHU>\n                    <xsl:value-of select=\"$shipHU\"/>\n                </shipHU>\n                <shipWgt>\n                    <xsl:value-of select=\"$shipWgt\"/>\n                </shipWgt>\n                <action>\n                    <xsl:value-of select=\"&quot;UPDATE&quot;\"/>\n                </action>\n                <shipmentId>\n                    <xsl:value-of select=\"$shipmentExtId\"/>\n                </shipmentId>\n                <addRemove>\n                    <xsl:value-of select=\"&quot;ADD&quot;\"/>\n                </addRemove>\n                <shipTP>\n                    <xsl:value-of select=\"$shipTP\"/>\n                </shipTP>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+				//RuleFunctions.FdxAppLogger.debug(updateBayTotals@payload);
+				
+				Event.sendEvent(updateBayTotals);
+			}
+			
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.Shipment.bayAddRemoveShipment-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}	
+	}
+}

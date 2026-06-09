@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/SupervisorAction/" folder="/Events/SupervisorAction/" name="SupervisorLogAction" description="Event received from Mid-Tier when supervisor logs in or logs out" GUID="0F7E2D4F-C53C-458F-57AD-A28D7E82D232" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:SupervisorAction&quot;/&gt;" ttlUnits="Seconds">
+  <extendedProperties/>
+  <properties name="SupervisorId" ownerProjectName="DockOperations" ownerPath="/Events/SupervisorAction/SupervisorLogAction"/>
+  <properties name="LoggedInTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/SupervisorAction/SupervisorLogAction"/>
+  <properties name="AutoLogoffAtTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/SupervisorAction/SupervisorLogAction"/>
+  <properties name="LoggedInFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/SupervisorAction/SupervisorLogAction"/>
+  <properties name="MinsToLogOff" ownerProjectName="DockOperations" type="int" ownerPath="/Events/SupervisorAction/SupervisorLogAction"/>
+  <properties name="ServiceCenterId" ownerProjectName="DockOperations" ownerPath="/Events/SupervisorAction/SupervisorLogAction"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction"/>
+  <registryImportEntries location="Schemas\EventMessages\SupervisorAction.xsd" namespace="http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction"/>
+  <expiryAction name="SupervisorLogAction_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="supervisorlogaction" type="/Events/SupervisorAction/SupervisorLogAction"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

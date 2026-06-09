@@ -1,0 +1,79 @@
+/**
+ * @description In order to handle the impact of CUST_CENTER_GROUP updates on the Service Adjustment concept, BE will need to retain a record of all 
+ * the data in the CUST_CENTER_GROUP table.  CUST_CENTER_GROUP will need to be added to the CDC - Informatica process.						
+ * @author SXJ2820 28 Jan 2013
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadCustCenterGroup {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+			
+	}
+	body {
+		RuleFunctions.FdxAppLogger.info("CustCenterGroup load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//cacheStats.loadStartTime = DateTime.now();
+		DateTime loadCustCenterGroupStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadCustCenterGroup *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentRouteDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	
+			// Concepts.HRO_DBT2.FFTA.OB_DOOR_DEFINITION [] records = null;
+//		if(dbOwner == "PROD"){
+			//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			String query =
+			 "SELECT group_id, cust_center_id, svc_level_cd "+
+			 " FROM CUST_CENTER_GROUP ";
+			 
+			RuleFunctions.FdxAppLogger.info("Query 1 = " + query);
+			Concept[] records = Database.queryUsingSQL(
+			  "/Concepts/OTP/CUST_CENTER_GROUP",query ,false);
+
+			Database.unsetConnection();
+			int custCenterGroupCount = 0;	
+			if(records != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " +
+					records@length);
+				String custCenterGroupExtID;
+				for (int i = 0; i < records@length; i++) {
+					Concepts.OTP.CUST_CENTER_GROUP temp = records[i];					
+					String groupID = RuleFunctions.Utils.myTrim(temp.GROUP_ID);
+					String serviceCenterID = RuleFunctions.Utils.myTrim(temp.CUST_CENTER_ID);
+					String serviceCode = RuleFunctions.Utils.myTrim(temp.SVC_LEVEL_CD);
+									
+					if(groupID != null && serviceCenterID != null && serviceCode != null){
+						custCenterGroupCount++;
+						custCenterGroupExtID = RuleFunctions.OTP.extIDFunctions.generateCustCenterGroupExtID(RuleFunctions.Utils.myTrim(groupID), RuleFunctions.Utils.myTrim(serviceCenterID), RuleFunctions.Utils.myTrim(serviceCode));
+						Concepts.OTP.CUST_CENTER_GROUP customerCenterGroupInstance = Instance.createInstance("xslt://{{/Concepts/OTP/CUST_CENTER_GROUP}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"custCenterGroupExtID\"/>\n    <xsl:param name=\"groupID\"/>\n    <xsl:param name=\"serviceCenterID\"/>\n    <xsl:param name=\"serviceCode\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$custCenterGroupExtID\"/>\n                </xsl:attribute>\n                <GROUP_ID>\n                    <xsl:value-of select=\"$groupID\"/>\n                </GROUP_ID>\n                <CUST_CENTER_ID>\n                    <xsl:value-of select=\"$serviceCenterID\"/>\n                </CUST_CENTER_ID>\n                <SVC_LEVEL_CD>\n                    <xsl:value-of select=\"$serviceCode\"/>\n                </SVC_LEVEL_CD>\n                <asID>\n                    <xsl:value-of select=\"$custCenterGroupExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");							
+						ASFunctions.saveConcept(customerCenterGroupInstance,RuleFunctions.Helper.getConceptTTL(customerCenterGroupInstance));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(customerCenterGroupInstance);	
+					}	
+				}
+			}
+				
+			DateTime loadCustCenterGroupEndTime = DateTime.now();
+			long totalLoadTime = DateTime.getTimeInMillis(loadCustCenterGroupEndTime) - DateTime.getTimeInMillis(loadCustCenterGroupStartTime);
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("CustCenterGroup total: " + String.valueOfInt(custCenterGroupCount));
+			RuleFunctions.FdxAppLogger.info("CustCenterGroup load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("CustCenterGroup load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadCustCenterGroup "  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadCustCenterGroup - Connection released to connection pool");
+			Database.unsetConnection();	
+		}
+	} //end body 
+}// end function

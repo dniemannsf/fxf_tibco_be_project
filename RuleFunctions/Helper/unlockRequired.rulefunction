@@ -1,0 +1,19 @@
+/**
+ * @description determine if AS unlock is required at end of RTC
+ */
+boolean rulefunction RuleFunctions.Helper.unlockRequired {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concept con;
+	}
+	body {
+		Object logger = Log.getLogger("RuleFunctions.Helper.unlockRequired");
+		if (ASUtil.getEntityType(con) == "FreightShipmentInfo" && con@extId != null) {
+			Log.log(logger, "info", "Required to unlock key %s", con@extId);
+			return true;
+		}
+		return false;
+	}
+}

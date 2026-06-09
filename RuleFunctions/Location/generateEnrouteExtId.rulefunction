@@ -1,0 +1,15 @@
+/**
+ * @description generates external ID for enroute concept
+ */
+String rulefunction RuleFunctions.Location.generateEnrouteExtId {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String enrouteType;
+	}
+	body {
+		return serviceCenterID + "-ENROUTE-" + enrouteType;
+	}
+}

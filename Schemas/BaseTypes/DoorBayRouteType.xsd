@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorBayRouteType" 
+elementFormDefault="unqualified" 
+xmlns:xsd="http://www.w3.org/2001/XMLSchema"  
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xmlns:doorbayroutedetails="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorBayRouteType">    
+    <xsd:complexType name="DoorBayRouteType">
+    	<xsd:sequence>
+    		<xsd:element name="serviceCenterID" type="xsd:string"></xsd:element>
+    		<xsd:element name="doorBayID" type="xsd:string"></xsd:element>
+    		<xsd:element name="typeCode" type="xsd:string"></xsd:element>
+    		<xsd:element name="routeID" type="xsd:string"></xsd:element>
+    		<xsd:element name="routeType" type="xsd:string"></xsd:element>
+    	</xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

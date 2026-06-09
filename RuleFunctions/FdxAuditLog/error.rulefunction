@@ -1,0 +1,18 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.FdxAuditLog.error {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String msg;
+	}
+	body {
+		if(msg != null)
+		{
+			Object o = Log.getLogger("RuleFunctions.FdxAuditLog.error");
+			Log.log(o, "error", msg);
+		}		
+	}
+}

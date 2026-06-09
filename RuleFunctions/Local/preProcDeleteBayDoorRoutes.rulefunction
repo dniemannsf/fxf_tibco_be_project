@@ -1,0 +1,56 @@
+/**
+ * @description Deletes bay/door routes when the actual bay/door is deleted from cache
+ */
+void rulefunction RuleFunctions.Local.preProcDeleteBayDoorRoutes {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.LocalEvents.BayDoorRouteDelete bayDoorRouteDelete;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProcDeleteBayDoorRoutes- Try to lock " + bayDoorRouteDelete.locationExternalID + " for deletion.");
+			
+			// modified for AS Lock by 3822215
+			boolean bayDoorRouteLock = false;
+			//Concept c ;
+			
+			if(RuleFunctions.Utils.lockConcept(bayDoorRouteDelete.locationExternalID,false))
+			{ // attempt local lock
+			// c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", bayDoorRouteDelete.locationExternalID);
+				bayDoorRouteLock = ASFunctions.ASLock(bayDoorRouteDelete.locationExternalID,1,"DoorRoute"); //attempt remote AS lock
+			}
+			
+			//boolean bayDoorRouteLock = RuleFunctions.Utils.lockConcept(bayDoorRouteDelete.locationExternalID,false);
+		 		bayDoorRouteLock = ASFunctions.ASLock(bayDoorRouteDelete.locationExternalID,1,"DoorRoute"); //attempt remote AS lock
+		 		
+		 		if(bayDoorRouteLock){
+		 			Concept c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", bayDoorRouteDelete.locationExternalID); 
+					//RuleFunctions.AS.safeAssertObject(c);
+					//need to implement unlock
+					if(c != null)
+					{
+						RuleFunctions.AS.safeAssertObject(c);
+					}
+					else
+					{
+						ASFunctions.ASUnlockWithConceptType(bayDoorRouteDelete.locationExternalID,"DoorRoute");
+						//RuleFunctions.Utils.unlockConcept(bayDoorRouteDelete.locationExternalID,false);
+					}
+						
+        		}
+		 		else{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcDeleteBayDoorRoutes -  lock failed on " + bayDoorRouteDelete.locationExternalID );
+					if(Event.routeTo(bayDoorRouteDelete,"/Channels/Local/InboundBayDoorRouteDelete",null) == null){
+						RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcDeleteBayDoorRoutes - REROUTING bayDoorRouteDelete EVENT FAILED FOR: (" + bayDoorRouteDelete.locationExternalID + ") ");
+					}
+					Event.consumeEvent(bayDoorRouteDelete);
+				}	
+			
+		
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcDeleteBayDoorRoutes-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace + e@stackTrace + " : event payoad is : (" + bayDoorRouteDelete@payload + ") ");
+		}
+	}
+}

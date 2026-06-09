@@ -1,0 +1,450 @@
+/**
+ * @description update a shipments concept with its new location and calculates earliest cut time if need be.
+ * @author LAOIT751894LT
+ */
+rule Rules.Shipment.shipmentLocationUpdate 
+{
+	attribute 
+	{
+		priority = 1;
+		forwardChain = true;
+	}
+	declare 
+	{
+		Events.ShipmentLocation inShipmentLocation;
+		Concepts.Shipment.Shipment shipment;
+		//Concepts.Equipment.Trailer trailer;
+	}
+	when 
+	{
+		shipment.trackingID  == inShipmentLocation.trackingID;
+		shipment.trackingIDSuffix ==  inShipmentLocation.trackingIDSuffix;
+	}
+	then 
+	{
+		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate- processing inShipmentLocation event to update ShipmentID-"+inShipmentLocation.trackingID+", TrackingId Suffix-"+inShipmentLocation.trackingIDSuffix+" ,  Service Center-"+inShipmentLocation.serviceCenterID);
+		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate- ShipmentID-"+inShipmentLocation.trackingID+", TrackingId Suffix-"+inShipmentLocation.trackingIDSuffix+"..currentShipmentContainer- shipment.containerExternalID"+shipment.containerExternalID);
+		
+		//String updateTimeStamp1 = XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOCATION/DB_LOAD_TSP/text()",inShipmentLocation,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation");
+//RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate - ....updateTimeStamp1-"+updateTimeStamp1+"Here 1.1");
+		//DateTime updateTimeStamp = DateTime.parseString(updateTimeStamp1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+		
+		DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentLocation/payload/xsd3:SHIPMENT_LOCATION/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentLocation</variable>\n    </variables>\n</xpath>");
+		long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentLocation/payload/xsd3:SHIPMENT_LOCATION/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentLocation</variable>\n    </variables>\n</xpath>");
+	  //  boolean newShipment = false;	
+	   // String unloadCreditFlg = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentLocation/payload/xsd3:SHIPMENT_LOCATION/UNLD_CR_FLG</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentLocation</variable>\n    </variables>\n</xpath>"));
+
+			//make sure we are not over writing current data in cache with old data
+			if (shipment.locationDBUpdateTimestamp == null
+						|| shipment.locationDBUpdateTimestamp < updateTimeStamp
+						|| (shipment.locationDBUpdateTimestamp == updateTimeStamp
+							&& shipment.locationDBUpdateSequenceNumber < updateSequenceNumber))
+			{
+			   	shipment.locationDBUpdateTimestamp = updateTimeStamp;
+				shipment.locationDBUpdateSequenceNumber = updateSequenceNumber;
+				
+				//boolean publishTrailerEvent = false; // added 3/19/2014 to reduce the equipment trailers event gets published out
+				boolean publishTrailerEvent = true; // added by craig and siva to make sure we are publishing
+				String oldContainerExternalID = null;
+				if(shipment.containerExternalID != null && shipment.containerExternalID != "")
+				{
+					int strLength = String.length(shipment.containerExternalID);
+					oldContainerExternalID = String.substring(shipment.containerExternalID,0,strLength);
+					shipment.oldContainerExternalID = oldContainerExternalID;
+				}
+				//if shipment is not already associated with container then process it.
+				if(shipment.containerExternalID != inShipmentLocation.containerExternalID)
+				{
+					shipment.containerExternalID = inShipmentLocation.containerExternalID;
+					shipment.currentServiceCenterID = inShipmentLocation.serviceCenterID;
+					shipment.containerType = inShipmentLocation.type;
+					shipment.loaderRACFId = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentLocation/payload/xsd3:SHIPMENT_LOCATION/ACTIVITY_USERID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentLocation</variable>\n    </variables>\n</xpath>"));
+										
+					RuleFunctions.FdxAppLogger.debug("Rules.shipmentLocationUpdate - (" + shipment.trackingID + shipment.trackingIDSuffix + ") scanned to: (" + shipment.containerExternalID + ") removed from: (" + oldContainerExternalID + ")  "); 
+										
+					try
+					{
+						//rlb0506 added 4/29/2013 to handle unloadTimestamps bay to bay, bay to trailer, trailer to bay, and trailer to trailer scans
+						if(oldContainerExternalID != null && RuleFunctions.Shipment.getContainerType(shipment.containerExternalID) != "DOCK" && RuleFunctions.Shipment.getContainerType(oldContainerExternalID) != "DOCK")
+						{
+							//Update shipment's unloadScanTimestamp
+							shipment.unloadScanTimestamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentLocation/payload/xsd3:SHIPMENT_LOCATION/ACTIVITY_TIMESTAMP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentLocation</variable>\n    </variables>\n</xpath>");			
+						}
+						
+						 //US34 2/21/2013 send scan information to local shipment credit queue for processing
+						if(RuleFunctions.Shipment.getContainerType(shipment.containerExternalID) == "BAY"|| RuleFunctions.Shipment.getContainerType(shipment.containerExternalID) == "TR" || RuleFunctions.Shipment.getContainerType(shipment.containerExternalID) == "TK")
+						{
+							//send shipmentCredit to local queue for processing
+							 String oldContainerType = null;
+							 if(oldContainerExternalID != null)
+							 {
+							 	//Get previous container type to send with ShipmentCredit event so we can check for Bay to Bay move in loadShipmentScan rule
+							 	oldContainerType = RuleFunctions.Shipment.getContainerType(oldContainerExternalID);
+							 }
+							 Events.LocalEvents.ShipmentCredit shipmentCredit = Event.createEvent("xslt://{{/Events/LocalEvents/ShipmentCredit}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inShipmentLocation\"/>\n    <xsl:param name=\"shipment\"/>\n    <xsl:param name=\"oldContainerType\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$inShipmentLocation/trackingID\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipmentLocation/trackingID\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/trackingIDSuffix\">\n                    <trackingSuffixID>\n                        <xsl:value-of select=\"$inShipmentLocation/trackingIDSuffix\"/>\n                    </trackingSuffixID>\n                </xsl:if>\n                <xsl:if test=\"$shipment/totalHandlingUnits\">\n                    <shipmentHandlingUnits>\n                        <xsl:value-of select=\"$shipment/totalHandlingUnits\"/>\n                    </shipmentHandlingUnits>\n                </xsl:if>\n                <xsl:if test=\"$shipment/totalWeight\">\n                    <shipmentWeight>\n                        <xsl:value-of select=\"$shipment/totalWeight\"/>\n                    </shipmentWeight>\n                </xsl:if>\n                <xsl:if test=\"$shipment/totalPieces\">\n                    <shipmentPieces>\n                        <xsl:value-of select=\"$shipment/totalPieces\"/>\n                    </shipmentPieces>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/ACTIVITY_TIMESTAMP\">\n                    <loadTimestamp>\n                        <xsl:value-of select=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/ACTIVITY_TIMESTAMP\"/>\n                    </loadTimestamp>\n                </xsl:if>\n                <unloadRACFID>\n                    <xsl:value-of select=\"tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/UNLD_EMP_ID)\"/>\n                </unloadRACFID>\n                <serviceCenterID>\n                    <xsl:value-of select=\"tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/UNLD_CTR_ID)\"/>\n                </serviceCenterID>\n                <unloadUnitType>\n                    <xsl:value-of select=\"tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/UNLD_UNIT_TYP)\"/>\n                </unloadUnitType>\n                <unloadUnitID>\n                    <xsl:value-of select=\"tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/UNLD_UNIT_ID)\"/>\n                </unloadUnitID>\n                <unloadUnitOwnerID>\n                    <xsl:value-of select=\"tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/UNLD_UNIT_OWN_ID)\"/>\n                </unloadUnitOwnerID>\n                <unloadCreditFlag>\n                    <xsl:value-of select=\"if (contains(tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/UNLD_CR_FLG), &quot;Y&quot;)) then true() else false()\"/>\n                </unloadCreditFlag>\n                <xsl:if test=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/UNLD_CR_FTR_NBR\">\n                    <unloadCreditAmount>\n                        <xsl:value-of select=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/UNLD_CR_FTR_NBR\"/>\n                    </unloadCreditAmount>\n                </xsl:if>\n                <loadUnitType>\n                    <xsl:value-of select=\"tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/LOAD_UNIT_TYP)\"/>\n                </loadUnitType>\n                <loadUnitID>\n                    <xsl:value-of select=\"tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/LOAD_UNIT_ID)\"/>\n                </loadUnitID>\n                <loadUnitOwnerID>\n                    <xsl:value-of select=\"tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/LOAD_UNIT_OWN_ID)\"/>\n                </loadUnitOwnerID>\n                <loadCreditFlag>\n                    <xsl:value-of select=\"if (contains(tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/LOAD_CR_FLG),&quot;Y&quot;)) then true() else false()\"/>\n                </loadCreditFlag>\n                <xsl:if test=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/LOAD_CR_FTR_NBR\">\n                    <loadCreditAmount>\n                        <xsl:value-of select=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/LOAD_CR_FTR_NBR\"/>\n                    </loadCreditAmount>\n                </xsl:if>\n                <loadRACFID>\n                    <xsl:value-of select=\"tib:trim($inShipmentLocation/payload/ns:SHIPMENT_LOCATION/LOAD_EMP_ID)\"/>\n                </loadRACFID>\n                <xsl:if test=\"$shipment/unloadScanTimestamp\">\n                    <unloadTimestamp>\n                        <xsl:value-of select=\"$shipment/unloadScanTimestamp\"/>\n                    </unloadTimestamp>\n                </xsl:if>\n                <xsl:if test=\"$shipment/oldContainerExternalID\">\n                    <unloadContainer>\n                        <xsl:value-of select=\"$shipment/oldContainerExternalID\"/>\n                    </unloadContainer>\n                </xsl:if>\n                <xsl:if test=\"$shipment/containerExternalID\">\n                    <loadContainer>\n                        <xsl:value-of select=\"$shipment/containerExternalID\"/>\n                    </loadContainer>\n                </xsl:if>\n                <oldLocationType>\n                    <xsl:value-of select=\"$oldContainerType\"/>\n                </oldLocationType>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+							 RuleFunctions.FdxAppLogger.debug("Rules.shipmentLocationUpdate- Send local ShipmentCredit event for scan to : "+shipment.containerExternalID );
+							 RuleFunctions.Utils.FXFTools.displayShipmentCreditHeader(shipmentCredit);
+							 RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate - RTC .. SENDING..shipmentCredit@payload.."+shipmentCredit@payload);
+							 Event.sendEvent(shipmentCredit);
+							 RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate - RTC ..AFTER SENDING..shipmentCredit@payload.."+shipmentCredit@payload+"..shipmentCredit.."+shipmentCredit);
+							 
+						}
+						
+						//Record unload timestamp for later use
+						if(oldContainerExternalID != null && (RuleFunctions.Shipment.getContainerType(oldContainerExternalID) == "BAY"|| RuleFunctions.Shipment.getContainerType(oldContainerExternalID) == "TR" || RuleFunctions.Shipment.getContainerType(oldContainerExternalID) == "TK"))
+						{
+							//record scan off timestamp for later use 
+							shipment.unloadScanTimestamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentLocation/payload/xsd2:SHIPMENT_LOCATION/ACTIVITY_TIMESTAMP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentLocation</variable>\n    </variables>\n</xpath>");
+						}
+						
+
+						 if(String.substringBefore(shipment.containerExternalID,"-") == "TR")
+						{
+							RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate Here 444444 inside String.substringBefore(shipment.containerExternalID,-)- ...."+shipment.containerExternalID);						
+						}
+						else if(String.substringBefore(shipment.containerExternalID,"-") == "TK")
+						{
+							RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate Here 5555555 inside String.substringBefore(shipment.containerExternalID,-)- ...."+shipment.containerExternalID);
+						}
+						 	
+							//add shipment to new container if container is a trailer
+					    if(String.substringBefore(shipment.containerExternalID,"-") == "TR"  || String.substringBefore(shipment.containerExternalID,"-") == "TK")
+						{
+					       	Concepts.Equipment.Trailer trailer = Instance.getByExtId(shipment.containerExternalID);
+		    	
+						    String dispatchServiceCenterID = trailer.serviceCenterID;
+							String locationName = RuleFunctions.Location.getLocationType(trailer.locationExternalID);
+							String locationCode = RuleFunctions.Location.getLocationCode(trailer.locationExternalID);
+							// check to see if shipment added to container is distress or has alternate routing, if so then update trailer DistressedAltRouteShipmentFlag
+					    	if(shipment.distressedFlag || shipment.alternateRouteFlag && !trailer.DistressAltRouteShipmentFlag)
+					    	{//if trailer already has an Alt/distressed shipment we don't need to set it nor publish an equipment event
+					    		
+					    		trailer.DistressAltRouteShipmentFlag = true;
+					    		publishTrailerEvent = true;
+					    	}
+					    	//check to see if shipment is Guaranteed or Expedite if so update trailer
+							// Updated this logic for US 389, Sachin Joshi
+							
+					    	if((shipment.quoteType == "E" || shipment.quoteType == "F") && !trailer.expedited)
+							{//if trailer already has an expedited shipment we don't need to set it nor publish an equipment event
+					    		trailer.ExpdteGurantdShipmentFlag = true;
+					    		trailer.expedited = true;	
+					    		publishTrailerEvent = true;    		
+					    	} 
+					    	else if((shipment.quoteType == "A" || shipment.quoteType == "G") && !trailer.guaranteed)
+							{//if trailer already has a guaranteed shipment we don't need to set it nor publish an equipment event
+					    		trailer.ExpdteGurantdShipmentFlag = true;
+					    		trailer.guaranteed = true;
+					    		publishTrailerEvent = true; 
+					    	}
+					    	
+					    	//rlb0506 US287 17Feb2014 set the capacity vol flag when shipment is scanned on a trailer.
+							if(shipment.capacityVolFlag && !trailer.capacityVolFlag)
+							{//if trailer already has a volume capacity shipment we don't need to set it nor publish an equipment event
+								trailer.capacityVolFlag = true;
+								publishTrailerEvent = true; 
+							}
+					    	
+					    	RuleFunctions.FdxAppLogger.debug("Rules.shipmentLocationUpdate -ADD (QuoteType= " + shipment.quoteType+  " )");
+
+					    	//Sends trailer event for trailer on yard
+					    	if(locationName == "YARD" && (trailer.status == "ARRV" || trailer.status == "CSTR" || trailer.status == "UNL" || trailer.status == "TRPR" || trailer.status == "LOA" || trailer.status == "CITY"  || trailer.status == "DLV"  || trailer.status == "TRPC"))
+							{
+								//Get ECT for shipment added to container
+								DateTime shipmentECT = RuleFunctions.Shipment.getShipmentECT(shipment.trackingID,shipment.trackingIDSuffix,dispatchServiceCenterID);
+								String ect = null;
+			    				if(shipmentECT != null)
+			    				{
+									if(trailer.cutDate == null && trailer.shipmentCount >= 1)
+									{
+										// trailer has shipments so need to calculate earliest cut time
+										publishTrailerEvent = true;
+										RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate- trailer.cutDate == null && trailer.shipmentCount > 1: ("+ trailer.shipmentCount + ") ");
+										//US351
+										ect = RuleFunctions.Equipment.queryContainerShipmentScanECTimestamp(shipment.containerExternalID,shipment,"ADD");
+										String strCutDate = String.substringBefore(ect,",");
+										if (strCutDate == "0001-01-01")
+										{
+											trailer.cutDate = null;
+										}
+										else
+										{
+											trailer.cutDate = DateTime.parseString(strCutDate,"yyyy-MM-dd HH:mm");
+										}
+										trailer.shipmentCountWithSameECT = Number.valueOfString(String.substringAfter(ect,","),10);
+									}
+									else if(trailer.cutDate != null)
+									{
+										publishTrailerEvent = true;
+										DateTime tempDate = trailer.cutDate;
+										RuleFunctions.FdxAppLogger.info("Rules.shipmentLocationUpdate - ShipmentCutDate (" + DateTime.format(shipmentECT,"yyyy-MM-dd HH:mm") + ")   Trailer.cutDate: (" + DateTime.format(trailer.cutDate,"yyyy-MM-dd HH:mm") + ") ");
+										
+										 if( RuleFunctions.Utils.BEDateTimeBefore(shipmentECT,tempDate))
+										 {
+											//shipment has an earlier cut time than that of other shipments on trailer
+											RuleFunctions.FdxAppLogger.debug("Rules.shipmentLocationUpdate - ShipmentCutDate (" + DateTime.format(shipmentECT,"yyyy-MM-dd HH:mm") + ")  BEFORE Trailer.cutDate: (" + DateTime.format(trailer.cutDate,"yyyy-MM-dd HH:mm") + ") ");
+											trailer.cutDate = shipmentECT;
+											trailer.shipmentCountWithSameECT = 1;
+										}
+										else if( RuleFunctions.Utils.BEDateTimeEquals(shipmentECT,tempDate))
+										{
+											//int tempShipmentECTCount = trailer.shipmentCountWithSameECT;
+											trailer.shipmentCountWithSameECT++;
+										}
+			    					}
+								}
+								else if(trailer.cutDate == null && trailer.shipmentCount >= 1)
+								{
+										publishTrailerEvent = true;
+									    RuleFunctions.FdxAppLogger.info("Rules.shipmentLocationUpdate - trailer.cutDate == null && trailer.shipmentCount >= 1: ("+ trailer.shipmentCount + ") shipmentECT is null ");
+									    //US351
+										// cutDate = RuleFunctions.Equipment.queryTrailerEarliestCutDateTimeShipmentUpdate(shipment.containerExternalID,shipment,"ADD");
+										
+										ect = RuleFunctions.Equipment.queryContainerShipmentScanECTimestamp(shipment.containerExternalID,shipment,"ADD");
+
+										
+										String strCutDate = String.substringBefore(ect,",");
+										
+										if (strCutDate == "0001-01-01")
+										{
+											trailer.cutDate = null;
+										}
+										else
+										{
+											trailer.cutDate = DateTime.parseString(strCutDate,"yyyy-MM-dd HH:mm");
+										}
+										trailer.shipmentCountWithSameECT = Number.valueOfString(String.substringAfter(ect,","),10);
+								}
+								// publish new Equipment trailer event 
+								if(publishTrailerEvent)
+								{
+									RuleFunctions.FdxAppLogger.info("Rules.shipmentLocationUpdate SENDING trailer event for " + shipment.trackingID + shipment.trackingIDSuffix+ " added to trailer " + shipment.containerExternalID +" at " + trailer.locationExternalID);
+									RuleFunctions.FdxAppLogger.info("Craig shipment location 1 Capacity flag: " + trailer.capacityVolFlag);
+									if(trailer.capacityVolFlag != false){
+										RuleFunctions.FdxAppLogger.info("Craig Shipment location 1 Checking Capacity flag inside if should be here if previous is anythin other than false");
+										trailer.capacityVolFlag = false;
+									}
+			   						Events.BEEquipment eqTrailerEvent = Event.createEvent("xslt://{{/Events/BEEquipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEvent\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"locationName\"/>\n    <xsl:param name=\"trailer\"/>\n    <xsl:param name=\"locationCode\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;EQUIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;TRAILER&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"$locationName\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$trailer/serviceCenterID\">\n                    <fromServiceCenterId>\n                        <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                    </fromServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$trailer/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <payload>\n                    <ns:equipment>\n                        <currLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$locationName\"/>\n                            </locationName>\n                            <locationCode>\n                                <xsl:value-of select=\"$locationCode\"/>\n                            </locationCode>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                            </serviceCenterID>\n                        </currLocation>\n                        <oldLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$locationName\"/>\n                            </locationName>\n                            <locationCode>\n                                <xsl:value-of select=\"$locationCode\"/>\n                            </locationCode>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                            </serviceCenterID>\n                        </oldLocation>\n                        <trailer>\n                            <xsl:if test=\"$trailer/capacityVolFlag\">\n                                <capacityVolFlag>\n                                    <xsl:value-of select=\"$trailer/capacityVolFlag\"/>\n                                </capacityVolFlag>\n                            </xsl:if>\n                            <destinationCloseType>\n                                <xsl:value-of select=\"$trailer/destinationCloseType\"/>\n                            </destinationCloseType>\n                            <xsl:if test=\"$trailer/delayMemoFlag\">\n                                <delayMemoFlg>\n                                    <xsl:value-of select=\"$trailer/delayMemoFlag\"/>\n                                </delayMemoFlg>\n                            </xsl:if>\n                            <destinationServiceCenter>\n                                <xsl:value-of select=\"$trailer/destinationServiceCenterID\"/>\n                            </destinationServiceCenter>\n                            <distressAltRouteShipmentFlag>\n                                <xsl:value-of select=\"$trailer/DistressAltRouteShipmentFlag\"/>\n                            </distressAltRouteShipmentFlag>\n                            <xsl:if test=\"$trailer/doorECT\">\n                                <doorECT>\n                                    <xsl:value-of select=\"$trailer/doorECT\"/>\n                                </doorECT>\n                            </xsl:if>\n                            <driverFirstName>\n                                <xsl:value-of select=\"$trailer/driverFirstName\"/>\n                            </driverFirstName>\n                            <driverId>\n                                <xsl:value-of select=\"$trailer/driverID\"/>\n                            </driverId>\n                            <driverLastName>\n                                <xsl:value-of select=\"$trailer/driverLastName\"/>\n                            </driverLastName>\n                            <earliestCutTime>\n                                <xsl:value-of select=\"$trailer/cutDate\"/>\n                            </earliestCutTime>\n                            <estimatedArrivalTime>\n                                <xsl:value-of select=\"$trailer/dispatchToETADate\"/>\n                            </estimatedArrivalTime>\n                            <expedited>\n                                <xsl:value-of select=\"$trailer/expedited\"/>\n                            </expedited>\n                            <guaranteed>\n                                <xsl:value-of select=\"$trailer/guaranteed\"/>\n                            </guaranteed>\n                            <headLoad>\n                                <xsl:value-of select=\"$trailer/headLoadServiceCenterID\"/>\n                            </headLoad>\n                            <originServiceCenter>\n                                <xsl:value-of select=\"$trailer/originServiceCenterID\"/>\n                            </originServiceCenter>\n                            <quadCode>\n                                <xsl:value-of select=\"$trailer/quadCode\"/>\n                            </quadCode>\n                            <serviceType>\n                                <xsl:value-of select=\"$trailer/serviceLevel\"/>\n                            </serviceType>\n                            <shipmenCountWithSameECT>\n                                <xsl:value-of select=\"$trailer/shipmentCountWithSameECT\"/>\n                            </shipmenCountWithSameECT>\n                            <shipmentSummary>\n                                <shipmentCount>\n                                    <xsl:value-of select=\"$trailer/shipmentCount\"/>\n                                </shipmentCount>\n                                <totalWeight>\n                                    <xsl:value-of select=\"$trailer/totalWeight\"/>\n                                </totalWeight>\n                                <totalHandlingUnits>\n                                    <xsl:value-of select=\"$trailer/totalHandlingUnits\"/>\n                                </totalHandlingUnits>\n                                <totalPieces>\n                                    <xsl:value-of select=\"$trailer/totalPieces\"/>\n                                </totalPieces>\n                            </shipmentSummary>\n                            <startActivityDate>\n                                <xsl:value-of select=\"$trailer/startActivityDate\"/>\n                            </startActivityDate>\n                            <status>\n                                <xsl:value-of select=\"$trailer/status\"/>\n                            </status>\n                            <unitId>\n                                <xsl:value-of select=\"$trailer/unitID\"/>\n                            </unitId>\n                            <unitOwner>\n                                <xsl:value-of select=\"$trailer/ownerID\"/>\n                            </unitOwner>\n                            <unitSubType>\n                                <xsl:value-of select=\"$trailer/unitSubType\"/>\n                            </unitSubType>\n                        </trailer>\n                        <type>\n                            <xsl:value-of select=\"$trailer/type\"/>\n                        </type>\n                    </ns:equipment>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+									RuleFunctions.FdxAppLogger.info("Rules.shipmentLocationUpdate SENDING Equipment: Event payload is ..eqTrailerEvent@payload" + eqTrailerEvent@payload);
+									Event.sendEvent(eqTrailerEvent);
+									RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate AFTER SENDING Equipment update was sent Event payload is ..eqTrailerEvent@payload"+eqTrailerEvent@payload+"..eqTrailerEvent.."+eqTrailerEvent);
+								}
+					    	}  
+					    	else if(locationName == "DOOR" && (trailer.status == "TRPR" || trailer.status == "LOA" || trailer.status == "DLV") && publishTrailerEvent) 
+							{
+					    		//Publish  Equipment trailer event 
+					    		RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate- SENDING trailer events for " + shipment.trackingID +" "+ shipment.trackingIDSuffix+ " added to trailer " +shipment.containerExternalID+" at " + trailer.locationExternalID);
+					    		RuleFunctions.FdxAppLogger.info("Craig shipment location 2 Capacity flag: " + trailer.capacityVolFlag);
+								if(trailer.capacityVolFlag != false){
+									RuleFunctions.FdxAppLogger.info("Craig Shipment Location 2 Checking Capacity flag inside if should be here if previous is anythin other than false");
+									trailer.capacityVolFlag = false;
+								}
+								Events.BEEquipment eqTrailerEvent = Event.createEvent("xslt://{{/Events/BEEquipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEvent\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"locationName\"/>\n    <xsl:param name=\"trailer\"/>\n    <xsl:param name=\"locationCode\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;EQUIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;TRAILER&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"$locationName\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$trailer/serviceCenterID\">\n                    <fromServiceCenterId>\n                        <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                    </fromServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$trailer/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <payload>\n                    <ns:equipment>\n                        <currLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$locationName\"/>\n                            </locationName>\n                            <locationCode>\n                                <xsl:value-of select=\"$locationCode\"/>\n                            </locationCode>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                            </serviceCenterID>\n                        </currLocation>\n                        <oldLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$locationName\"/>\n                            </locationName>\n                            <locationCode>\n                                <xsl:value-of select=\"$locationCode\"/>\n                            </locationCode>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                            </serviceCenterID>\n                        </oldLocation>\n                        <trailer>\n                            <xsl:if test=\"$trailer/capacityVolFlag\">\n                                <capacityVolFlag>\n                                    <xsl:value-of select=\"$trailer/capacityVolFlag\"/>\n                                </capacityVolFlag>\n                            </xsl:if>\n                            <destinationCloseType>\n                                <xsl:value-of select=\"$trailer/destinationCloseType\"/>\n                            </destinationCloseType>\n                            <xsl:if test=\"$trailer/delayMemoFlag\">\n                                <delayMemoFlg>\n                                    <xsl:value-of select=\"$trailer/delayMemoFlag\"/>\n                                </delayMemoFlg>\n                            </xsl:if>\n                            <destinationServiceCenter>\n                                <xsl:value-of select=\"$trailer/destinationServiceCenterID\"/>\n                            </destinationServiceCenter>\n                            <distressAltRouteShipmentFlag>\n                                <xsl:value-of select=\"$trailer/DistressAltRouteShipmentFlag\"/>\n                            </distressAltRouteShipmentFlag>\n                            <xsl:if test=\"$trailer/doorECT\">\n                                <doorECT>\n                                    <xsl:value-of select=\"$trailer/doorECT\"/>\n                                </doorECT>\n                            </xsl:if>\n                            <driverFirstName>\n                                <xsl:value-of select=\"$trailer/driverFirstName\"/>\n                            </driverFirstName>\n                            <driverId>\n                                <xsl:value-of select=\"$trailer/driverID\"/>\n                            </driverId>\n                            <driverLastName>\n                                <xsl:value-of select=\"$trailer/driverLastName\"/>\n                            </driverLastName>\n                            <earliestCutTime>\n                                <xsl:value-of select=\"$trailer/cutDate\"/>\n                            </earliestCutTime>\n                            <estimatedArrivalTime>\n                                <xsl:value-of select=\"$trailer/dispatchToETADate\"/>\n                            </estimatedArrivalTime>\n                            <expedited>\n                                <xsl:value-of select=\"$trailer/expedited\"/>\n                            </expedited>\n                            <guaranteed>\n                                <xsl:value-of select=\"$trailer/guaranteed\"/>\n                            </guaranteed>\n                            <headLoad>\n                                <xsl:value-of select=\"$trailer/headLoadServiceCenterID\"/>\n                            </headLoad>\n                            <originServiceCenter>\n                                <xsl:value-of select=\"$trailer/originServiceCenterID\"/>\n                            </originServiceCenter>\n                            <quadCode>\n                                <xsl:value-of select=\"$trailer/quadCode\"/>\n                            </quadCode>\n                            <serviceType>\n                                <xsl:value-of select=\"$trailer/serviceLevel\"/>\n                            </serviceType>\n                            <shipmenCountWithSameECT>\n                                <xsl:value-of select=\"$trailer/shipmentCountWithSameECT\"/>\n                            </shipmenCountWithSameECT>\n                            <shipmentSummary>\n                                <shipmentCount>\n                                    <xsl:value-of select=\"$trailer/shipmentCount\"/>\n                                </shipmentCount>\n                                <totalWeight>\n                                    <xsl:value-of select=\"$trailer/totalWeight\"/>\n                                </totalWeight>\n                                <totalHandlingUnits>\n                                    <xsl:value-of select=\"$trailer/totalHandlingUnits\"/>\n                                </totalHandlingUnits>\n                                <totalPieces>\n                                    <xsl:value-of select=\"$trailer/totalPieces\"/>\n                                </totalPieces>\n                            </shipmentSummary>\n                            <startActivityDate>\n                                <xsl:value-of select=\"$trailer/startActivityDate\"/>\n                            </startActivityDate>\n                            <status>\n                                <xsl:value-of select=\"$trailer/status\"/>\n                            </status>\n                            <unitId>\n                                <xsl:value-of select=\"$trailer/unitID\"/>\n                            </unitId>\n                            <unitOwner>\n                                <xsl:value-of select=\"$trailer/ownerID\"/>\n                            </unitOwner>\n                            <unitSubType>\n                                <xsl:value-of select=\"$trailer/unitSubType\"/>\n                            </unitSubType>\n                        </trailer>\n                        <type>\n                            <xsl:value-of select=\"$trailer/type\"/>\n                        </type>\n                    </ns:equipment>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+								RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate SENDING eqTrailerEvent@payloadEquipment: eqTrailerEvent@payload.." + eqTrailerEvent@payload);
+								Event.sendEvent(eqTrailerEvent);
+								RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate Equipment after AFTER SENDING update was sent eqTrailerEvent@payload.."+eqTrailerEvent@payload+"..shipment.trackingID.."+shipment.trackingID+"...trailer.locationExternalID.."+trailer.locationExternalID+"..eqTrailerEvent.."+eqTrailerEvent);
+					    	}
+						}
+					
+					}catch (Exception e) 
+					{
+						RuleFunctions.FdxAppLogger.info("Exception Occurred!! Rules.Shipment.shipmentLocationUpdate- Adding "+shipment.asID+ " shipment to tailer. " + e@message);
+			    		RuleFunctions.FdxAppLogger.info("StackTrace="+e@stackTrace);
+					}
+
+					//remove shipment from old container if container is a trailer	
+					if(oldContainerExternalID != null && oldContainerExternalID != "")
+					{	
+					
+						try
+						{
+							 //publishTrailerEvent = false;
+							 publishTrailerEvent = true;  // added by craig and siva to makesure we are publishing
+
+							 
+							 if(String.substringBefore(oldContainerExternalID,"-") == "TR"  || String.substringBefore(oldContainerExternalID,"-") == "TK")
+							 {
+							 	
+						       	Concepts.Equipment.Trailer trailer = Instance.getByExtId(oldContainerExternalID);
+						    //	DateTime cutDate = null;
+						    //	String shipmentRouteCache = Cluster.DataGrid.CacheName("/Concepts/Shipment/ShipmentRoute");   	
+							    String dispatchServiceCenterID = trailer.serviceCenterID;
+								String locationName = RuleFunctions.Location.getLocationType(trailer.locationExternalID);
+								String locationCode = RuleFunctions.Location.getLocationCode(trailer.locationExternalID);
+								//boolean sendTrailerEvt = false;
+								
+								//query shipments on trailer if current value of for all special shipping
+								// Updated this logic for US 389, Sachin Joshi
+								
+								if((trailer.ExpdteGurantdShipmentFlag && ( shipment.quoteType == "E" || shipment.quoteType == "F" || shipment.quoteType == "A" || shipment.quoteType == "G") ) || (trailer.capacityVolFlag && shipment.capacityVolFlag ) ||(trailer.DistressAltRouteShipmentFlag && (shipment.distressedFlag || shipment.alternateRouteFlag))  )
+								{	
+									Concepts.CommonConcepts.SpecialShipments specialShipmentFlagForTrailer = RuleFunctions.Equipment.queryContainerForSpecialShipping(oldContainerExternalID,shipment);
+									
+
+									if(trailer.expedited == true)
+									{
+										if(specialShipmentFlagForTrailer.Expedite == true)
+										{
+											trailer.expedited = true;
+										}
+										else
+										{
+											trailer.expedited = false;
+											publishTrailerEvent = true;
+										}
+									} 
+									if(trailer.guaranteed == true)
+									{
+										if(specialShipmentFlagForTrailer.guaranteed == true)
+										{
+											trailer.guaranteed = true;
+										}
+										else
+										{
+											trailer.guaranteed = false;
+											publishTrailerEvent = true;
+										}
+									}
+									if(trailer.DistressAltRouteShipmentFlag == true)
+									{
+										if(specialShipmentFlagForTrailer.alternateRouteDistressed == true)
+										{
+											trailer.DistressAltRouteShipmentFlag = true;
+										}
+										else
+										{
+											trailer.DistressAltRouteShipmentFlag = false;
+											publishTrailerEvent = true;
+										}
+									}
+																	
+									//rlb0506 US287 17Feb2014 set the capacity vol flag when shipment is scanned off.
+									if(trailer.capacityVolFlag == true)
+									{
+										if(specialShipmentFlagForTrailer.capacityVolFlag == true)
+										{
+											trailer.capacityVolFlag = true;
+										}
+										else
+										{
+											trailer.capacityVolFlag = false;
+											publishTrailerEvent = true;
+										}
+									}
+									
+									if(trailer.guaranteed || trailer.expedited)
+									{
+										trailer.ExpdteGurantdShipmentFlag = true;
+									}
+									else
+									{
+										trailer.ExpdteGurantdShipmentFlag = false;
+									}
+									RuleFunctions.FdxAppLogger.debug("Rules.Shipment.shipmentLocationUpdate- deleting specialShipmentFlagForTrailer for shipment " + shipment.asID);
+									Instance.deleteInstance(specialShipmentFlagForTrailer);
+								}
+
+						    	//Send trailer event for trailer on yard or at a door in UNL status
+						    	//rlb0506 US293 added 2-4-2014 (locationName == "DOOR" && (trailer.status == "UNL")) 
+						    	
+					    	
+						    	boolean doorECTEnabled = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/EnableDoorECT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+						    	
+						    	if((doorECTEnabled && locationName == "DOOR" && (trailer.status == "UNL")) || (locationName == "YARD" && (trailer.status == "ARRV" || trailer.status == "CSTR" || trailer.status == "UNL" || trailer.status == "TRPR" || trailer.status == "LOA" || trailer.status == "CITY" || trailer.status == "DLV"  || trailer.status == "TRPC")))
+								{
+									//get shipment that was removed from trailer ECT
+									DateTime shipmentECT = RuleFunctions.Shipment.getShipmentECT(shipment.trackingID,shipment.trackingIDSuffix,dispatchServiceCenterID);
+									publishTrailerEvent = true;
+																			
+									if(shipmentECT != null)
+									{
+										publishTrailerEvent = true;
+										if( trailer.cutDate == null && trailer.shipmentCount >= 1 )
+										{
+											// trailer has shipments so need to calculate earliest cut time
+											//US351
+											String ect = RuleFunctions.Equipment.queryContainerShipmentScanECTimestamp(oldContainerExternalID,shipment,"REMOVE");
+											String strCutDate = String.substringBefore(ect,",");
+											if (strCutDate == "0001-01-01")
+											{
+												trailer.cutDate = null;
+											}
+											else
+											{
+												trailer.cutDate = DateTime.parseString(strCutDate,"yyyy-MM-dd HH:mm");
+											}
+											trailer.shipmentCountWithSameECT = Number.valueOfString(String.substringAfter(ect,","),10);
+											
+										}
+										else if(trailer.cutDate != null && RuleFunctions.Utils.BEDateTimeEquals(shipmentECT,trailer.cutDate))
+										{
+											//US351
+											if(trailer.shipmentCountWithSameECT == 1)
+											{
+												String ect = RuleFunctions.Equipment.queryContainerShipmentScanECTimestamp(oldContainerExternalID,shipment,"REMOVE");
+												String strCutDate = String.substringBefore(ect,",");
+												if (strCutDate == "0001-01-01")
+												{
+													trailer.cutDate = null;
+												}
+												else
+												{
+													trailer.cutDate = DateTime.parseString(strCutDate,"yyyy-MM-dd HH:mm");
+												}
+    											trailer.shipmentCountWithSameECT = Number.valueOfString(String.substringAfter(ect,","),10);
+											}
+											else if(trailer.shipmentCountWithSameECT > 1)
+											{
+												trailer.shipmentCountWithSameECT = trailer.shipmentCountWithSameECT -1;
+											}
+										}
+									}
+									else if(trailer.cutDate == null && trailer.shipmentCount > 1)
+									{
+										//us351
+										publishTrailerEvent = true;
+										String ect = RuleFunctions.Equipment.queryContainerShipmentScanECTimestamp(oldContainerExternalID,shipment,"REMOVE");
+										String strCutDate = String.substringBefore(ect,",");
+										if (strCutDate == "0001-01-01")
+										{
+											trailer.cutDate = null;
+										}
+										else
+										{
+											trailer.cutDate = DateTime.parseString(strCutDate,"yyyy-MM-dd HH:mm");
+										}
+										trailer.shipmentCountWithSameECT = Number.valueOfString(String.substringAfter(ect,","),10);
+									}
+						    	}
+						    	//Send trailer event for trailers in a door or on yard.
+						    	if (publishTrailerEvent && (locationName == "DOOR" || locationName == "YARD"))
+								{
+						    		//Publish new Equipment trailer event 
+									RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate- SENDING trailer event for " + shipment.trackingID +" "+ shipment.trackingIDSuffix+ " removed from trailer " + oldContainerExternalID +" at " + trailer.locationExternalID);
+									RuleFunctions.FdxAppLogger.info("Craig shipment location 3 Capacity flag: " + trailer.capacityVolFlag);
+									if(trailer.capacityVolFlag != false){
+										RuleFunctions.FdxAppLogger.info("Craig shipment location 3 Checking Capacity flag inside if should be here if previous is anythin other than false");
+										trailer.capacityVolFlag = false;
+									}
+		   							Events.BEEquipment eqTrailerEvent = Event.createEvent("xslt://{{/Events/BEEquipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEvent\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"locationName\"/>\n    <xsl:param name=\"trailer\"/>\n    <xsl:param name=\"locationCode\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;EQUIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;TRAILER&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"$locationName\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$trailer/serviceCenterID\">\n                    <fromServiceCenterId>\n                        <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                    </fromServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$trailer/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <payload>\n                    <ns:equipment>\n                        <currLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$locationName\"/>\n                            </locationName>\n                            <locationCode>\n                                <xsl:value-of select=\"$locationCode\"/>\n                            </locationCode>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                            </serviceCenterID>\n                        </currLocation>\n                        <oldLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$locationName\"/>\n                            </locationName>\n                            <locationCode>\n                                <xsl:value-of select=\"$locationCode\"/>\n                            </locationCode>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                            </serviceCenterID>\n                        </oldLocation>\n                        <trailer>\n                            <xsl:if test=\"$trailer/capacityVolFlag\">\n                                <capacityVolFlag>\n                                    <xsl:value-of select=\"$trailer/capacityVolFlag\"/>\n                                </capacityVolFlag>\n                            </xsl:if>\n                            <destinationCloseType>\n                                <xsl:value-of select=\"$trailer/destinationCloseType\"/>\n                            </destinationCloseType>\n                            <xsl:if test=\"$trailer/delayMemoFlag\">\n                                <delayMemoFlg>\n                                    <xsl:value-of select=\"$trailer/delayMemoFlag\"/>\n                                </delayMemoFlg>\n                            </xsl:if>\n                            <destinationServiceCenter>\n                                <xsl:value-of select=\"$trailer/destinationServiceCenterID\"/>\n                            </destinationServiceCenter>\n                            <distressAltRouteShipmentFlag>\n                                <xsl:value-of select=\"$trailer/DistressAltRouteShipmentFlag\"/>\n                            </distressAltRouteShipmentFlag>\n                            <xsl:if test=\"$trailer/doorECT\">\n                                <doorECT>\n                                    <xsl:value-of select=\"$trailer/doorECT\"/>\n                                </doorECT>\n                            </xsl:if>\n                            <driverFirstName>\n                                <xsl:value-of select=\"$trailer/driverFirstName\"/>\n                            </driverFirstName>\n                            <driverId>\n                                <xsl:value-of select=\"$trailer/driverID\"/>\n                            </driverId>\n                            <driverLastName>\n                                <xsl:value-of select=\"$trailer/driverLastName\"/>\n                            </driverLastName>\n                            <earliestCutTime>\n                                <xsl:value-of select=\"$trailer/cutDate\"/>\n                            </earliestCutTime>\n                            <estimatedArrivalTime>\n                                <xsl:value-of select=\"$trailer/dispatchToETADate\"/>\n                            </estimatedArrivalTime>\n                            <expedited>\n                                <xsl:value-of select=\"$trailer/expedited\"/>\n                            </expedited>\n                            <guaranteed>\n                                <xsl:value-of select=\"$trailer/guaranteed\"/>\n                            </guaranteed>\n                            <headLoad>\n                                <xsl:value-of select=\"$trailer/headLoadServiceCenterID\"/>\n                            </headLoad>\n                            <originServiceCenter>\n                                <xsl:value-of select=\"$trailer/originServiceCenterID\"/>\n                            </originServiceCenter>\n                            <quadCode>\n                                <xsl:value-of select=\"$trailer/quadCode\"/>\n                            </quadCode>\n                            <serviceType>\n                                <xsl:value-of select=\"$trailer/serviceLevel\"/>\n                            </serviceType>\n                            <shipmenCountWithSameECT>\n                                <xsl:value-of select=\"$trailer/shipmentCountWithSameECT\"/>\n                            </shipmenCountWithSameECT>\n                            <shipmentSummary>\n                                <shipmentCount>\n                                    <xsl:value-of select=\"$trailer/shipmentCount\"/>\n                                </shipmentCount>\n                                <totalWeight>\n                                    <xsl:value-of select=\"$trailer/totalWeight\"/>\n                                </totalWeight>\n                                <totalHandlingUnits>\n                                    <xsl:value-of select=\"$trailer/totalHandlingUnits\"/>\n                                </totalHandlingUnits>\n                                <totalPieces>\n                                    <xsl:value-of select=\"$trailer/totalPieces\"/>\n                                </totalPieces>\n                            </shipmentSummary>\n                            <startActivityDate>\n                                <xsl:value-of select=\"$trailer/startActivityDate\"/>\n                            </startActivityDate>\n                            <status>\n                                <xsl:value-of select=\"$trailer/status\"/>\n                            </status>\n                            <unitId>\n                                <xsl:value-of select=\"$trailer/unitID\"/>\n                            </unitId>\n                            <unitOwner>\n                                <xsl:value-of select=\"$trailer/ownerID\"/>\n                            </unitOwner>\n                            <unitSubType>\n                                <xsl:value-of select=\"$trailer/unitSubType\"/>\n                            </unitSubType>\n                        </trailer>\n                        <type>\n                            <xsl:value-of select=\"$trailer/type\"/>\n                        </type>\n                    </ns:equipment>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+									RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate SENDING Equipment:eqTrailerEvent@payload.." + eqTrailerEvent@payload);
+									Event.sendEvent(eqTrailerEvent);
+									RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate AFTER SENDING Equipment update was sent..eqTrailerEvent@payload.."+eqTrailerEvent@payload+"..eqTrailerEvent.."+eqTrailerEvent);
+						    	}
+							}
+						}
+						catch (Exception e) 
+						{
+							RuleFunctions.FdxAppLogger.error("#####trailerShipmentRemove"  + e@message);
+							RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+						}		
+					}
+				}
+				else
+				{
+					//consume event as shipment is already in the correct container
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentLocationUpdate- Shipemnt " + shipment.trackingID + shipment.trackingIDSuffix+ " was already in container " + shipment.containerExternalID);
+				}
+		}
+	} 
+}

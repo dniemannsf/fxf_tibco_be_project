@@ -1,0 +1,15 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.Startup.SetLoadCompleteFlag {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		
+		RuleFunctions.AS.Common.putSessionLock("LOAD-COMPLETE",-1,3,false);
+	}
+}

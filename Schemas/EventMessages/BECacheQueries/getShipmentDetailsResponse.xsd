@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/getShipmentDetailsResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/getShipmentDetailsResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="getShipmentDetailsResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfShipmentsReturned"/>
+				<xs:element ref="ShipmentDetails"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ShipmentDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="Shipment" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="trackingID" type="xs:string"/>
+	<xs:element name="trackingIDSuffix" type="xs:string"/>
+	<xs:element name="totalWeight" type="xs:int"/>
+	<xs:element name="totalPieces" type="xs:int"/>
+	<xs:element name="totalHandlingUnits" type="xs:int"/>
+	<xs:element name="originServiceCenterID" type="xs:string"/>
+	<xs:element name="destinationServiceCenterID" type="xs:string"/>
+	<xs:element name="serviceLevel" type="xs:string"/>
+	<xs:element name="containerExternalID" type="xs:string"/>
+	<xs:element name="distressedFlag" type="xs:boolean"/>
+	<xs:element name="alternateRouteFlag" type="xs:boolean"/>
+	<xs:element name="creditedServiceCenterID" type="xs:string"/>
+	<xs:element name="billCredit" type="xs:double"/>
+	<xs:element name="creditAvailable" type="xs:boolean"/>
+	<xs:element name="internationalFlag" type="xs:string"/>
+	<xs:element name="cargoAdminFlag" type="xs:string"/>
+	<xs:element name="internationalStage" type="xs:string"/>
+	<xs:element name="unloadTrips" type="xs:int"/>
+	<xs:element name="palletCount" type="xs:string"/>
+	<xs:element name="unloadScanTimestamp" type="xs:string"/>
+	<xs:element name="oldContainerExternalID" type="xs:string"/>
+	<xs:element name="quoteType" type="xs:string"/>
+	<xs:element name="capacityVolFlag" type="xs:boolean"/>
+	<xs:element name="delayCode" type="xs:string"/>
+	<xs:element name="statAfterCode" type="xs:string"/>
+	<xs:element name="numberOfShipmentsReturned" type="xs:int"/>
+	<xs:element name="Shipment">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="trackingID"/>
+				<xs:element ref="trackingIDSuffix"/>
+				<xs:element ref="totalWeight"/>
+				<xs:element ref="totalPieces"/>
+				<xs:element ref="totalHandlingUnits"/>
+				<xs:element ref="originServiceCenterID"/>
+				<xs:element ref="destinationServiceCenterID"/>
+				<xs:element ref="serviceLevel"/>
+				<xs:element ref="containerExternalID"/>
+				<xs:element ref="oldContainerExternalID"/>
+				<xs:element ref="quoteType"/>
+				<xs:element ref="distressedFlag" minOccurs="0"/>
+				<xs:element ref="doubleStackFlg" minOccurs="0"/>
+				<xs:element ref="alternateRouteFlag" minOccurs="0"/>
+				<xs:element ref="creditedServiceCenterID"/>
+				<xs:element ref="billCredit" minOccurs="0"/>
+				<xs:element ref="creditAvailable" minOccurs="0"/>
+				<xs:element ref="internationalFlag" minOccurs="0"/>
+				<xs:element ref="cargoAdminFlag" minOccurs="0"/>
+				<xs:element ref="allFlgs" minOccurs="0"/>
+				<xs:element ref="foodFlg" minOccurs="0"/>
+				<xs:element ref="freezableFlg" minOccurs="0"/>
+				<xs:element ref="hazmatFlg" minOccurs="0"/>
+				<xs:element ref="hotFlg" minOccurs="0"/>
+				<xs:element ref="internationalStage" minOccurs="0"/>
+				<xs:element ref="unloadTrips"/>
+				<xs:element ref="palletCount"/>
+				<xs:element ref="unloadScanTimestamp"/>
+				<xs:element ref="currentServiceCenterID"/>
+				<xs:element ref="consigneeName"/>
+				<xs:element ref="consigneeCode"/>
+				<xs:element ref="shipperName"/>
+				<xs:element ref="shipperCode"/>
+				<xs:element ref="natlMtrFrtClass"/>
+				<xs:element ref="fbCassRatingCode"/>
+				<xs:element ref="capacityVolFlag"/>
+				<xs:element ref="delayCode"/>
+				<xs:element ref="statAfterCode"/>
+				<xs:element ref="dueDate"/>
+				<xs:element ref="loaderRACFId"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="currentServiceCenterID" type="xs:string"/>
+	<xs:element name="consigneeName" type="xs:string"/>
+	<xs:element name="consigneeCode" type="xs:string"/>
+	<xs:element name="shipperName" type="xs:string"/>
+	<xs:element name="shipperCode" type="xs:string"/>
+	<xs:element name="natlMtrFrtClass" type="xs:string"/>
+	<xs:element name="fbCassRatingCode" type="xs:string"/>
+	<xs:element name="dueDate" type="xs:date"/>
+	<xs:element name="loaderRACFId" type="xs:string"/>
+	<xs:element name="doubleStackFlg" type="xs:boolean"/>
+	<xs:element name="allFlgs" type="xs:string"/>
+	<xs:element name="foodFlg" type="xs:boolean"/>
+	<xs:element name="freezableFlg" type="xs:boolean"/>
+	<xs:element name="hazmatFlg" type="xs:boolean"/>
+	<xs:element name="hotFlg" type="xs:boolean"/>	
+</xs:schema>

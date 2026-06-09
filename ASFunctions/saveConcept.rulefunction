@@ -1,0 +1,48 @@
+/**
+ * @description Save a concept to AS metaspace, and set its TTL for automatic purge.
+ */
+void rulefunction ASFunctions.saveConcept {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concept con;
+		long ttl;
+	}
+	body {
+		if(con == null){
+			return;
+		}
+		//Object logger = Log.getLogger("ASFunctions.saveConcept");
+		
+		try 
+		{
+	    
+		String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "");
+		String space = ms + "." + ASUtil.getEntityType(con);
+			
+		
+		
+		
+		long start = System.nanoTime();
+		
+			Object putOptions = Metaspace.Space.Options.createPutOptions();
+			Metaspace.Space.Options.setForget(putOptions, true);
+			if (ttl > 0) {
+				Metaspace.Space.Options.setTTL(putOptions, ttl);
+			}
+			Object tuple = null;
+			
+			//Log.log(logger, "debug", "store tuple to space %s with ttl %d", space, ttl);
+			tuple = ASUtil.entityToTuple(con, space);
+			Metaspace.Space.put(space, tuple, putOptions);
+			
+		} 
+		catch (Exception e) 
+		{
+			RuleFunctions.FdxAppLogger.error("ASFunctions.saveConcept..e@stackTrace.."+e@stackTrace);
+			//Log.log(logger, "error", "Failed to store data to space %s", e, space);
+		}
+		// Stats.updateStats("AS_PUT", 1, (System.nanoTime()-start)/1000000L);
+	}
+}

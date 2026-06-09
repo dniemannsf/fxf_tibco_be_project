@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/moveAssignmentsResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/moveAssignmentsResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="Result">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfMAs"/>
+				<xs:element ref="MADetails"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="numberOfMAs" type="xs:int"/>
+	<xs:element name="MADetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="MoveAssignment" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="moveAssignmentID" type="xs:string"/>
+	<xs:element name="moveStatus" type="xs:string"/>
+	<xs:element name="moveType" type="xs:string"/>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="createdTimestamp" type="xs:string"/>
+	<xs:element name="completedTimestamp" type="xs:string"/>
+	<xs:element name="acceptedFirstName" type="xs:string"/>
+	<xs:element name="acceptedLastName" type="xs:string"/>
+	<xs:element name="driverEmployeeID" type="xs:string"/>
+	<xs:element name="driverType" type="xs:string"/>
+	<xs:element name="driverEquipmentID" type="xs:string"/>
+	<xs:element name="MoveAssignment">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="moveAssignmentID"/>
+				<xs:element ref="moveStatus"/>
+				<xs:element ref="moveType"/>
+				<xs:element ref="serviceCenterID"/>
+				<xs:element ref="createdTimestamp"/>
+				<xs:element ref="completedTimestamp"/>
+				<xs:element ref="acceptedFirstName"/>
+				<xs:element ref="acceptedLastName"/>
+				<xs:element ref="driverEmployeeID"/>
+				<xs:element ref="driverType"/>
+				<xs:element ref="driverEquipmentID"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="moveAssignmentsResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="Result"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

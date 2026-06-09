@@ -1,0 +1,16 @@
+/**
+ * @description creates an external ID for SysCode concept
+ * SXJ2820, 24 Jan 2013
+ */
+String rulefunction RuleFunctions.OTP.extIDFunctions.generateSyCodeExtID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String systemCode;
+		String codeType;
+	}
+	body {
+		return systemCode + "-" +codeType;// examples INTLLO-CO-CO 0001 / LHRCYCLE-AM
+	}
+}

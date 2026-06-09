@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="serviceCenterResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfServiceCenterConcepts"/>
+				<xs:element ref="ServiceCenterDetails"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="numberOfServiceCenterConcepts" type="xs:int"/>
+	<xs:element name="ServiceCenterDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="ServiceCenter" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ServiceCenter">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="serviceCenterID"/>
+				<xs:element ref="amStartTime"/>
+				<xs:element ref="amEndTime"/>
+				<xs:element ref="pmStartTime"/>
+				<xs:element ref="pmEndTime"/>
+				<xs:element ref="hubStartTime"/>
+				<xs:element ref="hubEndTime"/>
+				<xs:element ref="timeZone"/>
+				<xs:element ref="GMTOffset"/>
+				<xs:element ref="centerState"/>
+				<xs:element ref="centerCountry"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="amStartTime" type="xs:string"/>
+	<xs:element name="amEndTime" type="xs:string"/>
+	<xs:element name="pmStartTime" type="xs:string"/>
+	<xs:element name="pmEndTime" type="xs:string"/>
+	<xs:element name="hubStartTime" type="xs:string"/>
+	<xs:element name="hubEndTime" type="xs:string"/>
+	<xs:element name="timeZone" type="xs:string"/>
+	<xs:element name="GMTOffset" type="xs:string"/>
+	<xs:element name="centerState" type="xs:string"/>
+	<xs:element name="centerCountry" type="xs:string"/>
+</xs:schema>

@@ -1,0 +1,14 @@
+/**
+ * @description Custom Error logger for Dimensioning Process
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.DIM_ERROR {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+			String logMessage;
+	}
+	body {
+		RuleFunctions.FdxCustomLogger.error("DIM_ERROR",logMessage);
+	}
+}

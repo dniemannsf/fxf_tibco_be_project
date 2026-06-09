@@ -1,0 +1,73 @@
+/**
+ * @description 
+ */
+Events.BECacheQueries.ShipmentItemResponse rulefunction RuleFunctions.BECacheQueries.getShipmentItemDetails {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.BECacheQueries.ShipmentItemRequest SOAPEventIn;
+	}
+	body {
+		Events.BECacheQueries.ShipmentItemResponse SOAPEventOut;
+		String trackingID ="";
+		String trackingSuffixID ="";
+		String specialHandlingCode ="";
+		try 
+		{		
+			Concepts.Shipment.ShipmentItem[] shipmentItemDetailsResult = null;
+			int numberOfShipmentItemsReturned = 0;
+						
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.BECacheQueries.getShipmentItemDetails-Received request with input parameters: none");
+
+			//2- get the shipmentRoutes from cache	
+			
+		// New Active Spaces query code rlb0506 1/30/2014
+			/* String queryString = "select c" +
+		    					" from /Concepts/Shipment/ShipmentItem as c" +";";
+		    					
+		    
+			Object shipmentItemConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			*/
+			//Object shipmentItemConcepts = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentItem",null,-1);
+			
+			//Object shipmentItems = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentItem","trackingID != '' and trackingIDSuffix != ''",-1);
+			
+			
+			Object shipmentItemConcepts = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentItem","(trackingID != \"\" or trackingID is NOT NULL) and (trackingIDSuffix != \"\" or trackingIDSuffix IS NOT NULL)",-1);
+			
+
+			// 3- populate response array				
+			if( Query.Util.sizeOfList(shipmentItemConcepts) > 0)
+			{
+				numberOfShipmentItemsReturned = Query.Util.sizeOfList(shipmentItemConcepts);
+				shipmentItemDetailsResult = Concepts.Shipment.ShipmentItem[numberOfShipmentItemsReturned]{};
+				int ndx = 0;
+				while(Query.Util.sizeOfList(shipmentItemConcepts) > 0)
+				{
+					Concepts.Shipment.ShipmentItem shipmentItemInstance = Query.Util.removeFromList(shipmentItemConcepts,0);
+					shipmentItemDetailsResult[ndx] = shipmentItemInstance;
+					ndx++;
+					RuleFunctions.Utils.FXFlog.logCacheQueryDebug("RuleFunctions.BECacheQueries.getShipmentItemDetails - Adding ShipmentItem "+ shipmentItemInstance.asID +" in output array.");
+				}	 											
+			}
+				//7- PREPARE RESPONSE				
+				SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/ShipmentItemResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:ns2=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterResponse\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"www.tibco.com/be/ontology/Events/BECacheQueries/ShipmentItemResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"numberOfShipmentItemsReturned\"/>\n    <xsl:param name=\"shipmentItemDetailsResult\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns:message>\n                        <ns2:Envelope>\n                            <ns2:Body>\n                                <ns1:ShipmentItemResponse>\n                                    <ns1:numberOfShipmentItemConcepts>\n                                        <xsl:value-of select=\"$numberOfShipmentItemsReturned\"/>\n                                    </ns1:numberOfShipmentItemConcepts>\n                                    <ns1:ShipmentItemDetails>\n                                        <xsl:for-each select=\"$shipmentItemDetailsResult/elements\">\n                                            <ns1:ShipmentItem>\n                                                <ns1:trackingID>\n                                                    <xsl:value-of select=\"trackingID\"/>\n                                                </ns1:trackingID>\n                                                <ns1:trackingIDSuffix>\n                                                    <xsl:value-of select=\"trackingIDSuffix\"/>\n                                                </ns1:trackingIDSuffix>\n                                                <ns1:specialHandlingCode>\n                                                    <xsl:value-of select=\"specialHandlingCode\"/>\n                                                </ns1:specialHandlingCode>\n                                            </ns1:ShipmentItem>\n                                        </xsl:for-each>\n                                    </ns1:ShipmentItemDetails>\n                                </ns1:ShipmentItemResponse>\n                            </ns2:Body>\n                        </ns2:Envelope>\n                    </ns:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");							
+		}//End Try
+		catch(Exception e)
+		{
+			String error  = e@message;
+			String displayMessage = e@message;
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.BECacheQueries.getShipmentItemDetails: Input params are none : ");
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.BECacheQueries.getShipmentItemDetails: Exception Occured : Message is : "+e@message);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.BECacheQueries.getShipmentItemDetails: Exception Occured : Stack Trace is : "+e@stackTrace);		
+			SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/ShipmentItemResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"www.tibco.com/be/ontology/Events/BECacheQueries/ShipmentItemResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns2=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterResponse\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns2 ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"trackingID\"/>\n    <xsl:param name=\"trackingSuffixID\"/>\n    <xsl:param name=\"specialHandlingCode\"/>\n    <xsl:param name=\"error\"/>\n    <xsl:param name=\"displayMessage\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns:message>\n                        <ns2:Envelope>\n                            <ns2:Body>\n                                <ns1:ShipmentItemResponse>\n                                    <ns1:numberOfShipmentItemConcepts>\n                                        <xsl:value-of select=\"0\"/>\n                                    </ns1:numberOfShipmentItemConcepts>\n                                    <ns1:ShipmentItemDetails>\n                                        <ns1:ShipmentItem>\n                                            <ns1:trackingID>\n                                                <xsl:value-of select=\"$trackingID\"/>\n                                            </ns1:trackingID>\n                                            <ns1:trackingIDSuffix>\n                                                <xsl:value-of select=\"$trackingSuffixID\"/>\n                                            </ns1:trackingIDSuffix>\n                                            <ns1:specialHandlingCode>\n                                                <xsl:value-of select=\"$specialHandlingCode\"/>\n                                            </ns1:specialHandlingCode>\n                                        </ns1:ShipmentItem>\n                                    </ns1:ShipmentItemDetails>\n                                </ns1:ShipmentItemResponse>\n                                <ns2:Fault>\n                                    <faultcode>\n                                        <xsl:value-of select=\"$error\"/>\n                                    </faultcode>\n                                    <faultstring>\n                                        <xsl:value-of select=\"$displayMessage\"/>\n                                    </faultstring>\n                                </ns2:Fault>\n                            </ns2:Body>\n                        </ns2:Envelope>\n                    </ns:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			Event.replyEvent(SOAPEventIn, SOAPEventOut);
+			return SOAPEventOut;		 						
+		} //end catch	
+			//9- Send Response
+			Event.replyEvent(SOAPEventIn, SOAPEventOut);
+			return SOAPEventOut;		 
+			
+	}// end body
+}

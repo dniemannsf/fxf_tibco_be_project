@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayEvent"
+	xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayEventMessage"
+	elementFormDefault="unqualified"
+	xmlns:bem="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayEvent" 
+	xmlns:bay="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/BayType">
+	<xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/BayType" 
+	schemaLocation="../BaseTypes/BayType.xsd"/>
+
+	<xsd:element name="bay" type="bay:BayType" />
+</xsd:schema>

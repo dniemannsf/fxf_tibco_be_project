@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Location/" folder="/Concepts/Location/" name="Door" description="BE door model use to save information in a cache about a door of a service center" GUID="54B55F10-CBF7-0C0A-05A1-B7E839CB8B55" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="ID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="status" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="trailerExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="workItemExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/Door"/>
+  <properties name="startActivityDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Location/Door"/>
+  <properties name="DBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Location/Door"/>
+  <properties name="DBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Location/Door"/>
+  <properties name="route1Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="route2Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="route3Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadDestination1ID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadDestination1Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadDestination2ID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadDestination2Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadDestination3ID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadDestination3Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="ultimateDestinationID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="ultimateDestinationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="cutTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Location/Door"/>
+  <properties name="serviceCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="cycleCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="doorRouteCount" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadRoutesCount" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadDestination1DefFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadDestination2DefFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="roadDestination3DefFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="startActivityInGMT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Location/Door"/>
+  <properties name="changeID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Door"/>
+</element:Concept>

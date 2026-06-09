@@ -1,0 +1,52 @@
+/**
+ * @description Updates shipment route service code
+ * @author LALIT751894LT3
+ */
+rule Rules.Shipment.ServiceCodeUpdate {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.LocalEvents.ShipmentRouteServiceCodeUpdate inShipmentRouteServiceCodeUpdate;
+		Concepts.Shipment.ShipmentRoute shipmentRoute;
+	}
+	when {
+		inShipmentRouteServiceCodeUpdate.shipmentRouteExtID == shipmentRoute.asID;
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.Shipment.ServiceCodeUpdate- for  "+inShipmentRouteServiceCodeUpdate.shipmentRouteExtID + " DisptachCenter:" + inShipmentRouteServiceCodeUpdate.currentServiceCenter+ " DestCenter: " +inShipmentRouteServiceCodeUpdate.destinationServiceCenter+ " routeType: " +shipmentRoute.routeType);
+		
+		String serviceLevelCode = null;
+		if(shipmentRoute.routeType == "P"){// currently code only does service center adjustments for proper routes
+			RuleFunctions.FdxAppLogger.debug("Rules.Shipment.ServiceCodeUpdate- "+inShipmentRouteServiceCodeUpdate.shipmentRouteExtID+ " Call getServiceCode()" ); 
+			serviceLevelCode = RuleFunctions.OTP.getServiceCode(inShipmentRouteServiceCodeUpdate.currentServiceCenter,
+																	inShipmentRouteServiceCodeUpdate.destinationServiceCenter,
+																	shipmentRoute.routeType,
+																	inShipmentRouteServiceCodeUpdate.shipmentTrackingID,
+																	inShipmentRouteServiceCodeUpdate.shipmentTrackingSuffixID);
+		}
+		else{// Group and Hub routes take the service level from shipment. 
+			String shipmentExtId = RuleFunctions.Shipment.generateShipmentExtId(inShipmentRouteServiceCodeUpdate.shipmentTrackingID,inShipmentRouteServiceCodeUpdate.shipmentTrackingSuffixID);
+			Concepts.Shipment.Shipment shipment = Instance.getByExtId(shipmentExtId);
+			RuleFunctions.FdxAppLogger.debug("Rules.Shipment.ServiceCodeUpdate- "+inShipmentRouteServiceCodeUpdate.shipmentRouteExtID+ " Get service code from shipment " ); 
+			
+			if(shipment == null){
+				shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtId);
+				RuleFunctions.FdxAppLogger.info("Rules.Shipment.ServiceCodeUpdate: BEFORE ASSERTING SHIPMENT ");
+				//RuleFunctions.AS.safeAssertObject(shipment);
+			}
+			
+			if(shipment != null){
+				if(shipment.serviceLevel != null){
+					serviceLevelCode = RuleFunctions.Utils.myTrim(shipment.serviceLevel);
+				}
+			}
+			
+		}
+		
+		//Update service Code for shipmentRoute 
+		shipmentRoute.serviceCode = serviceLevelCode;	
+		RuleFunctions.FdxAppLogger.info("Rules.Shipment.ServiceCodeUpdate: ShipmentRoute: " + shipmentRoute.asID+ " shipmentRoute.serviceCode: "+shipmentRoute.serviceCode);
+	}
+}

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/doorRoutesResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/doorRoutesResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="doorRoutesResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfDoorRoutes"/>
+				<xs:element ref="DoorRouteDetails"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="numberOfDoorRoutes" type="xs:int"/>
+	<xs:element name="DoorRouteDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="DoorRoute" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="DoorRoute">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="extId" />
+				<xs:element ref="serviceCenterID" />
+				<xs:element ref="doorID" />
+				<xs:element ref="typeCode" />
+				<xs:element ref="routeID" />
+				<xs:element ref="routeType" />
+				<xs:element ref="serviceCode" />
+				<xs:element ref="cycleCode" />
+				<xs:element ref="departTimestamp" />
+				<xs:element ref="departStartTimestamp" />
+				<xs:element ref="departEndTimestamp" />
+				<xs:element ref="lineRoute" />
+				<xs:element ref="lineType" />
+				<xs:element ref="positionSequence" />
+				<xs:element ref="checkInternationalADMIS" />
+				<xs:element ref="checkInternationalACCEPT" />
+				<xs:element ref="checkInternationalNOKLOD" />
+				<xs:element ref="checkInternationalOKLOAD" />
+				<xs:element ref="checkInternationalREJECT" />
+				<xs:element ref="specialHandling" />
+				<xs:element ref="specialHandlingCodesCount" />
+				<xs:element ref="delayCodes" />
+				<xs:element ref="delayCodeCount"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="doorID" type="xs:string"/>
+	<xs:element name="typeCode" type="xs:string"/>
+	<xs:element name="routeID" type="xs:string"/>
+	<xs:element name="routeType" type="xs:string"/>
+	<xs:element name="serviceCode" type="xs:string"/>
+	<xs:element name="cycleCode" type="xs:string"/>
+	<xs:element name="departTimestamp" type="xs:dateTime"/>
+	<xs:element name="departStartTimestamp" type="xs:dateTime"/>
+	<xs:element name="departEndTimestamp" type="xs:dateTime"/>
+	<xs:element name="lineRoute" type="xs:string"/>
+	<xs:element name="lineType" type="xs:string"/>
+	<xs:element name="positionSequence" type="xs:string"/>
+	<xs:element name="checkInternationalADMIS" type="xs:string"/>
+	<xs:element name="checkInternationalACCEPT" type="xs:string"/>
+	<xs:element name="checkInternationalNOKLOD" type="xs:string"/>
+	<xs:element name="checkInternationalOKLOAD" type="xs:string"/>
+	<xs:element name="checkInternationalREJECT" type="xs:string"/>
+	<xs:element name="specialHandling">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="specialHandlingCode" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="specialHandlingCodesCount" type="xs:int"/>
+	<xs:element name="specialHandlingCode" type="xs:string"/>
+	<xs:element name="extId" type="xs:string"/>
+	<xs:element name="delayCodes">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="delayCode" maxOccurs="unbounded" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="delayCode" type="xs:string"/>
+	<xs:element name="delayCodeCount" type="xs:int"/>
+</xs:schema>

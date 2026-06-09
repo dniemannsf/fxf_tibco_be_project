@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/HRO_DBT2/FFTA/" folder="/Concepts/HRO_DBT2/FFTA/" name="DOCK_DOOR_DISTANCE" description="" GUID="1F6C38AC-6793-4EEB-15D3-51BECD7FF1EC" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="FFTA"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="DOCK_DOOR_DISTANCE"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[CC_ID,FROM_DOOR_NBR,TO_DOOR_NBR]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/ACCOPS.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="CC_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CC_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="CHAR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FROM_DOOR_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FROM_DOOR_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="SMALLINT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="5"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="TO_DOOR_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="TO_DOOR_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="SMALLINT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="5"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DISTANCE_FT" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DISTANCE_FT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="SMALLINT"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="5"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE"/>
+</element:Concept>

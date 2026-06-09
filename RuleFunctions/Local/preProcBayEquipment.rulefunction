@@ -1,0 +1,52 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.Local.preProcBayEquipment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.LocalEvents.BayEquipment inEquipment;
+	}
+	body {
+			String bayExternalID = RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(inEquipment.serviceCenterID),"BAY",RuleFunctions.Utils.myTrim(inEquipment.unitID));
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProcBayEquipment- " + bayExternalID);
+			
+			// modified for AS Lock by 3822215
+			//Concepts.Location.Bay bay; 
+			boolean gotLock = false;
+			//Concept c;
+			if(RuleFunctions.Utils.lockConcept(bayExternalID,false))
+			{ // attempt local lock
+				//c = ASFunctions.getConceptByKey("/Concepts/Location/Bay", bayExternalID);
+				gotLock = ASFunctions.ASLock(bayExternalID,1,"Bay"); //attempt remote AS lock
+			}
+
+			//boolean gotLock = RuleFunctions.Utils.lockConcept(bayExternalID,false);
+			if(gotLock){
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcBayEquipment- Locked " + bayExternalID);
+				Concept c = ASFunctions.getConceptByKey("/Concepts/Location/Bay", bayExternalID); 
+				//RuleFunctions.AS.safeAssertObject(c);
+				if(c == null)
+				{
+					//ASFunctions.ASUnlockWithConceptType(bayExternalID,inEquipment,"EQUIPMENTSessionLock");
+					ASFunctions.ASUnlockWithConceptType(bayExternalID,"Bay");
+					RuleFunctions.Utils.unlockConcept(bayExternalID,false);
+					
+					//need to implment unlock wrapper
+					//ASFunctions.ASUnlock(bayExternalID,shipment);
+				}
+				else
+				{
+					RuleFunctions.AS.safeAssertObject(c);
+				}
+			}
+			else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcBayEquipment -  lock failed on bayExternalID: (" + bayExternalID + ") ");
+				if(Event.routeTo(inEquipment,"/Channels/Local/InboundBayEquipment",null) == null){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcBayEquipment - REROUTING EVENT FAILED FOR: (" + bayExternalID + ") ");
+				}
+				Event.consumeEvent(inEquipment);
+			}	
+	}
+}

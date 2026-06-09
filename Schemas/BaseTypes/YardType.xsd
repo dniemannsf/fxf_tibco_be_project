@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/YardType"
+	elementFormDefault="unqualified"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+	xmlns:common="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes" 
+	xmlns:yard="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/YardType">
+	<xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes" schemaLocation="CommonTypes.xsd"></xsd:import>
+	<xsd:complexType name="YardType">
+		<xsd:sequence>
+			<xsd:element name="location" type="common:LocationType" />
+			<xsd:element name="action" type="xsd:string" />
+			<xsd:element name="description" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+</xsd:schema>

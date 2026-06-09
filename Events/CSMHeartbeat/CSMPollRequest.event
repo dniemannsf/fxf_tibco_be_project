@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/CSMHeartbeat/" folder="/Events/CSMHeartbeat/" name="CSMPollRequest" description="Event created for the HTTP request from CSM Load balancer for checking the heartbeat from this engine" GUID="988366A9-23BE-7787-5A53-D618399B071E" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/OTPQueryHTTP" destinationName="CSMPollReqRes">
+  <extendedProperties/>
+  <expiryAction name="CSMPollRequest_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="csmpollrequest" type="/Events/CSMHeartbeat/CSMPollRequest"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

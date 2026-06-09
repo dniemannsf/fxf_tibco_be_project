@@ -1,0 +1,34 @@
+/**
+ * @description 
+ */
+Object rulefunction RuleFunctions.Utils.loadDBChunk {
+	attribute {
+		validity = ACTION;
+	}
+	scope 
+	{
+		String aConceptURI;
+		String aSQL;
+		int aPageSize;
+	//	int aOffset;
+	}
+	body 
+	{
+		Concept[] retConcepts = null;
+		String cursorName = "Cursor";
+		try
+		{
+			String jdbcURI = "/SharedResources/JDBCConnections/ACCOPS";
+			Database.setCurrentConnection(jdbcURI);
+			cursorName = Database.createQuery(jdbcURI,cursorName,aConceptURI,aSQL,aPageSize,null);
+			//retConcepts = Database.getNextPageFromOffset(cursorName,aOffset,aPageSize);
+			retConcepts = Database.getNextPage(cursorName,aPageSize);
+		}
+		finally
+		{
+			Database.closeQuery(cursorName);
+			Database.unsetConnection();	
+		}
+		return retConcepts;
+	}
+}

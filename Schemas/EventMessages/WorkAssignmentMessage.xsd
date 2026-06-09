@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/WorkAssignmentMessage" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/WorkAssignmentMessage" elementFormDefault="qualified">
+</schema>

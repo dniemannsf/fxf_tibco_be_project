@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:SHIPMENT_ROUTE xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/shipmentRoute" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fedex.com/xmlns/fdfr/cdc/shipmentRoute SHIPMENT_ROUTE.xsd ">
+  <DISP_ORIG_CC_ID>MCN</DISP_ORIG_CC_ID>
+  <PRO_NUMBER>2716481482</PRO_NUMBER>
+  <SUFFIX_NUMBER>R0</SUFFIX_NUMBER>
+  <DEPART_DATE>2001-12-31T12:00:00</DEPART_DATE>
+  <DEPART_TIME>20:45</DEPART_TIME>
+  <PROPER_DEST_CC_ID>MEM </PROPER_DEST_CC_ID>
+  <GROUP_DEST_CC_ID>BHM</GROUP_DEST_CC_ID>
+  <HUB_DEST_CC_ID></HUB_DEST_CC_ID>
+  <DB_LOAD_TSP>2001-12-31T12:00:00</DB_LOAD_TSP>
+  <LOAD_SEQ_NBR>0</LOAD_SEQ_NBR>
+</tns:SHIPMENT_ROUTE>

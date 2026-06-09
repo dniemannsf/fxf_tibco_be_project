@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns ="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DIMShipmentDetailsRequest"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DIMShipmentDetailsRequest"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="DIMShipmentDetailsRequest">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="serviceCenter"/>
+				<xs:element ref="trackingID" minOccurs="0"/>
+				<xs:element ref="trackingIDSuffix" minOccurs="0"/>
+				<xs:element ref="containerType" minOccurs="0"/>
+				<xs:element ref="containerId" minOccurs="0"/>
+				<xs:element ref="containerOwnerId" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="serviceCenter" type="xs:string"/>
+	<xs:element name="trackingID" type="xs:string"/>
+	<xs:element name="trackingIDSuffix" type="xs:string"/>
+	<xs:element name="containerType" type="xs:string"/>
+	<xs:element name="containerId" type="xs:string"/>
+	<xs:element name="containerOwnerId" type="xs:string"/>
+</xs:schema>

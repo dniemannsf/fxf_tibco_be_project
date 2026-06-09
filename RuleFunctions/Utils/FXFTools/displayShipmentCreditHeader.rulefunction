@@ -1,0 +1,26 @@
+/**
+ * @description displays header information of shipment credit event
+ */
+void rulefunction RuleFunctions.Utils.FXFTools.displayShipmentCreditHeader {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.LocalEvents.ShipmentCredit shipmentCredit;
+	}
+	body {
+		double HU = shipmentCredit.shipmentHandlingUnits/2;
+		double wgt = shipmentCredit.shipmentWeight/2;
+		String tmstp = null;
+		
+		if(shipmentCredit.unloadTimestamp != null){
+			tmstp = DateTime.format(shipmentCredit.unloadTimestamp,"yyyy-MM-dd HH:mm:");
+		}
+		RuleFunctions.FdxAppLogger.debug("UNLOADShipment:" + shipmentCredit.trackingID+"-"+shipmentCredit.trackingSuffixID + "tmstp:" +tmstp +" unloadUnit:"  +shipmentCredit.unloadContainer + " unloader:" +shipmentCredit.unloadRACFID + " creditAmt:" +shipmentCredit.unloadCreditAmount +" credit:" +shipmentCredit.unloadCreditFlag +" HU:" +HU +" wgt:" + wgt +" oldLocType:" + shipmentCredit.oldLocationType);
+		 tmstp =  null;
+		if(shipmentCredit.loadTimestamp != null){
+			tmstp =  DateTime.format(shipmentCredit.loadTimestamp,"yyyy-MM-dd HH:mm:");
+		}
+		RuleFunctions.FdxAppLogger.debug("LOADShipment:" + shipmentCredit.trackingID+"-"+shipmentCredit.trackingSuffixID + "tmstp:" +tmstp +" loadUnit:"  +shipmentCredit.loadContainer + " loader:" +shipmentCredit.loadRACFID + " creditAmt:" +shipmentCredit.loadCreditAmount +" credit:" +shipmentCredit.loadCreditFlag +" HU:" +HU +" wgt:" + wgt +" oldLocType:" + shipmentCredit.oldLocationType);
+	}
+}

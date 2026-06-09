@@ -1,0 +1,126 @@
+/**
+ * @description Given Input:String:unitID, String:unitOwnerID, String:serviceCenterID,String:excludedShipments; Returns String[] shipments (trackingID-trackingSuffixID-HU) whiich represents shipment and handling unit for the shipment on the unit to be processed by OTP service
+ */
+String[] rulefunction RuleFunctions.OTP.getShipmentsOnTrailer {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String unitType;
+		String unitID;
+		String unitOwnerID;
+		String excludedShipments;
+		String incomingRequestChannel; 
+	}
+	body {
+		String[] shipmentList = null;
+		try{
+			RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentsOnTrailer- unitType:" + unitType +" unitID:" +unitID +" unitOwnerID:" + unitOwnerID +" excludedShipments:" +excludedShipments,incomingRequestChannel);
+			// get containerExternalID to use in query
+			String containerExternalID = RuleFunctions.Equipment.generateEquipmentId(RuleFunctions.Utils.myTrim(unitType),RuleFunctions.Utils.myTrim(unitID),RuleFunctions.Utils.myTrim(unitOwnerID));
+			String oTPShipmentList = null;
+			int index = 0;
+			
+			
+			// Store array of trackingID-trackingSuffixID from excludedShipments String
+			String[] excludeShipmentsList = null;
+			if(excludedShipments != null){
+//				RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentsOnTrailer- excludedShipments " +excludedShipments,incomingRequestChannel);
+				excludeShipmentsList = String.split(excludedShipments,";");
+			}
+
+		// New Active Spaces query code rlb0506 1/30/2014	
+			/*String queryString = "select c" +
+		    					" from /Concepts/Shipment/Shipment as c" +
+		    					" where c.containerExternalID = \"" +containerExternalID+"\";";
+		    
+			Object shipmentObjectList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			*/
+			Object shipmentObjectList = ASFunctions.executeQuery("/Concepts/Shipment/Shipment","containerExternalID = \"" + containerExternalID + "\"",-1);
+			
+			Concept[] shipments = Concept[Query.Util.sizeOfList(shipmentObjectList)] {};
+			
+			//Load Shipment objects into array and use the same way we used them before. No further code changes will be needed in the function 
+			int ndx = 0;
+			while(Query.Util.sizeOfList(shipmentObjectList) > 0){
+				Concepts.Shipment.Shipment shipment = Query.Util.removeFromList(shipmentObjectList, 0);
+				shipments[ndx] = shipment;
+				ndx++;
+			}
+			
+			
+			if(shipments@length > 0){// shipments were found. 
+			
+			shipmentList = String[shipments@length]{};
+			
+			  //if we need to exclude shipments, cycle thru and remove shipments
+			  if(excludeShipmentsList != null){
+			  	int shipmentListSize = shipments@length - excludeShipmentsList@length;
+			  	shipmentList = String[shipmentListSize]{};
+				for(int i=0; i < shipments@length; i++){
+					boolean addShipment = true;
+					if (shipments[i] instanceof Concepts.Shipment.Shipment){
+						Concepts.Shipment.Shipment ship = shipments[i];
+						if(ship.trackingID != null && ship.trackingIDSuffix != null){//  make sure there are no null trackingID and trackingIDSuffix values sent
+							String shipExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(ship.trackingID),RuleFunctions.Utils.myTrim(ship.trackingIDSuffix));
+							
+							for(int j=0; j < excludeShipmentsList@length; j++){
+								if(shipExternalID == excludeShipmentsList[j]){
+									addShipment = false;
+								}
+							}
+							
+							if(addShipment){
+								//shipmentList[index] = shipExternalID+"-"+ship.totalHandlingUnits;
+								// 4 June 2013, changed to unloadTrips
+								shipmentList[index] = shipExternalID+"-"+ship.unloadTrips;
+								if(oTPShipmentList == null){
+									oTPShipmentList = shipmentList[index];
+								}
+								else{
+									oTPShipmentList = oTPShipmentList+","+shipmentList[index];
+								}
+								RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentsOnTrailer- " + containerExternalID +"  returned " + shipmentList[index],incomingRequestChannel);
+								index++;
+							}
+						}
+					}
+				}
+				//return exclude shipments shipment list 
+				RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentsOnTrailer-" + containerExternalID +"  returned " + oTPShipmentList,incomingRequestChannel);
+				return shipmentList;
+			  }
+			  else{
+			  	//Do not need to exclude shipments. Cycle thru query results and build shipmentList to return shipments
+			  	for(int i=0; i < shipments@length; i++){
+			  		if (shipments[i] instanceof Concepts.Shipment.Shipment){
+						Concepts.Shipment.Shipment ship = shipments[i];
+						if(ship.trackingID != null && ship.trackingIDSuffix != null){// make sure there are no null trackingID and trackingIDSuffix values sent
+							String shipExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(ship.trackingID),RuleFunctions.Utils.myTrim(ship.trackingIDSuffix));
+							// 4 June 2013, changed to unloadTrips
+							//shipmentList[i] = shipExternalID+"-"+ship.totalHandlingUnits;
+							shipmentList[i] = shipExternalID+"-"+ship.unloadTrips;							
+							if(oTPShipmentList == null){
+								oTPShipmentList = shipmentList[i];
+							}
+							else{
+								oTPShipmentList = oTPShipmentList+","+shipmentList[i];
+							}
+//							RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getShipmentsOnTrailer-" + containerExternalID +"  returned " + shipmentList[i],incomingRequestChannel);
+						}
+					}
+			  	}
+			  	// return none excluded shipments shipment list
+			  	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentsOnTrailer-" + containerExternalID +"  returned " + oTPShipmentList,incomingRequestChannel);
+			  	return shipmentList;
+			  }
+			}
+		}catch (Exception e) {
+			RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getShipmentsOnTrailer-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace,incomingRequestChannel);
+		}
+		// no shipment founds. return null
+		shipmentList = String[]{"NoShipmentsFound"};	
+		RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getShipmentsOnTrailer- TrailerID " + unitID +"  returned Blank array with no shipments on it",incomingRequestChannel);
+		return shipmentList;
+	}
+}

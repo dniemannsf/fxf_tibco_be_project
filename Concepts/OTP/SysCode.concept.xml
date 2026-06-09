@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="SysCode" description="As SYSTEM_CODE of INTLLO data is added or updated, add or update the corresponding concept entry.  The INTLLO enties are used to identify the center pairs that do not require a service type match when determining the door or bay loading for a shipment." GUID="444BA96A-2A80-ECBD-4E75-86139668BBB4" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="systemCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/SysCode"/>
+  <properties name="codeType" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/SysCode"/>
+  <properties name="value1" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/SysCode"/>
+  <properties name="value2" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/SysCode"/>
+  <properties name="startTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/SysCode"/>
+  <properties name="endTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/SysCode"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/SysCode"/>
+</element:Concept>

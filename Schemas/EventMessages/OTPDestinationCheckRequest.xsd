@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPDestinationCheckRequest"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPDestinationCheckRequest"
+	 elementFormDefault="unqualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="OTPDestinationCheckRequest">
+		<xs:complexType/>
+	</xs:element>
+	<xs:element name="request">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="trackingID"/>
+				<xs:element ref="trackingSuffixID"/>
+				<xs:element ref="ServiceCenterID"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="trackingID" type="xs:string"/>
+	<xs:element name="trackingSuffixID" type="xs:string"/>
+	<xs:element name="ServiceCenterID" type="xs:string"/>
+</xs:schema>

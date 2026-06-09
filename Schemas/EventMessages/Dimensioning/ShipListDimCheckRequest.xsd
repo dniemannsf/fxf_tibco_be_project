@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs = "http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ShipListDimCheckRequest" 
+xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ShipListDimCheckRequest" 
+elementFormDefault="qualified"
+attributeFormDefault="unqualified">
+
+<xs:element name="ShipListDimCheckRequest">
+	<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="clientID" maxOccurs="1" minOccurs="1"/>
+				<xs:element ref="serviceCenterID" maxOccurs="1" minOccurs="1"/>
+				<xs:element ref="ShipmentList" minOccurs="1" maxOccurs="1"/>
+				<xs:element ref="unitId" maxOccurs="1" minOccurs="1"/>
+				<xs:element ref="unitOwnerId" maxOccurs="1" minOccurs="1"/>
+				<xs:element ref="unitType" maxOccurs="1" minOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="unitId" type="xs:string"/>
+	<xs:element name="unitType" type="xs:string"/>
+	<xs:element name="unitOwnerId" type="xs:string"/>
+	
+	<xs:element name="ShipmentList">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="Shipment" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="clientID" type="xs:string"/>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="Shipment">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="trackingId" type="xs:string"/>
+				<xs:element name="trackingSuffixId" type="xs:string"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	
+</xs:schema>

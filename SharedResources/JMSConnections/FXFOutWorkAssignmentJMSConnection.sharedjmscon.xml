@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<BWSharedResource>
+    <name>FXFOutWorkAssignmentJMSConnection</name>
+    <resourceType>ae.shared.JMSConnectionKey</resourceType>
+    <description>Used to publish all worker related events such as WorkShift event</description>
+    <config>
+        <NamingEnvironment>
+            <UseJNDI>true</UseJNDI>
+            <ProviderURL>tcp://localhost:7222</ProviderURL>
+            <NamingURL>%%Connections/JMS-FXF/JNDIContextURL%%</NamingURL>
+            <NamingInitialContextFactory>%%Connections/JMS-FXF/JNDIContextFactory%%</NamingInitialContextFactory>
+            <TopicFactoryName>%%Connections/JMS-FXF/WorkershiftTopicConnectionFactory%%</TopicFactoryName>
+            <QueueFactoryName>%%Connections/JMS-FXF/WorkershiftQueueConnectionFactory%%</QueueFactoryName>
+            <NamingPrincipal>%%Connections/JMS-FXF/JNDIUserName%%</NamingPrincipal>
+            <NamingCredential>%%Connections/JMS-FXF/JNDIUserPassword%%</NamingCredential>
+        </NamingEnvironment>
+        <ConnectionAttributes>
+            <username>%%Connections/JMS-FXF/JMSUserName%%</username>
+            <password>%%Connections/JMS-FXF/JMSUserPassword%%</password>
+            <clientID/>
+            <autoGenClientID>true</autoGenClientID>
+        </ConnectionAttributes>
+        <UseXACF>false</UseXACF>
+        <useSsl>false</useSsl>
+        <UseSharedJndiConfig>false</UseSharedJndiConfig>
+        <AdmFactorySslPassword>#!qzbreu3hUqQpsh0wLvj3mA==</AdmFactorySslPassword>
+        <ssl xmlns="http://www.tibco.com/xmlns/aemeta/services/2002">
+            <cert isRef="true"/>
+            <identity isRef="true"/>
+            <trustStorePassword>#!Ee6airY1pUAZwWnfDRX00g==</trustStorePassword>
+            <trace>true</trace>
+            <debugTrace>true</debugTrace>
+            <verifyHostName>true</verifyHostName>
+            <expectedHostName/>
+            <strongCipherSuitesOnly>true</strongCipherSuitesOnly>
+        </ssl>
+        <JndiSharedConfiguration/>
+        <JNDIProperties/>
+    </config>
+</BWSharedResource>

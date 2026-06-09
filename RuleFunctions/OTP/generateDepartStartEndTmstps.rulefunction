@@ -1,0 +1,225 @@
+/**
+ * @description creates start and end timestamps for ShipmentRoute and DoorRoute concepts
+ */
+DateTime[] rulefunction RuleFunctions.OTP.generateDepartStartEndTmstps {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterId;
+		String cycleCode;
+		DateTime departDateTimeStamp;
+	}
+	body {
+		DateTime[] departTimeStampsArray = {DateTime.now(),DateTime.now()};
+		
+		try{
+		
+		//	String  centerCycleRangeExtID = "";
+			//String departDateTimeString = DateTime.format(departDateTimeStamp, "yyyy-MM-dd HH:mm:ss"+"..departDateTimeStamp..>"+departDateTimeStamp+"..serviceCenterId..>"+serviceCenterId+"..cycleCode..>"+cycleCode);
+			String departDateTimeString = DateTime.format(departDateTimeStamp, "yyyy-MM-dd HH:mm:ss");
+			
+			if (departDateTimeStamp != null && serviceCenterId != null && cycleCode != null)
+			{
+		//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.generateDepartStartEndTmstps inside departDateTimeStamp != null && serviceCenterId != null && cycleCode != null..Here 11");
+		
+
+				DateTime CCRStartTimestamp;
+				DateTime CCREndTimestamp;
+				 
+				//Get service center concept from cache/memory
+				Concepts.OTP.ServiceCenter serviceCenterInstance = Instance.getByExtId(serviceCenterId); 
+				
+				if(serviceCenterInstance == null)
+				{
+					serviceCenterInstance = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter",serviceCenterId);
+					//RuleFunctions.AS.safeAssertObject(serviceCenterInstance);
+					
+				} 
+				
+
+								
+				int hour = DateTime.getHour(departDateTimeStamp);
+				int min = DateTime.getMinute(departDateTimeStamp);
+				int second = DateTime.getSecond(departDateTimeStamp);
+				String tz = DateTime.getTimeZone(departDateTimeStamp,false);
+
+	
+				//9 APR 2013, SXJ2820, setting the date of 1970-1-1 so that it can be easily compared with 
+				DateTime departTimestamp = DateTime.createTime(1970,0,1,hour, min, second,tz);
+				
+				if(cycleCode == "AM")
+				{//get CenterCycleRange for AM cycle
+					
+					DateTime amStartTime = serviceCenterInstance.amStartTime;
+					DateTime amEndTime = serviceCenterInstance.amEndTime;
+					//String amStartTimeString = RuleFunctions.OTP.getServiceCenterDateTimeInString(serviceCenterInstance.amStartTime);
+					CCRStartTimestamp = amStartTime;
+					CCREndTimestamp = amEndTime;
+				} 
+				else if(cycleCode == "PM")
+				{//get CenterCycleRange for PM cycle
+					
+					DateTime pmStartTime = serviceCenterInstance.pmStartTime;
+					DateTime pmEndTime = serviceCenterInstance.pmEndTime;
+					//String pmStartTimeString = RuleFunctions.OTP.getServiceCenterDateTimeInString(serviceCenterInstance.pmStartTime);
+					CCRStartTimestamp = pmStartTime;
+					CCREndTimestamp = pmEndTime;
+				}
+				else if(cycleCode == "HUB")
+				{//get CenterCycleRange for HUB cycle
+					
+					DateTime hubStartTime = serviceCenterInstance.hubStartTime;
+					DateTime hubEndTime = serviceCenterInstance.hubEndTime;
+					//String hubStartTimeString = RuleFunctions.OTP.getServiceCenterDateTimeInString(serviceCenterInstance.hubStartTime);
+					CCRStartTimestamp = hubStartTime;
+					CCREndTimestamp = hubEndTime;
+				}
+
+				// Setting the Date portion of DateTimestamps for centerCycleRange Instance
+				if(BEDateTimeBefore(CCRStartTimestamp, CCREndTimestamp))
+				{
+					//Set Date and Time for Start & End timestamps
+				//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.generateDepartStartEndTmstps- Inside Date set. IF part");
+					CCRStartTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCRStartTimestamp,0);
+					CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCREndTimestamp,0);
+				}
+				else if(BEDateTimeAfter(CCRStartTimestamp, CCREndTimestamp))
+				{
+					
+				//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.generateDepartStartEndTmstps- Inside Date set. ELSE part");
+					if(BEDateTimeEquals(departTimestamp,CCRStartTimestamp) || BEDateTimeAfter(departTimestamp,CCRStartTimestamp))
+					{
+						
+					//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.generateDepartStartEndTmstps- Inside Date set. ELSE part 1");
+						CCRStartTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCRStartTimestamp,0);
+						CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCREndTimestamp,1);
+					} 
+					else if(BEDateTimeEquals(departTimestamp,CCRStartTimestamp) || BEDateTimeBefore(departTimestamp,CCRStartTimestamp))
+					{
+				//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.generateDepartStartEndTmstps- Inside Date set. ELSE part2");
+						CCRStartTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCRStartTimestamp,-1);
+						CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCREndTimestamp,0);				
+					}
+				}
+				
+				//Now check for holidays impacts
+				String centerCycleRangeStartDate = String.substring(DateTime.format(CCRStartTimestamp,"yyyy-MM-dd HH:mm:ss"),0,10);
+				String centerCycleRangeEndDate = String.substring(DateTime.format(CCREndTimestamp,"yyyy-MM-dd HH:mm:ss"),0,10);
+				//String centerCycleRangeStartTime = String.substring(DateTime.format(CCRStartTimestamp,"yyyy-MM-dd HH:mm:ss"),12,19);
+				String centerCycleRangeEndTime = String.substring(DateTime.format(CCREndTimestamp,"yyyy-MM-dd HH:mm:ss"),12,19);
+				
+				Concepts.OTP.Calender startDateCalenderInstance = Instance.getByExtId(centerCycleRangeStartDate);// try pulling instance from working memory
+				
+				if(startDateCalenderInstance == null)
+				{// try pulling instance from cache
+				
+					Concept c = ASFunctions.getConceptByKey("/Concepts/OTP/Calender", centerCycleRangeStartDate);
+					//RuleFunctions.AS.safeAssertObject(c);
+					
+				}
+			
+				if(startDateCalenderInstance != null)
+				{
+					if(startDateCalenderInstance.holidayCode == null || startDateCalenderInstance.linehaulDayCode == "56")
+					{ // Check if Start Date is non-Holiday
+					//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.generateDepartStartEndTmstps.- Inside Check if Start Date is non-Holiday");
+							// this means Start date of centerCycleRange instance is good...no need to take action...
+							// now check for  End date of centerCycleRange instance 
+						//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.generateDepartStartEndTmstps  ..Here 555");
+						//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.generateDepartStartEndTmstps  ..Here 555-1-->" +DateTime.after(DateTime.parseString(centerCycleRangeEndDate,"yyyy-MM-dd"), DateTime.parseString(centerCycleRangeStartDate,"yyyy-MM-dd")));	
+						//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.generateDepartStartEndTmstps  ..Here 555-2-->" +DateTime.after(DateTime.parseString(centerCycleRangeEndTime,"HH:mm:ss"),DateTime.parseString("06:00:00","HH:mm:ss")));
+						if(DateTime.after(DateTime.parseString(centerCycleRangeEndDate,"yyyy-MM-dd"), DateTime.parseString(centerCycleRangeStartDate,"yyyy-MM-dd")) &&
+						DateTime.after(DateTime.parseString(centerCycleRangeEndTime,"HH:mm:ss"),DateTime.parseString("06:00:00","HH:mm:ss")))
+						{ // Check if End Date is non-Holiday
+							Concepts.OTP.Calender endDateCalenderInstance = Instance.getByExtId(centerCycleRangeEndDate); 
+							
+							if(endDateCalenderInstance == null)
+							{
+								endDateCalenderInstance = ASFunctions.getConceptByKey("/Concepts/OTP/Calender", centerCycleRangeEndDate);
+								RuleFunctions.AS.safeAssertObject(endDateCalenderInstance);
+							}
+							
+							//RuleFunctions.AS.safeAssertObject(endDateCalenderInstance);
+							//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.generateDepartStartEndTmstps  ..Here 555-4");
+							
+						//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.generateDepartStartEndTmstps.- found end date Calender Instance with extID "+ endDateCalenderInstance@extId);
+							
+							if(endDateCalenderInstance == null)
+							{
+							}
+							
+							
+							if(endDateCalenderInstance != null && (endDateCalenderInstance.holidayCode == null || endDateCalenderInstance.linehaulDayCode == "56"))
+							{
+								// Leave the End date of centerCycleRange instance as it is...no action needed
+							}
+							else
+							{
+								//set the end date to the first date with the Calendar holidayCode of blank or a linehaulDayCode of '56'.
+								
+								if(centerCycleRangeEndDate == null)
+								{
+								}
+								
+								int incrementForEligibleNextDay = RuleFunctions.OTP.getNextEligibleCenterCycleRange(centerCycleRangeEndDate);
+								
+								if(incrementForEligibleNextDay == 0)
+								{
+									
+								} 
+								
+								if(incrementForEligibleNextDay > 0)
+								{
+									
+									DateTime newEndDatetimestamp = DateTime.addDay(CCREndTimestamp,incrementForEligibleNextDay);
+									// Now use this Date in a Date portion of end date for CenterCyceRange instance
+									CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(newEndDatetimestamp,CCREndTimestamp,0);
+								}
+							}
+						}// done with check for end date
+					} 
+					else if(String.length(String.trim(startDateCalenderInstance.holidayCode)) != 0 && startDateCalenderInstance.linehaulDayCode != "56") 
+					{ // get the next eligible non-holiday start date
+					//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.generateDepartStartEndTmstps.- get the next eligible non-holiday start date");
+						//set the start date to the first date with the Calendar holidayCode of blank or a linehaulDayCode of '56'.  
+						// Increment the end date with the same number of days that the start date was incremented by.
+						int incrementForEligibleNextDay = RuleFunctions.OTP.getNextEligibleCenterCycleRange(centerCycleRangeStartDate);
+						if(incrementForEligibleNextDay > 0)
+						{
+							DateTime newStartDatetimestamp = DateTime.addDay(CCRStartTimestamp,incrementForEligibleNextDay);
+							// Now use this Date in a Date portion of start date for CenterCyceRange instance
+							CCRStartTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(newStartDatetimestamp,CCRStartTimestamp,0);
+							
+							// Also use the same increment to get next eligible end date
+							DateTime newEndDatetimestamp = DateTime.addDay(CCREndTimestamp,incrementForEligibleNextDay);
+							// Now use this Date in a Date portion of end date for CenterCyceRange instance
+							CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(newEndDatetimestamp,CCREndTimestamp,0);
+						}
+					}
+					
+				}
+				//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.generateDepartStartEndTmstps  ..Here 2222");
+				//assign start/end tmstp values to array
+				departTimeStampsArray[0] = CCRStartTimestamp;
+				departTimeStampsArray[1] = CCREndTimestamp;
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.generateDepartStartEndTmstps- departStart: " + DateTime.format(CCRStartTimestamp,"yyyy-MM-dd HH:mm:ss")  +  "   departEnd: " + DateTime.format(CCREndTimestamp,"yyyy-MM-dd HH:mm:ss"));	
+				return departTimeStampsArray;	
+			
+			}
+			else
+				{
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.generateDepartStartEndTmstps.- INVALID PARAMETERS :Can not create CenterCycleRange concept serviceCente-cycleCode: " + serviceCenterId + "-" +cycleCode);
+				return null;
+			}
+		
+		}
+		catch(Exception e)
+		{
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.generateDepartStartEndTmstps.- EXCEPTION OCCURED while creating start/end tmstps with parameters departTmstp-serviceCenter-cycleCode:"+DateTime.format(departDateTimeStamp, "yyyy-MM-dd HH:mm:ss")+"-"+serviceCenterId+"-"+cycleCode + " " +e@message + " STACK TRACE " +e@stackTrace );
+		 	return null;	
+		}
+		 
+			
+	}
+}

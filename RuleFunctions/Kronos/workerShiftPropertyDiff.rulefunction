@@ -1,0 +1,63 @@
+/**
+ * @description Compares key properties of workershift concept in cache to the corresponding properties in the Manual Kronos event. If something is different return true else return false
+ */
+boolean rulefunction RuleFunctions.Kronos.workerShiftPropertyDiff {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.Kronos kronosEvent;
+		Concepts.People.WorkerShift workerShift;
+	}
+	body {
+		DateTime tempTimestamp = null;	
+		//DateTime currentGMTTime = 
+		
+		if(kronosEvent.punchTypeCode == "IP"){// event is manual IP event
+			
+			tempTimestamp = workerShift.inPunchTimestamp;
+			if(!manualKronosTimestampEquals(kronosEvent.punchTimestamp,tempTimestamp)){// IP or IP update
+				return true;	
+			}
+			else if(kronosEvent.currentRoleCode != workerShift.currentRoleCode){ //role change
+				return true;
+			}
+			else if(kronosEvent.punchShiftCode != workerShift.shiftID){ //shift change
+				return true;
+			}
+		}
+		if(kronosEvent.punchTypeCode == "OP"){// event is manual OP event
+			tempTimestamp = workerShift.outPunchTimestamp;
+			DateTime temIPTimestamp = workerShift.inPunchTimestamp;
+			if(RuleFunctions.Utils.BEDateTimeAfter(kronosEvent.punchTimestamp,temIPTimestamp)){
+				if(!manualKronosTimestampEquals(kronosEvent.punchTimestamp,tempTimestamp) ){// OP or update to out punch
+					return true;	
+				}
+				else if(kronosEvent.currentRoleCode != workerShift.currentRoleCode){ //role change
+					return true;
+				}
+				else if(kronosEvent.punchShiftCode != workerShift.shiftID){ //shift change
+					return true;
+				}
+			}
+			else{
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Kronos.workerShiftPropertyDiff- Ignore old OP timestamp Employee: " + kronosEvent.employeeID +" PunchType: "+ kronosEvent.punchTypeCode +" Tmstmp: "+ DateTime.format(kronosEvent.punchTimestamp,"MM-dd-yyyy HH:mm:ss") + " ShiftId: " +kronosEvent.punchShiftCode +" Role: " + kronosEvent.currentRoleCode +" Action: " +kronosEvent.action) ;
+				
+			}
+		}
+		
+		if(kronosEvent.punchTypeCode == "OM"){// event is manual OM event
+			if(workerShift.outMealTimestamp == null){
+				return true;
+			}
+
+		}
+		
+		if(kronosEvent.punchTypeCode == "IM"){// event is manual IM event
+			if(workerShift.inMealTimestamp == null){
+				return true;
+			}
+		}
+		return false;
+	}
+}

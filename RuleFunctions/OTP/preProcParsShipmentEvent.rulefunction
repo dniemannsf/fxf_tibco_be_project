@@ -1,0 +1,71 @@
+/**
+ * @description processes PARS_SHIPMENT Event 
+ * SXJ2820
+ * 
+ */
+ 
+void rulefunction RuleFunctions.OTP.preProcParsShipmentEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+		Events.OTP.ParsShipment inParsShipment;
+	}
+	body {
+		try {
+			//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcParsShipmentEvent - event payoad: (" + inParsShipment@payload + ") ");
+	
+			inParsShipment.proNumber = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:PARS_SHIPMENT/PRO_NBR/text()",inParsShipment,"xsd4=http://www.fedex.com/xmlns/fdfr/cdc/parsShipment"));
+			inParsShipment.proSuffixNumber = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:PARS_SHIPMENT/SUFFIX_NBR/text()",inParsShipment,"xsd4=http://www.fedex.com/xmlns/fdfr/cdc/parsShipment"));
+			inParsShipment.internationalFlag = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:PARS_SHIPMENT/INTL_OK_FLG/text()",inParsShipment,"xsd4=http://www.fedex.com/xmlns/fdfr/cdc/parsShipment"));
+			inParsShipment.cargoAdminFlag = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:PARS_SHIPMENT/CARGO_ADM_FLG/text()",inParsShipment,"xsd4=http://www.fedex.com/xmlns/fdfr/cdc/parsShipment"));
+			inParsShipment.curentStage = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd4:PARS_SHIPMENT/CURRENT_STAGE_CD/text()",inParsShipment,"xsd4=http://www.fedex.com/xmlns/fdfr/cdc/parsShipment"));
+			
+			if(inParsShipment.internationalFlag != "Y"){
+				inParsShipment.internationalFlag = "N"; //Added per Michael Anderson for International Shipment issue. 7-9-2015 RLB0506
+			}	
+				
+			boolean gotLock = false;
+					
+			String shipmentExtID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inParsShipment.proNumber), 
+			RuleFunctions.Utils.myTrim(inParsShipment.proSuffixNumber));
+			inParsShipment.extID = shipmentExtID;
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.preProcParsShipmentEvent - processing Pars Event for: (" + shipmentExtID + ")");
+			//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.preProcParsShipmentEvent-Received PARS SHIPMENT event for ExtId-"+shipmentExtID);
+			
+			// modified for AS Lock by 3822215
+			//Concepts.Shipment.Shipment shipmentInstance;
+			if(RuleFunctions.Utils.lockConcept(shipmentExtID,false))
+			{ // attempt local lock
+				//shipmentInstance  = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtID);
+				//gotLock = ASFunctions.ASLock(shipmentExtID,1,shipmentInstance); //attempt remote AS lock
+				gotLock = ASFunctions.ASLock(shipmentExtID,1,"Shipment"); //attempt remote AS lock
+			}
+			
+			//gotLock = RuleFunctions.Utils.lockConcept(shipmentExtID,false);
+			if(gotLock){
+				Concepts.Shipment.Shipment shipmentInstance  = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtID);
+				//shipmentInstance  = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtID);
+				//RuleFunctions.AS.safeAssertObject(shipmentInstance);
+				if(shipmentInstance == null)
+				{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcParsShipmentEvent-Creating new Shipment Instance with ExtId-"+shipmentExtID);
+					shipmentInstance = Instance.createInstance("xslt://{{/Concepts/Shipment/Shipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentExtID\"/>\n    <xsl:param name=\"inParsShipment\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inParsShipment/proNumber\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inParsShipment/proNumber\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inParsShipment/proSuffixNumber\">\n                    <trackingIDSuffix>\n                        <xsl:value-of select=\"$inParsShipment/proSuffixNumber\"/>\n                    </trackingIDSuffix>\n                </xsl:if>\n                <xsl:if test=\"$inParsShipment/internationalFlag\">\n                    <internationalFlag>\n                        <xsl:value-of select=\"$inParsShipment/internationalFlag\"/>\n                    </internationalFlag>\n                </xsl:if>\n                <xsl:if test=\"$inParsShipment/cargoAdminFlag\">\n                    <cargoAdminFlag>\n                        <xsl:value-of select=\"$inParsShipment/cargoAdminFlag\"/>\n                    </cargoAdminFlag>\n                </xsl:if>\n                <xsl:if test=\"$inParsShipment/curentStage\">\n                    <internationalStage>\n                        <xsl:value-of select=\"$inParsShipment/curentStage\"/>\n                    </internationalStage>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$shipmentExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+				}
+				else
+				{
+					RuleFunctions.AS.safeAssertObject(shipmentInstance);
+				}
+			}else {
+				if(Event.routeTo(inParsShipment,"/Channels/EventParsShipmentReroute/OutboundParsShipmentEvent",null) == null){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcParsShipmentEvent - REROUTING EVENT FAILED FOR PARS SHIPMENT: (" + shipmentExtID + ") Consumed Event");
+				}
+				Event.consumeEvent(inParsShipment);	
+			}		
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcParsShipmentEvent - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace+ " : event payoad is : (" + inParsShipment@payload + ") ");							
+		}
+		
+	}
+}

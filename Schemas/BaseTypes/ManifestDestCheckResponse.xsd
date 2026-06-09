@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ManifestDestinationCheckResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ManifestDestinationCheckResponse"
+	 elementFormDefault="unqualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="ManifestDestinationCheckResponse">
+		<xs:complexType/>
+	</xs:element>
+	<xs:element name="response">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="RoutingDestinations" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="RoutingDestinations" >
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="TrackingId" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="trackingSuffixId" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="destination01" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="destination02" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="destination03" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="TrackingId" type="xs:string"/>
+	<xs:element name="trackingSuffixId" type="xs:string"/>
+	<xs:element name="destination01" type="xs:string"/>
+	<xs:element name="destination02" type="xs:string"/>
+	<xs:element name="destination03" type="xs:string"/>
+</xs:schema>

@@ -1,0 +1,62 @@
+/**
+ * @description return a list of concepts returned by space query with a specified query filter
+ */
+Object rulefunction ASFunctions.executeQuery {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String conceptUrl;
+		String filter;
+		long queryLimit;
+	}
+	body {
+		Object logger = Log.getLogger("ASFunctions.executeQuery");
+		if (null == filter || null == conceptUrl || String.length(conceptUrl)== 0) 
+		{
+			Log.log(logger, "info", "Filter %s and conceptUrl %s must not be null", filter, conceptUrl);
+			RuleFunctions.FdxAppLogger.info("..conceptUrl must not be null.."+conceptUrl+""+"..filter.."+ filter +"..queryLimit.."+queryLimit);
+			return null;
+		}
+		
+		int lastSlash = String.lastIndexOfString(conceptUrl, 0, "/");
+		String spaceName = String.substring(conceptUrl, lastSlash+1, String.length(conceptUrl));
+		Object results = Collections.List.createArrayList();
+		long start = System.nanoTime();
+		
+		RuleFunctions.FdxAppLogger.info("..spaceName.."+spaceName+"..filter.."+filter+"..start.."+start);
+		
+		try 
+		{
+			
+			Object space = Metaspace.getSpace(System.getGlobalVariableAsString("Connections/AS/MetaspaceName", ""), spaceName, false);
+	//RuleFunctions.FdxAppLogger.info("before querySpace..spaceName.."+spaceName+"..space.."+space);
+			Object[] resultSet = ASUtil.querySpace(space, filter, conceptUrl, queryLimit);
+			
+	//RuleFunctions.FdxAppLogger.info("after querySpace..spaceName.."+spaceName+"..space.."+space+"..resultSet.."+resultSet);
+			
+			if (resultSet != null) 
+			{
+				Log.log(logger, "info", "Space query '%s' returned %d concepts", filter, resultSet@length);
+				for (int i=0; i<resultSet@length; i++) 
+				{
+					Collections.add(results, resultSet[i]);
+				}
+			}
+			else
+			{
+				RuleFunctions.FdxAppLogger.info("Concept is not in As for the Query String");
+			}
+		} catch (Exception e) {
+			String Exception = "" + e;
+			if (String.contains(Exception,"java.lang.RuntimeException: getSpace() failed") || String.contains(Exception," java.lang.RuntimeException: Metaspace")){
+				RuleFunctions.FdxAppLogger.info("Concept is not in AS for the Query String");
+			}
+			else{
+				Log.logException(logger, "error", "Failed to query space %s by filter %s", e, spaceName, filter);
+			}	
+		}
+		Stats.updateStats("AS_QRY_AGGR", 1, (System.nanoTime()-start)/1000000L);
+		return results;
+	}
+}

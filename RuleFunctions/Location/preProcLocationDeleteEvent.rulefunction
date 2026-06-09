@@ -1,0 +1,149 @@
+/**
+ * @description processes Delete location messages received for Yard, Bay and Door. 
+ * Will also get ACCOPS messages for Yard Add/Update.
+ */
+ 
+void rulefunction RuleFunctions.Location.preProcLocationDeleteEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+		Events.LocationDelete locationdelete;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationDeleteEvent - event payoad: (" + locationdelete@payload + ") ");
+			
+			locationdelete.DomainCD = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$locationdelete/payload/EVENTMESSAGE/DOMAINCD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>locationdelete</variable>\n    </variables>\n</xpath>"));
+			locationdelete.locationCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$locationdelete/payload/EVENTMESSAGE/DOMAINID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>locationdelete</variable>\n    </variables>\n</xpath>"));
+			locationdelete.DomainQID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$locationdelete/payload/EVENTMESSAGE/DOMAINQID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>locationdelete</variable>\n    </variables>\n</xpath>"));
+			locationdelete.locationType = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$locationdelete/payload/EVENTMESSAGE/EVTCD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>locationdelete</variable>\n    </variables>\n</xpath>"));
+			locationdelete.action = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$locationdelete/payload/EVENTMESSAGE/EVTSUBCD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>locationdelete</variable>\n    </variables>\n</xpath>"));
+			locationdelete.serviceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$locationdelete/payload/EVENTMESSAGE/EVTLOCID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>locationdelete</variable>\n    </variables>\n</xpath>"));
+		
+			boolean gotLock = false;
+			if(locationdelete.locationType == "BAY"){
+				locationdelete.locationCode = String.substringAfter(locationdelete.locationCode, "B");
+			}
+			String locationExternalID = RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(locationdelete.serviceCenterID), 
+							RuleFunctions.Utils.myTrim(locationdelete.locationType),RuleFunctions.Utils.myTrim(locationdelete.locationCode));						
+			
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationDeleteEvent-Received LocationDelete event for ExtId-"+locationExternalID); 
+			
+			
+			// modified for AS Lock by 3822215
+			//Concepts.Location.Yard yard;
+			
+			if(RuleFunctions.Utils.lockConcept(locationExternalID,false))
+			{ // attempt local lock
+				//yard = ASFunctions.getConceptByKey("/Concepts/Location/Yard", locationExternalID);
+				gotLock = ASFunctions.ASLock(locationExternalID,1,"Yard"); //attempt remote AS lock
+			}
+			
+			//gotLock = RuleFunctions.Utils.lockConcept(locationExternalID,false);
+			if(gotLock){
+				if (locationdelete.DomainCD != null &&  locationdelete.locationType == "YARD"){
+					Concepts.Location.Yard yard = ASFunctions.getConceptByKey("/Concepts/Location/Yard", locationExternalID);
+					//yard = ASFunctions.getConceptByKey("/Concepts/Location/Yard", locationExternalID);
+					//RuleFunctions.AS.safeAssertObject(yard);			
+					if(yard == null && locationdelete.action == "ADD"){
+						Instance.createInstance("xslt://{{/Concepts/Location/Yard}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"locationExternalID\"/>\n    <xsl:param name=\"locationdelete\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$locationExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$locationdelete/payload/EVENTMESSAGE/EVTLOCID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$locationdelete/payload/EVENTMESSAGE/EVTLOCID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$locationdelete/payload/EVENTMESSAGE/DOMAINID\">\n                    <yardZoneID>\n                        <xsl:value-of select=\"$locationdelete/payload/EVENTMESSAGE/DOMAINID\"/>\n                    </yardZoneID>\n                </xsl:if>\n                <xsl:if test=\"$locationdelete/payload/EVENTMESSAGE/KEYDATA[KEYLABEL=&quot;NAME&quot;]/KEYVALUE\">\n                    <description>\n                        <xsl:value-of select=\"$locationdelete/payload/EVENTMESSAGE/KEYDATA[KEYLABEL=&quot;NAME&quot;]/KEYVALUE\"/>\n                    </description>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$locationExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");				
+					}
+					else if(yard == null && locationdelete.action != "ADD")
+					{// added this else part for unlock incase action is not ADD
+					ASFunctions.ASUnlockWithConceptType(locationExternalID,"Yard");	
+					RuleFunctions.Utils.unlockConcept(locationExternalID,false);				
+					}
+					else
+					{
+						RuleFunctions.AS.safeAssertObject(yard);
+					}
+					
+							
+					Events.Yard yardEvent = Event.createEvent("xslt://{{/Events/Yard}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/YardType\" xmlns:ns2=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/YardEvent\" version=\"1.0\" exclude-result-prefixes=\"ns2 ns1 xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"locationdelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"\'FACILITY\'\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'YARD\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"$locationdelete/action\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$locationdelete/payload/EVENTMESSAGE/KEYDATA[KEYLABEL=&quot;NAME&quot;]/KEYVALUE\">\n                    <FX_Description>\n                        <xsl:value-of select=\"$locationdelete/payload/EVENTMESSAGE/KEYDATA[KEYLABEL=&quot;NAME&quot;]/KEYVALUE\"/>\n                    </FX_Description>\n                </xsl:if>\n                <xsl:if test=\"$locationdelete/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$locationdelete/locationCode\">\n                    <yardZoneID>\n                        <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                    </yardZoneID>\n                </xsl:if>\n                <payload>\n                    <ns2:yard>\n                        <location>\n                            <locationName>\n                                <xsl:value-of select=\"$locationdelete/locationType\"/>\n                            </locationName>\n                            <locationCode>\n                                <xsl:value-of select=\"$locationdelete/payload/EVENTMESSAGE/KEYDATA[KEYLABEL=\'CODE\']/KEYVALUE\"/>\n                            </locationCode>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                            </serviceCenterID>\n                        </location>\n                        <action>\n                            <xsl:value-of select=\"$locationdelete/action\"/>\n                        </action>\n                        <description>\n                            <xsl:value-of select=\"$locationdelete/payload/EVENTMESSAGE/KEYDATA[KEYLABEL=\'NAME\']/KEYVALUE\"/>\n                        </description>\n                    </ns2:yard>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");				
+					Event.assertEvent(yardEvent);
+				} else if(locationdelete.DomainCD != null &&  locationdelete.locationType == "BAY" && locationdelete.action =="DELETE"){
+					Concepts.Location.Bay bay = ASFunctions.getConceptByKey("/Concepts/Location/Bay", locationExternalID);
+					RuleFunctions.AS.safeAssertObject(bay);
+					if(bay == null){
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationDeleteEvent - No Bay found with Bay ID: (" + locationExternalID + ") ");
+					}
+					
+					//12 Nov 2012,SXJ2820, All BayRoutes need to be locked as we are deleting them in BayDelete Event as per CityRouting OTP requirements
+					// updated 16 NOV 2012
+					// updated 31Jan2013..US 419....changed the last parameter in the below call from CITY to to ALL. This will lock CITY and ROAD type of BayRoutes for deletion
+					String bayRoutesToDelete = RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion(locationdelete.serviceCenterID,
+																										 locationdelete.locationCode,
+																										 "", // activity code
+																										 "", // route1 ID
+																										 "", // route2 ID
+																										 "", // route3 ID
+																										 "BayRoute",
+																										 "DELETE",
+																										 "ALL");
+					
+					if(String.tokenize(bayRoutesToDelete, ",")@length > 0){ // IF there is atleast 1 BayRoute To delete, send BayRoute Delete event
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationDeleteEvent - BayRoute to be deleted instances in cache :"+bayRoutesToDelete);
+						//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationDeleteEvent - Creating event for deleting BayRoutes for associated Bay "+locationdelete.locationCode);
+						Events.OTP.DoorBayRoute doorBayRouteEvent = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"locationdelete\"/>\n    <xsl:param name=\"bayRoutesToDelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'BayRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                </serviceCenterID>\n                <doorID>\n                    <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                </doorID>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$bayRoutesToDelete\"/>\n                </extIDsToDelete>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+						Event.assertEvent(doorBayRouteEvent);					
+					}
+					
+					
+					Events.Bay bayEvent = Event.createEvent("xslt://{{/Events/Bay}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayEvent\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/BayType\" version=\"1.0\" exclude-result-prefixes=\"ns1 xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"locationdelete\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$locationdelete/@extId\">\n                    <xsl:attribute name=\"extId\">\n                        <xsl:value-of select=\"$locationdelete/@extId\"/>\n                    </xsl:attribute>\n                </xsl:if>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"\'FACILITY\'\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'BAY\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"$locationdelete/action\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$locationdelete/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$locationdelete/locationCode\">\n                    <bayID>\n                        <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                    </bayID>\n                </xsl:if>\n                <payload>\n                    <ns:bay>\n                        <serviceCenterID>\n                            <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                        </serviceCenterID>\n                        <ID>\n                            <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                        </ID>\n                        <action>\n                            <xsl:value-of select=\"$locationdelete/action\"/>\n                        </action>\n                        <shipmentCount>\n                            <xsl:value-of select=\"0\"/>\n                        </shipmentCount>\n                        <totalWeight>\n                            <xsl:value-of select=\"0\"/>\n                        </totalWeight>\n                        <totalHandlingUnits>\n                            <xsl:value-of select=\"0\"/>\n                        </totalHandlingUnits>\n                    </ns:bay>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					Event.assertEvent(bayEvent);
+				}else if(locationdelete.DomainCD != null &&  locationdelete.locationType == "DOOR" && locationdelete.action=="DELETE"){
+					Concepts.Location.Door door = ASFunctions.getConceptByKey("/Concepts/Location/Door", locationExternalID);
+					RuleFunctions.AS.safeAssertObject(door);
+					if(door == null){
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationDeleteEvent - No Door found with ID: (" + locationExternalID + ") ");
+					}
+					
+					//6 Nov 2012,SXJ2820, All DoorRoutes need to be locked as we are deleting them in DoorDelete Event as per CityRouting OTP requirements
+					// updated 16 NOV 2012
+					// updated 31Jan2013..US 419....changed the last parameter in the below call from CITY to to ALL. This will lock CITY and ROAD type of DoorRoutes for deletion				
+					String doorRoutesToDelete = RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion(locationdelete.serviceCenterID,
+																										locationdelete.locationCode,
+																										 "", // activity code
+																										 "", // route1 ID
+																										 "", // route2 ID
+																										 "", // route3 ID
+																										 "DoorRoute",
+																										 "DELETE",
+																										 "ALL");
+																										 
+					if(String.tokenize(doorRoutesToDelete, ",")@length > 0){ // IF there is atleast 1 DoorRoute To delete, send DoorRoute Delete event
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationDeleteEvent - DoorRoutes to be deleted instances in cache :"+doorRoutesToDelete);
+		//				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationDeleteEvent - Creating event for deleting DoorRoutes for associated Door "+locationdelete.locationCode);
+						Events.OTP.DoorBayRoute doorBayRouteEvent = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"locationdelete\"/>\n    <xsl:param name=\"doorRoutesToDelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'DoorRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                </serviceCenterID>\n                <doorID>\n                    <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                </doorID>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$doorRoutesToDelete\"/>\n                </extIDsToDelete>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+						Event.assertEvent(doorBayRouteEvent);					
+					}
+					
+					// ADDED for Road Routing US 419, 18DEC12
+					//Delete current DoorRoutes for Road
+					String roadDoorRoutesToDelete =  RuleFunctions.OTP.queryDoorRoutes(locationdelete.serviceCenterID,locationdelete.locationCode,"ROAD");
+					if(String.tokenize(roadDoorRoutesToDelete, ",")@length > 0){ // IF there is atleast 1 DoorRoute To delete, send DoorDelete event
+						// Send an event to delete existing DoorRoutes .
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationDeleteEvent - Sending event for deleting these RoadDoorRoutes "+roadDoorRoutesToDelete);
+						Events.OTP.DoorBayRoute doorRouteToDelete = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"locationdelete\"/>\n    <xsl:param name=\"doorRoutesToDelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'DoorRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$locationdelete/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$locationdelete/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$doorRoutesToDelete\"/>\n                </extIDsToDelete>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+						Event.assertEvent(doorRouteToDelete);
+					}							
+		
+					
+					//May 18, 2012  Richard Miller  UserStory 14, add Mapped EVTTSP to door Payload Data from ACCOPS				
+					Events.Door doorEvent = Event.createEvent("xslt://{{/Events/Door}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorEvents\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorType\" version=\"1.0\" exclude-result-prefixes=\"ns1 xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"locationdelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"\'FACILITY\'\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'DOOR\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"$locationdelete/action\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$locationdelete/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$locationdelete/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <payload>\n                    <ns:doorStatus>\n                        <doorDetails>\n                            <xsl:if test=\"$locationdelete/action\">\n                                <action>\n                                    <xsl:value-of select=\"$locationdelete/action\"/>\n                                </action>\n                            </xsl:if>\n                            <doorID>\n                                <xsl:value-of select=\"$locationdelete/locationCode\"/>\n                            </doorID>\n                            <doorStatus>\n                                <xsl:value-of select=\"&quot;&quot;\"/>\n                            </doorStatus>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$locationdelete/serviceCenterID\"/>\n                            </serviceCenterID>\n                            <startActivityDate>\n                                <xsl:value-of select=\"$locationdelete/payload/EVENTMESSAGE/KEYTSP\"/>\n                            </startActivityDate>\n                        </doorDetails>\n                    </ns:doorStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					Event.assertEvent(doorEvent);				
+				}	
+			
+			Event.consumeEvent(locationdelete);
+			//ASFunctions.ASUnlockWithConceptType(locationExternalID,"Yard");	
+			//RuleFunctions.Utils.unlockConcept(locationExternalID,false);					 
+			}else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationDeleteEvent - lock failed on : (" + locationExternalID + ") ");
+			}		
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.preProcLocationDeleteEvent - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace + " : event payoad is : (" + locationdelete@payload + ") ");
+		}		
+	}
+}

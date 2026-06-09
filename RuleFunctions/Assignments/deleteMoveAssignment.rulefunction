@@ -1,0 +1,28 @@
+/**
+ * @ given move assignment as a input; deletes all moveEquipment children in cache and then deletes the moveAssignment.
+ */
+void rulefunction RuleFunctions.Assignments.deleteMoveAssignment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.Assignments.MoveAssignment moveAssignment;
+	}
+	body {
+		if(moveAssignment != null){
+			 
+			int moveEquipmentCount = moveAssignment.moveEquipmentExternalID@length;
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.deleteMoveAssignment- Craig moveEquipmentCount:" + moveEquipmentCount);
+			for(int i=0; i < moveEquipmentCount;i++){
+				//get all moveEquipmentCount and moveEquipment from cache
+				String moveEquipmentExternalID = moveAssignment.moveEquipmentExternalID[i];
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.deleteMoveAssignment- inside for loop to delete Move Equipment: " + moveEquipmentExternalID );
+				RuleFunctions.Assignments.deleteMoveEquipment(moveEquipmentExternalID);
+			}
+			//delete move assginment concept
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.deleteMoveAssignment- Deleted moveAssignment with moveId " + moveAssignment.moveAssignmentID + "::" + moveAssignment@extId );
+			ASFunctions.removeConcept(moveAssignment);
+			Instance.deleteInstance(moveAssignment);
+		}
+	}
+}

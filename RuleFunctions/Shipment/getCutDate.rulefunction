@@ -1,0 +1,58 @@
+/**
+ * @description input departDate,departTime output DateTime cutDate
+ */
+DateTime rulefunction RuleFunctions.Shipment.getCutDate {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime departDate;
+		DateTime departTime;
+	}
+	body {
+		int hour = DateTime.getHour(departTime);
+		int minute = DateTime.getMinute(departTime);
+		int day = DateTime.getDate(departDate);
+		int month = DateTime.getMonth(departDate);
+		int year = DateTime.getYear(departDate);
+		int dayBefore;
+		int monthBefore;
+		int yearBefore;
+		DateTime cutDate;
+		
+		if((minute < 30 && hour == 0)||(minute == 30 && hour == 0)){
+			if(day == 1 ){
+				if(month == 3){
+					if(RuleFunctions.Utils.isLeapYear(year)){
+						dayBefore = 29;// its a leap year
+					}
+					else{
+						dayBefore = 28;
+					}
+				}
+				else if(month == 5 || month == 7 || month == 10 || month == 12){
+					dayBefore = 30;
+				}
+				else{
+					dayBefore = 31;
+				}
+				
+				if(month == 1){//new year
+					monthBefore = 12;
+					yearBefore = year - 1;
+					cutDate =  DateTime.createTime(yearBefore,monthBefore,dayBefore,0,0,0,"GMT");
+				}
+				else{
+					monthBefore = month -1;
+					cutDate =  DateTime.createTime(year,monthBefore,dayBefore,0,0,0,"GMT");
+				}
+			}
+		}
+		else{
+			cutDate = departDate;
+		}
+		
+		return cutDate;
+		
+	}
+}

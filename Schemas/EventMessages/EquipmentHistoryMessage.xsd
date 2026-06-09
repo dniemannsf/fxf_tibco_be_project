@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentHistoryEvents"
+	elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:EquipHistMessage="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentHistoryEvents">
+
+
+	<xsd:complexType name="EquipmentHistory">
+		<xsd:sequence>
+			<!--type of change on the equipment (status or location)-->
+			<xsd:element name="eventType" type="xsd:string"
+				maxOccurs="1" minOccurs="1" />
+			<!--location in which equipment moved from -->
+			<xsd:element name="fromLocationCd" type="xsd:string"
+				maxOccurs="1" minOccurs="0" />
+			<xsd:element name="fromLocationType" type="xsd:string"></xsd:element>
+			<!--service center in which equipment resides-->
+			<xsd:element name="serviceCenterID" type="xsd:string"
+				maxOccurs="1" minOccurs="1" />
+			<!--time when event took place -->
+			<xsd:element name="startActivityTmstp" type="xsd:dateTime"
+				maxOccurs="1" minOccurs="1" />
+			<!--status of equipment -->
+			<xsd:element name="status" type="xsd:string" maxOccurs="1"
+				minOccurs="1" />
+			<!--location in which equipment moved to -->
+			<xsd:element name="toLocationCd" type="xsd:string"
+				maxOccurs="1" minOccurs="0" />
+			<xsd:element name="toLocationType" type="xsd:string"></xsd:element>
+			<!--ID of equipment -->
+			<xsd:element name="unitID" type="xsd:string" maxOccurs="1"
+				minOccurs="1" />
+			<!--Owner ID of equipment -->
+			<xsd:element name="unitOwnerID" type="xsd:string"
+				maxOccurs="1" minOccurs="1" />
+			<!--type of equipment -->
+			<xsd:element name="unitType" type="xsd:string" maxOccurs="1"
+				minOccurs="1" />
+			<!--ID of person performing the change on the equipment-->
+			<xsd:element name="userID" type="xsd:string" maxOccurs="1"
+				minOccurs="1" />
+
+			
+			
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="EquipmentHistory" type="EquipHistMessage:EquipmentHistory" />
+</xsd:schema>

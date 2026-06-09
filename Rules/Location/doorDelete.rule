@@ -1,0 +1,49 @@
+/**
+ * @description Logic to Delete the Door from the cache and trigger Middle Tier extract
+ * @author Richard Miller April 24, 2013
+ */
+rule Rules.Location.doorDelete {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {		
+		Events.Door doorEvent;
+		//Concepts.Location.Door doorInstance;
+	}
+	when {		
+		//doorInstance.serviceCenterID == doorEvent.serviceCenterID ; 
+		//doorInstance.ID == doorEvent.doorID; 
+	}
+	then {
+		//System.debugOut("In Door Add.Delete Event : outgoing Door EVent payload : "+ doorEvent@payload);
+		//System.debugOut("In Door Add.Delete Event : Door ID from INstance: "+ doorInstance.ID);
+		//System.debugOut("In Door Add.Delete Event : DoorSC ID  from INstance: "+ doorInstance.serviceCenterID);
+			
+		// search for door in cache & load it		
+		String locationExternalID = RuleFunctions.Location.generateDoorBayYardExtId(doorEvent.toServiceCenterId, 
+						doorEvent.FX_eventCode,doorEvent.doorID);
+		RuleFunctions.FdxAppLogger.info("Rules.doorDelete - processing DeleteDoor event for Door ExtId-"+locationExternalID+", subEventCode-"+doorEvent.FX_subEventCode);
+														
+		Concepts.Location.Door doorInstance = Instance.getByExtId(locationExternalID);
+		if(doorInstance == null)
+		{
+			doorInstance= ASFunctions.getConceptByKey("/Concepts/Location/Door",locationExternalID);
+			RuleFunctions.AS.safeAssertObject(doorInstance);
+		}
+					
+		if(doorInstance != null && doorEvent.FX_subEventCode == "DELETE"){
+		 	RuleFunctions.FdxAppLogger.info("Rules.doorDelete - Found Door in cache for delete operation : with Door Ext ID: (" +locationExternalID + ") ");
+		 	RuleFunctions.OTP.queryDoorBayRoutesToDelete(doorInstance.serviceCenterID,"DOOR",doorInstance.ID);
+			Instance.deleteInstance(doorInstance);	
+			ASFunctions.removeConcept(doorInstance);
+	    }
+	    
+	    if(doorEvent.FX_subEventCode == "DELETE"){
+			RuleFunctions.FdxAppLogger.debug("Rules.doorDelete - sending out door delete event: "+doorEvent@payload);
+			RuleFunctions.FdxAppLogger.info("Rules.doorDelete - sending out door delete event: SENDING ..doorEvent@payload.."+doorEvent@payload);
+			Event.sendEvent(doorEvent);
+			RuleFunctions.FdxAppLogger.info("Rules.doorDelete - sending out door delete event: AFTER SENDING ..doorEvent@payload.."+doorEvent@payload);
+		}
+	}
+}

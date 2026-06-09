@@ -1,0 +1,15 @@
+/**
+ * @description creates a external ID for Calender Concept 
+ */
+String rulefunction RuleFunctions.OTP.extIDFunctions.generateCalenderExtID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime gregorianDate;
+	}
+	body {
+		//return gregDateString + "-" +doorID+ "-" + typeCode + "-"+ routeID;
+		return DateTime.format(gregorianDate,"yyyy-MM-dd");
+	}
+}

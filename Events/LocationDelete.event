@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="LocationDelete" description="Used to update the Bay, Dock or Yard (Add, Update or Delete) Status. User Story 1.3" GUID="8CCA3295-3F06-085C-6422-AAEC8DA46525" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:EVENTMESSAGE&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInLocationDelete" destinationName="InboundLocationDelete">
+  <extendedProperties/>
+  <properties name="domainInstanceQual" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="SubEventCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="carrierList" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="domain" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="eventCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="domainInstance" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="DomainCD" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="locationCode" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="DomainQID" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="locationType" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="action" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/LocationDelete"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.tibco.com/ns/no_namespace_schema_location/Schemas\EventMessages\LocationDeleteEvent.xsd"/>
+  <registryImportEntries location="Schemas\EventMessages\LocationDeleteEvent.xsd" namespace="http://www.tibco.com/ns/no_namespace_schema_location/Schemas\EventMessages\LocationDeleteEvent.xsd"/>
+  <expiryAction name="LocationUpdate_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="locationupdate" type="/Events/LocationDelete"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

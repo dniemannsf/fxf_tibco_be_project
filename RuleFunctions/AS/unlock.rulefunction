@@ -1,0 +1,42 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.AS.unlock {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concept con;		
+	}
+	body {
+		//Object logger = Log.getLogger("RuleFunctions.Tibco.unlock");		
+		// unlock AS tuple if required
+		String entityType = ASUtil.getEntityType(con);
+		if ((entityType == "LOCATION_MASTER" || 
+		     entityType == "AF_CALENDAR"  ||
+		     entityType == "CUST_CENTER_GROUP"  ||
+		     entityType == "DOCK_DOOR_DISTANCE"  ||
+		     entityType == "OB_DOOR_DEFINITION"  ||
+		     entityType == "PARS_SHIPMENT"  ||
+		     entityType == "TFMTB036"  ||
+		     entityType == "CENT_ATOP_SYS_CODE"  ||
+		     entityType == "TFMTB027"  ||
+		     entityType == "SHP_MOVEMENT"  ||
+		     entityType == "EQUIPMENT"  ||
+		     entityType == "MOVE_ASSIGNMENT"  ||
+		     entityType == "MOVE_EQUIPMENT"  ||
+		     entityType == "DOOR_DESTINATION"  ||
+		     entityType == "SHIPMENT_LOAD_TO"  ||
+		     entityType == "SHIPMENT_ITEM"  ||
+		     entityType == "SHIPMENT_ROUTE"  ||
+		     entityType == "SHIPMENT_LOCATION"  ||
+		     entityType == "SUPERVISOR_PROFILE"  ||
+		     entityType == "WORKER_SHIFT"  ||
+		     entityType == "SHP_STRIP_HIST"  ||
+		     entityType == "PS_EMPLOYEES_NS_VW" ) && con@extId != null) {
+			//Log.log(logger, "info", "Required to unlock, release AS lock key %s", con@extId);
+			//ASFunctions.ASUnlock(con@extId);
+			
+		}		
+	}
+}

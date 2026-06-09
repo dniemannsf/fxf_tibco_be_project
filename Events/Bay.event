@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="Bay" description="to add and delete locations in which shipments are staged in each service center " GUID="0D26EC94-6200-AA0D-2EA4-3E415B516768" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:bay&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutFacility" destinationName="OutboundFacilityEvents">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/Bay"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/Bay"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/Bay"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/Bay"/>
+  <properties name="toServiceCenterId" ownerProjectName="DockOperations" ownerPath="/Events/Bay"/>
+  <properties name="bayID" ownerProjectName="DockOperations" ownerPath="/Events/Bay"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayEvent"/>
+  <registryImportEntries location="Schemas\EventMessages\BayEventMessage.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayEvent"/>
+  <expiryAction name="Bay_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="bay" type="/Events/Bay"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

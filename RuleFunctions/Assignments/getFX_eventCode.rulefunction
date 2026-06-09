@@ -1,0 +1,25 @@
+/**
+ * @description takes incoming String moveType and returns the proper String FX_eventCode for its outbound JMS 
+ * event property
+ * @author Robert Bryant
+ */
+String rulefunction RuleFunctions.Assignments.getFX_eventCode {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String driverType;
+	}
+	body {
+		// 
+		if(driverType == "PND"){
+			return "MOVE-PND";
+		}
+		else if(driverType == "ROAD"){
+			return "MOVE-ROAD";
+		}
+		else{
+			return "MOVE";
+		}
+	}
+}

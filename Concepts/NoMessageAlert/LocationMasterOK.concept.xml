@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/NoMessageAlert/" folder="/Concepts/NoMessageAlert/" name="LocationMasterOK" description="Concept used to check if location master messages are not being sent from Informatica" GUID="3449FCFE-F4A2-8676-04C6-DBAEBC0FEE04" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/NoMessageAlert/LocationMasterOK"/>
+</element:Concept>

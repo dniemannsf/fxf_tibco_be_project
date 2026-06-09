@@ -1,0 +1,35 @@
+/**
+ * @description updates shipment concept with CM option
+ * @author LALIT751894LT3
+ */
+rule Rules.VFS.updateCMShipment {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.VFS.ShipPickupHist inShipPickupHist;
+		Concepts.Shipment.Shipment shipment;
+	}
+	when {
+		inShipPickupHist.trackingId == shipment.trackingID;
+		inShipPickupHist.trackingSuffixId == shipment.trackingIDSuffix;
+		inShipPickupHist.CMOptionCd != null;
+	}
+	then {
+		try {
+			RuleFunctions.FdxAppLogger.info("Rules.VFS.updateCMShipment- Shipment :" + shipment.asID + " cmOption: " + inShipPickupHist.CMOptionCd);
+			shipment.CONTSubset = inShipPickupHist.CMOptionCd;
+			shipment.capacityVolFlag = true;
+			DateTime currentDate = DateTime.now();
+			Events.VFS.CMShipment cmShipEvent = Event.createEvent("xslt://{{/Events/VFS/CMShipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/vfs/CMShipment\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"inShipPickupHist\"/>\n    <xsl:param name=\"currentDate\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;SHIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;CONT&quot;\"/>\n                </FX_eventCode>\n                <xsl:if test=\"$inShipPickupHist/CMOptionCd\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$inShipPickupHist/CMOptionCd\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <payload>\n                    <ns:CMShipment>\n                        <action>\n                            <xsl:value-of select=\"&quot;I&quot;\"/>\n                        </action>\n                        <sourceSystem>\n                            <xsl:value-of select=\"&quot;PICKUP_HIST&quot;\"/>\n                        </sourceSystem>\n                        <xsl:if test=\"$inShipPickupHist/CMOptionCd\">\n                            <subSetCode>\n                                <xsl:value-of select=\"$inShipPickupHist/CMOptionCd\"/>\n                            </subSetCode>\n                        </xsl:if>\n                        <timestamp>\n                            <xsl:value-of select=\"$currentDate\"/>\n                        </timestamp>\n                        <xsl:if test=\"$inShipPickupHist/trackingId\">\n                            <trackingId>\n                                <xsl:value-of select=\"$inShipPickupHist/trackingId\"/>\n                            </trackingId>\n                        </xsl:if>\n                        <xsl:if test=\"$inShipPickupHist/trackingSuffixId\">\n                            <trackingSuffixId>\n                                <xsl:value-of select=\"$inShipPickupHist/trackingSuffixId\"/>\n                            </trackingSuffixId>\n                        </xsl:if>\n                    </ns:CMShipment>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			RuleFunctions.FdxAppLogger.info("Rules.VFS.updateCMShipment- Send CMShipment event for " + shipment.asID + " subSetCd: " + shipment.CONTSubset +" source: ShipPickHist ");
+			RuleFunctions.FdxAppLogger.debug(cmShipEvent@payload);
+			RuleFunctions.FdxAppLogger.info("Rules.VFS.updateCMShipment-SENDING.."+cmShipEvent@payload);
+			Event.sendEvent(cmShipEvent);
+			RuleFunctions.FdxAppLogger.info("Rules.VFS.updateCMShipment-AFTER SENDING.."+cmShipEvent@payload);
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.VFS.updateCMShipment -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}	
+	}
+}

@@ -1,0 +1,30 @@
+/**
+ * @description locks concept of external id passed
+ */
+boolean rulefunction RuleFunctions.Utils.lockConcept {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String externalID;	
+		boolean localOnly;
+	}
+	body {
+		int retryCount = 0;
+		int retryMax = 1;
+		int timeToWait = 200;
+		boolean gotLock = false;
+		
+		while (retryCount < retryMax && !gotLock){					
+			gotLock = Cluster.DataGrid.Lock(externalID, timeToWait, localOnly);
+			retryCount++;
+		}
+		if(gotLock){
+			return gotLock;	
+		}
+		else{
+			// RuleFunctions.FdxAppLogger.error("RuleFunctions.Utils.lockConcept - Unable to get Lock on the external ID: (" + externalID + ") ");
+			return gotLock;
+		}	
+	}
+}

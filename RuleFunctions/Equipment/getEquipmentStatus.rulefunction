@@ -1,0 +1,65 @@
+/**
+ * @returns String business representation of equipment status in DB2 table
+ */
+String rulefunction RuleFunctions.Equipment.getEquipmentStatus {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String status;
+		String intStatus;
+	}
+	body {
+		//convert the equipment table status to business status representation	
+//		if(intStatus != null && intStatus != ""){
+//			return "SHOP";
+//		}
+//		else
+
+
+		//Remove the interrupt override to allow trailers properties to set based on the actaul status in trailerUpdate rule.( Per Business request on 4/1/2014). RLB0506
+		if(status == "LO"){
+			return "LOA";
+		}
+		else if(status == "LL"){
+			return "DLV";
+		}
+		else if(status == "WO"){
+			return "UNL";
+		}
+		else if(status == "DL"){
+			return "CLOC";
+		}
+		else if(status == "CL"){
+			return "CLOR";
+		}
+		else if(status == "EM"){
+			return "MTY";
+		}
+		else if(status == "AV"){
+			return "AV";
+		}
+		else if(status == "CI"){
+			return "CITY";
+		}
+		else if(status == "DI"){
+			return "DISP";
+		}
+		else if(status == "CS"){
+			return "CSTR";
+		}
+		else if(status == "TR"){
+			return "TRPR";
+		}
+		else if(status == "TC"){
+			return "TRPC";
+		}
+		else if(status == "AR"){
+			return "ARRV";
+		}
+		else if(status == "SE" || status == "SD" || status == "SP"){
+			return "SPOT";
+		}
+		else return status;
+	}
+}

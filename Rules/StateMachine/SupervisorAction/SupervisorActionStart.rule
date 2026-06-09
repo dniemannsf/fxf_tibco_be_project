@@ -1,0 +1,31 @@
+/**
+ * @description 
+ * @author LALIT3822215LT
+ */
+rule Rules.StateMachine.SupervisorAction.SupervisorActionStart {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare 
+	{
+		Concepts.People.SupervisorAction supervisoraction;
+	}
+	when 
+	{
+		//supervisoraction.SM_STATE == "START";
+		supervisoraction.LoginTimestamp != null;
+	}
+	then 
+	{
+		RuleFunctions.FdxAppLogger.info("Concepts.People.AutoLogOffStateModel - SupervisorActionStart - Rule - Start for : " + supervisoraction.SupervisorId + " @ " + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		RuleFunctions.FdxAppLogger.info("Concepts.People.AutoLogOffStateModel  - SupervisorActionStart  - Rule  - Moved to LoggedIn for : " + supervisoraction.SupervisorId + " @ " + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm") + " will be logged out after "+supervisoraction.MinsToLogoff+ " mins.");
+		
+		// converting minutes to milliseconds and assign to TIMEOUT property
+		supervisoraction.SM_LOGGEDIN_TIMEOUT = System.currentTimeMillis() + supervisoraction.MinsToLogoff * 60 * 1000;
+		supervisoraction.SM_STATE = "LOGGED-IN";
+		
+		RuleFunctions.FdxAppLogger.info("Concepts.People.AutoLogOffStateModel - SupervisorActionStart - Rule  - Moved to LoggedIn for : "+ " " + supervisoraction.SupervisorId + " @ " + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm") + " will be logged out after "+supervisoraction.MinsToLogoff+ " mins."+"SM_STATE"+supervisoraction.SM_STATE + "..supervisoraction.SM_LOGGEDIN_TIMEOUT.."+supervisoraction.SM_LOGGEDIN_TIMEOUT + "..supervisoraction.MinsToLogoff.."+supervisoraction.MinsToLogoff);
+		
+	}
+}

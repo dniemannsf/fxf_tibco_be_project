@@ -1,0 +1,21 @@
+/**
+ * @description Takes timestamp1 and timestamp2 and convert them into Strings in order to compare without reguard to offset
+ */
+boolean rulefunction RuleFunctions.Utils.BEDateTimeEquals {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime timestamp1;
+		DateTime timestamp2;
+	}
+	body {
+		String strTimestamp1 = DateTime.format(timestamp1,"yyyy-MM-dd HH:mm");
+		String strTimestamp2 = DateTime.format(timestamp2,"yyyy-MM-dd HH:mm");
+		
+		if(String.equals(strTimestamp1,strTimestamp2)){
+			return true;
+		}
+		return false;
+	}
+}

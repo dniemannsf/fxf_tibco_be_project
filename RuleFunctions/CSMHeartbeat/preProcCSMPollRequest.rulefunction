@@ -1,0 +1,24 @@
+/**
+ * @description processes Heartbeat Polling request events triggered by loadShipmentRoute stratup function
+ * SXJ2820, 1 AUG 2013
+ */
+Events.CSMHeartbeat.CSMPollResponse rulefunction RuleFunctions.CSMHeartbeat.preProcCSMPollRequest {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.CSMHeartbeat.CSMPollRequest inCSMPollRequest;
+	}
+	body {
+
+			Events.CSMHeartbeat.CSMPollResponse outCSMPollResponse;
+			
+//			RuleFunctions.FdxAppLogger.debug("RuleFunctions.CSMHeartbeat.preProcCSMPollRequest-Heartbeat request received from CSM");
+
+			outCSMPollResponse = Event.createEvent("xslt://{{/Events/CSMHeartbeat/CSMPollResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inCSMPollRequest\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:attribute name=\"Id\">\n                    <xsl:value-of select=\"$inCSMPollRequest/@Id +1\"/>\n                </xsl:attribute>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$inCSMPollRequest/@extId +&quot;1&quot;\"/>\n                </xsl:attribute>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");			
+//			RuleFunctions.FdxAppLogger.debug("RuleFunctions.CSMHeartbeat.preProcCSMPollRequest-Heartbeat response sent for the CSM request");
+			
+			Event.replyEvent(inCSMPollRequest, inCSMPollRequest);
+			return outCSMPollResponse;
+	}
+}

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/TFMTB036" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/TFMTB036" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+   <xs:complexType name="TFMTB036" block="extension">
+                <xs:sequence>
+                    <xs:element name="TF_CHGID" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_CHGDT" type="xs:dateTime" minOccurs="0"/>
+                    <xs:element name="TF_CHGTM" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_CMPNY" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_RTYPE" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_TRMID" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_DATEA" type="xs:dateTime" minOccurs="0"/>
+                    <xs:element name="TF_DATEB" type="xs:dateTime" minOccurs="0"/>
+                    <xs:element name="TF_DIV" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_REG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_DST" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_HAREA" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_SAREA" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MAREA" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_GLNO" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_NAME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_ABBV1" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_ABBV2" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_ADDR1" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_ADDR2" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_CITY" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_STATE" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_ZIP" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_CNTRY" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_PHONE" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_ZD83A" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_OWNER" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_TZONE" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_FICFG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_SPLC" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_DELAY" type="xs:double" minOccurs="0"/>
+                    <xs:element name="TF_DCINV" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR1" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR2" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR3" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR4" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR5" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR6" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR7" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR8" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR9" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USR10" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MGRNM" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MGRPH" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_RELAY" type="xs:double" minOccurs="0"/>
+                    <xs:element name="TF_MAIL1" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MAIL2" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MAILS" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MAILC" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MAILZ" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MAILU" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_SCAC" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_CUTTM" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_PRNT" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MFTRQ" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MFDTY" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_ATTCH" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_ASERV" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_FBHIS" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_BBFG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_RELFG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_PDFG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_SHPFG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_HYWFG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MARFG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_INVOI" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_PASDU" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_REMIT" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_ARLOC" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_MSG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_DELVY" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_LHMFT" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_USERID" type="xs:string" minOccurs="0"/>
+                    <xs:element name="TF_DSMID" type="xs:string" minOccurs="0"/>
+                    <xs:element name="LOAD_FACT_GOAL_NO" type="xs:double" minOccurs="0"/>
+                    <xs:element name="CARRIER_SCAC_CODE" type="xs:string" minOccurs="0"/>
+                    <xs:element name="GMT_OFFSET_QTY" type="xs:double" minOccurs="0"/>
+                    <xs:element name="HONOR_DST_FLG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="COSTING_CC_NBR" type="xs:integer" minOccurs="0"/>
+                    <xs:element name="TF_USR11" type="xs:string" minOccurs="0"/>
+                    <xs:element name="OB_PER_HUNDRED_WGT" type="xs:double" minOccurs="0"/>
+                    <xs:element name="IB_PER_HUNDRED_WGT" type="xs:double" minOccurs="0"/>
+                    <xs:element name="MGR_PS_EMPLID" type="xs:string" minOccurs="0"/>
+                    <xs:element name="CUST_CENTER_CLASS" type="xs:string" minOccurs="0"/>
+                    <xs:element name="OVERLAP_FLG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="PARENT_CTR_ID" type="xs:string" minOccurs="0"/>
+                    <xs:element name="EDEN_YARD_FLG" type="xs:string" minOccurs="0"/>
+					 <!--  -->   				               
+    	             <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+        	         <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>        
+                </xs:sequence>
+    </xs:complexType>
+    <xs:element name="TFMTB036" type="tns:TFMTB036"/>
+</xs:schema>

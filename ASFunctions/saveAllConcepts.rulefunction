@@ -1,0 +1,68 @@
+/**
+ * @description Save array of concepts to AS metaspace, and set its TTL for automatic purge.
+ */
+void rulefunction ASFunctions.saveAllConcepts 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		Object[] conList;
+		String spaceName;
+		long ttl;
+	}
+	body 
+	{
+		
+		Object logger = Log.getLogger("ASFunctions.saveAllConcepts");
+		if (null == conList || conList@length == 0) 
+		{
+			//Log.log(logger, "info", "No concept is specified for put-all");
+			RuleFunctions.FdxAppLogger.debug( "No concept is specified for put-all");
+			return;
+		}
+
+		String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "");
+		//String space = ms + "." + ASUtil.getEntityType(conList[0]);
+		String space = ms + "." + spaceName;
+		
+		long start = System.nanoTime();
+		
+		try 
+		{
+			Object putOptions = Metaspace.Space.Options.createPutOptions();
+			Metaspace.Space.Options.setForget(putOptions, true);
+			if (ttl > 0) 
+			{
+				Metaspace.Space.Options.setTTL(putOptions, ttl);
+			}
+			
+			RuleFunctions.FdxAppLogger.debug("store " +conList@length+ " tuples to space " +space+ " with ttl " + ttl);
+			Object tupleList = Collections.List.createArrayList();
+			for (int i = 0; i < conList@length; i++) 
+			{
+				if(conList[i] != null)
+				{
+					Object tuple = ASUtil.entityToTuple(conList[i], space);
+					Collections.add(tupleList, tuple);
+				}
+			}
+			if(tupleList != null)
+			{
+				Metaspace.Space.putAll(space, tupleList, putOptions);
+			}
+			else
+			{
+				RuleFunctions.FdxAppLogger.debug("tupleList is null");
+			}
+				
+		} 
+		catch (Exception e) 
+		{
+			RuleFunctions.FdxAppLogger.error( "Failed to store list of concepts to space " + space+ " " +e);
+		}
+		 RuleFunctions.FdxAppLogger.debug("AS_PUT_ALL Space: " +space+ " lapseTm: " + (System.nanoTime()-start)/1000000L + " ms");
+	}
+}

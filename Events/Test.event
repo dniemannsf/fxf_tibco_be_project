@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="Test" description="Used to trigger rule for unit testing only" GUID="44EE51C0-5EC7-2EED-8BC0-801EB2552941" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundTestEvent">
+  <extendedProperties/>
+  <expiryAction name="Test_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="test" type="/Events/Test"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

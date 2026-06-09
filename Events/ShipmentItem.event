@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="ShipmentItem" description="ShipmentItem events from DB2 table SHIPMENT_ITEM" GUID="1992FF8B-6657-2B22-663E-76CD254A6D2C" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:SHIPMENT_ITEM&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInShipmentItem" destinationName="InboundShipmentItemUpdate">
+  <extendedProperties/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="trackingSuffix" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="lineNUmber" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="specialHandlingCode" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="retryCount" ownerProjectName="DockOperations" type="int" ownerPath="/Events/ShipmentItem"/>
+  <properties name="natllMtrFrtClass" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentItem"/>
+  <properties name="fbClassRatingCd" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentItem"/>
+  <properties name="type" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentItem"/>
+  <properties name="DBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/ShipmentItem"/>
+  <properties name="DBUpdateSequencNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Events/ShipmentItem"/>
+  <properties name="deleteFlag" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentItem"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shipmentItem"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\SHIPMENT_ITEM.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shipmentItem"/>
+  <expiryAction name="ShipmentLoadTo_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="shipmentloadto" type="/Events/ShipmentLoadTo"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

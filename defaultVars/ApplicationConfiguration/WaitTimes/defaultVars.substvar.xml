@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<repository xmlns="http://www.tibco.com/xmlns/repo/types/2002">
+    <globalVariables>
+        <globalVariable>
+            <name>OMRuleWait</name>
+            <value>2000</value>
+            <type>Integer</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description>Time rule session should wait before sending OM punch</description>
+            <constraint/>
+            <modTime>1428338202220</modTime>
+        </globalVariable>
+        <globalVariable>
+            <name>AutoLogOffInterval</name>
+            <value>840</value>
+            <type>Integer</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description>AutoLogOff supervisor time interval in mins</description>
+            <constraint/>
+            <modTime>1393947067730</modTime>
+        </globalVariable>
+    </globalVariables>
+</repository>

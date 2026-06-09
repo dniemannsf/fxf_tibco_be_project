@@ -1,0 +1,49 @@
+/**
+ * @description Updates Door Route concept for baed on the ObDoorDefinition Events of type SH 
+ * @author SXJ2820, 11/12/2013
+ */
+rule Rules.OTP.doorRouteSHCodeUpdateByObDoorDefEvent {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.OTP.ObDoorDefinition inObDoorDefinition; 
+		Concepts.OTP.DoorRoute doorRoute; 
+	}
+	when { 
+		inObDoorDefinition.serviceCenter == doorRoute.serviceCenterID;
+		inObDoorDefinition.doorID == doorRoute.doorID;
+		inObDoorDefinition.typeCode == "SH";	
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.doorRouteSHUpdateByObDoorDefEvent:  processing ObDoorDefinition Event for DoorID/DoorRouteExtId/ActionCode :"+inObDoorDefinition.doorID+"-"+doorRoute.asID+"-"+inObDoorDefinition.actionCode); 
+		int currentSHCodeCount = 0;																					
+		if(doorRoute != null){ 
+			RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteSHUpdateByObDoorDefEvent- updating DoorRoute with ExtID: "+doorRoute.asID);
+			if(inObDoorDefinition.actionCode == "ADD"){
+				// Need to check if doorRoute.specialHandling empty or not and then append this value to existing value
+				int currentPositionOfSH = RuleFunctions.OTP.specialHandlingCodeExists(doorRoute,inObDoorDefinition.routeID);
+				currentSHCodeCount = doorRoute.specialHandlingCodesCount;
+				if(currentPositionOfSH == -1){
+					doorRoute.specialHandling[doorRoute.specialHandling@length] = inObDoorDefinition.routeID;
+					currentSHCodeCount ++;
+					doorRoute.specialHandlingCodesCount = currentSHCodeCount; 
+				}			
+			}else if(inObDoorDefinition.actionCode == "DELETE"){
+				//Need to remove SH code from doorRoute.specialHandling property
+				int currentPositionOfSH = RuleFunctions.OTP.specialHandlingCodeExists(doorRoute,inObDoorDefinition.routeID);
+				currentSHCodeCount = doorRoute.specialHandlingCodesCount;
+				if(currentPositionOfSH != -1){
+					doorRoute.specialHandling[currentPositionOfSH] = "";
+					currentSHCodeCount = currentSHCodeCount - 1;
+					doorRoute.specialHandlingCodesCount = currentSHCodeCount;
+				}else{
+					RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteSHUpdateByObDoorDefEvent- specialHandlingCode : "+inObDoorDefinition.routeID +" does not exist for the DoorRoute instance extId "+doorRoute.asID);
+				}
+			}
+		}else{
+			//RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteSHUpdateByObDoorDefEvent- DoorRoute with ExtID: "+doorRouteExtID+" Not found.");
+		}
+	}
+}

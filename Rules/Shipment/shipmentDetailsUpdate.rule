@@ -1,0 +1,203 @@
+/**
+ * @update/delete shipment details concept in cache
+ * @author Robert Bryant
+ */
+rule Rules.Shipment.shipmentDetailsUpdate {
+	attribute {
+		priority = 1;
+		forwardChain = true;
+	}
+	declare {
+		Events.Shipments inShipment;
+		Concepts.Shipment.Shipment shipment;
+	}
+	when {
+		inShipment.proID == shipment.trackingID;
+		inShipment.suffixID == shipment.trackingIDSuffix;
+	}
+	then {
+		try{
+			String deliveryTimestamp = DateTime.format(inShipment.deliveryTimestamp, "yyyy-MM-dd");
+			RuleFunctions.FdxAppLogger.info("Rules.shipmentDetailsUpdate- processing Update/Delete Shipment for Shipment ProId-" + inShipment.proID + ", SuffixId- " + inShipment.suffixID+", DeliveryTimeStamp-"+deliveryTimestamp);
+			
+			//String updateTimeStamp1 = XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/DB_LOAD_TSP/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"); 
+			//DateTime updateTimeStamp = DateTime.parseString(updateTimeStamp1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+			
+			DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipment/payload/xsd3:SHIPMENT/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+			long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipment/payload/xsd3:SHIPMENT/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+		
+			
+		// New Active Spaces query code rlb0506 1/30/2014	
+		/*	String queryString = "select c" +
+		    					" from /Concepts/Shipment/ShipmentRoute as c" +
+		    					" where c.trackingID = \"" +inShipment.proID+ "\""+
+		    					" and c.trackingIDSuffix = \"" +inShipment.suffixID+"\";";
+		    
+			Object shipmentRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+			//Object shipmentRoutes = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","trackingID = '" + inShipment.proID + "' and trackingIDSuffix = '" + inShipment.suffixID + "'",-1);
+			Object shipmentRoutes = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","trackingID = \"" + inShipment.proID + "\" and trackingIDSuffix = \"" + inShipment.suffixID + "\"",-1);
+			
+			//make sure we are not over writing current data in cache with old data
+			if (shipment.DBUpdateTimestamp == null
+						|| shipment.DBUpdateTimestamp < updateTimeStamp
+						|| (shipment.DBUpdateTimestamp == updateTimeStamp
+							&& shipment.DBUpdateSequenceNumber < updateSequenceNumber)){ 
+				RuleFunctions.FdxAppLogger.info("Rules.shipmentDetailsUpdate- Processing ( " + inShipment.proID + "-" + inShipment.suffixID + " )" );
+			     shipment.DBUpdateSequenceNumber = updateSequenceNumber;
+			     shipment.DBUpdateTimestamp = updateTimeStamp;
+										
+				if(!String.equals(deliveryTimestamp,"0001-01-01")){
+					RuleFunctions.FdxAppLogger.info("Rules.shipmentDetailsUpdate-  Delete Shipment & ShipmentRoutes for( " + inShipment.proID + "-" + inShipment.suffixID + " )" );
+					//shipment was delivered; get all shipment routes associated with shipment event and delete them from cache					
+					if(Query.Util.sizeOfList(shipmentRoutes) > 0){	
+						//cycle thru and delete all shipment routes 
+						while(Query.Util.sizeOfList(shipmentRoutes) > 0){
+							Concepts.Shipment.ShipmentRoute shipmentRoute = Query.Util.removeFromList(shipmentRoutes, 0);
+							//String shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(shipmentRoute.dispatchServiceCenterID,shipmentRoute.trackingID,shipmentRoute.trackingIDSuffix, shipmentRoute.routeID);
+							//15NOV2012, SXJ2820....updated to get the extId from the Concept Instance rather than creating it again
+							String shipmentRouteExternalID = shipmentRoute.asID;			
+							Concepts.Shipment.ShipmentRoute deleteShipmentRoute = Instance.getByExtId(shipmentRouteExternalID);		
+							if (deleteShipmentRoute == null){
+								deleteShipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+							}	
+							if (deleteShipmentRoute != null){
+								ASFunctions.removeConcept(deleteShipmentRoute);
+								Instance.deleteInstance(deleteShipmentRoute);
+							}
+						}
+					}
+					if(shipment != null){
+						String shipmentTrackingID = shipment.trackingID +"-"+ shipment.trackingIDSuffix;
+						Instance.deleteInstance(shipment);
+						ASFunctions.removeConcept(shipment);
+					}
+				}
+				else{
+					// Prasanna Added. Considering the update came to shipment that was in the Bay 
+					  if(shipment.containerType == "BAY")
+					{
+						// Getting the previous value of the shipment.
+					  int totalHandlingUnits=shipment.totalHandlingUnits;
+   					  int totalWeight=shipment.totalWeight;
+                      int totalPieces=shipment.totalPieces;
+   					 
+                      String containerExternalID=shipment.containerExternalID;
+   					  Concepts.Location.Bay bayInstance = Instance.getByExtId(containerExternalID);
+   					  //Getting bayInstance and updating the totals accordingly.
+					  if(bayInstance !=null)
+   					  {
+     					bayInstance.totalHandlingUnits= bayInstance.totalHandlingUnits- totalHandlingUnits;
+	 					bayInstance.totalWeight=bayInstance.totalWeight-totalWeight;
+	 					bayInstance.totalPieces=bayInstance.totalPieces-totalPieces;
+   					  }
+      				}	  
+					//shipment was not delivered so update it.
+					shipment.originServiceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/ORIGIN_TERMINAL_ID/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					shipment.destinationServiceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/DEST_TERMINAL_ID/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					shipment.totalHandlingUnits = Number.valueOfString(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/HANDLING_UNIT_CNT/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"),10);
+					shipment.totalPieces = Number.valueOfString(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/TOTAL_PIECES_QTY/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"),10);
+					shipment.totalWeight = Number.valueOfString(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/TOTAL_WEIGHT_QTY/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"),10);
+					String billingDate1 = XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/BILLING_DATE/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment");
+					shipment.billingDate = DateTime.parseString(billingDate1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+					shipment.serviceLevel = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/SVC_LEVEL_CD/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					shipment.appointmentFlag = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/APPT_FLAG/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					shipment.foodFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if (contains(tib:trim($inShipment/payload/xsd3:SHIPMENT/FOOD_STUFF_FLAG), \"Y\")) then true() else false()</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.tibco.com/bw/xslt/custom-functions\" pfx=\"tib\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+					shipment.freezableFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if (contains(tib:trim($inShipment/payload/xsd3:SHIPMENT/FREEZABLE_FLAG), \"Y\")) then true() else false()</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.tibco.com/bw/xslt/custom-functions\" pfx=\"tib\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+					shipment.hazmatFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if (contains(tib:trim($inShipment/payload/xsd3:SHIPMENT/HAZ_MATERIAL_FLAG), \"Y\")) then true() else false()</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.tibco.com/bw/xslt/custom-functions\" pfx=\"tib\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+					shipment.quoteType = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/QUOTE_TYPE_CODE/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					String dueDate1 = XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/DELIVERY_DATE/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment");
+					shipment.dueDate = DateTime.parseString(dueDate1, "yyyy-MM-dd'T'HH:mm:ss.SSS");
+					shipment.consigneeName = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/CONS_NAME/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					shipment.poisonFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if (contains(tib:trim($inShipment/payload/xsd3:SHIPMENT/POISON_FLAG), \"Y\")) then true() else false()</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.tibco.com/bw/xslt/custom-functions\" pfx=\"tib\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+					shipment.shrinkWrapFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if (contains(tib:trim($inShipment/payload/xsd3:SHIPMENT/SHRINK_WRAP_FLAG), \"Y\")) then true() else false()</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.tibco.com/bw/xslt/custom-functions\" pfx=\"tib\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+					shipment.doubleStackFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if (contains(tib:trim($inShipment/payload/xsd3:SHIPMENT/DOUBLE_STACK_FLAG), \"Y\")) then true() else false()</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.tibco.com/bw/xslt/custom-functions\" pfx=\"tib\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+					shipment.hotFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>if (contains(tib:trim($inShipment/payload/xsd3:SHIPMENT/HOT_FLAG), \"Y\")) then true() else false()</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.tibco.com/bw/xslt/custom-functions\" pfx=\"tib\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+					shipment.allFlags = RuleFunctions.Shipment.buildFlagsString(shipment);
+					shipment.shipperName =  RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT//SHIPPER_NAME/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					shipment.shipperCode =  RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/SHIPPER_CODE/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					shipment.consigneeCode =  RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/CONS_CODE/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					shipment.payorCode =  RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/BILL_TO_CODE/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					shipment.payorName =  RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/BILL_TO_NAME/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					
+					shipment.delayCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipment/payload/xsd3:SHIPMENT/DELAY_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>"));
+					
+					//June 4, 2013
+					shipment.unloadTrips = 	RuleFunctions.Shipment.setUnloadTrips(Number.valueOfString(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/PALLET_CNT/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"),10),
+																					Number.valueOfString(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/HANDLING_UNIT_CNT/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"),10),
+																					Number.valueOfString(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/TOTAL_WEIGHT_QTY/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"),10));
+					//palletCount, handlingUnits, totalWeight);
+					
+					shipment.consigneeProvidence = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/CONS_STATE/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+					// Prasanna Added to update the BAY instance with the updated values.
+					if(shipment.containerType== "BAY")
+                    {
+      
+   							int totalHandlingUnits=shipment.totalHandlingUnits;
+   							int totalWeight=shipment.totalWeight;
+   							int totalPieces=shipment.totalPieces;
+   							String containerExternalID=shipment.containerExternalID;
+   							Concepts.Location.Bay bayInstance = Instance.getByExtId(containerExternalID);
+                         // updating the bay instance by removing the old values of the shipment from Bay.
+   							if(bayInstance !=null)
+   							{
+     						bayInstance.totalHandlingUnits= bayInstance.totalHandlingUnits+totalHandlingUnits;
+	 				        bayInstance.totalWeight=bayInstance.totalWeight+totalWeight;
+	                        bayInstance.totalPieces=bayInstance.totalPieces+totalPieces;
+   							Events.Bay bayEvent = Event.createEvent("xslt://{{/Events/Bay}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayEvent\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"bayInstance\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;FACILITY&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;BAY&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"&quot;UPDATE&quot;\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$bayInstance/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$bayInstance/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$bayInstance/bayID\">\n                    <bayID>\n                        <xsl:value-of select=\"$bayInstance/bayID\"/>\n                    </bayID>\n                </xsl:if>\n                <payload>\n                    <ns:bay>\n                        <serviceCenterID>\n                            <xsl:value-of select=\"$bayInstance/serviceCenterID\"/>\n                        </serviceCenterID>\n                        <ID>\n                            <xsl:value-of select=\"$bayInstance/bayID\"/>\n                        </ID>\n                        <action>\n                            <xsl:value-of select=\"&quot;UPDATE&quot;\"/>\n                        </action>\n                        <xsl:if test=\"$bayInstance/shipmentCount\">\n                            <shipmentCount>\n                                <xsl:value-of select=\"$bayInstance/shipmentCount\"/>\n                            </shipmentCount>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/totalWeight\">\n                            <totalWeight>\n                                <xsl:value-of select=\"$bayInstance/totalWeight\"/>\n                            </totalWeight>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/totalHandlingUnits\">\n                            <totalHandlingUnits>\n                                <xsl:value-of select=\"$bayInstance/totalHandlingUnits\"/>\n                            </totalHandlingUnits>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/route1Id\">\n                            <cityRouteId1>\n                                <xsl:value-of select=\"$bayInstance/route1Id\"/>\n                            </cityRouteId1>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/route1Type\">\n                            <cityRouteType1>\n                                <xsl:value-of select=\"$bayInstance/route1Type\"/>\n                            </cityRouteType1>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/route2Id\">\n                            <cityRouteId2>\n                                <xsl:value-of select=\"$bayInstance/route2Id\"/>\n                            </cityRouteId2>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/route2Type\">\n                            <cityRouteType2>\n                                <xsl:value-of select=\"$bayInstance/route2Type\"/>\n                            </cityRouteType2>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/route3Id\">\n                            <cityRouteId3>\n                                <xsl:value-of select=\"$bayInstance/route3Id\"/>\n                            </cityRouteId3>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/route3Type\">\n                            <cityRouteType3>\n                                <xsl:value-of select=\"$bayInstance/route3Type\"/>\n                            </cityRouteType3>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/roadDestination1ID\">\n                            <roadRouteId1>\n                                <xsl:value-of select=\"$bayInstance/roadDestination1ID\"/>\n                            </roadRouteId1>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/roadDestination1Type\">\n                            <roadRouteType1>\n                                <xsl:value-of select=\"$bayInstance/roadDestination1Type\"/>\n                            </roadRouteType1>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/service1Code\">\n                            <roadServiceCode1>\n                                <xsl:value-of select=\"$bayInstance/service1Code\"/>\n                            </roadServiceCode1>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/roadDestination2ID\">\n                            <roadRouteId2>\n                                <xsl:value-of select=\"$bayInstance/roadDestination2ID\"/>\n                            </roadRouteId2>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/roadDestination2Type\">\n                            <roadRouteType2>\n                                <xsl:value-of select=\"$bayInstance/roadDestination2Type\"/>\n                            </roadRouteType2>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/service2Code\">\n                            <roadServiceCode2>\n                                <xsl:value-of select=\"$bayInstance/service2Code\"/>\n                            </roadServiceCode2>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/roadDestination3ID\">\n                            <roadRouteId3>\n                                <xsl:value-of select=\"$bayInstance/roadDestination3ID\"/>\n                            </roadRouteId3>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/roadDestination3Type\">\n                            <roadRouteType3>\n                                <xsl:value-of select=\"$bayInstance/roadDestination3Type\"/>\n                            </roadRouteType3>\n                        </xsl:if>\n                        <xsl:if test=\"$bayInstance/service3Code\">\n                            <roadServiceCode3>\n                                <xsl:value-of select=\"$bayInstance/service3Code\"/>\n                            </roadServiceCode3>\n                        </xsl:if>\n                    </ns:bay>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>"); 
+			                RuleFunctions.FdxAppLogger.debug(bayEvent@payload);
+							Event.sendEvent(bayEvent);
+   							}
+      				}
+					
+					
+					//Check for offshore shipments
+					String offShoreProv = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/DIM/offShore</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+					String[] providences = String.split(offShoreProv,",");
+					for(int i=0;i<providences@length;i++){
+						String prov = providences[i];
+						if(prov == shipment.consigneeProvidence){
+						shipment.bOffShore = true;
+						RuleFunctions.FdxAppLogger.info("Rules.shipmentDetailsUpdate- OFFSHORE shipment "  +shipment.asID+" consignee providence is " +shipment.consigneeProvidence +" bOffShore: " + shipment.bOffShore);			
+						}
+					}
+									
+					// 7FEB2013, SXJ2820 added for US 419....update serviceCode in shipment routes with routeType P/G/H
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+					//Craig Removed this because this exact code is happening in pre processor  1/12/2021
+					//while(Query.Util.sizeOfList(shipmentRoutes) > 0){
+					//	Concepts.Shipment.ShipmentRoute shipmentRoute = Query.Util.removeFromList(shipmentRoutes, 0);
+					//	if( shipmentRoute.routeType == "P" || shipmentRoute.routeType == "G" || shipmentRoute.routeType == "H"){ /// Only update this for ROAD type of shipment Routes
+							// Get Service Code from either serviceAdjustment or from the shipment Instance
+							// Send local event to update serviceCOde property in a rule Rules.Shipment.shipmentRouteServiceCodeUpdate
+							
+							
+					//		Events.LocalEvents.ShipmentRouteServiceCodeUpdate shipmentRouteServiceCodeUpdate = Event.createEvent("xslt://{{/Events/LocalEvents/ShipmentRouteServiceCodeUpdate}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRoute\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$shipmentRoute/trackingID\">\n                    <shipmentTrackingID>\n                        <xsl:value-of select=\"$shipmentRoute/trackingID\"/>\n                    </shipmentTrackingID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRoute/trackingIDSuffix\">\n                    <shipmentTrackingSuffixID>\n                        <xsl:value-of select=\"$shipmentRoute/trackingIDSuffix\"/>\n                    </shipmentTrackingSuffixID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRoute/asID\">\n                    <shipmentRouteExtID>\n                        <xsl:value-of select=\"$shipmentRoute/asID\"/>\n                    </shipmentRouteExtID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRoute/dispatchServiceCenterID\">\n                    <currentServiceCenter>\n                        <xsl:value-of select=\"$shipmentRoute/dispatchServiceCenterID\"/>\n                    </currentServiceCenter>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRoute/properDestinationServiceCenterID\">\n                    <destinationServiceCenter>\n                        <xsl:value-of select=\"$shipmentRoute/properDestinationServiceCenterID\"/>\n                    </destinationServiceCenter>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					//		RuleFunctions.FdxAppLogger.info("Rules.shipmentDetailsUpdate- Send the bay event... SENDING..shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate@payload);
+					//		Event.sendEvent(shipmentRouteServiceCodeUpdate);
+							
+					//		RuleFunctions.FdxAppLogger.info("Rules.shipmentDetailsUpdate- Send the bay event...AFTER SENDING..shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate@payload);
+					//	}
+					//}
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+					//#######################################################################################################
+															
+				    String quoteType = shipment.quoteType;
+				   	RuleFunctions.FdxAppLogger.info("Rules.shipmentDetailsUpdate-  Updated shipment ( " + inShipment.proID + "-" + inShipment.suffixID + " )"  + " QuoteType (" + quoteType+ ")");
+				}
+			}
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.shipmentDetailsUpdate -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}	

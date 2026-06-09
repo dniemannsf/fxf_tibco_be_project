@@ -1,0 +1,75 @@
+/**
+ * @description updates shipment route for suspense routes of a the service center in which shipments will get delivered to customer
+ * @author GOEIT872820LT - Sachin Joshi
+ */
+rule Rules.Shipment.shipmentSuspenseRouteUpdate {
+	attribute {
+		priority = 1;
+		forwardChain = true;
+	}
+	declare {
+		Events.ShipmentSuspenseRoute inShipmentSuspenseRoute;
+		Concepts.Shipment.ShipmentRoute shipmentRoute;
+	}
+	when {
+		inShipmentSuspenseRoute.trackingID == shipmentRoute.trackingID;
+		inShipmentSuspenseRoute.trackingSuffixID == shipmentRoute.trackingIDSuffix;
+		inShipmentSuspenseRoute.dispatchServiceCenterID == shipmentRoute.dispatchServiceCenterID;
+		inShipmentSuspenseRoute.suspenseRouteID == shipmentRoute.routeID;
+	}
+	then {	
+		//String updateTimeStamp1 = XPath.executeWithEvent("/*/payload/xsd3:SUSPENSE_LOAD_TO/DB_LOAD_TSP/text()",inShipmentSuspenseRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo");
+		//DateTime updateTimeStamp = DateTime.parseString(updateTimeStamp1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+		DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentSuspenseRoute/payload/xsd3:SUSPENSE_LOAD_TO/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentSuspenseRoute</variable>\n    </variables>\n</xpath>");
+		long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentSuspenseRoute/payload/xsd3:SUSPENSE_LOAD_TO/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentSuspenseRoute</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Rules.shipmentSuspenseRouteUpdate - RTC "  +shipmentRoute.trackingID+"-"+shipmentRoute.trackingIDSuffix+"-"+shipmentRoute.routeID+"-"+shipmentRoute.dispatchServiceCenterID+  " SuspenseRoute: "+inShipmentSuspenseRoute.suspenseRouteID  + " Event ECT:" + DateTime.format(inShipmentSuspenseRoute.cutTimeStamp,"yyyy-MM-dd HH:mm"));			
+		//make sure we are not over writing current data in cache with old data
+		if (shipmentRoute.DBUpdateTimestamp == null
+					|| shipmentRoute.DBUpdateTimestamp < updateTimeStamp
+					|| (shipmentRoute.DBUpdateTimestamp == updateTimeStamp
+						&& shipmentRoute.DBUpdateSequenceNumber < updateSequenceNumber)){
+							
+		    RuleFunctions.FdxAppLogger.info("Rules.shipmentSuspenseRouteUpdate - RTC "  +shipmentRoute.trackingID+"-"+shipmentRoute.trackingIDSuffix+"-"+shipmentRoute.routeID+"-"+shipmentRoute.dispatchServiceCenterID);								
+			if(inShipmentSuspenseRoute.loadToFlag == "D"){
+				RuleFunctions.FdxAppLogger.debug("Rules.shipmentSuspenseRouteUpdate - Deleting ShipmentSuspenseRoute with ExtID: (" + shipmentRoute.asID+ ") ");
+				Instance.deleteInstance(shipmentRoute);
+				ASFunctions.removeConcept(shipmentRoute);
+			}
+			 else {
+			 	DateTime cutTmstp = inShipmentSuspenseRoute.cutTimeStamp;
+				boolean assertDeliveryRouteECTEvent = false;	
+				if(RuleFunctions.Utils.isTimestampYearOne(inShipmentSuspenseRoute.cutTimeStamp)){
+					cutTmstp = null;
+					assertDeliveryRouteECTEvent = true;
+				}
+				else if(!RuleFunctions.Utils.BEDateTimeEquals(shipmentRoute.earliestCutTimestamp,inShipmentSuspenseRoute.cutTimeStamp)){//1/30/2013 rlb0506 add to fix defect 6645 for missed use case
+						assertDeliveryRouteECTEvent = true;
+				}
+
+				shipmentRoute.DBUpdateSequenceNumber = updateSequenceNumber;
+				shipmentRoute.DBUpdateTimestamp = updateTimeStamp;
+				
+				// 14 NOV 12 SXJ2820 updated
+				//shipmentRoute.routeType = "SUSPENSE"; 
+				shipmentRoute.routeType = inShipmentSuspenseRoute.routeType;
+				shipmentRoute.routeID = inShipmentSuspenseRoute.suspenseRouteID;
+				shipmentRoute.earliestCutTimestamp = inShipmentSuspenseRoute.cutTimeStamp;
+				if(inShipmentSuspenseRoute.loadToFlag == "Y"){
+					shipmentRoute.loadToFlag = 	true;
+				}
+				else{
+					shipmentRoute.loadToFlag = 	false;
+				}
+				
+				//1/30/2013 rlb0506 add to fix defect 6645 for missed use case
+				if(assertDeliveryRouteECTEvent){
+					Events.LocalEvents.DeliveryRouteECTUpdate deliveryRouteECTUpdate = Event.createEvent("xslt://{{/Events/LocalEvents/DeliveryRouteECTUpdate}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inShipmentSuspenseRoute\"/>\n    <xsl:param name=\"cutTmstp\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$inShipmentSuspenseRoute/trackingID\">\n                    <shipmentTrackingID>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/trackingID\"/>\n                    </shipmentTrackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentSuspenseRoute/trackingSuffixID\">\n                    <shipmentTrackingSuffixID>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/trackingSuffixID\"/>\n                    </shipmentTrackingSuffixID>\n                </xsl:if>\n                <earliestCutTimestamp>\n                    <xsl:value-of select=\"$cutTmstp\"/>\n                </earliestCutTimestamp>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentSuspenseRouteUpdate  SENDING Equipment update was sent..deliveryRouteECTUpdate@payload.."+deliveryRouteECTUpdate@payload);
+					Event.sendEvent(deliveryRouteECTUpdate);
+					RuleFunctions.FdxAppLogger.info("Rules.Shipment.shipmentSuspenseRouteUpdate AFTER SENDING Equipment update was sent..deliveryRouteECTUpdate@payload.."+deliveryRouteECTUpdate@payload);
+				}
+			
+			}
+    	}
+	}
+}

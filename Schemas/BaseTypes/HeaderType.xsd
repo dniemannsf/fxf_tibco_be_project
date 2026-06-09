@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"
+   elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+   xmlns:tns="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType">
+
+   <xsd:annotation>
+      <xsd:appinfo>EdenDYMidTier</xsd:appinfo>
+      <xsd:documentation xml:lang="en">
+         This Schema defines a header that contains common elements for all messages.
+        </xsd:documentation>
+   </xsd:annotation>
+
+   <xsd:complexType name="headerType">
+      <xsd:attribute name="driverEmplId" type="xsd:string" use="required" />
+      <xsd:attribute name="driverType" type="xsd:string" />
+      <xsd:attribute name="driverEquipId" type="xsd:string" />
+      <xsd:attribute name="msgId" type="xsd:string" />
+      <xsd:attribute name="msgInstance" type="xsd:string" />
+      <xsd:attribute name="sessionId" type="xsd:string" />
+      <xsd:attribute name="sourceAddr" type="xsd:string" />
+      <xsd:attribute name="tmstp" type="xsd:dateTime" use="required" />
+   </xsd:complexType>
+
+</xsd:schema>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="Yard" description="event published out by BE DockOperations system that contains information about adding, updating or deleting a yard zone within the FedEx system" GUID="913E5B9E-31DE-7C7C-363A-D114CC4C59A8" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:yard&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutFacility" destinationName="OutboundFacilityEvents">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/Yard"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/Yard"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/Yard"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/Yard"/>
+  <properties name="FX_Description" ownerProjectName="DockOperations" ownerPath="/Events/Yard"/>
+  <properties name="toServiceCenterId" ownerProjectName="DockOperations" ownerPath="/Events/Yard"/>
+  <properties name="yardZoneID" ownerProjectName="DockOperations" ownerPath="/Events/Yard"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/YardEvent"/>
+  <registryImportEntries location="Schemas\EventMessages\YardEventMessage.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/YardEvent"/>
+  <expiryAction name="Yard_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="yard" type="/Events/Yard"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:SHIPMENT xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/shipment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fedex.com/xmlns/fdfr/cdc/shipment SHIPMENT.xsd">
+    <PRO_NUMBER>2070228484</PRO_NUMBER>
+    <SUFFIX_NUMBER>R0</SUFFIX_NUMBER>
+    <PPDCL_CODE>P</PPDCL_CODE>
+    <TYPE_HAUL_CODE>1</TYPE_HAUL_CODE>
+    <BILLING_DATE>2012-05-01T00:00:00.000000000</BILLING_DATE>
+    <TOTAL_WEIGHT_QTY>1650</TOTAL_WEIGHT_QTY>
+    <TOTAL_PIECES_QTY>55</TOTAL_PIECES_QTY>
+    <HANDLING_UNIT_CNT>1</HANDLING_UNIT_CNT>
+    <APPT_FLAG>N</APPT_FLAG>
+    <POISON_FLAG> </POISON_FLAG>
+    <HAZ_MATERIAL_FLAG> </HAZ_MATERIAL_FLAG>
+    <FREEZABLE_FLAG>N</FREEZABLE_FLAG>
+    <FOOD_STUFF_FLAG>N</FOOD_STUFF_FLAG>
+    <COD_AMOUNT>0</COD_AMOUNT>
+    <PREPD_COD_FEE_AMT>0</PREPD_COD_FEE_AMT>
+    <ORIGIN_TERMINAL_ID>SFV </ORIGIN_TERMINAL_ID>
+    <DEST_TERMINAL_ID>MDL </DEST_TERMINAL_ID>
+    <STD_SERVC_DAYS_CNT>4</STD_SERVC_DAYS_CNT>
+    <DELIVERY_DATE>2012-05-07T00:00:00.000000000</DELIVERY_DATE>
+    <ADV_CARR_SCAC_CODE>    </ADV_CARR_SCAC_CODE>
+    <ADV_CARR_PRO_NUMBE>            </ADV_CARR_PRO_NUMBE>
+    <ADV_CARR_PICKUP_DT>0001-01-01T00:00:00.000000000</ADV_CARR_PICKUP_DT>
+    <BEYND_CARR_SCAC_CD>    </BEYND_CARR_SCAC_CD>
+    <BEYOND_CARR_PRO_NO>            </BEYOND_CARR_PRO_NO>
+    <BILL_TO_CODE>94791456            </BILL_TO_CODE>
+    <BILL_TO_NAME>ECHO GLOBAL LOGISTICS                                       </BILL_TO_NAME>
+    <BILL_TO_ADDR1_TEXT>                                                            </BILL_TO_ADDR1_TEXT>
+    <BILL_TO_ADDR2_TEXT>600 W CHICAGO AVE STE 725                                   </BILL_TO_ADDR2_TEXT>
+    <BILL_TO_CITY>CHICAGO                                                     </BILL_TO_CITY>
+    <BILL_TO_STATE>IL                                                          </BILL_TO_STATE>
+    <BILL_TO_ZIP_CODE>60654-2822   </BILL_TO_ZIP_CODE>
+    <BILL_TO_COUNTRY_CD>US</BILL_TO_COUNTRY_CD>
+    <SHIPPER_CODE>584212977           </SHIPPER_CODE>
+    <SHIPPER_NAME>DIGITAL COMPONENT OUTLET                                    </SHIPPER_NAME>
+    <SHIPPER_ADDR1_TEXT>                                                            </SHIPPER_ADDR1_TEXT>
+    <SHIPPER_ADDR2_TEXT>15125 CALIFA ST UNIT D                                      </SHIPPER_ADDR2_TEXT>
+    <SHIPPER_CITY>VAN NUYS                                                    </SHIPPER_CITY>
+    <SHIPPER_STATE>CA                                                          </SHIPPER_STATE>
+    <SHIPPER_ZIP_CODE>91411        </SHIPPER_ZIP_CODE>
+    <SHIPPER_COUNTRY_CD>US</SHIPPER_COUNTRY_CD>
+    <BOL_NUMBER>15145902        </BOL_NUMBER>
+    <CONS_CODE>434869102           </CONS_CODE>
+    <CONS_NAME>ONE ON ONE LOGISTICS                                        </CONS_NAME>
+    <CONS_ADDR1_TEXT>CIA                                                         </CONS_ADDR1_TEXT>
+    <CONS_ADDR2_TEXT>2223 NW 79TH AVE                                            </CONS_ADDR2_TEXT>
+    <CONS_CITY>DORAL                                                       </CONS_CITY>
+    <CONS_STATE>FL                                                          </CONS_STATE>
+    <CONS_ZIP_CODE>33122        </CONS_ZIP_CODE>
+    <CONS_COUNTRY_CODE>US</CONS_COUNTRY_CODE>
+    <PO1_NUMBER>CIAPO327047     </PO1_NUMBER>
+    <PO2_NUMBER>                </PO2_NUMBER>
+    <QUOTE_TYPE_CODE> </QUOTE_TYPE_CODE>
+    <CARRIER_SCAC_CODE>    </CARRIER_SCAC_CODE>
+    <SERVICE_TYPE_CODE>  </SERVICE_TYPE_CODE>
+    <SVC_LEVEL_DESC>PRIORITY            </SVC_LEVEL_DESC>
+    <ACT_DELIVERY_TSP>0001-01-01T00:00:00.000000000</ACT_DELIVERY_TSP>
+    <ACT_SERVC_DAYS_QTY>0</ACT_SERVC_DAYS_QTY>
+    <VOID_FLG> </VOID_FLG>
+    <PRODUCT_TYPE_CD>FXFR      </PRODUCT_TYPE_CD>
+    <DB_LOAD_TSP>2012-05-09T19:41:10.689360000</DB_LOAD_TSP>
+    <LOAD_SEQ_NBR>38842556</LOAD_SEQ_NBR>
+</tns:SHIPMENT>

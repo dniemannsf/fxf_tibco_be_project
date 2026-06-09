@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<BWSharedResource>
+    <name>FXFInKronosJMSConnection</name>
+    <resourceType>ae.shared.JMSConnectionKey</resourceType>
+    <description/>
+    <config>
+        <NamingEnvironment>
+            <UseJNDI>true</UseJNDI>
+            <ProviderURL>tcp://localhost:7222</ProviderURL>
+            <NamingURL>%%Connections/JMS-FXF/KRONOS/KronosJNDIContextURL%%</NamingURL>
+            <NamingInitialContextFactory>%%Connections/JMS-FXF/KRONOS/KronosJNDIContextFactory%%</NamingInitialContextFactory>
+            <TopicFactoryName>%%Connections/JMS-FXF/KRONOS/KronosTopicConnectionFactory%%</TopicFactoryName>
+            <QueueFactoryName>%%Connections/JMS-FXF/KRONOS/KronosQueueConnectionFactory%%</QueueFactoryName>
+            <NamingPrincipal>%%Connections/JMS-FXF/KRONOS/KronosJNDIUserName%%</NamingPrincipal>
+            <NamingCredential>%%Connections/JMS-FXF/KRONOS/KronosJNDIUserPassword%%</NamingCredential>
+        </NamingEnvironment>
+        <ConnectionAttributes>
+            <username>%%Connections/JMS-FXF/KRONOS/KronosJMSUserName%%</username>
+            <password>%%Connections/JMS-FXF/KRONOS/KronosJMSUserPassword%%</password>
+            <clientID/>
+            <autoGenClientID>true</autoGenClientID>
+        </ConnectionAttributes>
+        <UseXACF>false</UseXACF>
+        <useSsl>false</useSsl>
+        <UseSharedJndiConfig>false</UseSharedJndiConfig>
+        <AdmFactorySslPassword>#!A70PBXZQzJJw9YGtcldR5w==</AdmFactorySslPassword>
+        <ssl xmlns="http://www.tibco.com/xmlns/aemeta/services/2002">
+            <cert isRef="true"/>
+            <identity isRef="true"/>
+            <trustStorePassword>#!2Thk2stLpE2LW9aF4p31Vg==</trustStorePassword>
+            <trace>true</trace>
+            <debugTrace>true</debugTrace>
+            <verifyHostName>true</verifyHostName>
+            <expectedHostName/>
+            <strongCipherSuitesOnly>true</strongCipherSuitesOnly>
+        </ssl>
+        <JndiSharedConfiguration/>
+        <JNDIProperties/>
+    </config>
+</BWSharedResource>

@@ -1,0 +1,190 @@
+/**
+ * @description Loads current Door route information from DB2
+ * @author SXJ2820
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadDoorRoute {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference2CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf2loadStats&quot;\"/>\n                </xsl:attribute>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		
+		RuleFunctions.FdxAppLogger.info("DoorRoute load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//cacheStats.loadStartTime = DateTime.now();
+		
+		DateTime loadDoorRouteStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadDoorRoute *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentRouteDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	
+			Concept[] records = null;
+//		if(dbOwner == "PROD"){
+			//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			
+			records = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER",
+				"select cust_center_id, location_code,location_type_code, city_route1_id, 'CENTER' as LOCATION_DESC, '1' as ZONE_MAX_SLOTS_NBR "+
+				"  from location_master A "+
+				"  where location_type_code = 'DOOR' "+
+				"  and cust_center_id in (select tf_trmid from tfmtb036 "+
+				"	 where tf_cmpny = '1' "+
+				"	 and tf_pdfg = 'Y' "+
+				"	 and tf_datea < current date "+
+				"	 and tf_dateb > current date) "+
+				"  and activity_code = 'DLV' "+
+				"  and CITY_ROUTE1_ID = cust_center_id "+
+				"  and cust_center_id "+ serviceCenters +" "+
+				"  UNION "+
+				" select cust_center_id, location_code, location_type_code, city_route1_id, 'ROUTE' as LOCATION_DESC, '1' as ZONE_MAX_SLOTS_NBR "+
+				"  from location_master A "+
+				"  where location_type_code = 'DOOR' "+
+				"  and cust_center_id in (select tf_trmid from tfmtb036 "+
+				"	 where tf_cmpny = '1' "+
+				"	 and tf_pdfg = 'Y' "+
+				"	 and tf_datea < current date "+
+				"	 and tf_dateb > current date) "+
+				"  and activity_code = 'DLV' "+
+				"   and CITY_ROUTE1_ID > '  ' "+
+				"  AND A.CITY_ROUTE1_ID <> cust_center_id "+
+				"  AND A.CITY_ROUTE1_ID NOT IN (SELECT DEF_TYPE_CD_DESC FROM OB_DOOR_DEFINITION "+
+				"				  WHERE  DEF_TYPE_CD IN ( 'ER', 'ED') "+
+				"				  AND DOOR_CC_ID = CUST_CENTER_ID) "+
+				"  and cust_center_id "+ serviceCenters +" "+
+				"  UNION "+
+				"	select cust_center_id, location_code, location_type_code, city_route2_id, 'CENTER' as LOCATION_DESC, '2' as ZONE_MAX_SLOTS_NBR "+
+				"  from location_master A "+
+				"  where location_type_code = 'DOOR' "+
+				"  and cust_center_id in (select tf_trmid from tfmtb036 "+
+				"	 where tf_cmpny = '1' "+
+				"	 and tf_pdfg = 'Y' "+
+				"	 and tf_datea < current date "+
+				"	 and tf_dateb > current date) "+
+				"  and activity_code = 'DLV' "+
+				"  and CITY_ROUTE2_ID = cust_center_id "+
+				"  and cust_center_id "+ serviceCenters +" "+
+				"  UNION "+
+				"	 select cust_center_id, location_code, location_type_code, city_route2_id, 'ROUTE' as LOCATION_DESC, '2' as ZONE_MAX_SLOTS_NBR "+
+				"  from location_master A "+
+				"  where location_type_code = 'DOOR' "+
+				"  and cust_center_id in (select tf_trmid from tfmtb036 "+
+				"	 where tf_cmpny = '1' "+
+				"	 and tf_pdfg = 'Y' "+
+				"	 and tf_datea < current date "+
+				"	 and tf_dateb > current date) "+
+				"  and activity_code = 'DLV' "+
+				"  and CITY_ROUTE2_ID > '  ' "+
+				"  AND A.CITY_ROUTE2_ID <> cust_center_id "+
+				"  AND A.CITY_ROUTE2_ID NOT IN (SELECT DEF_TYPE_CD_DESC FROM OB_DOOR_DEFINITION "+
+				"				  WHERE  DEF_TYPE_CD IN ( 'ER', 'ED') "+
+				"				  AND DOOR_CC_ID = CUST_CENTER_ID) "+
+				"  and cust_center_id "+ serviceCenters +" "+
+				"  UNION "+
+				"	select cust_center_id, location_code, location_type_code, city_route3_id, 'CENTER' as LOCATION_DESC, '3' as ZONE_MAX_SLOTS_NBR "+
+				"  from location_master A "+
+				"  where location_type_code = 'DOOR' "+
+				"   and cust_center_id in (select tf_trmid from tfmtb036 "+
+				"	 where tf_cmpny = '1' "+
+				"	 and tf_pdfg = 'Y' "+
+				"	 and tf_datea < current date "+
+				"	 and tf_dateb > current date) "+
+				"  and activity_code = 'DLV' "+
+				"  and CITY_ROUTE3_ID = cust_center_id "+
+				"  and cust_center_id "+ serviceCenters +" "+
+				"  UNION "+
+				"  	 select cust_center_id, location_code, location_type_code, city_route3_id, 'ROUTE' as LOCATION_DESC, '3' as ZONE_MAX_SLOTS_NBR "+
+				"  from location_master A "+
+				"  where location_type_code = 'DOOR' "+
+				"  and cust_center_id in (select tf_trmid from tfmtb036 "+
+				"	 where tf_cmpny = '1' "+
+				"	 and tf_pdfg = 'Y' "+
+				"	 and tf_datea < current date "+
+				"	 and tf_dateb > current date) "+
+				"  and activity_code = 'DLV' "+
+				"  and CITY_ROUTE3_ID > '  ' "+
+				"  AND A.CITY_ROUTE3_ID <> cust_center_id "+
+				"  AND A.CITY_ROUTE3_ID NOT IN (SELECT DEF_TYPE_CD_DESC FROM OB_DOOR_DEFINITION "+
+				"				  WHERE  DEF_TYPE_CD IN ( 'ER', 'ED') "+
+				"				  AND DOOR_CC_ID = CUST_CENTER_ID)"+
+				"  and cust_center_id "+ serviceCenters +" "  ,false);			
+//		}
+				
+			if(records != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+					records@length);
+
+				int doorRouteCount = 0;
+				String doorRouteExtID;
+				for (int i = 0; i < records@length; i++) {
+					Concepts.HRO_DBT2.FFTA.LOCATION_MASTER temp  = records[i];
+					
+					String scID = RuleFunctions.Utils.myTrim(temp.CUST_CENTER_ID);
+					String doorID = RuleFunctions.Utils.myTrim(temp.LOCATION_CODE);
+					String locationType = RuleFunctions.Utils.myTrim(temp.LOCATION_TYPE_CODE);
+					String typeCode = "CITY";
+					String routeID = RuleFunctions.Utils.myTrim(temp.CITY_ROUTE1_ID);
+					String routeType = RuleFunctions.Utils.myTrim(temp.LOCATION_DESC);
+					int positionSequence = temp.ZONE_MAX_SLOTS_NBR;
+					
+					if(RuleFunctions.Utils.FXFMath.isDigit(doorID)){
+					if(scID != null && doorID!= null && doorID != "" && routeID != null && routeID != ""){
+						doorRouteCount++;
+						doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteExtID(RuleFunctions.Utils.myTrim(scID), 
+						RuleFunctions.Utils.myTrim(locationType), RuleFunctions.Utils.myTrim(doorID), RuleFunctions.Utils.myTrim(routeID), positionSequence);
+						Concepts.OTP.DoorRoute doorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"scID\"/>\n    <xsl:param name=\"doorID\"/>\n    <xsl:param name=\"typeCode\"/>\n    <xsl:param name=\"routeID\"/>\n    <xsl:param name=\"routeType\"/>\n    <xsl:param name=\"positionSequence\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$scID\"/>\n                </serviceCenterID>\n                <doorID>\n                    <xsl:value-of select=\"$doorID\"/>\n                </doorID>\n                <typeCode>\n                    <xsl:value-of select=\"$typeCode\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeID\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routeType\"/>\n                </routeType>\n                <positionSequence>\n                    <xsl:value-of select=\"$positionSequence\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						
+						// Update the Door Concept with number of door routes created for that door  
+						String doorExtId = RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(scID), RuleFunctions.Utils.myTrim(locationType),RuleFunctions.Utils.myTrim(doorID));
+						Concepts.Location.Door door = RuleFunctions.Instance.getByExtIdByUri(doorExtId, "/Concepts/Location/Door");
+						if(door != null) {
+							door.doorRouteCount++;
+							//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.loadDoorRoute:Found Door Concept to update DoorRouteCount"+door.doorRouteCount);
+							//door.doorRouteCount = door.doorRouteCount + 1;
+							ASFunctions.saveConcept(door,RuleFunctions.Helper.getConceptTTL(door));	
+							// changes to improve startup perf - 3822215
+							Instance.deleteInstance(door);						
+						}else{
+							//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.loadDoorRoute:No Door Concept Found ");
+						}
+						ASFunctions.saveConcept(doorRoute,RuleFunctions.Helper.getConceptTTL(doorRoute));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(doorRoute);	
+						
+					}
+					}
+					else
+					{
+					RuleFunctions.FdxAppLogger.info("invalid door"+	doorID);
+					}
+					
+					
+										
+				}
+				DateTime loadDoorRouteEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadDoorRouteEndTime) - DateTime.getTimeInMillis(loadDoorRouteStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("DoorRoute total: " + String.valueOfInt(doorRouteCount));
+				RuleFunctions.FdxAppLogger.info("DoorRoute load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("DoorRoute load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+			}
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadDoorRoute "  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRoute - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

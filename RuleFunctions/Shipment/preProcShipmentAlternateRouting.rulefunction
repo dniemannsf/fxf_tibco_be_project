@@ -1,0 +1,99 @@
+/**
+ * @description processes alternate routing event updates
+ */
+void rulefunction RuleFunctions.Shipment.preProcShipmentAlternateRouting {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.ShipmentMovmentUpdate inShipmentMovement;
+	}
+	body {
+		if(inShipmentMovement@payload == null){
+			Event.consumeEvent(inShipmentMovement);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentAlternateRouting - inShipmentMovement payload was NULL  Consummed inShipmentMovement Event ");
+		}
+		else{
+			try{
+				//process event
+				inShipmentMovement.trackingID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHP_MOVEMENT/PRO_NBR/text()",inShipmentMovement,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shpMovement"));
+				inShipmentMovement.trackingSuffixID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHP_MOVEMENT/SUFFIX_NBR/text()",inShipmentMovement,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shpMovement"));
+				inShipmentMovement.routingType = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHP_MOVEMENT/ROUTING_TYPE/text()",inShipmentMovement,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shpMovement"));
+				
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShipmentAlternateRouting-Received ShipmentMovement event with TrackingId-" + inShipmentMovement.trackingID + " , TrackingSuffix-"+inShipmentMovement.trackingSuffixID);
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentAlternateRouting - Shipment: (" + inShipmentMovement.trackingID + ") Payload: " + inShipmentMovement@payload);		
+				
+				//shipment has alternate routing update			
+				String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inShipmentMovement.trackingID),RuleFunctions.Utils.myTrim(inShipmentMovement.trackingSuffixID));
+				
+				//Concepts.Shipment.Shipment shipment;
+				//find the shipment concept in cache
+				boolean shipmentLock = false;
+				if(RuleFunctions.Utils.lockConcept(shipmentExternalID,false))
+				{ // attempt local lock
+					//shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+					shipmentLock = ASFunctions.ASLock(shipmentExternalID,1,"Shipment"); //attempt remote AS lock
+				}
+				
+				
+				//boolean shipmentLock = RuleFunctions.Utils.lockConcept(shipmentExternalID,false);
+				if(shipmentLock)
+				{
+					Concepts.Shipment.Shipment shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+					RuleFunctions.FdxAuditLog.info("RuleFunctions.Shipment.preProcShipmentAlternateRouting BEFORE ASSERTING SHIPMENT");
+					RuleFunctions.AS.safeAssertObject(shipment);								
+					
+					//if shipment concept is associate with a container, lock and load it into cache
+					if(shipment != null)
+					{
+										
+						if(shipment.containerExternalID != null)
+						{
+							//if container is a trailer 
+							
+							/*boolean containerLock = false;
+							if(RuleFunctions.Utils.lockConcept(shipment.containerExternalID,false))
+							{ // attempt local lock
+								containerLock = ASFunctions.ASLock(shipment.containerExternalID,1,shipment); //attempt remote AS lock
+							}*/
+							
+							boolean containerLock = RuleFunctions.Utils.lockConcept(shipment.containerExternalID,false);
+							if(containerLock)
+							{
+									//							if(String.substringBefore(shipment.containerExternalID,"-") == "TR" || String.substringBefore(shipment.containerExternalID,"-") == "TK")
+									//							{
+									//								Concepts.Equipment.Trailer trailer = Cluster.DataGrid.CacheLoadConceptByExtId(shipment.containerExternalID,false);
+									//								//NOTE: do not want to create trailer here b/c we don't have all trailer info to publish out. trailer should already exist
+									//							}
+							}
+							else
+							{
+								RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentAlternateRouting  - Lock failed on: (" + shipment.containerExternalID +") for shipment " + shipmentExternalID);
+							    if(Event.routeTo(inShipmentMovement,"/Channels/EventShipmentMovementReroute/OutboundShipmentAltRoutingEvent",null) == null)
+							    {
+									RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentAlternateRouting - REROUTING SHIPMENT ALT ROUTING EVENT FAILED FOR : (" + shipmentExternalID + ") Consumed Event");
+								}
+							    Event.consumeEvent(inShipmentMovement);
+							}
+						}
+					}
+					else
+					{
+						ASFunctions.ASUnlockWithConceptType(shipmentExternalID,"Shipment");
+						RuleFunctions.Utils.unlockConcept(shipmentExternalID,false);
+					}
+				}
+				else{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentAlternateRouting  - Lock failed on: (" + shipmentExternalID +") Payload: " + inShipmentMovement@payload);
+					if(Event.routeTo(inShipmentMovement,"/Channels/EventShipmentMovementReroute/OutboundShipmentAltRoutingEvent",null) == null){
+						RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentAlternateRouting - REROUTING SHIPMENT ALT ROUTING EVENT FAILED FOR : (" + shipmentExternalID + ") Consumed Event");
+					}
+					Event.consumeEvent(inShipmentMovement);
+				}
+			}catch(Exception e){
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentAlternateRouting - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace + " : event payoad is : (" + inShipmentMovement@payload + ") ");
+			}			
+		}
+		
+	}
+}

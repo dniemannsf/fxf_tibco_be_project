@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<debug>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$1zStart" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Start_exitAction">
+        <map line="12:470"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$1zLoggedIn" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_LoggedIn_timeoutAction">
+        <map line="26:593"/>
+        <map line="28:594"/>
+        <map line="30:595"/>
+        <map line="33:596"/>
+        <map line="35:597"/>
+        <map line="37:598"/>
+        <map line="38:599"/>
+        <map line="41:603"/>
+        <map line="42:604"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$1zLoggedOff" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_LoggedOff_exitAction">
+        <map line="51:678"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$1zLoggedOff" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_LoggedOff_entryAction">
+        <map line="54:672"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z0Transition_0_Rule$$9y00241z0Transition_0_Rule_c1" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_0_guardRule">
+        <map line="67:769"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z0Transition_0_Rule" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_0_guardRule">
+        <map line="70:725"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z1Transition_2_Rule$$9y00241z1Transition_2_Rule_c1" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_2_guardRule">
+        <map line="85:856"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z1Transition_2_Rule" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_2_guardRule">
+        <map line="88:812"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z3Transition_4_Rule$$9y00241z3Transition_4_Rule_c2" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_4_guardRule">
+        <map line="119:1049"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z3Transition_4_Rule$$9y00241z3Transition_4_Rule_eq_c1" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_4_guardRule">
+        <map line="118:1009"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z3Transition_4_Rule" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_4_guardRule">
+        <map line="122:960"/>
+        <map line="123:962"/>
+        <map line="124:964"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z4Transition_5_Rule$$9y00241z4Transition_5_Rule_c2" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_5_guardRule">
+        <map line="139:1185"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z4Transition_5_Rule$$9y00241z4Transition_5_Rule_eq_c1" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_5_guardRule">
+        <map line="138:1145"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z4Transition_5_Rule" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_5_guardRule">
+        <map line="143:1092"/>
+        <map line="144:1094"/>
+        <map line="145:1096"/>
+        <map line="147:1098"/>
+        <map line="148:1100"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z5Transition_6_Rule$$9y00241z5Transition_6_Rule_eq_c1" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_6_guardRule">
+        <map line="162:1280"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z5Transition_6_Rule$$9y00241z5Transition_6_Rule_c3" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_6_guardRule">
+        <map line="164:1343"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z5Transition_6_Rule$$9y00241z5Transition_6_Rule_c2" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_6_guardRule">
+        <map line="163:1320"/>
+    </smap>
+    <smap code="be.gen.Concepts.People.SupervisorAction$SupervisorAction$SupAutoLogOffStateMod$$9y00241z5Transition_6_Rule" src="/Concepts/People/SupAutoLogOffStateModSupAutoLogOffStateMod_Transition_6_guardRule">
+        <map line="168:1227"/>
+        <map line="169:1229"/>
+        <map line="170:1231"/>
+        <map line="171:1233"/>
+        <map line="172:1235"/>
+    </smap>
+</debug>

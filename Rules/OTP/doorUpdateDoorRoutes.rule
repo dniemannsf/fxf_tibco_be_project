@@ -1,0 +1,137 @@
+/**
+ * @description Updates Door concepts and sets DoorRouteIDs for that Door on LocationMaster event
+ * @author SXJ2820
+ */
+rule Rules.OTP.doorUpdateDoorRoutes {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.LocationMaster location;
+		Concepts.Location.Door door;
+	}
+	when {
+		//location.activityCode == "DLV";
+		location.locationTypeCode == "DOOR";
+		door.serviceCenterID == location.serviceCenter;
+		door.ID == location.locationCode;
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.doorUpdateDoorRoutes :  processing Door Event for Door ID :"+location.serviceCenter+"-"+location.locationCode+"-"+location.activityCode); 
+		
+		String statusStartDate1 = XPath.executeWithEvent("/*/payload/xsd3:LOCATION_MASTER/ACTIVITY_START_DT/text()",location,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster");
+		DateTime statusStartDate = DateTime.parseString(statusStartDate1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+		String statusStartTime = XPath.executeWithEvent("/*/payload/xsd3:LOCATION_MASTER/ACTIVITY_START_TM/text()",location,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster");
+		DateTime startActivityDate = RuleFunctions. Utils.dateTimeMerge(statusStartDate,statusStartTime);
+		door.startActivityDate = startActivityDate;
+				
+		int routeCount = 0;
+		door.status = location.activityCode;
+		door.route1Id = location.cityRoute1Id;
+		door.route2Id = location.cityRoute2Id;
+		door.route3Id = location.cityRoute3Id;
+		
+		door.roadDestination1ID = location.roadDest1ID;
+		door.roadDestination1Type = location.roadDest1Type;
+		door.roadDestination1DefFlag = location.roadDest1DefFlag;
+		
+		door.roadDestination2ID = location.roadDest2ID;
+		door.roadDestination2Type = location.roadDest2Type;
+		door.roadDestination2DefFlag = location.roadDest2DefFlag;
+		
+		door.roadDestination3ID = location.roadDest3ID;
+		door.roadDestination3Type = location.roadDest3Type;
+		door.roadDestination3DefFlag = location.roadDest3DefFlag;
+		
+		door.ultimateDestinationID = location.ultRoadDestID;
+		door.ultimateDestinationType = location.ultRoadDestCD;
+		door.cycleCode = location.departCycle;
+		door.serviceCode = location.serviceCode;
+		door.cutTimestamp = location.cutDateTimestamp;
+		
+		if(location.activityCode == "DLV"){
+//			door.route1Id = location.cityRoute1Id;
+//			door.route2Id = location.cityRoute2Id;
+//			door.route3Id = location.cityRoute3Id;
+			
+			if(location.cityRoute1Id != ""){
+				routeCount ++;
+			}
+			if(location.cityRoute2Id != ""){
+				routeCount ++;
+			}
+			if(location.cityRoute3Id != ""){
+				routeCount ++;
+			}	
+			door.doorRouteCount = routeCount;
+
+			//set road routes to zero
+			door.roadRoutesCount = 0;
+//			door.roadDestination1ID = "";
+//			door.roadDestination1Type = "";
+//			door.roadDestination2ID = "";
+//			door.roadDestination2Type = "";
+//			door.roadDestination3ID = "";
+//			door.roadDestination3Type = "";
+//			door.ultimateDestinationID = "";
+//			door.ultimateDestinationType = "";
+			
+		}else{
+//			door.route1Id = "";
+//			door.route2Id = "";
+//			door.route3Id = "";
+			door.doorRouteCount = 0;//City route count set to zero			
+			if(location.activityCode == "LOA"){
+				int roadRoutescount = 0;
+//				door.roadDestination1ID = location.roadDest1ID;
+//				door.roadDestination1Type = location.roadDest1Type;
+//				door.roadDestination2ID = location.roadDest2ID;
+//				door.roadDestination2Type = location.roadDest2Type;
+//				door.roadDestination3ID = location.roadDest3ID;
+//				door.roadDestination3Type = location.roadDest3Type;
+//				door.ultimateDestinationID = location.ultRoadDestID;
+//				door.ultimateDestinationType = location.ultRoadDestCD;
+//				door.cycleCode = location.departCycle;
+//				door.serviceCode = location.serviceCode;
+//				door.cutTimestamp = location.cutDateTimestamp;
+				
+				if(location.roadDest1ID != null && location.roadDest1ID != ""){
+					roadRoutescount ++;
+				}
+				if(location.roadDest2ID != null && location.roadDest2ID != ""){
+					roadRoutescount ++;
+				}				
+				if(location.roadDest3ID != null && location.roadDest3ID != ""){
+					roadRoutescount ++;
+				}				
+				if(location.ultRoadDestID != null && location.ultRoadDestID != ""){
+					roadRoutescount ++;
+				}				
+				
+				door.roadRoutesCount = roadRoutescount;			
+			}else{
+				RuleFunctions.FdxAppLogger.info("Rules.doorUpdateDoorRoutes :  Setting door.roadRoutesCount  to 0");
+				door.roadRoutesCount = 0;
+//				door.roadDestination1ID = "";
+//				door.roadDestination1Type = "";
+//				door.roadDestination2ID = "";
+//				door.roadDestination2Type = "";
+//				door.roadDestination3ID = "";
+//				door.roadDestination3Type = "";
+//				door.ultimateDestinationID = "";
+//				door.ultimateDestinationType = "";
+//				door.cycleCode = location.departCycle;
+//				door.serviceCode = location.serviceCode;
+//				door.cutTimestamp = location.cutDateTimestamp;			
+			}
+		}
+//		if((door.trailerExternalID == null || door.trailerExternalID == "") && (location.activityCode == "MTY" || location.activityCode == "NOT")){
+			Events.Door doorEvent = Event.createEvent("xslt://{{/Events/Door}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorEvents\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorType\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"ns1 xsl ns xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"location\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"\'FACILITY\'\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'DOOR\'\"/>\n                </FX_eventCode>\n                <xsl:if test=\"$location/action\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$location/action\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <xsl:if test=\"$door/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$door/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$door/ID\">\n                    <doorID>\n                        <xsl:value-of select=\"$door/ID\"/>\n                    </doorID>\n                </xsl:if>\n                <payload>\n                    <ns:doorStatus>\n                        <doorDetails>\n                            <xsl:if test=\"$location/action\">\n                                <action>\n                                    <xsl:value-of select=\"$location/action\"/>\n                                </action>\n                            </xsl:if>\n                            <xsl:if test=\"$door/route1Id\">\n                                <cityRoute1Id>\n                                    <xsl:value-of select=\"$door/route1Id\"/>\n                                </cityRoute1Id>\n                            </xsl:if>\n                            <xsl:if test=\"$door/route2Id\">\n                                <cityRoute2Id>\n                                    <xsl:value-of select=\"$door/route2Id\"/>\n                                </cityRoute2Id>\n                            </xsl:if>\n                            <xsl:if test=\"$door/route3Id\">\n                                <cityRoute3Id>\n                                    <xsl:value-of select=\"$door/route3Id\"/>\n                                </cityRoute3Id>\n                            </xsl:if>\n                            <doorID>\n                                <xsl:value-of select=\"$door/ID\"/>\n                            </doorID>\n                            <doorStatus>\n                                <xsl:value-of select=\"$door/status\"/>\n                            </doorStatus>\n                            <xsl:if test=\"$door/roadDestination1ID\">\n                                <roadDest1ID>\n                                    <xsl:value-of select=\"$door/roadDestination1ID\"/>\n                                </roadDest1ID>\n                            </xsl:if>\n                            <xsl:if test=\"$door/roadDestination1Type\">\n                                <roadDest1Type>\n                                    <xsl:value-of select=\"$door/roadDestination1Type\"/>\n                                </roadDest1Type>\n                            </xsl:if>\n                            <xsl:if test=\"$door/roadDestination1DefFlag\">\n                                <roadDest1DefFlag>\n                                    <xsl:value-of select=\"$door/roadDestination1DefFlag\"/>\n                                </roadDest1DefFlag>\n                            </xsl:if>\n                            <xsl:if test=\"$door/roadDestination2ID\">\n                                <roadDest2ID>\n                                    <xsl:value-of select=\"$door/roadDestination2ID\"/>\n                                </roadDest2ID>\n                            </xsl:if>\n                            <xsl:if test=\"$door/roadDestination2Type\">\n                                <roadDest2Type>\n                                    <xsl:value-of select=\"$door/roadDestination2Type\"/>\n                                </roadDest2Type>\n                            </xsl:if>\n                            <xsl:if test=\"$door/roadDestination2DefFlag\">\n                                <roadDest2DefFlag>\n                                    <xsl:value-of select=\"$door/roadDestination2DefFlag\"/>\n                                </roadDest2DefFlag>\n                            </xsl:if>\n                            <xsl:if test=\"$door/roadDestination3ID\">\n                                <roadDest3ID>\n                                    <xsl:value-of select=\"$door/roadDestination3ID\"/>\n                                </roadDest3ID>\n                            </xsl:if>\n                            <xsl:if test=\"$door/roadDestination3Type\">\n                                <roadDest3Type>\n                                    <xsl:value-of select=\"$door/roadDestination3Type\"/>\n                                </roadDest3Type>\n                            </xsl:if>\n                            <xsl:if test=\"$door/roadDestination3DefFlag\">\n                                <roadDest3DefFlag>\n                                    <xsl:value-of select=\"$door/roadDestination3DefFlag\"/>\n                                </roadDest3DefFlag>\n                            </xsl:if>\n                            <ultimateDestinationID>\n                                <xsl:value-of select=\"$door/ultimateDestinationID\"/>\n                            </ultimateDestinationID>\n                            <ultimateDestinationType>\n                                <xsl:value-of select=\"if (string-length($door/ultimateDestinationType)>1) then tib:right($door/ultimateDestinationType,1) else $door/ultimateDestinationType\"/>\n                            </ultimateDestinationType>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$door/serviceCenterID\"/>\n                            </serviceCenterID>\n                            <startActivityDate>\n                                <xsl:value-of select=\"$door/startActivityDate\"/>\n                            </startActivityDate>\n                        </doorDetails>\n                    </ns:doorStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorUpdateDoorRoutes - Sending door event payload: (" + doorEvent@payload +") ");
+			RuleFunctions.FdxAppLogger.info("Rules.OTP.doorUpdateDoorRoutes - Sending door event payload: SENDING doorEvent@payload..(" + doorEvent@payload +") ");
+			Event.sendEvent(doorEvent);	
+			RuleFunctions.FdxAppLogger.info("Rules.OTP.doorUpdateDoorRoutes - Sending door event payload: AFTER SENDING doorEvent@payload..(" + doorEvent@payload +") ");
+//		}
+	}
+}

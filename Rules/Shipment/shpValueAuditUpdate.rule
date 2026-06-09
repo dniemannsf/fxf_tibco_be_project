@@ -1,0 +1,26 @@
+/**
+ * @description Update shipment concepts statAfterValue property
+ * @author LALIT751894LT3
+ */
+rule Rules.Shipment.shpValueAuditUpdate {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.ShpValueAudit inShpValueAudit;
+		Concepts.Shipment.Shipment shipment;
+	}
+	when {
+		inShpValueAudit.trackingID == shipment.trackingID;
+		inShpValueAudit.trackingSuffixID == shipment.trackingIDSuffix;
+	}
+	then {
+		try{
+			shipment.statAfterValue = inShpValueAudit.afterValue;
+			RuleFunctions.FdxAppLogger.info("Rules.Shipment.shpValueAuditUpdate- Set shipment " + shipment.asID + " afterValue to " + inShpValueAudit.afterValue);
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.Shipment.shpValueAuditUpdate-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}

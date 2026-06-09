@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/WorkerShiftType"
+	elementFormDefault="unqualified"
+    xmlns:wst="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/workerShiftType">
+    
+	<complexType name="workerShiftType" >
+		<sequence>
+			<element name="action" type="string" minOccurs="0" />
+			<element name="billsWorked" type="float" maxOccurs="1" minOccurs="0"/>
+			<element name="creditedBillsWorked" type="float" maxOccurs="1" minOccurs="0"/>
+			<element name="creditedHuWorked" type="float" maxOccurs="1" minOccurs="0"/>
+			<element name="currentRole" type="string" maxOccurs="1" minOccurs="1"/>
+			<element name="dockHrsWrkd" type="long" minOccurs="0" />
+       		<element name="emplFirstNm" type="string" minOccurs="0"/>
+			<element name="emplId" type="string" minOccurs="1" />
+			<element name="emplLastNm" type="string" minOccurs="0"/>
+			<element name="eventCd" type="string" minOccurs="1" />
+			<element name="gmtOffset" type="float" />
+			<element name="huWorked" type="float" />
+			<element name="inPunchTmstp" type="dateTime" />
+			<element name="lastEventTmstp" type="dateTime" minOccurs="1" />
+			<element name="lunch" type="string" minOccurs="1" />
+			<element name="manlKronosRecFlg" type="boolean"
+				maxOccurs="1" minOccurs="0" />
+			<element name="oldStartTmstp" type="dateTime" minOccurs="0" />
+			<element name="outPunchTmstp" type="dateTime" />
+			<element name="primaryRole" type="string" minOccurs="0"/>
+			<element name="racfId" type="string" maxOccurs="1" minOccurs="0"/>
+			<element name="rosterShiftId" type="string" minOccurs="0" />
+			<element name="scanBills" type="float" minOccurs="0"/>
+			<element name="scanCredit" type="boolean" minOccurs="0"/>
+			<element name="scanHu" type="float" minOccurs="0"/>
+			<element name="scanWeight" type="float" minOccurs="0"/>
+			<element name="serviceCenterId" type="string" minOccurs="1" />
+			<element name="shiftEndTmstp" type="dateTime" />
+			<element name="shiftId" type="string" minOccurs="1" />
+			<element name="shiftStartTmstp" type="dateTime" minOccurs="1" />
+			<element name="shiftTimeWorked" type="int" minOccurs="1" />
+			<element name="shiftType" type="string" minOccurs="1" maxOccurs="1"/>
+			<element name="totalTimeWorked" type="int" minOccurs="1" />
+			<element name="trackingId" type="string" minOccurs="0"/>
+			<element name="trackingSuffixId" type="string" minOccurs="0"/>
+			<element name="unassigned" type="boolean" minOccurs="0" />
+			<element name="workerShiftId" type="int" minOccurs="1" />
+		</sequence>
+	</complexType>
+
+</schema>

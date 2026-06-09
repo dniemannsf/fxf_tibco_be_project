@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Equipment/" folder="/Concepts/Equipment/" name="Trailer" description="cocept that is used to hold trailer data in cache" GUID="44A91E33-7C55-0384-6F5F-54C0437A1A2E" ownerProjectName="DockOperations" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="type" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="ownerID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="unitID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="status" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="locationExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="shipmentCount" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="totalPieces" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="totalHandlingUnits" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="totalWeight" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="headLoadServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="quoteType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="shopStatus" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="quadCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="destinationServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="cutDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="cutTime" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="serviceLevel" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="dispatchToETADate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="dispatchToETATime" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="DBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="DBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="shipmentExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="offSet" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="originServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="destinationCloseType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="oldLocationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="driverID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="driverLastName" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="startActivityDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="driverFirstName" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="ExpdteGurantdShipmentFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="DistressAltRouteShipmentFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="expedited" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="guaranteed" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="shipmentCountWithSameECT" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="cancelMoveID" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="unitSubType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="locationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="locationCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="oldLocationCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="oldServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="delayMemoFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="doorECT" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="changeID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="capacityVolFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="oldStatus" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="status2" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="oldStatus2" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Trailer"/>
+</element:Concept>

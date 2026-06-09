@@ -1,0 +1,139 @@
+/**
+ * @description Returns array of DoorRoutes for alternate routing
+ */
+String[] rulefunction RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.Shipment.Shipment shipment;
+		Concepts.Shipment.ShipmentRoute shipmentRoute;
+		DateTime serviceCenterLocalTimestamp;
+		String routeType; 
+		String lineRoute;
+		String incomingRequestChannel;
+	}
+	body {
+		try{ 
+		//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH - RTC Shipment:" + shipment.trackingID +"-"+ shipment.trackingIDSuffix + " dispatchServiceCenterID:" + shipmentRoute.dispatchServiceCenterID + " routeID:" +shipmentRoute.routeID + " serviceCode: "+shipmentRoute.serviceCode+" routeType:" +routeType + " lineRoute:" +lineRoute, incomingRequestChannel);
+
+	//		String doorRouteCache = Cluster.DataGrid.CacheName("/Concepts/OTP/DoorRoute");
+			String validDoors = null;
+			
+			//Rakesh Chinnari : Added below three variable for International Door Definition
+			boolean InternationalDoorFound = false;
+			boolean InternationalDoorFlag = false;
+			boolean ValidInternationalDoorFlag = false;
+			String queryString = null;
+			Object doorRoutes = null;
+			
+			 if(lineRoute == "NULL"){
+			 	
+			// New Active Spaces query code rlb0506 1/30/2014		
+			/*	queryString = "select c" +
+    					" from /Concepts/OTP/DoorRoute as c" +
+    					" where c.serviceCenterID = \"" +shipmentRoute.dispatchServiceCenterID+ "\""+
+    					" and c.typeCode = \"ROAD\""+
+    					" and c.routeID = \"" +shipmentRoute.routeID+ "\""+
+    					" and c.routeType = \"" +routeType+ "\""+
+    					" and c.specialHandlingCodesCount > 0" +
+    					" and c.delayCodeCount > 0" +
+    					" and c.lineRoute = \"" +lineRoute+ "\"" +
+    					" and c.serviceCode in(\"COMB\",\"" +shipmentRoute.serviceCode+ "\");";
+    				//	" and c.serviceCode = \"COMB\"" +
+    				//	" or c.serviceCode = \"" +shipmentRoute.serviceCode+ "\";";
+    			*/	
+				//doorRoutes = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute","serviceCenterID = '" + shipmentRoute.dispatchServiceCenterID + "' and typeCode = 'ROAD' and routeID = '" + shipmentRoute.routeID + "' and routeType = '" + routeType + "' and specialHandlingCodesCount > 0 and delayCodeCount > 0 and lineRoute = '" + lineRoute + "' and serviceCode in ('COMB', '" + shipmentRoute.serviceCode + "')",-1);
+				doorRoutes = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute","serviceCenterID = \"" + shipmentRoute.dispatchServiceCenterID + "\" and typeCode = \"ROAD\" and routeID = \"" + shipmentRoute.routeID + "\" and routeType = \"" + routeType + "\" and specialHandlingCodesCount > 0 and delayCodeCount > 0 and lineRoute = \"" + lineRoute + "\" and serviceCode in (\"COMB\", \"" + shipmentRoute.serviceCode + "\")",-1);
+			}
+				
+//			Concept[] doorRoutes = Coherence.Query.C_CacheOnlyMode_QueryConcepts(doorRouteCache, doorRouteFilter, false);
+			
+			if(Query.Util.sizeOfList(doorRoutes) > 0){
+				while(Query.Util.sizeOfList(doorRoutes) > 0){
+					Concepts.OTP.DoorRoute doorRoute = Query.Util.removeFromList(doorRoutes, 0);
+				//	RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH - Found doorRoute with extID :"+doorRoute@extId  + " ShipmentRoute.departTimestamp: " + DateTime.format(shipmentRoute.departEndTimestamp,"yyyy-MM-dd HH:mm")+ " DoorRoute.departTimestamp: " + DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") + " serviceCenterLocalTimestamp: " + DateTime.format(serviceCenterLocalTimestamp,"yyyy-MM-dd HH:mm")+ " doorRoute.departStartTimestamp: " + DateTime.format(doorRoute.departStartTimestamp,"yyyy-MM-dd HH:mm") + " doorRoute.departEndTimestamp: " + DateTime.format(doorRoute.departEndTimestamp,"yyyy-MM-dd HH:mm"),incomingRequestChannel);
+					
+					
+					//Rakesh Chinnari : Added below condition for International Door Definition
+					ValidInternationalDoorFlag=false;
+					
+					// 17/02/2016 : Code modified for user story B-65970 to handle Door Definition - International
+					if(doorRoute.checkInternationalACCEPT || doorRoute.checkInternationalADMIS || doorRoute.checkInternationalNOKLOD || doorRoute.checkInternationalOKLOAD || doorRoute.checkInternationalREJECT)
+						{
+						InternationalDoorFlag=true;
+						//Added new Rule function checkInternationalFlag to validate a door has correct international door defintion
+						ValidInternationalDoorFlag = RuleFunctions.OTP.checkInternationalFlag(shipment,doorRoute,incomingRequestChannel);
+						}
+					else 
+						{
+						InternationalDoorFlag=false;
+						}
+			//		RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH - International Door Flag for Door with  extID :"+doorRoute@extId+" is "+InternationalDoorFlag,incomingRequestChannel);
+					
+					
+					//Condition 1
+					//The DoorRoute.departTimestamp must also be less than or equal to ShipmentRoute.departEndTimestamp.  
+					if((BEDateTimeBefore(doorRoute.departTimestamp,shipmentRoute.departEndTimestamp)) ||  (BEDateTimeEquals(doorRoute.departTimestamp,shipmentRoute.departEndTimestamp))){
+					//Condition 2
+					if((doorRoute.checkInternationalADMIS && shipment.cargoAdminFlag == "Y") || (doorRoute.checkInternationalACCEPT && shipment.internationalStage == "5") || (doorRoute.checkInternationalNOKLOD && shipment.internationalFlag == "N") || (doorRoute.checkInternationalOKLOAD && shipment.internationalFlag == "Y")  || (doorRoute.checkInternationalREJECT && shipment.cargoAdminFlag == "X") || !(doorRoute.checkInternationalACCEPT || doorRoute.checkInternationalADMIS || doorRoute.checkInternationalNOKLOD || doorRoute.checkInternationalOKLOAD || doorRoute.checkInternationalREJECT) )
+						{
+						RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH - Pass Condition2 Valid door:"+doorRoute.asID,incomingRequestChannel);
+							
+							//Rakesh Chinnari : Added below condition for International Door Definition
+							if((!(InternationalDoorFound) && ValidInternationalDoorFlag)&& (doorRoute.checkInternationalACCEPT || doorRoute.checkInternationalADMIS || doorRoute.checkInternationalNOKLOD || doorRoute.checkInternationalOKLOAD || doorRoute.checkInternationalREJECT))
+								{
+									
+									RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH - Removing normal doors from list "+validDoors,incomingRequestChannel); 
+									InternationalDoorFound = true;
+									validDoors=null;
+									RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH - Removed normal doors as international door found",incomingRequestChannel);
+								}	
+								
+							/*Condition 3
+							Compare the token in DoorRoute.specialHandling with the keywords saved in ShipmentItem.keywordCode for that invoice id and suffix.  
+							If at least one token matches, then use this door, otherwise skip this door.
+							*/ 
+							//Rakesh Chinnari : Added below if condition for International Door Definition - Contents inside if condition were already present	
+							if((InternationalDoorFlag && InternationalDoorFound && ValidInternationalDoorFlag) || (!InternationalDoorFlag && !InternationalDoorFound && !ValidInternationalDoorFlag))
+										{		
+							 if(RuleFunctions.OTP.checkSHCodeMatch(doorRoute, shipment, incomingRequestChannel)){
+								if(validDoors == null){
+									validDoors = DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") +";"+ doorRoute.doorID;
+								}
+								else{
+									validDoors = validDoors +","+ DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") +";"+ doorRoute.doorID;
+								}
+							}
+							//Check for delay codes
+							else if(RuleFunctions.OTP.checkDelayStatusCdMatch(doorRoute, shipment, incomingRequestChannel)){
+								if(validDoors == null){
+									validDoors = DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") +";"+ doorRoute.doorID;
+								}
+								else{
+									validDoors = validDoors +","+ DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") +";"+ doorRoute.doorID;
+								}
+							} // Condition 3
+						}// Condition 2
+					}		
+					}			
+				}
+				//Sort and return validDoorRoutes;
+				if (validDoors != null){
+				 	String[] sortedDoors = RuleFunctions.Utils.FXFSort.doorBaySort(validDoors,"DOOR", incomingRequestChannel);
+					for(int i=0;i<sortedDoors@length;i++){
+						sortedDoors[i] = sortedDoors[i]+":"+shipmentRoute.routeID+":"+routeType; 
+					}
+					return sortedDoors;
+				}
+				return null;// no doors were found return null				
+			}
+			//No valid DoorRoutes found return null;		
+			return null;	
+		    
+			}catch (Exception e) {
+				RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getRoadAlternateRoutingDoorsSH -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace,incomingRequestChannel);
+			}
+			return null;
+	}
+}

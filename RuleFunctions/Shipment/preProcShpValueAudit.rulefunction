@@ -1,0 +1,65 @@
+/**
+ * @description Sets statValue on shipment concept
+ */
+void rulefunction RuleFunctions.Shipment.preProcShpValueAudit {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.ShpValueAudit inShpValueAudit;
+	}
+	body {
+		RuleFunctions.FdxAppLogger.debug(inShpValueAudit@payload);
+		inShpValueAudit.trackingID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:shpValueAudit/FK_PRO_NUMBER/text()",inShpValueAudit,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/SHP_VALUE_AUDIT"));
+		inShpValueAudit.trackingSuffixID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:shpValueAudit/FK_SUFFIX_NUMBER/text()",inShpValueAudit,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/SHP_VALUE_AUDIT"));
+		inShpValueAudit.afterValue = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:shpValueAudit/AFTER_VALUE/text()",inShpValueAudit,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/SHP_VALUE_AUDIT"));
+		//inShpValueAudit.afterValue = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShpValueAudit/payload/xsd2:shpValueAudit/AFTER_VALUE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/SHP_VALUE_AUDIT\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inShpValueAudit</variable>\n    </variables>\n</xpath>"));
+		inShpValueAudit.activityCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:shpValueAudit/ACTIVITY_CODE/text()",inShpValueAudit,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/SHP_VALUE_AUDIT"));
+		
+		String shipmentExtId = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inShpValueAudit.trackingID),RuleFunctions.Utils.myTrim(inShpValueAudit.trackingSuffixID));
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShpValueAudit- Shipment: " + shipmentExtId + " afterValue: " + inShpValueAudit.afterValue + " activityCode: " + inShpValueAudit.activityCode);
+		
+		
+		// modified for AS Lock by 3822215
+		//Concepts.Shipment.Shipment shipment;
+		boolean gotLock = false;
+		if(RuleFunctions.Utils.lockConcept(shipmentExtId,false))
+		{ // attempt local lock
+			//shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtId);
+			gotLock = ASFunctions.ASLock(shipmentExtId,1,"Shipment"); //attempt remote AS lock
+		}
+		
+		//boolean gotLock = RuleFunctions.Utils.lockConcept(shipmentExtId,false);
+		if(gotLock)
+		{
+			Concepts.Shipment.Shipment shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtId);
+			//RuleFunctions.AS.safeAssertObject(shipment);
+			
+			if(shipment == null)
+			{
+				//shipment = Cluster.DataGrid.CacheLoadConceptByExtId(shipmentExtId,false);
+				shipment = Instance.getByExtId(shipmentExtId);
+			}
+			
+			if(shipment == null)
+			{
+				ASFunctions.ASUnlockWithConceptType(shipmentExtId,"Shipment");
+				RuleFunctions.Utils.unlockConcept(shipmentExtId,false);
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShpValueAudit- Shipment " + shipmentExtId + " not found. Can't set afterValue " + inShpValueAudit.afterValue);
+			}
+			else
+			{
+				RuleFunctions.FdxAuditLog.info("RuleFunctions.Shipment.preProcShpValueAudit: BEFORE ASSERTING SHIPMENT");
+				RuleFunctions.AS.safeAssertObject(shipment);
+			}
+		}
+		else{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShpValueAudit- Lock failed on: " + shipmentExtId );
+			if(Event.routeTo(inShpValueAudit,"/Channels/EventShipmentValueAuditReroute/OutboundShpValueAuditEvent",null) == null){
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShpValueAudit- REROUTING SHP_VALUE_AUDIT EVENT FAILED FOR : (" + shipmentExtId + ") Consumed Event");
+			}
+			Event.consumeEvent(inShpValueAudit);
+		}
+		
+	}
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/NoMessageAlert/" folder="/Events/NoMessageAlert/" name="StartNoMessageAlert" description="Event used to trigger no message alert in the DOCKOPS_NO_MESSAGE_ALERT processing unit rule function to begin" GUID="7EF2951F-BCDD-CF69-B9F8-140B8436322A" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundNoMessage">
+  <extendedProperties/>
+  <expiryAction name="StartNoMessageAlert_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="startnomessagealert" type="/Events/MessageAlert/StartNoMessageAlert"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

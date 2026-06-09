@@ -1,0 +1,28 @@
+/**
+ * @description Kills the startup engine after it is complete so that we don't have to have a script quess at when the startup is complete
+ */
+void rulefunction RuleFunctions.Startup.KillStartup {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.info("******RuleFunctions.Startup.KillStartup- Startup Completed. Initiating Shutdown....******"); 
+			String discoveryUrl = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/Connections/AS/DiscoveryURL</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+			
+			//String memberName = System.getGlobalVariableAsString("Connections/AS/FXF_LEGACY/MemberName", "");
+		//	Object def = Metaspace.MemberDef.create();
+
+		////	Metaspace.MemberDef.setRemoteDiscovery(def, discoveryUrl);
+        //res   	Metaspace.MemberDef.setMemberName(def, Engine.engineName()+DateTime.getTimeInMillis(DateTime.now()));
+			
+			String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "DockOperations");
+			Metaspace.close(ms);
+			Engine.shutdown(false);
+		}
+		catch(Exception e){RuleFunctions.FdxAppLogger.info("******RuleFunctions.Startup.KillStartup- Shutdown Complete******"); }
+	}
+}

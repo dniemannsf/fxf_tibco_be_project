@@ -1,0 +1,56 @@
+/**
+ * @description queries cache for for CenterCycleRange concept in which endTimestamp is less than current time -24 hours
+ */
+void rulefunction RuleFunctions.OTP.deleteOldCenterCycleRanges {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		
+		try{
+			DateTime curSystemTmsp = DateTime.now();
+			String curTmsp = DateTime.format(curSystemTmsp,"yyyy-MM-dd HH:mm:ss z");
+			DateTime deleteCompareTmstp = DateTime.addDay(curSystemTmsp,-1);
+			String sDeleteCompareTmstp = DateTime.format(deleteCompareTmstp,"yyyy-MM-dd HH:mm:ss z");
+		    long deletedCCRanges = 0;
+		    
+			RuleFunctions.FdxAuditLog.info("OTP.deleteOldCenterCycleRange- curSystemTmsp: " + curTmsp + "  curSystemTmsp-1day: " +sDeleteCompareTmstp);
+		//New Active Spaces query code rlb0506 1/30/2014	
+		/*	String queryString = "select c" +
+					" from /Concepts/OTP/CenterCycleRange as c" +
+					" where c.endTimestamp < /#DateTime/" +deleteCompareTmstp+";";
+			RuleFunctions.FdxAppLogger.debug("Query String " +queryString);
+			
+			Object centerCycleRangeConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			*/
+			Object centerCycleRangeConcepts = ASFunctions.executeQuery("/Concepts/OTP/CenterCycleRange","endTimestamp < '" + deleteCompareTmstp + "'",-1);
+			
+			RuleFunctions.FdxAuditLog.info("OTP.deleteOldCenterCycleRange- " + Query.Util.sizeOfList(centerCycleRangeConcepts) + " found to delete.");
+			
+			if(Query.Util.sizeOfList(centerCycleRangeConcepts) > 0){
+				while(Query.Util.sizeOfList(centerCycleRangeConcepts) > 0){
+					Concepts.OTP.CenterCycleRange centerCycleRangeInstance =  Query.Util.removeFromList(centerCycleRangeConcepts,0);
+					String CCRExtId = centerCycleRangeInstance.asID;
+					Concepts.OTP.CenterCycleRange deleteCCRange = ASFunctions.getConceptByKey("/Concepts/OTP/CenterCycleRange", CCRExtId);
+					RuleFunctions.AS.safeAssertObject(deleteCCRange);
+					DateTime endTimestamp = deleteCCRange.endTimestamp;
+					
+					if(deleteCCRange != null){
+						RuleFunctions.FdxAuditLog.info("OTP.deleteOldCenterCycleRange- Deleting " +CCRExtId+  "   EndTimestamp: " + DateTime.format(endTimestamp,"MM-dd-yyyy HH:mm:ss"));
+						Instance.deleteInstance(deleteCCRange);
+						ASFunctions.removeConcept(deleteCCRange);
+						deletedCCRanges++;
+					}
+				}
+			}
+			
+			RuleFunctions.FdxAuditLog.info("RuleFunctions.OTP.deleteOldCenterCycleRange- " + deletedCCRanges + " deleted.");
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured in RuleFunctions.OTP.deleteOldCenterCycleRanges"  + e@message + "StackTrace="+e@stackTrace);
+    	}
+	}
+}

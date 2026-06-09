@@ -1,0 +1,35 @@
+/**
+ * @description Checks routing of a shipment based on special rules
+ */
+boolean rulefunction RuleFunctions.OTP.validateShipmentRouting {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.Shipment.ShipmentRoute shipmentRoute;
+		Concepts.OTP.DoorRoute doorRoute;
+		DateTime serviceCenterLocalTime;
+	}
+	body {
+		try{
+			//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.validateShipmentRouting- Shipment: " +shipmentRoute.trackingID +"-"+ shipmentRoute.trackingIDSuffix + " Door: " + doorRoute@extId );
+			boolean bRouteShipment = true;
+			if(BEDateTimeAfter(shipmentRoute.departTimestamp,doorRoute.departEndTimestamp)){
+				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.validateShipmentRouting- Shipment: " +shipmentRoute.trackingID +"-"+ shipmentRoute.trackingIDSuffix + " Door: " + doorRoute@extId + " ShipmentRoute.departTimestamp: " + DateTime.format(shipmentRoute.departTimestamp,"yyyy-MM-dd HH:mm" ) +" >  doorRoute.departEndTimestamp: " + DateTime.format(doorRoute.departEndTimestamp,"yyyy-MM-dd HH:mm") +" returned " +false);
+				bRouteShipment = false;
+				return bRouteShipment;
+			}
+			if(BEDateTimeAfter(shipmentRoute.departTimestamp,serviceCenterLocalTime) && Date.before(shipmentRoute.departTimestamp,doorRoute.departTimestamp)){
+				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.validateShipmentRouting- Shipment: " +shipmentRoute.trackingID +"-"+ shipmentRoute.trackingIDSuffix + " Door: " + doorRoute@extId + " ShipmentRoute.departTimestamp: " + DateTime.format(shipmentRoute.departTimestamp,"yyyy-MM-dd HH:mm" ) +" >  serviceCenterLocalTimeStamp: " + DateTime.format(serviceCenterLocalTime,"yyyy-MM-dd HH:mm") +" && ShipmentRoute.departDate: " + DateTime.format(shipmentRoute.departTimestamp,"yyyy-MM-dd HH:mm" ) +" < doorRoute.departDate: " + DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") +" returned " +false );
+				bRouteShipment = false;
+				return bRouteShipment;
+			}
+			
+			//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.validateShipmentRouting- Shipment: " +shipmentRoute.trackingID +"-"+ shipmentRoute.trackingIDSuffix + " Door: " + doorRoute@extId +" returned " +bRouteShipment);
+			return bRouteShipment;
+		}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.validateShipmentRouting-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+				return true;
+		}
+	}
+}

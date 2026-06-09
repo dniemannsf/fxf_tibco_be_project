@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="CENT_ATOP_SYS_CODE" description="Event for inbound CENT_ATOP_SYS_CODE feed" GUID="2BAEBFD2-10CC-3705-1F48-821D2F83876D" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:CENT_ATOP_SYS_CODE&quot;/&gt;" ttlUnits="Seconds">
+  <extendedProperties/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/centAtopSysCode"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\CENT_ATOP_SYS_CODE.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/centAtopSysCode"/>
+  <expiryAction folder="/Events/OTP/CENT_ATOP_SYS_CODE" name="ObDoorDefinition_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="obdoordefinition" type="/Events/OTP/ObDoorDefinition"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

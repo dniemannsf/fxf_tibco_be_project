@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns="http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Dimensioner" 
+xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+xmlns:dim="http://www.fedex.com/xmlns/fdfr/fxfops/Dimensioner" elementFormDefault="unqualified">
+
+    <xsd:complexType name="DimensionerType">
+    	<xsd:sequence>
+    		<xsd:element name="action" type="string" maxOccurs="1"
+    			minOccurs="1" />
+    		<xsd:element name="equipmentIdNbr" type="string"
+    			maxOccurs="1" minOccurs="1" />
+    		<xsd:element name="equipmentLocationCd" type="string"
+    			maxOccurs="1" minOccurs="1" />
+    		<xsd:element name="equipmentTypeNm" type="string"
+    			maxOccurs="1" minOccurs="1" />
+    		<xsd:element name="activityTmstp" type="dateTime"
+    			maxOccurs="1" minOccurs="1" />
+    		<xsd:element name="maxDailyScans" type="int" maxOccurs="1"
+    			minOccurs="1">
+    		</xsd:element>
+    		<xsd:element name="userId" type="string"></xsd:element>
+    	</xsd:sequence>
+    </xsd:complexType>
+
+    <xsd:element name="dim" type="dim:DimensionerType"/>
+</xsd:schema>

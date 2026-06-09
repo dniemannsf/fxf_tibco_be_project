@@ -1,0 +1,68 @@
+/**
+ * @description Processes events created when a door or bay is actually deleted from cache. Need to delete door/bay routes for OTP
+ */
+void rulefunction RuleFunctions.OTP.queryDoorBayRoutesToDelete {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String locationType;
+		String locationCode;
+	}
+	body {
+		try{
+			if(locationType == "DOOR"){
+				
+			// New Active Spaces query code rlb0506 1/30/2014	
+			/*	String queryString = "select c" +
+		    					" from /Concepts/OTP/DoorRoute as c" +
+		    					" where c.serviceCenterID = \"" +serviceCenterID+ "\""+
+		    					" and c.doorID = \"" +locationCode+"\";";
+		    
+				Object doorRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+				*/
+				Object doorRoutes = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute"," serviceCenterID = \"" + serviceCenterID + "\" and doorID = \"" + locationCode + "\"",-1);
+				
+				if(Query.Util.sizeOfList(doorRoutes)> 0){
+					while(Query.Util.sizeOfList(doorRoutes)> 0){
+						Concepts.OTP.DoorRoute doorRouteInstance = Query.Util.removeFromList(doorRoutes, 0);
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorBayRoutesToDelet - Found DoorInstance with extID :"+doorRouteInstance.asID);
+						Events.LocalEvents.BayDoorRouteDelete bayDoorRouteToDelete = Event.createEvent("xslt://{{/Events/LocalEvents/BayDoorRouteDelete}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"locationType\"/>\n    <xsl:param name=\"doorRouteInstance\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <locationType>\n                    <xsl:value-of select=\"$locationType\"/>\n                </locationType>\n                <xsl:if test=\"$doorRouteInstance/asID\">\n                    <locationExternalID>\n                        <xsl:value-of select=\"$doorRouteInstance/asID\"/>\n                    </locationExternalID>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorBayRoutesToDelet - SENDING :bayDoorRouteToDelete@payload.."+bayDoorRouteToDelete@payload);
+						Event.sendEvent(bayDoorRouteToDelete);
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorBayRoutesToDelet - AFTER SENDING :bayDoorRouteToDelete@payload.."+bayDoorRouteToDelete@payload);
+					}			
+				}
+			}
+			
+			if(locationType == "BAY"){
+			// New Active Spaces query code rlb0506 1/30/2014	
+				/*String queryString = "select c" +
+		    					" from /Concepts/OTP/BayRoute as c" +
+		    					" where c.serviceCenterID = \"" +serviceCenterID+"\""+
+		    					" and c.bayID = \"" +locationCode+"\";";
+		    
+				Object bayRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+				*/
+				
+				Object bayRoutes = ASFunctions.executeQuery("/Concepts/OTP/BayRoute","serviceCenterID = \"" + serviceCenterID + "\" and bayID = \"" + locationCode + "\"",-1);
+				
+				if(Query.Util.sizeOfList(bayRoutes) > 0){
+					while(Query.Util.sizeOfList(bayRoutes) > 0){
+						Concepts.OTP.BayRoute bayRouteInstance = Query.Util.removeFromList(bayRoutes, 0);
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorBayRoutesToDelete - Found bayRouteInstance with extID :"+bayRouteInstance.asID);
+						Events.LocalEvents.BayDoorRouteDelete bayDoorRouteToDelete = Event.createEvent("xslt://{{/Events/LocalEvents/BayDoorRouteDelete}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"locationType\"/>\n    <xsl:param name=\"bayRouteInstance\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <locationType>\n                    <xsl:value-of select=\"$locationType\"/>\n                </locationType>\n                <xsl:if test=\"$bayRouteInstance/asID\">\n                    <locationExternalID>\n                        <xsl:value-of select=\"$bayRouteInstance/asID\"/>\n                    </locationExternalID>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					    RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorBayRoutesToDelete - SENDING :bayDoorRouteToDelete@payload.."+bayDoorRouteToDelete@payload);
+					    Event.sendEvent(bayDoorRouteToDelete);
+					    RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.queryDoorBayRoutesToDelete - AFTER SENDING :bayDoorRouteToDelete@payload.."+bayDoorRouteToDelete@payload);
+					    
+					}			
+				}
+			}
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("preProcDeleteBayDoorRoutes-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}			
+		
+	}
+}

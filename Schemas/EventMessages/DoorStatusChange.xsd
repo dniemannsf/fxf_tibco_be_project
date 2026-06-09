@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorEvents"
+	elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:dr="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorType"
+	xmlns:smt="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/ShipmentTypes"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:DoorEventMessage="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorEvents">
+	<xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorType"
+		schemaLocation="../BaseTypes/DoorType.xsd" />
+
+
+	<xsd:complexType name="DoorStatus">
+		<xsd:sequence>
+			<xsd:element name="doorDetails" type="dr:DoorType"
+				maxOccurs="1" minOccurs="1" />
+			<xsd:element name="trailerExternalID" type="xsd:string"
+				maxOccurs="1" minOccurs="0" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="doorStatus" type="DoorEventMessage:DoorStatus" />
+</xsd:schema>

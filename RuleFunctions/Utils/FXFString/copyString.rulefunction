@@ -1,0 +1,19 @@
+/**
+ * @description Function makes a copy of String object passed and returns it.
+ */
+String rulefunction RuleFunctions.Utils.FXFString.copyString {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String strObject;
+	}
+	body {
+		if(strObject != null){
+			int strLength = String.length(strObject);
+			String strCopy = String.substring(strObject,0,strLength);
+			return strCopy;
+		}
+		return null;
+	}
+}

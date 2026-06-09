@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:timeclkPunchHist xmlns:tns="http://fedex.eden.kronos.messaging/TimeclkPunchHist" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://fedex.eden.kronos.messaging/TimeclkPunchHist Kronos.xsd ">
+  <tns:empNbr>tns:empNbr</tns:empNbr>
+  <tns:beginDayTmstp>2001-12-31T12:00:00</tns:beginDayTmstp>
+  <tns:defaultRoleCd>tns:defaultRoleCd</tns:defaultRoleCd>
+  <tns:defaultRoleFlag>tns:defaultRoleFlag</tns:defaultRoleFlag>
+  <tns:defaultRoleTxt>tns:defaultRoleTxt</tns:defaultRoleTxt>
+  <tns:evtGmtOfstNbr>0.0</tns:evtGmtOfstNbr>
+  <tns:punchCcidCd>tns:punchCcidCd</tns:punchCcidCd>
+  <tns:punchCcidTxt>tns:punchCcidTxt</tns:punchCcidTxt>
+  <tns:punchRoleCd>tns:punchRoleCd</tns:punchRoleCd>
+  <tns:punchRoleTxt>tns:punchRoleTxt</tns:punchRoleTxt>
+  <tns:punchShiftCd>tns:punchShiftCd</tns:punchShiftCd>
+  <tns:puchShiftTxt>tns:puchShiftTxt</tns:puchShiftTxt>
+  <tns:punchSubsetCd>tns:punchSubsetCd</tns:punchSubsetCd>
+  <tns:punchSubsetTxt>tns:punchSubsetTxt</tns:punchSubsetTxt>
+  <tns:punchTmstp>2001-12-31T12:00:00</tns:punchTmstp>
+  <tns:punchTypeCode>tns:punchTypeCode</tns:punchTypeCode>
+  <tns:timeClockNm>tns:timeClockNm</tns:timeClockNm>
+</tns:timeclkPunchHist>

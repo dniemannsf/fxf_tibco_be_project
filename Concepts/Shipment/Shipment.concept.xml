@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Shipment/" folder="/Concepts/Shipment/" name="Shipment" description="BE shipment model used to store information in cache about a FedEx shipment" GUID="C7007EFE-280E-EB2E-DC67-892974135DDA" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="trackingIDSuffix" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="billingDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="totalWeight" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="totalPieces" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="totalHandlingUnits" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="appointmentFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="hazmatFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="freezableFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="foodFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="originServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="destinationServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="serviceLevel" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="DBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="DBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="containerExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="oldContainerExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="quoteType" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="distressedFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="alternateRouteFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="locationDBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="locationDBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="distressedDBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="distressedDBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="alternateRoutingDBUpateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="alternateRoutingDBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="creditedServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="scanFromContainer" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="scanToContainer" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="billCredit" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="containerArrivedIn" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="creditAvailable" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="internationalFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="cargoAdminFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="internationalStage" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="unloadTrips" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="palletCount" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="unloadScanTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="currentServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="containerType" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="consigneeName" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="dueDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="loaderRACFId" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="poisonFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="hotFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="doubleStackFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="shrinkWrapFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="allFlags" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="capacityVolFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="delayCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="statAfterValue" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="dimensioned" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="NMFCScope" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="initialResponse" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="initialResponseValue" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="customerScope" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="shipperName" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="shipperCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="consigneeCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="dimensionCodes" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="fbClassRatingCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="dimAccepted" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="dimUserID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="dimStatus" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="dimStatusTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="payorCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="payorName" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="dimensionCodeCnt" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="randomScope" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="nMFCSubClass" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="dimServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="consigneeProvidence" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="bOffShore" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="initialResponseLog" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="reweighServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="CONTSubsetUpdateTmstp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="CONTSubsetUpdateSeqNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="CONTUpdateTmstp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="CONTUpdateSeqNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="CONTSubset" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+</element:Concept>

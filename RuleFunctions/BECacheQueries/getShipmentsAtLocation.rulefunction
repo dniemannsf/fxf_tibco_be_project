@@ -1,0 +1,109 @@
+/**
+ * @description Queries cache for all shipments at a service center or specific container 
+ */
+Object[] rulefunction RuleFunctions.BECacheQueries.getShipmentsAtLocation {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String containerType;
+		String containerID;
+		String containerOwnerID;
+		String trackingID;
+		String trackingIDSuffix;
+	}
+	body {
+		Object shipments = null;		
+		try{
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.BECacheQueries.getShipmentsAtLocation- serviceCenterID=" +serviceCenterID+ " containerType=" +containerType+ " containerID=" +containerID+ " containerOwnerID=" +containerOwnerID);
+			// return shipments in a specific container
+			//String shipmentCache = Cluster.DataGrid.CacheName("/Concepts/Shipment/Shipment");
+			
+			if(trackingID != null && trackingIDSuffix != null){
+				 //return details for on shipment only
+			
+			// New Active Spaces query code rlb0506 1/30/2014	 
+				 /*String queryString = "select c" +
+		    					" from /Concepts/Shipment/Shipment as c" +
+		    					" where c.trackingID = \"" +trackingID+ "\"" +
+		    					" and c.trackingIDSuffix = \"" +trackingIDSuffix+"\";";
+		    
+				 shipments = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+				 */
+				 shipments = ASFunctions.executeQuery("/Concepts/Shipment/Shipment"," trackingID = \"" + trackingID + "\" and trackingIDSuffix = \"" + trackingIDSuffix + "\"",-1);
+				 
+				 if(Query.Util.sizeOfList(shipments) > 0){
+				 	// shipment was found in cache
+					 RuleFunctions.FdxAppLogger.debug("RuleFunctions.BECacheQueries.getShipmentsAtLocation- Returned " + trackingID+ "-" + trackingIDSuffix);
+				 }
+				 else{
+				 	// shipment not found in cache
+				 	RuleFunctions.FdxAppLogger.debug("RuleFunctions.BECacheQueries.getShipmentsAtLocation- Shipment " + trackingID+ "-" + trackingIDSuffix + " not found.");
+				 }
+			}
+			else if(containerType != null && containerType != "ALL"){
+				 String containerExternalID = null;
+				 if(containerType == "TR" || containerType == "TK"){//looking for all shipments on a specific trailer
+				 	containerExternalID = RuleFunctions.Equipment.generateEquipmentId(RuleFunctions.Utils.myTrim(containerType),RuleFunctions.Utils.myTrim(containerID),RuleFunctions.Utils.myTrim(containerOwnerID));
+				 	
+				 	
+				 }
+				 else if(containerType == "BAY" ){ //looking for shipments in a specific service center bay
+				 	containerExternalID = RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(serviceCenterID),RuleFunctions.Utils.myTrim(containerType),RuleFunctions.Utils.myTrim(containerID));
+				 }
+				 else if(containerType == "DOCK"){// Looking for shipments that are on a service centers dock
+				 	containerExternalID = RuleFunctions.Location.generateDockExtId(RuleFunctions.Utils.myTrim(serviceCenterID),RuleFunctions.Utils.myTrim(containerType));
+				 }
+				 
+				// Gets all shipments that are in a specific container
+			
+			// New Active Spaces query code rlb0506 1/30/2014	
+				/* String queryString = "select c" +
+		    					" from /Concepts/Shipment/Shipment as c" +
+		    					" where c.currentServiceCenterID = \"" +serviceCenterID+ "\"" +
+		    					" and c.containerExternalID = \"" +containerExternalID+"\";";
+				 
+				 shipments = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+				*/
+				shipments = ASFunctions.executeQuery("/Concepts/Shipment/Shipment"," currentServiceCenterID = \"" + serviceCenterID + "\" and containerExternalID = \"" + containerExternalID + "\"",-1);
+				
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.BECacheQueries.getShipmentsAtLocation- Returned " + Query.Util.sizeOfList(shipments) + " shipments located at " + containerExternalID);
+			}
+			else if(containerType == "ALL"){
+				//Return all the shipments at service center
+				
+			// Old Coherence query code rlb0506 1/30/2014	
+//				Object shipmentFilter = Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("currentServiceCenterID"),Coherence.Constants.C_StringConstant(serviceCenterID));
+//				shipments = Coherence.Query.C_CacheOnlyMode_QueryConcepts(shipmentCache, shipmentFilter, false);
+				
+			// New Active Spaces query code rlb0506 1/30/2014	
+				/* String queryString = "select c" +
+		    					" from /Concepts/Shipment/Shipment as c" +
+		    					" where c.currentServiceCenterID = \"" +serviceCenterID+"\";";
+		    					
+		    
+				 shipments = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+				 */
+				 shipments = ASFunctions.executeQuery("/Concepts/Shipment/Shipment"," currentServiceCenterID = \"" + serviceCenterID + "\"",-1);
+				
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.BECacheQueries.getShipmentsAtLocation- Returned " + Query.Util.sizeOfList(shipments) + " located at " + serviceCenterID);
+			}
+			
+			Concept[] shipmentArray = Concept[Query.Util.sizeOfList(shipments)]{};
+			int ndx = 0;
+			while(Query.Util.sizeOfList(shipments) > 0){
+				Concepts.Shipment.Shipment ship = Query.Util.removeFromList(shipments,0);
+				shipmentArray[ndx] = ship;
+				ndx++;
+			}
+			return shipmentArray;
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.BECacheQueries.getShipmentsAtLocation-  Exception occured while querying shipments :  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.BECacheQueries.getShipmentsAtLocation-  input params are serviceCenterID/containerType/containerID/containerOwnerID :"+serviceCenterID+"/"+containerType+"/"+containerID+"/"+containerOwnerID);
+			return shipments;
+		}	
+		
+	}
+}

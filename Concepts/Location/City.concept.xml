@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Location/" folder="/Concepts/Location/" name="City" description="Concept is not being used. Will keep concept until we decision has been made if we need it or not" GUID="8CD6E18C-447B-0BAC-3C2A-81919075B552" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/City"/>
+  <properties name="trailerExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/City"/>
+  <properties name="dollyExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/City"/>
+  <properties name="tractorExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/City"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/City"/>
+</element:Concept>

@@ -1,0 +1,179 @@
+/**
+ * @description creates a CenterCycleRange concept instances
+ * @author 13Feb2013, SXJ2820
+ */
+String rulefunction RuleFunctions.OTP.createCenterCycleRange {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime departDateTimeStamp;
+		String serviceCenterID;
+		String cycleCode;
+		boolean createCCRInstanceFlag;
+	}
+	body {
+			Concepts.OTP.CenterCycleRange centerCycleRangeInstance = null;
+			String  centerCycleRangeExtID = "";
+//			String checkInternational;
+//			String routetype;
+//			String routeId;			
+//			int doorRoutesCreated = 0;
+//			String doorRouteExtID;
+			DateTime CCRStartTimestamp;
+			DateTime CCREndTimestamp;
+			
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange-Creating CenterCycleRange with these input params: "+
+																											DateTime.format(departDateTimeStamp, "yyyy-MM-dd HH:mm:ss") +"-"+
+																										serviceCenterID +"-"+
+																										cycleCode+"-"+
+																											createCCRInstanceFlag);
+			
+			// look for center concept in memory. 
+		    Concepts.OTP.ServiceCenter serviceCenterInstance = Instance.getByExtId(serviceCenterID);
+		    
+			if(serviceCenterInstance == null)
+			{
+				 serviceCenterInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenterID);
+				 RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.generateDepartStartEndTmstps- BEFORE ASSERTING SERVICECENTER INSTANCE");
+				 RuleFunctions.AS.safeAssertObject(serviceCenterInstance);
+			}
+			int hour = DateTime.getHour(departDateTimeStamp);
+			int min = DateTime.getMinute(departDateTimeStamp);
+			int second = DateTime.getSecond(departDateTimeStamp);
+			String tz = DateTime.getTimeZone(departDateTimeStamp,false);
+
+			//9 APR 2013, SXJ2820, setting the date of 1970-1-1 so that it can be easily compared with 
+			DateTime departTimestamp = DateTime.createTime(1970,0,1,hour, min, second,tz);
+			// Setting the Time portion of DateTimestamps
+			if(cycleCode == "AM"){
+				DateTime amStartTime = serviceCenterInstance.amStartTime;
+				DateTime amEndTime = serviceCenterInstance.amEndTime;
+//				String amStartTimeString = RuleFunctions.OTP.getServiceCenterDateTimeInString(serviceCenterInstance.amStartTime);
+				CCRStartTimestamp = amStartTime;
+				CCREndTimestamp = amEndTime;				
+//				}
+			} else if(cycleCode == "PM"){
+				DateTime pmStartTime = serviceCenterInstance.pmStartTime;
+				DateTime pmEndTime = serviceCenterInstance.pmEndTime;
+//				String pmStartTimeString = RuleFunctions.OTP.getServiceCenterDateTimeInString(serviceCenterInstance.pmStartTime);
+				CCRStartTimestamp = pmStartTime;
+				CCREndTimestamp = pmEndTime;
+				
+
+			} else if(cycleCode == "HUB"){
+				DateTime hubStartTime = serviceCenterInstance.hubStartTime;
+				DateTime hubEndTime = serviceCenterInstance.hubEndTime;
+//				String hubStartTimeString = RuleFunctions.OTP.getServiceCenterDateTimeInString(serviceCenterInstance.hubStartTime);
+				CCRStartTimestamp = hubStartTime;
+				CCREndTimestamp = hubEndTime;
+						
+			}
+			
+			if(BEDateTimeEquals(departTimestamp,CCRStartTimestamp)){
+				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- Compare "+DateTime.format(departTimestamp,"yyyy-MM-dd HH:mm:ss") + " equals " +DateTime.format(CCRStartTimestamp,"yyyy-MM-dd HH:mm:ss")   );
+			}
+			else if(BEDateTimeAfter(departTimestamp,CCRStartTimestamp)){
+				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- Compare: " +DateTime.format(departTimestamp,"yyyy-MM-dd HH:mm:ss") + " is after " +DateTime.format(CCRStartTimestamp,"yyyy-MM-dd HH:mm:ss")   );
+			}
+			else if(BEDateTimeBefore(departTimestamp,CCRStartTimestamp)){
+				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- Compare: "+DateTime.format(departTimestamp,"yyyy-MM-dd HH:mm:ss") + " is before " +DateTime.format(CCRStartTimestamp,"yyyy-MM-dd HH:mm:ss")   );
+			}
+			
+			// Setting the Date portion of DateTimestamps for centerCycleRange Instance
+			if(BEDateTimeBefore(CCRStartTimestamp, CCREndTimestamp)){
+				//Set Date and Time for Start & End timestamps
+				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- Inside Date set. IF part");
+				CCRStartTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCRStartTimestamp,0);
+				CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCREndTimestamp,0);
+			}else if(BEDateTimeAfter(CCRStartTimestamp, CCREndTimestamp)){
+				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- Inside Date set. ELSE part");
+				if(BEDateTimeEquals(departTimestamp,CCRStartTimestamp) || BEDateTimeAfter(departTimestamp,CCRStartTimestamp)){
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- Inside Date set. ELSE part 1");
+					CCRStartTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCRStartTimestamp,0);
+					CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCREndTimestamp,1);
+				} else if(BEDateTimeEquals(departTimestamp,CCRStartTimestamp) || BEDateTimeBefore(departTimestamp,CCRStartTimestamp)){
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- Inside Date set. ELSE part2");
+					CCRStartTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCRStartTimestamp,-1);
+					CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(departDateTimeStamp, CCREndTimestamp,0);				
+				}
+			}
+
+			String centerCycleRangeStartDate = String.substring(DateTime.format(CCRStartTimestamp,"yyyy-MM-dd HH:mm:ss"),0,10);
+			String centerCycleRangeEndDate = String.substring(DateTime.format(CCREndTimestamp,"yyyy-MM-dd HH:mm:ss"),0,10);
+			
+//			String centerCycleRangeStartTime = String.substring(DateTime.format(CCRStartTimestamp,"yyyy-MM-dd HH:mm:ss"),12,19);
+			String centerCycleRangeEndTime = String.substring(DateTime.format(CCREndTimestamp,"yyyy-MM-dd HH:mm:ss"),12,19);
+			
+			Concepts.OTP.Calender startDateCalenderInstance = ASFunctions.getConceptByKey("/Concepts/OTP/Calender", centerCycleRangeStartDate);
+			RuleFunctions.AS.safeAssertObject(startDateCalenderInstance);
+			if(startDateCalenderInstance == null){
+//				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- start date Calender Instance with extID "+centerCycleRangeStartDate +" NOT found in cache");
+				//RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createCenterCycleRange- Holiday Logic is not run "+centerCycleRangeStartDate +" NOT found in cache");
+			}else{
+//				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- found start date Calender Instance with extID "+ startDateCalenderInstance@extId);
+			
+				if(startDateCalenderInstance.holidayCode == null || startDateCalenderInstance.linehaulDayCode == "56"){ // Check if Start Date is non-Holiday
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- Inside Check if Start Date is non-Holiday");
+						// this means Start date of centerCycleRange instance is good...no need to take action...
+						// now check for  End date of centerCycleRange instance 
+					if(DateTime.after(DateTime.parseString(centerCycleRangeEndDate,"yyyy-MM-dd"), DateTime.parseString(centerCycleRangeStartDate,"yyyy-MM-dd")) &&
+					DateTime.after(DateTime.parseString(centerCycleRangeEndTime,"HH:mm:ss"),DateTime.parseString("06:00:00","HH:mm:ss"))){ // Check if End Date is non-Holiday
+						
+						Concepts.OTP.Calender endDateCalenderInstance = ASFunctions.getConceptByKey("/Concepts/OTP/Calender", centerCycleRangeEndDate);
+						RuleFunctions.AS.safeAssertObject(endDateCalenderInstance);
+						//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- found end date Calender Instance with extID "+ endDateCalenderInstance@extId);
+	//					if(endDateCalenderInstance.holidayCode == null){
+	//						endDateCalenderInstance.holidayCode = " ";
+	//					}					
+						if(endDateCalenderInstance.holidayCode == null || endDateCalenderInstance.linehaulDayCode == "56"){
+							// Leave the End date of centerCycleRange instance as it is...no action needed
+						}else{
+							//set the end date to the first date with the Calendar holidayCode of blank or a linehaulDayCode of '56'.
+							int incrementForEligibleNextDay = RuleFunctions.OTP.getNextEligibleCenterCycleRange(centerCycleRangeEndDate);
+							if(incrementForEligibleNextDay > 0){
+								DateTime newEndDatetimestamp = DateTime.addDay(CCREndTimestamp,incrementForEligibleNextDay);
+								// Now use this Date in a Date portion of end date for CenterCyceRange instance
+								CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(newEndDatetimestamp,CCREndTimestamp,0);
+							}
+						}
+					}// done with check for end date
+				} else if(String.length(String.trim(startDateCalenderInstance.holidayCode)) != 0 && startDateCalenderInstance.linehaulDayCode != "56") { // get the next eligible non-holiday start date
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- get the next eligible non-holiday start date");
+					//set the start date to the first date with the Calendar holidayCode of blank or a linehaulDayCode of '56'.  
+					// Increment the end date with the same number of days that the start date was incremented by.
+					int incrementForEligibleNextDay = RuleFunctions.OTP.getNextEligibleCenterCycleRange(centerCycleRangeStartDate);
+					if(incrementForEligibleNextDay > 0){
+						DateTime newStartDatetimestamp = DateTime.addDay(CCRStartTimestamp,incrementForEligibleNextDay);
+						// Now use this Date in a Date portion of start date for CenterCyceRange instance
+						CCRStartTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(newStartDatetimestamp,CCRStartTimestamp,0);
+						
+						// Also use the same increment to get next eligible end date
+						DateTime newEndDatetimestamp = DateTime.addDay(CCREndTimestamp,incrementForEligibleNextDay);
+						// Now use this Date in a Date portion of end date for CenterCyceRange instance
+						CCREndTimestamp = RuleFunctions.OTP.getDateTimestmapByMerge(newEndDatetimestamp,CCREndTimestamp,0);
+					}
+				}
+			}//ene else Calender Instance Found 
+			
+		// Now that we have date & time portions of the start & end timestamps, we will create a centerCycleRange instance		
+		String StartTimeString = RuleFunctions.OTP.getServiceCenterDateTimeInString(CCRStartTimestamp);
+		//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- StartTimeString to be used while creating extID "+ StartTimeString);
+		centerCycleRangeExtID = RuleFunctions.OTP.extIDFunctions.generateCenterCycleRangeExtID(RuleFunctions.Utils.myTrim(serviceCenterID),RuleFunctions.Utils.myTrim(cycleCode),RuleFunctions.Utils.myTrim(StartTimeString));
+		
+		if(createCCRInstanceFlag){		
+			//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange- Looking for centerCycleRangeInstance with extID in Cache"+ centerCycleRangeExtID);
+			//Check to see if there is already an instance with similar extID
+				centerCycleRangeInstance = ASFunctions.getConceptByKey("/Concepts/OTP/CenterCycleRange", centerCycleRangeExtID);
+				RuleFunctions.AS.safeAssertObject(centerCycleRangeInstance);
+			if (centerCycleRangeInstance == null){
+				//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange-centerCycleRangeInstance with extID "+ centerCycleRangeExtID + " is NOT FOUND in Cache...creatign new one. ");			
+				centerCycleRangeInstance = Instance.createInstance("xslt://{{/Concepts/OTP/CenterCycleRange}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"centerCycleRangeExtID\"/>\n    <xsl:param name=\"serviceCenterID\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"CCRStartTimestamp\"/>\n    <xsl:param name=\"CCREndTimestamp\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$centerCycleRangeExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$serviceCenterID\"/>\n                </serviceCenterID>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <startTimestamp>\n                    <xsl:value-of select=\"$CCRStartTimestamp\"/>\n                </startTimestamp>\n                <endTimestamp>\n                    <xsl:value-of select=\"$CCREndTimestamp\"/>\n                </endTimestamp>\n                <asID>\n                    <xsl:value-of select=\"$centerCycleRangeExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+			}
+					
+//			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createCenterCycleRange-Returning CenterCycleRange Instance with extID : "+centerCycleRangeInstance@extId);
+		}	
+						
+		return centerCycleRangeExtID;
+	}
+}

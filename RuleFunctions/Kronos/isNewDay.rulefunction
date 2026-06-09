@@ -1,0 +1,29 @@
+/**
+ * @description takes timestamp of IP or OP manual events and compare with IP and OP timestamps in WorkerShift concept.If difference is more than 20 hours represent actuall IP/OP
+ */
+boolean rulefunction RuleFunctions.Kronos.isNewDay {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+	  DateTime eventTimestamp;
+	  DateTime workerShiftTimestamp;
+	}
+	body {
+		if( eventTimestamp != null && workerShiftTimestamp != null){
+			long eventTmstmp = DateTime.getTimeInMillis(eventTimestamp);
+			long workerShiftTmstmp = DateTime.getTimeInMillis(workerShiftTimestamp);
+			if(workerShiftTmstmp < eventTmstmp){
+				long timeDiffInMilliseconds = eventTmstmp - workerShiftTmstmp;
+				if(timeDiffInMilliseconds >= 54000000){ // time difference is greater than 15 hours so its most likely a new day. 
+					return true;
+				}
+				else{
+					return false;	
+				}
+			}
+			return false;
+		}
+		return false;
+	}
+}

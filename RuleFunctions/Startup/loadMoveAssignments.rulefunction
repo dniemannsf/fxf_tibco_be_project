@@ -1,0 +1,113 @@
+/**
+ * @description load current move assignments from oracle database
+ * 
+ */
+void rulefunction RuleFunctions.Startup.loadMoveAssignments {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+//May 16, 2012 - Richard Miller Updated Query and load function			
+		RuleFunctions.FdxAppLogger.info("loadMoveAssignment load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//Concepts.StartUp.Inference1CacheStats cachStat = ASFunctions.getConceptByKey("/Concepts/StartUp/Inference1CacheStats","loadStats");
+		//RuleFunctions.AS.safeAssertObject(cachStat);
+		//RuleFunctions.Utils.lockConcept("loadStats",false);
+		DateTime loadMoveAssignmentStartTime = DateTime.now();
+		
+		RuleFunctions.FdxAppLogger.info("--> starting loadMoveAssignment concepts Initial load *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/EDENDYDB");
+		RuleFunctions.FdxAppLogger.info("--> database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/EDENDYDB"));
+				
+		try {	
+            Concepts.EDEN_SCHEMA.MOVE_ASSIGNMENT[] records =  Database.queryUsingSQL(
+				"/Concepts/EDEN_SCHEMA/MOVE_ASSIGNMENT",
+				"SELECT "+
+				"MOVE_ASSIGNMENT_ID , MOVE_CREATED_TMSTP, SUPERVISOR_ID ,  DRIVER_TYPE, " +
+				"DRIVER_EMPL_ID,  DRIVER_EQUIP_ID, SERVICE_CENTER_ID,  PRIORITY_NBR, " +
+				"ACCEPTED_TMSTP ,  COMPLETED_TMSTP , MANUAL_FLG, INSTRUCTION_DESC, " +
+				"RESPONSE_DESC, ACCEPTED_EMPL_FIRST_NM, ACCEPTED_EMPL_LAST_NM, HOSTLER_REASONS_ID , " +
+				"MOVE_TYPE, PARENT_MOVE_ID, PARENT_MOVE_CREATED_TMSTP, CURR_STATUS  " +
+				"FROM MOVE_ASSIGNMENT WHERE CURR_STATUS IN ('PD' ,'AC', 'CR', 'NS', 'UN') ", 				
+			false);
+		
+			
+			int moveAssignmentCount = 0;
+			int index = 0;
+			Concept[] childMoves = Concept[records@length]{};
+			RuleFunctions.FdxAppLogger.info("-- >> Executed the the loadMoveAssignment Query, number of records fetched: " + 	records@length);
+            
+							
+			for (int i = 0; i < records@length; i++) 
+			{
+				Concepts.EDEN_SCHEMA.MOVE_ASSIGNMENT temp = records[i];							
+                String moveAssignmentExternalID = RuleFunctions.Assignments.generateMoveAssignmentExternalID(RuleFunctions.Utils.myTrim(temp.SERVICE_CENTER_ID), RuleFunctions.Utils.myTrim(String.valueOfLong(temp.MOVE_ASSIGNMENT_ID)));
+				String parentId = RuleFunctions.Assignments.generateMoveAssignmentExternalID(RuleFunctions.Utils.myTrim(temp.SERVICE_CENTER_ID),RuleFunctions.Utils.myTrim(String.valueOfLong(temp.PARENT_MOVE_ID)));
+				Concepts.Assignments.MoveAssignment moveAssignment = ASFunctions.getConceptByKey("/Concepts/Assignments/MoveAssignment",moveAssignmentExternalID);
+				RuleFunctions.AS.safeAssertObject(moveAssignment);
+			
+				if(moveAssignment == null)  
+				{   
+				    moveAssignmentCount ++;
+				    DateTime ceateDt =  DateTime.parseString(DateTime.format(temp.MOVE_CREATED_TMSTP, "yyyy-MM-dd HH:mm"), "yyyy-MM-dd HH:mm");
+					Boolean manflag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>boolean ($records[number($i)]/elements/MANUAL_FLG=\"T\")  </expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>records</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>");
+					moveAssignment = Instance.createInstance("xslt://{{/Concepts/Assignments/MoveAssignment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveAssignmentExternalID\"/>\n    <xsl:param name=\"temp\"/>\n    <xsl:param name=\"ceateDt\"/>\n    <xsl:param name=\"manflag\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$moveAssignmentExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$temp/ACCEPTED_EMPL_FIRST_NM\">\n                    <acceptedFirstName>\n                        <xsl:value-of select=\"$temp/ACCEPTED_EMPL_FIRST_NM\"/>\n                    </acceptedFirstName>\n                </xsl:if>\n                <xsl:if test=\"$temp/ACCEPTED_EMPL_LAST_NM\">\n                    <acceptedLastName>\n                        <xsl:value-of select=\"$temp/ACCEPTED_EMPL_LAST_NM\"/>\n                    </acceptedLastName>\n                </xsl:if>\n                <createdTimestamp>\n                    <xsl:value-of select=\"$ceateDt\"/>\n                </createdTimestamp>\n                <xsl:if test=\"$temp/DRIVER_EMPL_ID\">\n                    <driverEmployeeID>\n                        <xsl:value-of select=\"$temp/DRIVER_EMPL_ID\"/>\n                    </driverEmployeeID>\n                </xsl:if>\n                <xsl:if test=\"$temp/DRIVER_TYPE\">\n                    <driverType>\n                        <xsl:value-of select=\"$temp/DRIVER_TYPE\"/>\n                    </driverType>\n                </xsl:if>\n                <hostlerReasonID>\n                    <xsl:value-of select=\"round($temp/HOSTLER_REASONS_ID)\"/>\n                </hostlerReasonID>\n                <xsl:if test=\"$temp/DRIVER_EQUIP_ID\">\n                    <driverEquipmentID>\n                        <xsl:value-of select=\"$temp/DRIVER_EQUIP_ID\"/>\n                    </driverEquipmentID>\n                </xsl:if>\n                <xsl:if test=\"$temp/INSTRUCTION_DESC\">\n                    <instructions>\n                        <xsl:value-of select=\"$temp/INSTRUCTION_DESC\"/>\n                    </instructions>\n                </xsl:if>\n                <manualFlag>\n                    <xsl:value-of select=\"$manflag\"/>\n                </manualFlag>\n                <moveAssignmentID>\n                    <xsl:value-of select=\"round($temp/MOVE_ASSIGNMENT_ID)\"/>\n                </moveAssignmentID>\n                <xsl:if test=\"$temp/CURR_STATUS\">\n                    <moveStatus>\n                        <xsl:value-of select=\"$temp/CURR_STATUS\"/>\n                    </moveStatus>\n                </xsl:if>\n                <xsl:if test=\"$temp/MOVE_TYPE\">\n                    <moveType>\n                        <xsl:value-of select=\"$temp/MOVE_TYPE\"/>\n                    </moveType>\n                </xsl:if>\n                <parentMoveID>\n                    <xsl:value-of select=\"round($temp/PARENT_MOVE_ID)\"/>\n                </parentMoveID>\n                <movePriority>\n                    <xsl:value-of select=\"round($temp/PRIORITY_NBR)\"/>\n                </movePriority>\n                <xsl:if test=\"$temp/RESPONSE_DESC\">\n                    <responseDescription>\n                        <xsl:value-of select=\"$temp/RESPONSE_DESC\"/>\n                    </responseDescription>\n                </xsl:if>\n                <xsl:if test=\"$temp/SERVICE_CENTER_ID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$temp/SERVICE_CENTER_ID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$temp/SUPERVISOR_ID\">\n                    <supervisorID>\n                        <xsl:value-of select=\"$temp/SUPERVISOR_ID\"/>\n                    </supervisorID>\n                </xsl:if>\n                <externalID>\n                    <xsl:value-of select=\"$moveAssignmentExternalID\"/>\n                </externalID>\n                <xsl:if test=\"$temp/PARENT_MOVE_CREATED_TMSTP\">\n                    <parentIDCreatedTimestamp>\n                        <xsl:value-of select=\"$temp/PARENT_MOVE_CREATED_TMSTP\"/>\n                    </parentIDCreatedTimestamp>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$moveAssignmentExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+ 			   		
+ 			   		//6-4-2013 US440 get child moves for later use
+					if(moveAssignment.parentMoveID > 0){
+					  childMoves[index] = moveAssignment;
+					  index++;
+					}
+ 			    }
+ 			    ASFunctions.saveConcept(moveAssignment,RuleFunctions.Helper.getConceptTTL(moveAssignment));
+ 			    // changes to improve startup perf - 3822215
+				Instance.deleteInstance(moveAssignment);
+			}
+			RuleFunctions.FdxAppLogger.debug("INDEX: " + index);
+			 //now cycle thru childMoves and set the childMoveId on each parent moveAssignment
+			if(childMoves@length > 0){
+				for (int i = 0; i < index; i++){
+					if(childMoves[i] != null){
+						Concepts.Assignments.MoveAssignment childMove = childMoves[i];
+						//get parent move externalID
+						String moveAssignmentExternalId = RuleFunctions.Assignments.generateMoveAssignmentExternalID(RuleFunctions.Utils.myTrim(childMove.serviceCenterID),RuleFunctions.Utils.myTrim(String.valueOfInt(childMove.parentMoveID)));
+						
+						Concepts.Assignments.MoveAssignment parentMove = RuleFunctions.Instance.getByExtIdByUri(moveAssignmentExternalId, "/Concepts/Assignments/MoveAssignment");
+						
+						if(parentMove != null){
+						 // set childMoveID of parent move 
+						 parentMove.childMoveID = childMove.moveAssignmentID;
+						 ASFunctions.saveConcept(parentMove,RuleFunctions.Helper.getConceptTTL(parentMove));
+						
+						 // changes to improve startup perf - 3822215
+						Instance.deleteInstance(parentMove);
+						}
+					}
+				}
+			}
+			 
+			DateTime loadMoveAssignmentEndTime = DateTime.now();
+			long totalLoadTime1 = DateTime.getTimeInMillis(loadMoveAssignmentEndTime) - DateTime.getTimeInMillis(loadMoveAssignmentStartTime);
+					
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("Move Assignment total: " + String.valueOfInt(moveAssignmentCount));
+			RuleFunctions.FdxAppLogger.info("Move Assignment load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("Move Assignment load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime1),"mm:ss"));	
+			RuleFunctions.FdxAppLogger.info("=============================================");
+							
+		} catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("-->>  ** Exception occured in loadMoveAssignment: " + e@message);
+    		RuleFunctions.FdxAppLogger.error("-->>  ** StackTrace="+ e@stackTrace);
+		
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadMoveEquipment - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+		
+	}
+}

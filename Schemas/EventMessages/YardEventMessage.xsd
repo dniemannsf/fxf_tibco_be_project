@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/YardEvent"
+	xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/YardEventMessage"
+	elementFormDefault="unqualified" 
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+	xmlns:yard="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/YardType" 
+	xmlns:yem="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/YardEvent">
+	<xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/YardType" 
+	schemaLocation="../BaseTypes/YardType.xsd"/>
+
+    <xsd:element name="yard" type="yard:YardType"/>
+</xsd:schema>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:workerShift xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift" xmlns:tns1="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift WorkerShift.xsd ">
+  <header driverEmplId="" driverEquipId="" driverType="" msgId="41" msgInstance="" sessionId="" sourceAddr="" tmstp="2013-03-04T12:00:00"/>
+  <billsWorked>0.0</billsWorked>
+  <creditedBillsWorked>0.0</creditedBillsWorked>
+  <creditedHuWorked>0.0</creditedHuWorked>
+  <currentRole>DK</currentRole>
+  <emplFirstNm>ROBERT</emplFirstNm>
+  <emplId>1603738</emplId>
+  <emplLastNm>BRYANT</emplLastNm>
+  <eventCd>IP</eventCd>
+  <gmtOffset>0.0</gmtOffset>
+  <huWorked>0.0</huWorked>
+  <inPunchTmstp>2013-03-04T12:00:00</inPunchTmstp>
+  <lastEventTmstp>2013-03-04T12:00:00</lastEventTmstp>
+  <outPunchTmstp></outPunchTmstp>
+  <primaryRole>DK</primaryRole>
+  <racfId>RLB0506 </racfId>
+  <scanBills>0.0</scanBills>
+  <scanCredit>true</scanCredit>
+  <scanHu>0.0</scanHu>
+  <scanWeight>0.0</scanWeight>
+  <serviceCenterId>serviceCenterId</serviceCenterId>
+  <shiftEndTmstp></shiftEndTmstp>
+  <shiftId>SHIFT-11</shiftId>
+  <shiftStartTmstp>2013-03-04T12:00:00</shiftStartTmstp>
+  <shiftTimeWorked>0</shiftTimeWorked>
+  <shiftType>OUTBOUND</shiftType>
+  <totalTimeWorked>0</totalTimeWorked>
+  <trackingId></trackingId>
+  <trackingSuffixId></trackingSuffixId>
+  <workerShiftId>0</workerShiftId>
+</tns:workerShift>

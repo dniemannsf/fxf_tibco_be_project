@@ -1,0 +1,34 @@
+/**
+ * @description Returns IN-CITY if equipment is in the city or ENROUTE-FROM if the equipment is enroute from the city
+ */
+String rulefunction RuleFunctions.Location.getEquipmentCityStatus {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime dispatchToETADate;
+	}
+	body {
+		if(dispatchToETADate != null){
+			String yearOne = "1-0-1";
+			String strDispatchToETADate ;
+			String  year = String.valueOfInt(DateTime.getYear(dispatchToETADate));
+			String month = String.valueOfInt(DateTime.getMonth(dispatchToETADate));
+			String day = String.valueOfInt(DateTime.getDate(dispatchToETADate));
+			strDispatchToETADate = year+"-"+month+"-"+day;
+			
+		//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.getEquipmentCityStatus - strDispatchToETADate: (" + strDispatchToETADate + ") ");
+
+			if(String.equals(strDispatchToETADate,yearOne)){
+				return "IN-CITY";
+			}
+			else{
+				return "ENROUTE-FROM";
+			}
+		}
+		else{
+			return "IN-CITY";
+		}
+
+	}
+}

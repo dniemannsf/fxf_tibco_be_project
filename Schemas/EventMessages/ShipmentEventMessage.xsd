@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/ShipmentEventMessage"
+	xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/ShipmentEventMessage"
+	elementFormDefault="unqualified" xmlns:ship="http://www.fedex.com/xmlns/fdfr/fxfops/ShipmentType">
+	<import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/ShipmentType" schemaLocation="../BaseTypes/ShipmentType.xsd"></import>
+
+	<element name="shipment" type="ship:ShipmentType"></element>
+</schema>

@@ -1,0 +1,374 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.Startup.loadShipments {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		
+		//RuleFunctions.Utils.lockConcept("loadStats",false);
+		RuleFunctions.FdxAppLogger.info("Shipment load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		DateTime loadShipmentStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadShipments - starting to initialize Shipment concepts *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);	
+		
+		try {
+			Concept[] records = null;
+			Concept[] shipItemRecords = null;
+			
+			if(dbOwner == "PROD"){
+				//Application is running in the production envrironment. So we want to pull data from production database using production query.
+				RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+				records = Database.queryUsingSQL(
+					"/Concepts/HRO_DBT2/FFTA/SHIPMENT_LOCATION",
+					"SELECT A.FK_PRO_NUMBER, A.FK_SUFFIX_NUMBER, A.FK_UNIT_OWNER_ID, A.FK_UNIT_NUMBER,A.ACTIVITY_TIMESTAMP, A.ACTIVITY_USERID, A.PRO_QUADRANT_CODE, A.SHIPMENT_SOURCE_CD, A.HEAD_LOAD_FLAG, A.DELIVERED_DATE, A.DELIVERED_TIME, " +
+					"B.DELAY_CODE, A.FK_UNIT_TYPE, A.FK_UNIT_DOM_CC_ID, B.BILLING_DATE, B.APPT_FLAG, B.HAZ_MATERIAL_FLAG, B.DOUBLE_STACK_FLAG, B.POISON_FLAG, B.SHRINK_WRAP_FLAG, B.HOT_FLAG, B.FREEZABLE_FLAG, B.FOOD_STUFF_FLAG, B.ORIGIN_TERMINAL_ID, " +
+					"B.DEST_TERMINAL_ID, B.SVC_LEVEL_CD, B.QUOTE_TYPE_CODE, B.TOTAL_WEIGHT_QTY, B.TOTAL_PIECES_QTY, B.QUOTE_TYPE_CODE, B.HANDLING_UNIT_CNT, B.DELIVERY_DATE, B.ACT_DELIVERY_TSP, B.PALLET_CNT, B.SHIPPER_NAME, B.SHIPPER_CODE, B.BILL_TO_NAME, "+ 
+					"B.BILL_TO_CODE, B.CONS_NAME, B.CONS_CODE, B.CONS_STATE, D.AFTER_VALUE "+
+					"FROM SHIPMENT_LOCATION A, EQUIPMENT C, SHIPMENT B " +
+					"LEFT OUTER JOIN SHP_VALUE_AUDIT D " +
+					"ON (B.PRO_NUMBER = D.FK_PRO_NUMBER AND B.SUFFIX_NUMBER = D.FK_SUFFIX_NUMBER AND D.ACTIVITY_CODE = 'STAT') " +
+					"WHERE A.FK_PRO_NUMBER = B.PRO_NUMBER " +
+					"AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NUMBER " +
+					"AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID " +
+					"AND A.FK_UNIT_NUMBER = C.UNIT_NO " +
+					"AND A.FK_UNIT_TYPE = C.UNIT_TYPE " +
+					"AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID " + 
+					//"AND B.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' "	+
+					"AND C.CURR_CC_ID " + serviceCenters + " " +
+					"WITH UR",
+					false);	
+				
+				// rlb0506 US587 shipment item records of shipments with 'CONT' key word 17Feb2014	
+					shipItemRecords = Database.queryUsingSQL(
+				  "/Concepts/HRO_DBT2/FFTA/SHIPMENT_ITEM",
+				  "SELECT D.FK_PRO_NUMBER, D.FK_SUFFIX_NUMBER, D.LINE_NUMBER, D.KEYWORD_CODE , D.NATL_MTR_FRT_CLASS, D.FB_CLASS_RATING_CD " +
+				  "FROM  SHIPMENT_LOCATION A,  SHIPMENT B, EQUIPMENT C, SHIPMENT_ITEM D " +
+				  "WHERE A.FK_PRO_NUMBER = B.PRO_NUMBER   " +
+				  "AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NUMBER  " +
+				  "AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID  " +
+				  "AND A.FK_UNIT_NUMBER = C.UNIT_NO   " +
+				  "AND A.FK_UNIT_TYPE = C.UNIT_TYPE  " +
+				  "AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID   " +
+				  "AND B.ACT_DELIVERY_TSP = '0001-01-01-00.00.00'  " +
+				  "AND C.CURR_CC_ID " + serviceCenters + " " +
+				  "AND A.FK_PRO_NUMBER = D.FK_PRO_NUMBER   " +
+				  "AND A.FK_SUFFIX_NUMBER = D.FK_SUFFIX_NUMBER " +  
+				  "AND (D.TYPE_CODE = 'K' " +
+				  "AND D.KEYWORD_CODE IN ('CONT') ) " +
+				//  "OR (D.FB_CLASS_RATING_CD > ' ')) " +
+				  
+					"WITH UR",
+					false);					
+					
+					
+					
+			}
+			else{
+				//Application is running in the TEST/QA envrironment. So we want to pull data from TEST/QA database using TEST/QA specific query.
+				RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+				RuleFunctions.FdxAppLogger.info("Days are " + days);	
+				records = Database.queryUsingSQL(
+					"/Concepts/HRO_DBT2/FFTA/SHIPMENT_LOCATION",
+					"SELECT A.FK_PRO_NUMBER, A.FK_SUFFIX_NUMBER, A.FK_UNIT_OWNER_ID, A.FK_UNIT_NUMBER,A.ACTIVITY_TIMESTAMP, A.ACTIVITY_USERID, A.PRO_QUADRANT_CODE, A.SHIPMENT_SOURCE_CD, A.HEAD_LOAD_FLAG, A.DELIVERED_DATE, A.DELIVERED_TIME, " +
+					"B.DELAY_CODE, A.FK_UNIT_TYPE, A.FK_UNIT_DOM_CC_ID, B.BILLING_DATE, B.APPT_FLAG, B.HAZ_MATERIAL_FLAG, B.DOUBLE_STACK_FLAG, B.POISON_FLAG, B.SHRINK_WRAP_FLAG, B.HOT_FLAG, B.FREEZABLE_FLAG, B.FOOD_STUFF_FLAG, B.ORIGIN_TERMINAL_ID, " +
+					"B.DEST_TERMINAL_ID, B.SVC_LEVEL_CD, B.QUOTE_TYPE_CODE, B.TOTAL_WEIGHT_QTY, B.TOTAL_PIECES_QTY, B.QUOTE_TYPE_CODE, B.HANDLING_UNIT_CNT, B.DELIVERY_DATE, B.ACT_DELIVERY_TSP, B.PALLET_CNT, B.SHIPPER_NAME, B.SHIPPER_CODE, B.BILL_TO_NAME, "+ 
+					"B.BILL_TO_CODE, B.CONS_NAME, B.CONS_CODE, B.CONS_STATE, D.AFTER_VALUE "+
+					"FROM SHIPMENT_LOCATION A, EQUIPMENT C, SHIPMENT B " +
+					"LEFT OUTER JOIN SHP_VALUE_AUDIT D " +
+					"ON (B.PRO_NUMBER = D.FK_PRO_NUMBER AND B.SUFFIX_NUMBER = D.FK_SUFFIX_NUMBER AND D.ACTIVITY_CODE = 'STAT') " +
+					"WHERE A.FK_PRO_NUMBER = B.PRO_NUMBER " +
+					"AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NUMBER " +
+					"AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID " +
+					"AND A.FK_UNIT_NUMBER = C.UNIT_NO " +
+					"AND A.FK_UNIT_TYPE = C.UNIT_TYPE " +
+					"AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID " + 
+					//"AND B.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' " +
+					"AND A.ACTIVITY_TIMESTAMP "+ days +" " +
+					"AND C.CURR_CC_ID " + serviceCenters + " " +
+					//"AND C.CURR_CC_ID = 'MCN' " +
+					//"AND C.CURR_CC_ID IN ('MCN', 'SBO', 'CGT', 'BMM', 'NSL','BHM','JOP', 'HRU') " +
+					"WITH UR",false);
+					
+				// rlb0506 US587 shipment item records of shipments with 'CONT' key word 17Feb2014	
+					shipItemRecords = Database.queryUsingSQL(
+				  "/Concepts/HRO_DBT2/FFTA/SHIPMENT_ITEM",
+				  "SELECT D.FK_PRO_NUMBER, D.FK_SUFFIX_NUMBER, D.LINE_NUMBER, D.KEYWORD_CODE, D.NATL_MTR_FRT_CLASS, D.FB_CLASS_RATING_CD   " +
+				  "FROM  SHIPMENT_LOCATION A,  SHIPMENT B, EQUIPMENT C, SHIPMENT_ITEM D " +
+				  "WHERE A.FK_PRO_NUMBER = B.PRO_NUMBER   " +
+				  "AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NUMBER  " +
+				  "AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID  " +
+				  "AND A.FK_UNIT_NUMBER = C.UNIT_NO   " +
+				  "AND A.FK_UNIT_TYPE = C.UNIT_TYPE  " +
+				  "AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID   " +
+				  "AND A.ACTIVITY_TIMESTAMP "+ days +" " +
+				  //"AND B.ACT_DELIVERY_TSP = '0001-01-01-00.00.00'  " +
+				  "AND C.CURR_CC_ID " + serviceCenters + " " +
+				  "AND A.FK_PRO_NUMBER = D.FK_PRO_NUMBER   " +
+				  "AND A.FK_SUFFIX_NUMBER = D.FK_SUFFIX_NUMBER " +  
+				  "AND (D.TYPE_CODE = 'K' " +
+				  "AND D.KEYWORD_CODE IN ('CONT') ) " +
+				//  "OR  (D.FB_CLASS_RATING_CD >' ')) " +
+				  "WITH UR",false);	
+								
+			}
+            
+            
+			RuleFunctions.FdxAppLogger.info("*********Executed the queries, number of shipment records: " + records@length + " shipment_item records: " + shipItemRecords@length );
+			int shipmentCount = 0;	
+			int shipmentItemCount = 0;
+			int ndx = 0;
+			
+			// Get offShore providence				   			
+												
+			for (int i = 0; i < records@length; i++) {
+				Concepts.HRO_DBT2.FFTA.SHIPMENT_LOCATION temp  = records[i];
+		
+				String proNumber = String.trim(temp.FK_PRO_NUMBER);
+				String suffix = String.trim(temp.FK_SUFFIX_NUMBER);
+				String ownerId = String.trim(temp.FK_UNIT_OWNER_ID);
+				String locationCode = String.trim(temp.FK_UNIT_NUMBER);
+				String locationType = String.trim(temp.FK_UNIT_TYPE);
+				String serviceCenterId = String.trim(temp.FK_UNIT_DOM_CC_ID);
+				int totalWeight = temp.TOTAL_WEIGHT_QTY;
+				int handlingUnits = temp.HANDLING_UNIT_CNT;
+				
+				//11 Feb 2013, SXJ2820, updated for US 419 
+				int palletCount = temp.PALLET_CNT;
+				int unloadTrips = 0; 
+				unloadTrips = RuleFunctions.Shipment.setUnloadTrips(palletCount, handlingUnits, totalWeight);  
+				
+				int pieces = temp.TOTAL_PIECES_QTY;
+				DateTime billingDate = temp.BILLING_DATE;
+				String quoteType = RuleFunctions.Utils.myTrim(temp.QUOTE_TYPE_CODE);
+				String apptFlag = RuleFunctions.Utils.myTrim(temp.APPT_FLAG);
+				String hazmatFlag = RuleFunctions.Utils.myTrim(temp.HAZ_MATERIAL_FLAG);
+				String freezableFlag = RuleFunctions.Utils.myTrim(temp.FREEZABLE_FLAG);
+				String foodFlag = RuleFunctions.Utils.myTrim(temp.FOOD_STUFF_FLAG);
+				String hotFlag = RuleFunctions.Utils.myTrim(temp.HOT_FLAG);
+				String poisonFlag = RuleFunctions.Utils.myTrim(temp.POISON_FLAG);
+				String shrinkWrapFlag = RuleFunctions.Utils.myTrim(temp.SHRINK_WRAP_FLAG);
+				String doubleStackFlag = RuleFunctions.Utils.myTrim(temp.DOUBLE_STACK_FLAG);
+				String originCenter = RuleFunctions.Utils.myTrim(temp.ORIGIN_TERMINAL_ID);
+				String destCenter = RuleFunctions.Utils.myTrim(temp.DEST_TERMINAL_ID);
+				String svcLevel = RuleFunctions.Utils.myTrim(temp.SVC_LEVEL_CD);
+				String consigneeName = RuleFunctions.Utils.myTrim(temp.CONS_NAME);
+				String loadRACFID = RuleFunctions.Utils.myTrim(temp.ACTIVITY_USERID);
+				DateTime dueDate = temp.DELIVERY_DATE;
+				DateTime actDeliveryTimestamp = temp.ACT_DELIVERY_TSP;
+				String delayCode = RuleFunctions.Utils.myTrim(temp.DELAY_CODE);
+				String afterValue = RuleFunctions.Utils.myTrim(temp.AFTER_VALUE);
+				String consCode = RuleFunctions.Utils.myTrim(temp.CONS_CODE);
+				String shipperName = RuleFunctions.Utils.myTrim(temp.SHIPPER_NAME);
+				String shipperCode = RuleFunctions.Utils.myTrim(temp.SHIPPER_CODE);
+				String billToName = RuleFunctions.Utils.myTrim(temp.BILL_TO_NAME);
+				String billToCode = RuleFunctions.Utils.myTrim(temp.BILL_TO_CODE);
+				String consigneeProv = RuleFunctions.Utils.myTrim(temp.CONS_STATE);
+							
+			
+				DateTime lastScanTimestamp = temp.ACTIVITY_TIMESTAMP;
+								
+				// Check for the Shipment concept. If it doesn't exist, create it
+				String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(
+				RuleFunctions.Utils.myTrim(proNumber),RuleFunctions.Utils.myTrim(suffix));
+				Concepts.Shipment.Shipment shipment = RuleFunctions.Instance.getByExtIdByUri(shipmentExternalID, "/Concepts/Shipment/Shipment");
+				
+				if (shipment == null) {
+					//create shipment concept
+					shipmentCount++;
+					shipment = Instance.createInstance("xslt://{{/Concepts/Shipment/Shipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentExternalID\"/>\n    <xsl:param name=\"proNumber\"/>\n    <xsl:param name=\"suffix\"/>\n    <xsl:param name=\"billingDate\"/>\n    <xsl:param name=\"totalWeight\"/>\n    <xsl:param name=\"pieces\"/>\n    <xsl:param name=\"handlingUnits\"/>\n    <xsl:param name=\"apptFlag\"/>\n    <xsl:param name=\"hazmatFlag\"/>\n    <xsl:param name=\"freezableFlag\"/>\n    <xsl:param name=\"foodFlag\"/>\n    <xsl:param name=\"originCenter\"/>\n    <xsl:param name=\"destCenter\"/>\n    <xsl:param name=\"svcLevel\"/>\n    <xsl:param name=\"quoteType\"/>\n    <xsl:param name=\"unloadTrips\"/>\n    <xsl:param name=\"palletCount\"/>\n    <xsl:param name=\"consigneeName\"/>\n    <xsl:param name=\"dueDate\"/>\n    <xsl:param name=\"loadRACFID\"/>\n    <xsl:param name=\"poisonFlag\"/>\n    <xsl:param name=\"hotFlag\"/>\n    <xsl:param name=\"doubleStackFlag\"/>\n    <xsl:param name=\"shrinkWrapFlag\"/>\n    <xsl:param name=\"delayCode\"/>\n    <xsl:param name=\"afterValue\"/>\n    <xsl:param name=\"shipperName\"/>\n    <xsl:param name=\"shipperCode\"/>\n    <xsl:param name=\"consCode\"/>\n    <xsl:param name=\"billToCode\"/>\n    <xsl:param name=\"billToName\"/>\n    <xsl:param name=\"consigneeProv\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentExternalID\"/>\n                </xsl:attribute>\n                <trackingID>\n                    <xsl:value-of select=\"$proNumber\"/>\n                </trackingID>\n                <trackingIDSuffix>\n                    <xsl:value-of select=\"$suffix\"/>\n                </trackingIDSuffix>\n                <billingDate>\n                    <xsl:value-of select=\"$billingDate\"/>\n                </billingDate>\n                <totalWeight>\n                    <xsl:value-of select=\"$totalWeight\"/>\n                </totalWeight>\n                <totalPieces>\n                    <xsl:value-of select=\"$pieces\"/>\n                </totalPieces>\n                <totalHandlingUnits>\n                    <xsl:value-of select=\"$handlingUnits\"/>\n                </totalHandlingUnits>\n                <appointmentFlag>\n                    <xsl:value-of select=\"$apptFlag\"/>\n                </appointmentFlag>\n                <hazmatFlag>\n                    <xsl:value-of select=\"if (contains($hazmatFlag,&quot;Y&quot;)) then true() else false()\"/>\n                </hazmatFlag>\n                <freezableFlag>\n                    <xsl:value-of select=\"if (contains($freezableFlag,&quot;Y&quot;)) then true() else false()\"/>\n                </freezableFlag>\n                <foodFlag>\n                    <xsl:value-of select=\"if (contains($foodFlag, &quot;Y&quot;)) then true() else false()\"/>\n                </foodFlag>\n                <originServiceCenterID>\n                    <xsl:value-of select=\"$originCenter\"/>\n                </originServiceCenterID>\n                <destinationServiceCenterID>\n                    <xsl:value-of select=\"$destCenter\"/>\n                </destinationServiceCenterID>\n                <serviceLevel>\n                    <xsl:value-of select=\"$svcLevel\"/>\n                </serviceLevel>\n                <quoteType>\n                    <xsl:value-of select=\"$quoteType\"/>\n                </quoteType>\n                <unloadTrips>\n                    <xsl:value-of select=\"$unloadTrips\"/>\n                </unloadTrips>\n                <palletCount>\n                    <xsl:value-of select=\"$palletCount\"/>\n                </palletCount>\n                <consigneeName>\n                    <xsl:value-of select=\"$consigneeName\"/>\n                </consigneeName>\n                <dueDate>\n                    <xsl:value-of select=\"$dueDate\"/>\n                </dueDate>\n                <loaderRACFId>\n                    <xsl:value-of select=\"$loadRACFID\"/>\n                </loaderRACFId>\n                <poisonFlag>\n                    <xsl:value-of select=\"if (contains($poisonFlag, &quot;Y&quot;)) then true()  else false()\"/>\n                </poisonFlag>\n                <hotFlag>\n                    <xsl:value-of select=\"if (contains($hotFlag, &quot;Y&quot;)) then true()  else false()\"/>\n                </hotFlag>\n                <doubleStackFlag>\n                    <xsl:value-of select=\"if (contains($doubleStackFlag, &quot;Y&quot;)) then true()  else false()\"/>\n                </doubleStackFlag>\n                <shrinkWrapFlag>\n                    <xsl:value-of select=\"if (contains($shrinkWrapFlag, &quot;Y&quot;)) then true()  else false()\"/>\n                </shrinkWrapFlag>\n                <delayCode>\n                    <xsl:value-of select=\"$delayCode\"/>\n                </delayCode>\n                <statAfterValue>\n                    <xsl:value-of select=\"$afterValue\"/>\n                </statAfterValue>\n                <shipperName>\n                    <xsl:value-of select=\"$shipperName\"/>\n                </shipperName>\n                <shipperCode>\n                    <xsl:value-of select=\"$shipperCode\"/>\n                </shipperCode>\n                <consigneeCode>\n                    <xsl:value-of select=\"$consCode\"/>\n                </consigneeCode>\n                <payorCode>\n                    <xsl:value-of select=\"$billToCode\"/>\n                </payorCode>\n                <payorName>\n                    <xsl:value-of select=\"$billToName\"/>\n                </payorName>\n                <consigneeProvidence>\n                    <xsl:value-of select=\"$consigneeProv\"/>\n                </consigneeProvidence>\n                <asID>\n                    <xsl:value-of select=\"$shipmentExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					shipment.allFlags = RuleFunctions.Shipment.buildFlagsString(shipment);
+					
+				}
+				
+				//shipmentConceptLock =  RuleFunctions.Utils.lockConcept(shipmentExternalID,false);
+				if(locationType == "TR" || locationType == "TK"){
+					//load shipments to trailer
+					String trlrExtId = RuleFunctions.Equipment.generateEquipmentId(RuleFunctions.Utils.myTrim(locationType),
+					RuleFunctions.Utils.myTrim(locationCode),
+					RuleFunctions.Utils.myTrim(ownerId));
+				
+					Concepts.Equipment.Trailer trailer = RuleFunctions.Instance.getByExtIdByUri(trlrExtId, "/Concepts/Equipment/Trailer");
+					if(trailer == null){
+						trailer = Instance.createInstance("xslt://{{/Concepts/Equipment/Trailer}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"trlrExtId\"/>\n    <xsl:param name=\"locationType\"/>\n    <xsl:param name=\"ownerId\"/>\n    <xsl:param name=\"locationCode\"/>\n    <xsl:param name=\"serviceCenterId\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$trlrExtId\"/>\n                </xsl:attribute>\n                <type>\n                    <xsl:value-of select=\"$locationType\"/>\n                </type>\n                <ownerID>\n                    <xsl:value-of select=\"$ownerId\"/>\n                </ownerID>\n                <unitID>\n                    <xsl:value-of select=\"$locationCode\"/>\n                </unitID>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$serviceCenterId\"/>\n                </serviceCenterID>\n                <shipmentCount>\n                    <xsl:value-of select=\"0\"/>\n                </shipmentCount>\n                <totalPieces>\n                    <xsl:value-of select=\"0\"/>\n                </totalPieces>\n                <totalHandlingUnits>\n                    <xsl:value-of select=\"0\"/>\n                </totalHandlingUnits>\n                <totalWeight>\n                    <xsl:value-of select=\"0\"/>\n                </totalWeight>\n                <asID>\n                    <xsl:value-of select=\"$trlrExtId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						//RuleFunctions.FdxAppLogger.debug("NEW TRAILER!!!:" + trlrExtId + " pieces=" + trailer.totalPieces + " weight=" + trailer.totalWeight + " handlingUnits=" + trailer.totalHandlingUnits);
+					}
+					
+					// rlb0506 US587 17Feb2014 check to see if shipment.capacityVolFlag is true to set the trailer.capacityVolFlag 
+					if(shipment.capacityVolFlag){
+						trailer.capacityVolFlag = true;
+					}
+						
+						//check to see if shipment is Guaranteed or Expedite if so update trailer
+						// Updated this logic for US 389, Sachin Joshi
+			    	if(shipment.quoteType == "E" || shipment.quoteType == "F"){
+			    		trailer.ExpdteGurantdShipmentFlag = true;
+			    		trailer.expedited = true;	    		
+			    	} else if(shipment.quoteType == "A" || shipment.quoteType == "G"){
+			    		trailer.ExpdteGurantdShipmentFlag = true;
+			    		trailer.guaranteed = true;
+			    	}
+			    	 
+					if(-1 == Instance.PropertyArray.indexOfString(trailer.shipmentExternalID,shipmentExternalID)){
+				//		RuleFunctions.FdxAppLogger.debug("TRAILER: pieces=" + trailer.totalPieces + " weight=" + trailer.totalWeight + " handlingUnits=" + trailer.totalHandlingUnits);
+				//		RuleFunctions.FdxAppLogger.debug("Shipment: pieces=" + shipment.totalPieces + " weight=" + shipment.totalWeight + " handlingUnits=" + shipment.totalHandlingUnits);
+				//		RuleFunctions.FdxAppLogger.debug("Adding " + shipmentExternalID + " to trailer " + trlrExtId);
+						trailer.shipmentCount += 1;
+						trailer.shipmentExternalID[trailer.shipmentExternalID@length] = shipmentExternalID;
+						trailer.totalPieces += shipment.totalPieces;
+						trailer.totalWeight += shipment.totalWeight;
+						trailer.totalHandlingUnits += shipment.totalHandlingUnits;
+						shipment.containerExternalID = trlrExtId;	
+					//	RuleFunctions.FdxAppLogger.debug("TRAILER: pieces=" + trailer.totalPieces + " weight=" + trailer.totalWeight + " handlingUnits=" + trailer.totalHandlingUnits);
+					//	RuleFunctions.FdxAppLogger.debug("Shipment: pieces=" + shipment.totalPieces + " weight=" + shipment.totalWeight + " handlingUnits=" + shipment.totalHandlingUnits);				
+					}
+			//		RuleFunctions.FdxAppLogger.debug("Adding " + shipmentExternalID + " to trailer " + trlrExtId);
+					shipment.containerExternalID = trlrExtId;	
+					shipment.containerType = locationType;
+					shipment.currentServiceCenterID = trailer.serviceCenterID;
+					
+					ASFunctions.saveConcept(trailer,RuleFunctions.Helper.getConceptTTL(trailer));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(trailer);	
+				}
+				
+				if(locationType == "BY"){					
+					//7 MAY 2013, added this fix while working on US13.1   need to Remove "B" from beginning of bay ID
+					String bayID = "";
+					if(String.contains(locationCode,"B")){
+						bayID = String.substringAfter(locationCode, "B");
+					}else{
+						bayID = locationCode;
+					}
+					//load shipments to bay
+					String bayExtId = RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(serviceCenterId),"BAY",
+					RuleFunctions.Utils.myTrim(bayID));
+					
+					//Concepts.Location.Bay bay = Cluster.DataGrid.CacheLoadConceptByExtId(bayExtId,false);
+					Concepts.Location.Bay bay = RuleFunctions.Instance.getByExtIdByUri(bayExtId, "/Concepts/Location/Bay");
+					if(bay == null){
+						bay = Instance.createInstance("xslt://{{/Concepts/Location/Bay}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"bayExtId\"/>\n    <xsl:param name=\"bayID\"/>\n    <xsl:param name=\"serviceCenterId\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$bayExtId\"/>\n                </xsl:attribute>\n                <bayID>\n                    <xsl:value-of select=\"$bayID\"/>\n                </bayID>\n                <shipmentCount>\n                    <xsl:value-of select=\"0\"/>\n                </shipmentCount>\n                <totalPieces>\n                    <xsl:value-of select=\"0\"/>\n                </totalPieces>\n                <totalWeight>\n                    <xsl:value-of select=\"0\"/>\n                </totalWeight>\n                <totalHandlingUnits>\n                    <xsl:value-of select=\"0\"/>\n                </totalHandlingUnits>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$serviceCenterId\"/>\n                </serviceCenterID>\n                <asID>\n                    <xsl:value-of select=\"$bayExtId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					}
+					
+					//Add upp bay totals 
+//					if(-1 == Instance.PropertyArray.indexOfString(bay.shipmentExternalID,shipmentExternalID)){
+//						RuleFunctions.FdxAppLogger.debug("Adding " + shipmentExternalID + " to bay " + bayExtId);
+						bay.shipmentCount += 1;
+						bay.totalPieces += shipment.totalPieces;
+						bay.totalWeight += shipment.totalWeight;
+						bay.totalHandlingUnits += shipment.totalHandlingUnits;
+//						bay.shipmentExternalID[bay.shipmentExternalID@length] = shipmentExternalID;
+//					}
+					shipment.containerExternalID = bayExtId;
+					shipment.containerType = "BAY";
+					shipment.currentServiceCenterID = bay.serviceCenterID;
+					
+					ASFunctions.saveConcept(bay,RuleFunctions.Helper.getConceptTTL(bay));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(bay);
+				}
+				if(locationType == "DK"){
+					//load shipments to dock
+					String dockExtId = RuleFunctions.Location.generateDockExtId(RuleFunctions.Utils.myTrim(serviceCenterId),RuleFunctions.Utils.myTrim(locationCode));
+				//	Concepts.Location.Dock dock = Cluster.DataGrid.CacheLoadConceptByExtId(dockExtId,false);
+					Concepts.Location.Dock dock = RuleFunctions.Instance.getByExtIdByUri(dockExtId, "/Concepts/Location/Dock");
+					if(dock == null){
+						dock = Instance.createInstance("xslt://{{/Concepts/Location/Dock}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"dockExtId\"/>\n    <xsl:param name=\"serviceCenterId\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$dockExtId\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$serviceCenterId\"/>\n                </serviceCenterID>\n                <asID>\n                    <xsl:value-of select=\"$dockExtId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					}
+					//removed may not need 
+//					if(-1 == Instance.PropertyArray.indexOfString(dock.shipmentExternalID,shipmentExternalID)){
+//						RuleFunctions.FdxAppLogger.debug("Adding " + shipmentExternalID + " to " + dockExtId);
+//						dock.shipmentExternalID[dock.shipmentExternalID@length] = shipmentExternalID;
+//						dock.shipmentCount += 1;
+//						dock.totalPieces += shipment.totalPieces;
+//						dock.totalWeight += shipment.totalWeight;
+//						dock.totalHandlingUnits += shipment.totalHandlingUnits;
+//						shipment.containerExternalID = dockExtId;
+//					}
+					shipment.containerExternalID = dockExtId;
+					shipment.containerType = "DOCK";
+					shipment.currentServiceCenterID = dock.serviceCenterID;
+					shipment.unloadScanTimestamp = lastScanTimestamp;
+					
+					ASFunctions.saveConcept(dock,RuleFunctions.Helper.getConceptTTL(dock));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(dock);
+				}
+				
+				ASFunctions.saveConcept(shipment,RuleFunctions.Helper.getConceptTTL(shipment));
+				// changes to improve startup perf - 3822215
+				Instance.deleteInstance(shipment);
+
+				//RuleFunctions.FdxAppLogger.debug(serviceCenterId + " shipments loaded.");
+				Instance.deleteInstance(temp);
+			}
+			
+			
+			// rlb0506 US587  shipment item used when building the shipment concept 17Feb2014	
+			for (int i = 0; i < shipItemRecords@length; i++) {			
+					
+				Concepts.HRO_DBT2.FFTA.SHIPMENT_ITEM tempShipItem  = shipItemRecords[i];
+		
+				String proNum = String.trim(tempShipItem.FK_PRO_NUMBER);
+				String suffixCode = String.trim(tempShipItem.FK_SUFFIX_NUMBER);
+				String specialHandlingCode = RuleFunctions.Utils.myTrim(tempShipItem.KEYWORD_CODE);
+				String dimensionCd = RuleFunctions.Utils.myTrim(tempShipItem.NATL_MTR_FRT_CLASS);
+				String fBClassRatingCd = RuleFunctions.Utils.myTrim(tempShipItem.FB_CLASS_RATING_CD);
+				
+				// Find shipment in cache to set flag and for contract shipment
+				String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(proNum), RuleFunctions.Utils.myTrim(suffixCode));
+				Concepts.Shipment.Shipment shipment = RuleFunctions.Instance.getByExtIdByUri(shipmentExternalID, "/Concepts/Shipment/Shipment");
+				
+				if (shipment != null) {
+					if(specialHandlingCode == "CONT"){
+						shipment.capacityVolFlag = true;
+						if(shipment.containerType == "TR" || shipment.containerType == "TK"){
+							Concepts.Equipment.Trailer trailer = RuleFunctions.Instance.getByExtIdByUri(shipment.containerExternalID, "/Concepts/Equipment/Trailer");
+						if(trailer!=null){
+							trailer.capacityVolFlag = true;
+							ASFunctions.saveConcept(trailer,RuleFunctions.Helper.getConceptTTL(trailer));
+							// changes to improve startup perf - 3822215
+							Instance.deleteInstance(trailer);
+						}
+						}
+					}
+					ASFunctions.saveConcept(shipment,RuleFunctions.Helper.getConceptTTL(shipment));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(shipment);
+				}
+				Instance.deleteInstance(tempShipItem);
+			}
+			
+									
+			DateTime loadShipmentEndTime = DateTime.now();
+			long totalLoadTime1 = DateTime.getTimeInMillis(loadShipmentEndTime) - DateTime.getTimeInMillis(loadShipmentStartTime);
+			
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("Shipment total: " + String.valueOfInt(shipmentCount));
+			RuleFunctions.FdxAppLogger.info("Shipment load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("Shipment load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime1),"mm:ss"));	
+						
+			RuleFunctions.FdxAppLogger.info("=============================================");
+
+		records = null;
+		} catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadShipments" + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipments - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

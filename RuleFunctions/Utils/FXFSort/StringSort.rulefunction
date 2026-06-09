@@ -1,0 +1,47 @@
+/**
+ * @description Returns a String array of representing numbers of doors or bays given a string of integers
+ */
+String[] rulefunction RuleFunctions.Utils.FXFSort.StringSort {
+    attribute {
+        validity = ACTION;
+    }
+    scope {
+        String[] strObject;
+    }
+    body {
+        try {
+            if (strObject != null) {
+                if (strObject@ length > 0) {
+
+                    int n = strObject@ length;
+                    String temp = "";
+
+                    for (int i = 0; i < n; i++) {
+                        for (int j = 1; j < (n - i); j++) {
+
+                            if (strObject[j - 1] > strObject[j]) {
+                                temp = strObject[j - 1];
+                                strObject[j - 1] = strObject[j];
+                                strObject[j] = temp;
+                            }
+
+                        }
+                    }
+                    
+                    //for debug display the string
+                    String dbgOut = "";
+                    for ( int i=0; i < n; i++ ) {
+                    	dbgOut += strObject[i] + ",";
+                    }
+	                RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.StringSort:  " + dbgOut, "");
+                    
+                }
+                return strObject;
+            }
+        } catch (Exception e) {
+            RuleFunctions.FdxAppLogger.error("RuleFunctions.Utils.FXFSort.StringSort-  Exception occured message:  (" + e@ message + ") StackTrace=" + e@ stackTrace);
+        }
+        return null;
+
+    }
+}

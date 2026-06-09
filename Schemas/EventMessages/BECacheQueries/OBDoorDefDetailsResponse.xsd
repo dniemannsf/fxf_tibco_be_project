@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OBDoorDetailsResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OBDoorDetailsResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="OBDoorDetailsResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfOBDoorsDefReturned"/>
+				<xs:element ref="OBDoorDefQueryResults"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="OBDoorDefQueryResults">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="ObDoorDefinitionDetails" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ObDoorDefinitionDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="extID"/>
+				<xs:element ref="serviceCenter"/>
+				<xs:element ref="doorID"/>
+				<xs:element ref="lineDest"/>
+				<xs:element ref="lineDestType"/>
+				<xs:element ref="typeCode"/>
+				<xs:element ref="routeID"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="extID" type="xs:string"/>
+	<xs:element name="numberOfOBDoorsDefReturned" type="xs:int"/>
+	<xs:element name="serviceCenter" type="xs:string"/>
+	<xs:element name="doorID" type="xs:string"/>
+	<xs:element name="lineDest" type="xs:string"/>
+	<xs:element name="lineDestType" type="xs:string"/>
+	<xs:element name="typeCode" type="xs:string"/>
+	<xs:element name="routeID" type="xs:string"/>
+</xs:schema>

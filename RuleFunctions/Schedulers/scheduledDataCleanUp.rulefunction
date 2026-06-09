@@ -1,0 +1,165 @@
+/**
+ * @description fucntion that checks to see if data needs to be deleted from cache and / or data needs to be rebuilt in memory. schedule for downtime on sundays
+ */
+void rulefunction RuleFunctions.Schedulers.scheduledDataCleanUp {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.SchedulerEvents.DataCleanUP dataCleanUp;
+	}
+	body {
+		try {
+			//RuleFunctions.FdxAuditLog.info("**************** RuleFunctions.Schedulers.scheduledDateCleanUp *****");
+		    
+		     //check to see if its sunday and between 12-16 pm CT.
+		    String cleanDayOfWeek = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/DataCleanUp/dayOfWeek</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>"));
+		    int cleanBeginHourRange = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/DataCleanUp/beginHourRange</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		    int cleanEndHourRange = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/DataCleanUp/endHourRange</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		    String schedulerName = dataCleanUp.schedulerId;
+		   // String myWorkKey = String.valueOfLong(System.nanoTime());
+		    
+		    DateTime currentSystemTime = DateTime.now();
+		    String sCurrentSysTime = DateTime.format(currentSystemTime,"EEE, yyyy-MM-dd hh:mm:ss.SSS aa Z");
+		    String currentdayOfWeek = String.substringBefore(sCurrentSysTime,",");
+		    currentdayOfWeek = String.toUpperCase(currentdayOfWeek);
+		  
+		    int currentHour = DateTime.getHour(currentSystemTime);
+		     
+		    
+		    if((currentdayOfWeek == cleanDayOfWeek  && !dataCleanUp.engineStarted) && (cleanBeginHourRange <= currentHour && currentHour < cleanEndHourRange)){// Condition to do cleanup.
+			    RuleFunctions.FdxAuditLog.info("RuleFunctions.Schedulers.scheduledDataCleanUp- DayofWeek: " +currentdayOfWeek  + " Hour: " +currentHour);
+				DateTime scheduleDataCleanStartTime = DateTime.now();
+				dataCleanUp.engineStarted = false;
+				
+				RuleFunctions.FdxAuditLog.info("RuleFunctions.Schedulers.scheduledDataCleanUp: Create/Send GenericWaitEvent to create a 7 day wait event for next scheduled update time.");
+				Events.SchedulerEvents.GenericWaitEvent genWaitEvent = Event.createEvent("xslt://{{/Events/SchedulerEvents/GenericWaitEvent}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"dataCleanUp\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <engineStarted>\n                    <xsl:value-of select=\"false()\"/>\n                </engineStarted>\n                <xsl:if test=\"$dataCleanUp/schedulerId\">\n                    <scheduledId>\n                        <xsl:value-of select=\"$dataCleanUp/schedulerId\"/>\n                    </scheduledId>\n                </xsl:if>\n                <eventWaitType>\n                    <xsl:value-of select=\"&quot;7_DAYS&quot;\"/>\n                </eventWaitType>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			    RuleFunctions.FdxAuditLog.info("RuleFunctions.Schedulers.scheduledDataCleanUp: SENDING genWaitEvent@payload"+genWaitEvent@payload);
+			    Event.sendEvent(genWaitEvent);
+			    RuleFunctions.FdxAuditLog.info("RuleFunctions.Schedulers.scheduledDataCleanUp: AFTER SENDING genWaitEvent@payload"+genWaitEvent@payload);
+			    
+			    //delete old CenterCycleRange concepts in which the endTimestamp isb less than CurrentTime - 1 day
+				RuleFunctions.OTP.deleteOldCenterCycleRanges();
+				RuleFunctions.Schedulers.shipmentCleanUp();
+				
+				//Now delete service center hash maps and rebuild them.
+				RuleFunctions.FdxAuditLog.info("Schedulers.scheduledDataCleanUp- Door Distance reload start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+								
+				Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+				RuleFunctions.FdxAuditLog.info("Schedulers.scheduledDataCleanUp- database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+				//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+				String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+				
+				//RuleFunctions.FdxAuditLog.info("DBOwner= " + dbOwner);
+				RuleFunctions.FdxAuditLog.info("Centers are " + serviceCenters);
+			
+			
+				Concept[] records1 = Database.queryUsingSQL(
+					"/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE",
+					"SELECT distinct CC_ID " +
+					"FROM DOCK_DOOR_DISTANCE " +
+					"WHERE CC_ID IN (SELECT TF_TRMID " +
+					"FROM TFMTB036 " +
+					"WHERE TF_CMPNY = '1'" +
+					"AND TF_DATEB > CURRENT DATE) "+			 
+					"AND CC_ID " + serviceCenters + " ",
+					//"AND CUST_CENTER_ID IN ('MCN', 'SBO', 'CGT', 'BMM', 'NSL','BHM', 'JOP', 'HRU') " +
+					//"ORDER BY LOCATION_CODE " +
+					//"WITH UR ",
+					false);
+					
+					               
+				Concept[] records2 = Database.queryUsingSQL(
+					"/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE",
+					"SELECT CC_ID, FROM_DOOR_NBR,TO_DOOR_NBR, DISTANCE_FT " +
+					"FROM DOCK_DOOR_DISTANCE " +
+					"WHERE CC_ID IN (SELECT TF_TRMID " +
+					"FROM TFMTB036 " +
+					"WHERE TF_CMPNY = '1'" +
+					"AND TF_DATEB > CURRENT DATE) " +			
+					"AND CC_ID " + serviceCenters + " ",
+					//"AND CUST_CENTER_ID IN ('MCN', 'SBO', 'CGT', 'BMM', 'NSL','BHM', 'JOP', 'HRU') " +
+					//"ORDER BY LOCATION_CODE " +
+					//"WITH UR ",
+					false);
+					
+				if(records1 != null && records2 != null ){
+					RuleFunctions.FdxAuditLog.info("*********Executed the query, number of serviceCeters fetched: " + records1@length + "***** Number Of DockDoorDistance Records fetched: "+records2@length);
+						
+					int ServiceCenterCount,DoorDistanceRecordCount = 0;
+	
+					for (int i = 0; i < records1@length; i++) {
+						Concepts.HRO_DBT2.FFTA.DOCK_DOOR_DISTANCE temp1  = records1[i];
+						if(temp1.CC_ID != null && String.length(String.trim(temp1.CC_ID)) > 0){
+							ServiceCenterCount++;
+							String serviceCenterID = String.trim(temp1.CC_ID);
+							//TODO: Call Custom Function to check for Hashmap sevice center instance. If found, clear the instance
+							// add code here
+							
+							if(!JavaCustomFunctions.clearSCMap(serviceCenterID)){
+								// service center map instance was not found so we need to just create instance
+								JavaCustomFunctions.initializeSCMap(serviceCenterID);
+							}
+							
+							
+							// Call Custom Function to initialize Hashmap instance for every service Center found
+							// JavaCustomFunctions.initializeSCMap(serviceCenterID);
+							//OTPFunctions.initializeSCMap(serviceCenterID);
+							//RuleFunctions.FdxAppLogger.info("+++++ loadDoorDistanceData: Creating map for SCID : "+serviceCenterID);
+						}				
+					}			
+				
+					for (int i = 0; i < records2@length; i++) {
+						Concepts.HRO_DBT2.FFTA.DOCK_DOOR_DISTANCE temp2  = records2[i];
+						if(temp2.CC_ID != null){
+							DoorDistanceRecordCount++; 
+							String serviceCenterID = String.trim(temp2.CC_ID ); 
+							int FromDoor = temp2.FROM_DOOR_NBR;
+							int ToDoor = temp2.TO_DOOR_NBR;
+							int DistanceInFeet = temp2.DISTANCE_FT;
+							
+							// CALL CUSTOM FUNCTIONS TO POPULATE HASHMAPS
+							//RuleFunctions.FdxAppLogger.info("*********Adding DoorDistances for : "+FromDoor+"-"+ToDoor+"-"+DistanceInFeet);
+							JavaCustomFunctions.setValueInMap(serviceCenterID,(FromDoor+"-"+ToDoor), DistanceInFeet);
+		
+							//OTPFunctions.setValueInMap(serviceCenterID,(FromDoor+"-"+ToDoor),String.valueOfInt(DistanceInFeet));			
+						}
+					}
+					DateTime loadDoorDistanceEndTime = DateTime.now();
+					long totalLoadTime = DateTime.getTimeInMillis(loadDoorDistanceEndTime) - DateTime.getTimeInMillis(scheduleDataCleanStartTime);
+					RuleFunctions.FdxAuditLog.info("=============================================");
+					RuleFunctions.FdxAuditLog.info("Total door distance records : "+String.valueOfInt(DoorDistanceRecordCount));
+					RuleFunctions.FdxAuditLog.info("Door distance reload complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+					RuleFunctions.FdxAuditLog.info("Door distance reload time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+					RuleFunctions.FdxAuditLog.info("=============================================");
+					
+					//Set scheduler for next time
+					//Cluster.scheduleEvent(schedulerName,myWorkKey,dataCleanUp, DateTime.getTimeInMillis(DateTime.addDay(scheduleDataCleanStartTime, 7))); //used for deleting old CenterCycleRange concepts and rebuilding door distance hash maps on sundays
+					
+					RuleFunctions.FdxAuditLog.info("Schedulers.scheduledDataCleanUp- Cleanup complete. Rescheduled " + schedulerName+ "  to run again in 7 days on " +  DateTime.format(DateTime.addDay(scheduleDataCleanStartTime, 7),"MM-dd-yyyy HH:mm:ss"));
+					
+					
+				} // end if 
+				Database.unsetConnection();	
+				RuleFunctions.FdxAuditLog.info("Schedulers.scheduledDataCleanUp-  Connection released to connection pool");
+			}
+			else{//Not time to do cleanup reset scheduler
+				
+				if(dataCleanUp.engineStarted){
+					// set boolean to false for the event
+					dataCleanUp.engineStarted = false;
+				}
+				// set scheduler for 1 hour
+				RuleFunctions.FdxAuditLog.info("RuleFunctions.Schedulers.scheduledDataCleanUp: Create/Send GenericWaitEvent to create a one hour wait check event for next scheduled update time.");
+				Events.SchedulerEvents.GenericWaitEvent genWaitEvent = Event.createEvent("xslt://{{/Events/SchedulerEvents/GenericWaitEvent}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"dataCleanUp\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$dataCleanUp/engineStarted\">\n                    <engineStarted>\n                        <xsl:value-of select=\"$dataCleanUp/engineStarted\"/>\n                    </engineStarted>\n                </xsl:if>\n                <xsl:if test=\"$dataCleanUp/schedulerId\">\n                    <scheduledId>\n                        <xsl:value-of select=\"$dataCleanUp/schedulerId\"/>\n                    </scheduledId>\n                </xsl:if>\n                <eventWaitType>\n                    <xsl:value-of select=\"&quot;1_HOUR&quot;\"/>\n                </eventWaitType>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			    Event.sendEvent(genWaitEvent);
+			  
+			}
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured########Schedulers.scheduledDataCleanUp"  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		
+	}
+}

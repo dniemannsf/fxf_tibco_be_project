@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/ShipmentType"
+	xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/ShipmentType"
+	elementFormDefault="unqualified" xmlns:common="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes">
+
+	<import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes" schemaLocation="CommonTypes.xsd"></import>
+	<complexType name="ShipmentType">
+		<sequence>
+			<element name="alternateRouteFlg" type="boolean" />
+			<element name="appointmentFlg" type="boolean" />
+			<element name="billingDate" type="dateTime" />
+			<element name="cargoAdminFlg" type="string" />
+			<element name="consigneeName" type="string" />
+			<element name="destinationServiceCenterId" type="string" />
+			<element name="distressedFlg" type="boolean" />
+			<element name="doubleStackFlg" type="boolean" />
+			<element name="dueDate" type="dateTime" />
+			<element name="allFlgs" type="string" />
+			<element name="foodFlg" type="boolean" />
+			<element name="freezableFlg" type="boolean" />
+			<element name="hazmatFlg" type="boolean" />
+			<element name="hotFlg" type="boolean" />
+			<element name="internationalFlg" type="string" />
+			<element name="internationalStage" type="string" />
+			<element name="loadRacfId" type="string" />
+			<element name="location" type="common:ShipmentLocationType" />
+			<element name="orignServiceCenterId" type="string" />
+			<element name="palletCount" type="int" />
+			<element name="poisonFlg" type="boolean" />
+			<element name="quoteType" type="string" />
+			<element name="serviceLevel" type="string" />
+			<element name="shrinkWrapFlg" type="boolean" />
+			<element name="totalHU" type="int" />
+			<element name="totalWgt" type="int" />
+			<element name="trackingId" type="string" />
+			<element name="trackingSuffixId" type="string" />
+			<element name="unloadRacfId" type="string" />
+		</sequence>
+	</complexType>
+</schema>

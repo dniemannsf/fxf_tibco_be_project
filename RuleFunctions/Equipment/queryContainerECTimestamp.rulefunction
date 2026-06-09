@@ -1,0 +1,182 @@
+/**
+ * @description queries all shipments for a container that for the shipment with earliest cut time and number of shipments that contain that cut time
+ */
+String rulefunction RuleFunctions.Equipment.queryContainerECTimestamp {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String containerExternalID;
+	}
+	body {
+		String earliestCutTime;
+		if(String.substringBefore(containerExternalID,"-") == "TR" || String.substringBefore(containerExternalID,"-") == "TK"){
+			// just working on trailer containers as of now.
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - query: container: (" + containerExternalID + ") ");
+			DateTime newCutDate,cutDateTime = null;
+//			int year,month,day,hour,minute;
+//			String unitID, unitOwnerID = "";
+			int earliestCutTimeShipmentCount = 0;
+			Concepts.Equipment.Trailer trailer = Instance.getByExtId(containerExternalID);
+			
+			//get trailer concept to acquire the service center ID
+			 
+			if(trailer == null){				
+				 trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer",containerExternalID);
+				 //RuleFunctions.AS.safeAssertObject(trailer);
+			}
+			String dispatchServiceCenterID = trailer.serviceCenterID;
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - query: dispatchServiceCenter: (" + dispatchServiceCenterID + ") ");	
+			
+			//Get all shipment concepts that are in the container that corresponds to containerExternalID
+			
+		// Old Coherence query code rlb0506 1/30/2014	
+//			String shipmentCache = Cluster.DataGrid.CacheName("/Concepts/Shipment/Shipment");
+//			Object shipmentFilter = Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("containerExternalID"),Coherence.Constants.C_StringConstant(containerExternalID));
+//			Concept[] shipments = Coherence.Query.C_CacheOnlyMode_QueryConcepts(shipmentCache, shipmentFilter, false);
+			
+		// New Active Spaces query code rlb0506 1/30/2014	
+			/*String queryString = "select c" +
+	    					" from /Concepts/Shipment/Shipment as c" +
+	    					" where c.containerExternalID = \"" +containerExternalID+"\";";
+	    					
+	    	Object shipments = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+	    	*/
+	    	String query = "containerExternalID = \"" + containerExternalID + "\"";
+	    	Object shipments = ASFunctions.executeQuery("/Concepts/Shipment/Shipment",query,-1);
+		    					
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - number of shipments: (" + String.valueOfInt(Query.Util.sizeOfList(shipments)) + ") ");
+			
+			if(Query.Util.sizeOfList(shipments) > 0){//cycle thru shipments to find the shipment route in cache for each shipment
+				while(Query.Util.sizeOfList(shipments) > 0){
+					
+				Concepts.Shipment.Shipment ship = Query.Util.removeFromList(shipments, 0);
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - query: shipment: (" + ship.trackingID + ") ");
+					
+					// Old Coherence query code rlb0506 1/30/2014	
+//						Object shipmentRouteFilter = Coherence.Filters.C_And(Coherence.Filters.C_And(Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("trackingID"),Coherence.Constants.C_StringConstant(ship.trackingID)),Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("trackingIDSuffix"),Coherence.Constants.C_StringConstant(ship.trackingIDSuffix))),Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("dispatchServiceCenterID"),Coherence.Constants.C_StringConstant(dispatchServiceCenterID)));
+//						Concept[] shipmentRoutes = Coherence.Query.C_CacheOnlyMode_QueryConcepts(shipmentRouteCache, shipmentRouteFilter, false);
+					
+					// New Active Spaces query code rlb0506 1/30/2014	
+					/*	queryString = "select c" +
+		    					" from /Concepts/Shipment/ShipmentRoute as c" +
+		    					" where c.trackingID = \"" +ship.trackingID+ "\""+
+		    					" and c.trackingIDSuffix = \"" +ship.trackingIDSuffix+"\""+
+	    						" and c.dispatchServiceCenterID = \"" +dispatchServiceCenterID+"\";";
+	    						
+	    				Object shipmentRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+	    				*/          
+	    				Object shipmentRoutes = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","trackingID = \"" + ship.trackingID + "\" and trackingIDSuffix = \"" + ship.trackingIDSuffix + "\" and dispatchServiceCenterID = \"" + dispatchServiceCenterID + "\"",-1);
+	    				
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - number of shipments routes: (" + String.valueOfInt(Query.Util.sizeOfList(shipmentRoutes)) + ")");
+						if(shipmentRoutes != null && Query.Util.sizeOfList(shipmentRoutes) > 0){	
+							//Concepts.Shipment.ShipmentRoute shipmentRoute = shipmentRoutes[0];
+							Concepts.Shipment.ShipmentRoute shipmentRoute = null;
+							//Concepts.Shipment.ShipmentRoute[] shipmentRouteArray = Concepts.Shipment.ShipmentRoute[Query.Util.sizeOfList(shipmentRoutes)] {};
+							//int ndx = 0;
+							
+							///1-30-2013 add to cover shipments with multiple ShipmentRoute records b/c of suspsense and alternate routeTypes
+							if(Query.Util.sizeOfList(shipmentRoutes) > 1){
+							 // have more than one shipment route
+							    // check for Alternate route
+						//	    boolean checkForOtherRoutes = true;
+							 	while(Query.Util.sizeOfList(shipmentRoutes) > 0){
+							 	 	Concepts.Shipment.ShipmentRoute shipmentRouteTemp = Query.Util.removeFromList(shipmentRoutes, 0);
+							 	 	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp Evaluating shipment route:" +shipmentRouteTemp.asID + " ECT: " + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+							 	//	shipmentRouteArray[ndx] = shipmentRouteTemp;
+							 	//	ndx++;
+							 	 	if(shipmentRouteTemp.routeType == "ALTERNATE"){
+							 	 		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp Chose ALTERNATE Route:" +shipmentRouteTemp.routeID+ " ExtId: " +shipmentRouteTemp.asID + " ECT: "  + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+							 	 		shipmentRoute = shipmentRouteTemp;
+							 	 		//checkForOtherRoutes = false;
+							 	 		//break;
+							 	 	}
+							 	 	else if(shipmentRouteTemp.routeType == "SUSPENSE"){
+							 	 		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp Chose SUSPENSE Route:" +shipmentRouteTemp.routeID+ " ExtId: " +shipmentRouteTemp.asID + " ECT: "  + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+							 	 		shipmentRoute = shipmentRouteTemp;
+								 	 		
+								 	}
+								 	else if(shipmentRouteTemp.routeType == "CITY"){
+							 	 		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp Chose CITY Route:" +shipmentRouteTemp.routeID+ " ExtId: " +shipmentRouteTemp.asID + " ECT: "  + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+							 	 		shipmentRoute = shipmentRouteTemp;
+								 	 		
+								 	}
+								 	else if(shipmentRouteTemp.routeType == "P"){
+							 	 		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp Chose PROPER Route:" +shipmentRouteTemp.routeID+ " ExtId: " +shipmentRouteTemp.asID + " ECT: "  + DateTime.format(shipmentRouteTemp.earliestCutTimestamp,"yyyy-MM-dd HH:mm"));
+							 	 		shipmentRoute = shipmentRouteTemp;
+								 	 		
+								 	}
+							 	}
+
+							 	newCutDate = shipmentRoute.earliestCutTimestamp;
+							}
+							else{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp shipment route count is " +Query.Util.sizeOfList(shipmentRoutes));
+								while(Query.Util.sizeOfList(shipmentRoutes) > 0){
+							 	 	shipmentRoute = Query.Util.removeFromList(shipmentRoutes, 0);
+							 	 	
+									newCutDate = shipmentRoute.earliestCutTimestamp;
+								}
+								
+							}
+							
+							
+													
+							if(newCutDate != null &&  cutDateTime == null ){
+							//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp #2");
+								// first time thru 
+								cutDateTime = newCutDate;
+								earliestCutTimeShipmentCount++;
+							}
+							else if(cutDateTime != null && newCutDate != null ){
+								//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp #3");
+								// check to see if new cut date/time is earlier than current cut date/time
+								 RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp  - Container: " + containerExternalID+ " NEWCUT DATE: (" + DateTime.format(newCutDate,"yyyy-MM-dd HH:mm") + ") CUT DATE: (" + DateTime.format(cutDateTime,"yyyy-MM-dd HH:mm")+ ") ");					
+														
+								if(RuleFunctions.Utils.BEDateTimeBefore(newCutDate,cutDateTime)){// new date is before current cutDate
+								    RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - newCutDate: (" + DateTime.format(newCutDate,"yyyy-MM-dd HH:mm") + ")  BEFORE cutDate: (" + DateTime.format(cutDateTime,"yyyy-MM-dd HH:mm") + ") ");
+									cutDateTime = newCutDate;
+									earliestCutTimeShipmentCount = 1;
+								}
+								else if(RuleFunctions.Utils.BEDateTimeEquals(newCutDate,cutDateTime)){//dates are on the same day
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - newCutDate: (" + DateTime.format(newCutDate,"yyyy-MM-dd HH:mm") + ")  EQUALS cutDate: (" + DateTime.format(cutDateTime,"yyyy-MM-dd HH:mm") + ") ");               
+									earliestCutTimeShipmentCount++;
+								}
+								else{
+								//newCutDate is after cutDate so we don't do anything
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - newCutDate: (" + DateTime.format(newCutDate,"yyyy-MM-dd HH:mm") + ")  AFTER cutDate: (" + DateTime.format(cutDateTime,"yyyy-MM-dd HH:mm") + ") ");               	
+								}
+							}
+						}
+					
+				}
+				
+				//DateTime earliestCutTimestamp =DateTime.parseString(DateTime.format(cutDateTime,"yyyy-MM-dd HH:mm"),"yyyy-MM-dd HH:mm");
+				//create String variable to return timestamp and shipment count
+				if(cutDateTime == null){
+					cutDateTime = DateTime.parseString("0001-01-01","yyyy-MM-dd");
+					earliestCutTime = DateTime.format(cutDateTime,"yyyy-MM-dd") + "," + String.valueOfInt(earliestCutTimeShipmentCount);
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - dispatchServiceCenterID: (" + dispatchServiceCenterID + ") EARLIEST CUT DATE: (" + earliestCutTime + ") ");
+					
+				}
+				else{
+					earliestCutTime = DateTime.format(cutDateTime,"yyyy-MM-dd HH:mm") + "," + String.valueOfInt(earliestCutTimeShipmentCount);
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerEarliestCutTimestamp - dispatchServiceCenterID: (" + dispatchServiceCenterID + ") EARLIEST CUT DATE: (" + earliestCutTime + ") ");
+					
+				}
+				return earliestCutTime;
+			}
+			else{
+				DateTime noDate = DateTime.parseString("0001-01-01","yyyy-MM-dd");
+				String strDate = DateTime.format(noDate,"yyyy-MM-dd");
+				return strDate + ",0";
+			}
+		}
+		else{
+			DateTime noDate = DateTime.parseString("0001-01-01","yyyy-MM-dd");
+			String strDate = DateTime.format(noDate,"yyyy-MM-dd");
+			return strDate + ",0";
+		}
+		
+	}
+}

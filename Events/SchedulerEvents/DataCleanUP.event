@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/SchedulerEvents/" folder="/Events/SchedulerEvents/" name="DataCleanUP" description="Event sent to trigger a data clean up of objects in cache and memory" GUID="AF710A94-A44B-7B9E-9D5F-F37C01F7FD12" ownerProjectName="DockOperations" superEventPath="" channelURI="/Channels/Local" destinationName="InboundScheduleDataCleanUp">
+  <extendedProperties/>
+  <properties name="engineStarted" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/SchedulerEvents/DataCleanUP"/>
+  <properties name="schedulerId" ownerProjectName="DockOperations" ownerPath="/Events/SchedulerEvents/DataCleanUP"/>
+  <expiryAction name="DataCleanUP_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="datacleanup" type="/Events/SchedulerEvents/DataCleanUP"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

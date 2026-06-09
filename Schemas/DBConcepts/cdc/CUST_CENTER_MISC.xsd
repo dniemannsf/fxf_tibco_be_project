@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="CUST_CENTER_MISC" block="extension">
+                <xs:sequence>
+                    <xs:element name="CUSTOMER_CENTER_ID" type="xs:string" minOccurs="0"/>
+                    <xs:element name="HANDLING_COST_AMT" type="xs:double" minOccurs="0"/>
+                    <xs:element name="ORIGIN_COST_AMT" type="xs:double" minOccurs="0"/>
+                    <xs:element name="DEST_COST_AMT" type="xs:double" minOccurs="0"/>
+                    <xs:element name="TRANSFER_COST_AMT" type="xs:double" minOccurs="0"/>
+                    <xs:element name="PICKUP_COST_AMT" type="xs:double" minOccurs="0"/>
+                    <xs:element name="DELIVERY_COST_AMT" type="xs:double" minOccurs="0"/>
+                    <xs:element name="FIXED_COST_AMT" type="xs:integer" minOccurs="0"/>
+                    <xs:element name="LONGITUDE_NUM" type="xs:double" minOccurs="0"/>
+                    <xs:element name="LATITUDE_NUM" type="xs:double" minOccurs="0"/>
+                    <xs:element name="OB_OPER_STRT_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="OB_OPER_END_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="HUB_OPER_STRT_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="HUB_OPER_END_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="DAY_OPER_STRT_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="DAY_OPER_END_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="HUB_STRIP_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="HUB_LOAD_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="DAY_STRIP_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="DAY_LOAD_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="OB_LOAD_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="HUB_CAPACITY_QTY" type="xs:integer" minOccurs="0"/>
+                    <xs:element name="DAY_CAPACITY_QTY" type="xs:integer" minOccurs="0"/>
+                    <xs:element name="MAX_OB_TRAILER_QTY" type="xs:integer" minOccurs="0"/>
+                    <xs:element name="MIN_TRAIL_POOL_QTY" type="xs:integer" minOccurs="0"/>
+                    <xs:element name="LH_AM_START_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="LH_AM_END_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="LH_PM_START_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="LH_PM_END_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="LH_HUB_START_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="LH_HUB_END_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="PROJ_COMPLETE_FLG" type="xs:string" minOccurs="0"/>
+                    <xs:element name="CTY_OPER_STRT_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="CTY_OPER_END_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="OPER_HRS_STRT_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="OPER_HRS_END_TIME" type="xs:string" minOccurs="0"/>
+                    <xs:element name="DRVR_COM_TYPE_TXT" type="xs:string" minOccurs="0"/>
+                    <xs:element name="DOCK_WIDTH_QTY" type="xs:integer" minOccurs="0"/>
+                    <xs:element name="PICKUP_CAP_QTY" type="xs:integer" minOccurs="0"/>
+                    <xs:element name="DELIVERY_CAP_QTY" type="xs:integer" minOccurs="0"/>
+                    <xs:element name="OTR_STEM_MPH_PCT" type="xs:double" minOccurs="0"/>
+                    <xs:element name="US_PORT_CD" type="xs:string" minOccurs="0"/>
+                    <xs:element name="CANADA_PORT_CD" type="xs:string" minOccurs="0"/>
+                    <xs:element name="US_HAZ_PORT_CD" type="xs:string" minOccurs="0"/>
+                    <xs:element name="CANADA_HAZ_PORT_CD" type="xs:string" minOccurs="0"/>
+		    		<xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+        	    	<xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>   
+        	    	<xs:element name="DELT_FLG" type="xs:string" minOccurs="0"/>                         
+                </xs:sequence>
+    </xs:complexType>
+    <xs:element name="CUST_CENTER_MISC" type="tns:CUST_CENTER_MISC"/>
+</xs:schema>

@@ -1,0 +1,332 @@
+/**
+ * @description processes incoming shipment events from DB2. creates shipment concept
+ * in cache if it does not exist and updates shipment concept if it does
+ */
+void rulefunction RuleFunctions.Shipment.preProcShipmentEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.Shipments inShipment;
+	}
+	body {
+		try{
+
+			
+			RuleFunctions.FdxAppLogger.debug(inShipment@payload);
+			//RuleFunctions.FdxAppLogger.debug(inShipment@payload);
+			inShipment.proID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/PRO_NUMBER/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+			inShipment.suffixID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/SUFFIX_NUMBER/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+			String quoteTypeCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/QUOTE_TYPE_CODE/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));
+			String delayCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT/DELAY_CODE/text()",inShipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipment"));	
+			int rerouteMax = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/RerouteCnts/shipmentRerouteMax</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+
+
+				
+			String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inShipment.proID),RuleFunctions.Utils.myTrim(inShipment.suffixID));
+
+			
+			if(inShipment@payload == null)
+			{
+				Event.consumeEvent(inShipment);
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentEvent - inShipment payload was NULL  Consummed inShipment Event ");
+			}
+			else
+			{
+				boolean gotLock = false;		
+				//11-8-2012 added for no message alert processing. rlb0506
+				boolean monitorShipmentQueueFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorShipmentQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+				if(monitorShipmentQueueFlag){
+					
+					// modified for AS Lock by 3822215
+					//Concepts.NoMessageAlert.ShipmentOK shipmentOK;
+					boolean shipmentQueueOKLock = false;
+					if(RuleFunctions.Utils.lockConceptNoRetry("ShipmentQueue",false))
+					{ // attempt local lock
+						shipmentQueueOKLock = ASFunctions.ASLock("ShipmentQueue",1,"ShipmentOK"); //attempt remote AS lock
+					}
+					
+					//boolean shipmentQueueOKLock = RuleFunctions.Utils.lockConceptNoRetry("ShipmentQueue",false);
+					if(shipmentQueueOKLock){
+						// load ShipmentOK concept if it exist if not create it. 
+						long timebefore = System.currentTimeMillis();
+						
+						Concepts.NoMessageAlert.ShipmentOK shipmentOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentOK", "ShipmentQueue");
+						//shipmentOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentOK", "ShipmentQueue");
+						
+						//System.debugOut("Time Taken "+String.valueOfLong(System.currentTimeMillis() - timebefore));
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent Time Taken "+String.valueOfLong(System.currentTimeMillis() - timebefore));
+						
+						//RuleFunctions.AS.safeAssertObject(shipmentOK);
+						if(shipmentOK == null)
+						{
+							Instance.createInstance("xslt://{{/Concepts/NoMessageAlert/ShipmentOK}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;ShipmentQueue&quot;\"/>\n                </xsl:attribute>\n                <asID>\n                    <xsl:value-of select=\"&quot;ShipmentQueue&quot;\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						}
+						else
+						{
+							RuleFunctions.AS.safeAssertObject(shipmentOK);
+						}
+					}
+				}
+		
+				inShipment.deliveryTimestamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipment/payload/xsd3:SHIPMENT/ACT_DELIVERY_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipment</variable>\n    </variables>\n</xpath>");
+	
+				
+				String deliveryDate =  DateTime.format(inShipment.deliveryTimestamp,"yyyy-MM-dd");
+	
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent-Received DB2 Shipment Event for ExtId-"+shipmentExternalID + " DeliveryDate:" +deliveryDate);
+			  	
+			  	//Concepts.Shipment.Shipment shipment;
+			  	
+			  	if(inShipment.rerouteCnt < rerouteMax)
+			  	{
+					if(RuleFunctions.Utils.lockConcept(shipmentExternalID,false))
+					{ // attempt local lock
+						//shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+						gotLock = ASFunctions.ASLock(shipmentExternalID,1,"Shipment"); //attempt remote AS lock
+						
+					}
+					
+					//gotLock = RuleFunctions.Utils.lockConcept(shipmentExternalID,false);
+				}
+				else
+				{
+					if(RuleFunctions.Utils.lockConceptRandWait(shipmentExternalID,false))
+					{ // attempt local lock
+						//shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+						gotLock = ASFunctions.ASLock(shipmentExternalID,1,"Shipment"); //attempt remote AS lock
+					}
+					//gotLock = RuleFunctions.Utils.lockConceptRandWait(shipmentExternalID,false);
+				}
+				
+				
+						
+				
+				if(gotLock)
+				{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent- Got lock for shipment:" + shipmentExternalID);
+					Concepts.Shipment.Shipment shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+					RuleFunctions.FdxAuditLog.info("RuleFunctions.Shipment.preProcShipmentEvent BEFORE ASSERTING SHIPMENT");
+					RuleFunctions.AS.safeAssertObject(shipment);
+					
+					/*if(shipment != null)
+					{
+						RuleFunctions.AS.safeAssertObject(shipment);
+					}*/
+					
+					//shipment is newly billed shipment
+					if(shipment == null && String.equals(deliveryDate, "0001-01-01"))
+					{
+						
+						shipment = Instance.createInstance("xslt://{{/Concepts/Shipment/Shipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/cdc/shipment\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd tib ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentExternalID\"/>\n    <xsl:param name=\"inShipment\"/>\n    <xsl:param name=\"quoteTypeCode\"/>\n    <xsl:param name=\"delayCode\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inShipment/proID\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipment/proID\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipment/suffixID\">\n                    <trackingIDSuffix>\n                        <xsl:value-of select=\"$inShipment/suffixID\"/>\n                    </trackingIDSuffix>\n                </xsl:if>\n                <xsl:if test=\"$inShipment/payload/ns1:SHIPMENT/BILLING_DATE\">\n                    <billingDate>\n                        <xsl:value-of select=\"$inShipment/payload/ns1:SHIPMENT/BILLING_DATE\"/>\n                    </billingDate>\n                </xsl:if>\n                <xsl:if test=\"$inShipment/payload/ns1:SHIPMENT/TOTAL_WEIGHT_QTY\">\n                    <totalWeight>\n                        <xsl:value-of select=\"$inShipment/payload/ns1:SHIPMENT/TOTAL_WEIGHT_QTY\"/>\n                    </totalWeight>\n                </xsl:if>\n                <xsl:if test=\"$inShipment/payload/ns1:SHIPMENT/TOTAL_PIECES_QTY\">\n                    <totalPieces>\n                        <xsl:value-of select=\"$inShipment/payload/ns1:SHIPMENT/TOTAL_PIECES_QTY\"/>\n                    </totalPieces>\n                </xsl:if>\n                <xsl:if test=\"$inShipment/payload/ns1:SHIPMENT/HANDLING_UNIT_CNT\">\n                    <totalHandlingUnits>\n                        <xsl:value-of select=\"$inShipment/payload/ns1:SHIPMENT/HANDLING_UNIT_CNT\"/>\n                    </totalHandlingUnits>\n                </xsl:if>\n                <appointmentFlag>\n                    <xsl:value-of select=\"tib:trim($inShipment/payload/ns1:SHIPMENT/APPT_FLAG)\"/>\n                </appointmentFlag>\n                <originServiceCenterID>\n                    <xsl:value-of select=\"tib:trim($inShipment/payload/ns1:SHIPMENT/ORIGIN_TERMINAL_ID)\"/>\n                </originServiceCenterID>\n                <destinationServiceCenterID>\n                    <xsl:value-of select=\"tib:trim($inShipment/payload/ns1:SHIPMENT/DEST_TERMINAL_ID)\"/>\n                </destinationServiceCenterID>\n                <serviceLevel>\n                    <xsl:value-of select=\"tib:trim($inShipment/payload/ns1:SHIPMENT/SVC_LEVEL_CD)\"/>\n                </serviceLevel>\n                <quoteType>\n                    <xsl:value-of select=\"$quoteTypeCode\"/>\n                </quoteType>\n                <consigneeName>\n                    <xsl:value-of select=\"tib:trim($inShipment/payload/ns1:SHIPMENT/CONS_NAME)\"/>\n                </consigneeName>\n                <xsl:if test=\"$inShipment/payload/ns1:SHIPMENT/DELIVERY_DATE\">\n                    <dueDate>\n                        <xsl:value-of select=\"$inShipment/payload/ns1:SHIPMENT/DELIVERY_DATE\"/>\n                    </dueDate>\n                </xsl:if>\n                <delayCode>\n                    <xsl:value-of select=\"$delayCode\"/>\n                </delayCode>\n                <asID>\n                    <xsl:value-of select=\"$shipmentExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent - CREATING NEW SHIPMENT: (" +shipmentExternalID+ ") ");
+						
+						//boolean bb = shipment instanceof Concepts.Shipment.Shipment;
+		
+						//RuleFunctions.FdxAppLogger.info("Concepts.Shipment.Shipment..bb"+bb);
+						
+						//Shipment Route Service Code Updation
+						//######################Start####################################
+						/*	String queryString = "select c" +
+							" from /Concepts/Shipment/ShipmentRoute as c" +
+							" where c.trackingID = \"" +inShipment.proID+ "\""+
+							" and c.trackingIDSuffix = \"" +inShipment.suffixID+"\";";	
+							
+							Object shipmentRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+							Object shipmentRoutes = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","trackingID = \"" + inShipment.proID + "\" and trackingIDSuffix = \"" + inShipment.suffixID + "\"",-1);
+						
+						if(Query.Util.sizeOfList(shipmentRoutes) > 0)
+						{
+							//cycle thru all shipment route concepts
+						 	while(Query.Util.sizeOfList(shipmentRoutes) > 0)
+						 	{
+								Concepts.Shipment.ShipmentRoute shipmentRouteTemp = Query.Util.removeFromList(shipmentRoutes, 0);
+						       //Update ShipmentRoute Service Code for optimal door
+								Events.LocalEvents.ShipmentRouteServiceCodeUpdate shipmentRouteServiceCodeUpdate=Event.createEvent("xslt://{{/Events/LocalEvents/ShipmentRouteServiceCodeUpdate}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteTemp\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$shipmentRouteTemp/trackingID\">\n                    <shipmentTrackingID>\n                        <xsl:value-of select=\"$shipmentRouteTemp/trackingID\"/>\n                    </shipmentTrackingID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRouteTemp/trackingIDSuffix\">\n                    <shipmentTrackingSuffixID>\n                        <xsl:value-of select=\"$shipmentRouteTemp/trackingIDSuffix\"/>\n                    </shipmentTrackingSuffixID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRouteTemp/asID\">\n                    <shipmentRouteExtID>\n                        <xsl:value-of select=\"$shipmentRouteTemp/asID\"/>\n                    </shipmentRouteExtID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRouteTemp/dispatchServiceCenterID\">\n                    <currentServiceCenter>\n                        <xsl:value-of select=\"$shipmentRouteTemp/dispatchServiceCenterID\"/>\n                    </currentServiceCenter>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRouteTemp/properDestinationServiceCenterID\">\n                    <destinationServiceCenter>\n                        <xsl:value-of select=\"$shipmentRouteTemp/properDestinationServiceCenterID\"/>\n                    </destinationServiceCenter>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent- SENDING shipmentRouteServiceCodeUpdate@payload"+shipmentRouteServiceCodeUpdate@payload);
+								Event.sendEvent(shipmentRouteServiceCodeUpdate);
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent-AFTER SENDING shipmentRouteServiceCodeUpdate@payload"+shipmentRouteServiceCodeUpdate@payload);
+							}							
+						}
+						//#########################End################################
+						
+						
+						//added 9/8/2014 to set flag for offshore shipments when shipments arr
+							String offShoreProv = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/DIM/offShore</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+							String[] providences = String.split(offShoreProv,",");
+							for(int i=0;i<providences@length;i++){
+								String prov = providences[i];
+								if(prov == shipment.consigneeProvidence){
+								shipment.bOffShore = true;
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent- OFFSHORE shipment "  +shipment.asID+" consignee providence is " +shipment.consigneeProvidence +" bOffShore: " + shipment.bOffShore);			
+							}
+						}
+						
+										
+					}
+					else if(shipment != null && String.equals(deliveryDate, "0001-01-01"))
+					{
+						//shipment exist so want to update. do nothing already loaded shipment into memory above.
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent- NEED TO UPDATE SHIPMENT: (" +shipmentExternalID+ ") ");
+						 if(shipment.containerType== "BAY")
+						{
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent- Inside container Type Bay");
+							
+							String bayExternalID=shipment.containerExternalID;
+   					        
+   					       // Concepts.Location.Bay bay;
+   					        
+   					        boolean baylock = false;
+							if(RuleFunctions.Utils.lockConcept(bayExternalID,false))
+							{ // attempt local lock
+								//bay = ASFunctions.getConceptByKey("/Concepts/Location/Bay", bayExternalID);
+								baylock = ASFunctions.ASLock(bayExternalID,1,"Bay"); //attempt remote AS lock
+								
+							}
+   					        
+   					        //boolean baylock = RuleFunctions.Utils.lockConcept(bayExternalID,false);
+							
+							
+							if(baylock)
+							{
+								Concepts.Location.Bay bay = ASFunctions.getConceptByKey("/Concepts/Location/Bay", bayExternalID);
+								
+								RuleFunctions.AS.safeAssertObject(bay);
+							    if(bay==null)
+								{
+																		
+									RuleFunctions.Utils.unlockConcept(bayExternalID,false);
+									ASFunctions.ASUnlockWithConceptType(bayExternalID,"Bay");
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent -  Bay Concept does not exist (" + bayExternalID + ")");
+								}
+								else
+								{
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent -  Lock bay concept " + bayExternalID + " updating with shipment " + shipment.trackingID);		
+								}
+							}  
+							 
+						    else
+							{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent -  lock failed on bayExternalID: (" + bayExternalID + ") rerouting " + shipment.trackingID);		
+								if(Event.routeTo(inShipment,"/Channels/EventShipmentReroute/OutboundShipmentEvent",null) == null){
+							    RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentEvent - REROUTING EVENT FAILED FOR SHIPMENT: (" + shipmentExternalID + ") Consumed Event");
+								}	
+								ASFunctions.ASUnlockWithConceptType(shipmentExternalID,"Shipment");
+								RuleFunctions.Utils.unlockConcept(shipmentExternalID,false);
+								Event.consumeEvent(inShipment);						
+							}
+						}		
+						//Shipment Route Service Code Updation
+						//######################Start####################################
+					/*	String queryString = "select c" +
+							" from /Concepts/Shipment/ShipmentRoute as c" +
+							" where c.trackingID = \"" +inShipment.proID+ "\""+
+							" and c.trackingIDSuffix = \"" +inShipment.suffixID+"\";";	
+							
+							Object shipmentRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+							Object shipmentRoutes = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","trackingID = \"" + inShipment.proID + "\" and trackingIDSuffix = \"" + inShipment.suffixID + "\"",-1);
+													
+						if(Query.Util.sizeOfList(shipmentRoutes) > 0){
+							//cycle thru all shipment route concepts
+						 	while(Query.Util.sizeOfList(shipmentRoutes) > 0){
+								Concepts.Shipment.ShipmentRoute shipmentRouteTemp = Query.Util.removeFromList(shipmentRoutes, 0);
+						       //Update ShipmentRoute Service Code for optimal door
+									Events.LocalEvents.ShipmentRouteServiceCodeUpdate shipmentRouteServiceCodeUpdate=Event.createEvent("xslt://{{/Events/LocalEvents/ShipmentRouteServiceCodeUpdate}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteTemp\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$shipmentRouteTemp/trackingID\">\n                    <shipmentTrackingID>\n                        <xsl:value-of select=\"$shipmentRouteTemp/trackingID\"/>\n                    </shipmentTrackingID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRouteTemp/trackingIDSuffix\">\n                    <shipmentTrackingSuffixID>\n                        <xsl:value-of select=\"$shipmentRouteTemp/trackingIDSuffix\"/>\n                    </shipmentTrackingSuffixID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRouteTemp/asID\">\n                    <shipmentRouteExtID>\n                        <xsl:value-of select=\"$shipmentRouteTemp/asID\"/>\n                    </shipmentRouteExtID>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRouteTemp/dispatchServiceCenterID\">\n                    <currentServiceCenter>\n                        <xsl:value-of select=\"$shipmentRouteTemp/dispatchServiceCenterID\"/>\n                    </currentServiceCenter>\n                </xsl:if>\n                <xsl:if test=\"$shipmentRouteTemp/properDestinationServiceCenterID\">\n                    <destinationServiceCenter>\n                        <xsl:value-of select=\"$shipmentRouteTemp/properDestinationServiceCenterID\"/>\n                    </destinationServiceCenter>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent- SENDING shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate@payload);
+									Event.sendEvent(shipmentRouteServiceCodeUpdate);
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent-AFTER SENDING shipmentRouteServiceCodeUpdate@payload.."+shipmentRouteServiceCodeUpdate@payload);
+								}
+							}							
+						//#########################End################################
+					}
+					else if(!String.equals(deliveryDate, "0001-01-01"))
+					{
+						//shipment was delivered; find shipment route concepts and lock them for deletion
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent - NEED TO DELETE SHIPMENT: (" +shipmentExternalID+ ") ");
+
+					// New Active Spaces query code rlb0506 1/30/2014	
+					/*	String queryString = "select c" +
+							" from /Concepts/Shipment/ShipmentRoute as c" +
+							" where c.trackingID = \"" +inShipment.proID+ "\""+
+							" and c.trackingIDSuffix = \"" +inShipment.suffixID+"\";";
+						
+						Object shipmentRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+						Object shipmentRoutes = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","trackingID = \"" + inShipment.proID + "\" and trackingIDSuffix = \"" + inShipment.suffixID + "\"",-1);
+						
+						
+						if(Query.Util.sizeOfList(shipmentRoutes) > 0){	
+							//cycle thru and lock all shipment route concepts
+							while(Query.Util.sizeOfList(shipmentRoutes) > 0){
+								Concepts.Shipment.ShipmentRoute shipmentRouteTemp = Query.Util.removeFromList(shipmentRoutes, 0);
+								String shipmentRouteExternalID = shipmentRouteTemp.asID;
+								
+								//Concepts.Shipment.ShipmentRoute shipmentRoute;
+								
+								boolean gotShipmentRouteLock = false;
+								
+								if(RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false))
+								{ // attempt local lock
+									//shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+									gotShipmentRouteLock = ASFunctions.ASLock(shipmentRouteExternalID,1,"ShipmentRoute"); //attempt remote AS lock
+									
+								}
+								
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent..SHIPMENTROUTE...space");
+								
+								 
+								//boolean gotShipmentRouteLock = RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false);
+								if(gotShipmentRouteLock)
+								{// load shipment route in working memory
+									Concepts.Shipment.ShipmentRoute shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+									
+									
+									if(shipmentRoute == null)
+									{
+										
+										ASFunctions.ASUnlockWithConceptType(shipmentRouteExternalID,"ShipmentRoute");
+										RuleFunctions.Utils.unlockConcept(shipmentRouteExternalID,false);
+									}
+									else
+									{
+										RuleFunctions.AS.safeAssertObject(shipmentRoute);
+									}
+								}
+								else{
+									RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentEvent- Unable to lock for ShipmentRoute:" + shipmentRouteExternalID);
+								}
+							}
+							
+						}
+					}
+					else
+					{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent shipment if shipment != null asserted");
+						//RuleFunctions.AS.safeAssertObject(shipment);
+					}
+
+				}
+				else
+				{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent-Received DB2 Shipment Event for ExtId Here 500-"+shipmentExternalID );
+					if(inShipment.rerouteCnt < rerouteMax){
+						inShipment.rerouteCnt++;
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentEvent - Unable to lockConcept shipmentExternalID: (" + shipmentExternalID + ") Rerouting... rerouteCnt:" +inShipment.rerouteCnt);
+						if(Event.routeTo(inShipment,"/Channels/EventShipmentReroute/OutboundShipmentEvent",null) == null){
+							RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentEvent - REROUTING EVENT FAILED FOR SHIPMENT: (" + shipmentExternalID + ") Consumed Event");
+						}
+						Event.consumeEvent(inShipment);
+					}
+					else
+					{
+						RuleFunctions.Utils.FXFlog.lockFailureError("RuleFunctions.Shipment.preProcShipmentEvent - Unable to lockConcept shipmentExtID: (" + shipmentExternalID + ") " + inShipment.rerouteCnt + " times. Consuming event. " + inShipment@payload);
+						Event.consumeEvent(inShipment);
+					}
+				}
+			}
+		}catch (Exception e) 
+		{
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentEvent -DB2 Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace + " : event payoad is : (" + inShipment@payload + ") ");
+		}
+		
+	}
+}

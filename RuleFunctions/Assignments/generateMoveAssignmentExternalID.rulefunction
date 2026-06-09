@@ -1,0 +1,17 @@
+/**
+ * @returns String move assignment external ID 
+ */
+String rulefunction RuleFunctions.Assignments.generateMoveAssignmentExternalID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String moveAssignmentID;
+	}
+	body {
+		
+		return serviceCenterID + "-" + moveAssignmentID;
+		
+	}
+}

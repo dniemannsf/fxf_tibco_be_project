@@ -1,0 +1,26 @@
+/**
+ * @description Ues RuleFunctions.FdxCustomLogger to log the messages using OTPLogger defined in log4j.xml
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.logOTPError {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String logMessage;
+		String channel;
+	}
+	body {
+		if(String.contains(channel, "OTPQueryHTTP2")){
+			RuleFunctions.FdxCustomLogger.error("OTPLogger2",logMessage);		
+		}else if(String.contains(channel, "OTPQueryHTTP3")){
+			RuleFunctions.FdxCustomLogger.error("OTPLogger3",logMessage);		
+		}else if(String.contains(channel, "OTPQueryHTTP4")){
+			RuleFunctions.FdxCustomLogger.error("OTPLogger4",logMessage);			
+		}else if(String.contains(channel, "OTPQueryHTTP")){
+			RuleFunctions.FdxCustomLogger.error("OTPLogger1",logMessage);		
+		} else {
+			RuleFunctions.FdxAppLogger.error(logMessage);
+		}
+		
+	}
+}

@@ -1,0 +1,93 @@
+/**
+ * @description Updates the bay totals and publish event
+ */
+void rulefunction RuleFunctions.Local.preProcUpdateBayTotals {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.LocalEvents.UpdateBayTotals inUpdateBayTotals;
+	}
+	body {
+		try{			
+			RuleFunctions.FdxAppLogger.info("Local.preProcUpdateBayTotals- " +inUpdateBayTotals.bayExtId+ " ShipCnt:" +inUpdateBayTotals.shipCnt  +" HU:"+inUpdateBayTotals.shipHU+" shipWgt"+ inUpdateBayTotals.shipWgt );	
+		
+			// modified for AS Lock by 3822215
+			boolean gotLock = false;
+			//Concept c;
+			if(RuleFunctions.Utils.lockConcept(inUpdateBayTotals.bayExtId,false))
+			{ // attempt local lock
+			// c = ASFunctions.getConceptByKey("/Concepts/Location/Bay", inUpdateBayTotals.bayExtId);
+				gotLock = ASFunctions.ASLock(inUpdateBayTotals.bayExtId,1,"Bay"); //attempt remote AS lock
+
+
+			}
+			
+			
+			//boolean gotLock = RuleFunctions.Utils.lockConcept(inUpdateBayTotals.bayExtId,false);
+			if(gotLock){
+
+
+				//Concept c = ASFunctions.getConceptByKey("/Concepts/Location/Bay", inUpdateBayTotals.bayExtId);
+				String bayExtID = inUpdateBayTotals.bayExtId;
+				
+				Concepts.Location.Bay bay = Instance.getByExtId(bayExtID);
+				
+				if (bay==null){
+					bay = ASFunctions.getConceptByKey("/Concepts/Location/Bay", bayExtID);	
+					if(bay != null)
+					{
+						RuleFunctions.AS.safeAssertObject(bay);
+					 
+					}
+					else
+					{
+					
+						ASFunctions.ASUnlockWithConceptType(inUpdateBayTotals.bayExtId,"Bay");
+						RuleFunctions.Utils.unlockConcept(inUpdateBayTotals.bayExtId,false);	
+									
+				
+					}
+				}
+				else
+				{
+					ASFunctions.ASUnlockWithConceptType(inUpdateBayTotals.bayExtId,"Bay");
+					RuleFunctions.Utils.unlockConcept(inUpdateBayTotals.bayExtId,false);
+					RuleFunctions.FdxAppLogger.debug("Local.preProcUpdateBayTotals -  lock failed on bayExternalID: (" +inUpdateBayTotals.bayExtId+ ") ");
+					if(Event.routeTo(inUpdateBayTotals,"/Channels/Local/InboundUpdateBayTotals",null) == null){
+						RuleFunctions.FdxAppLogger.error("Local.preProcUpdateBayTotals- REROUTING EVENT FAILED FOR: (" + inUpdateBayTotals.bayExtId + ") ");
+					}
+					Event.consumeEvent(inUpdateBayTotals);	
+				}
+				
+				//RuleFunctions.AS.safeAssertObject(c);
+				
+				// need to implement unlock 
+			//	if(bay != null)
+			//	{
+			//		RuleFunctions.AS.safeAssertObject(bay);
+			//		 
+			//	}
+			//	else
+			//	{
+			//		
+			//		ASFunctions.ASUnlockWithConceptType(inUpdateBayTotals.bayExtId,"Bay");
+			//		RuleFunctions.Utils.unlockConcept(inUpdateBayTotals.bayExtId,false);	
+									
+				
+			//	}
+					
+			}
+			else{
+				RuleFunctions.FdxAppLogger.debug("Local.preProcUpdateBayTotals -  lock failed on bayExternalID: (" +inUpdateBayTotals.bayExtId+ ") ");
+				if(Event.routeTo(inUpdateBayTotals,"/Channels/Local/InboundUpdateBayTotals",null) == null){
+					RuleFunctions.FdxAppLogger.error("Local.preProcUpdateBayTotals- REROUTING EVENT FAILED FOR: (" + inUpdateBayTotals.bayExtId + ") ");
+				}
+				Event.consumeEvent(inUpdateBayTotals);
+			}	
+				
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Local.preProcUpdateBayTotals-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}	
+	}
+}

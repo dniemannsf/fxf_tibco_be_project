@@ -1,0 +1,21 @@
+/**
+ * @description akes timestamp1 and timestamp2 and convert them into Strings in order to compare without reguard to offset returns true if timestamp1 is after timestamp2
+ */
+boolean rulefunction RuleFunctions.Utils.BEDateTimeAfter {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime timestamp1;
+		DateTime timestamp2;
+	}
+	body {
+		long longTimestamp1 = DateTime.getTimeInMillis(timestamp1);
+		long longTimestamp2 = DateTime.getTimeInMillis(timestamp2);
+		
+		if(longTimestamp1 > longTimestamp2){
+			return true;
+		}
+		return false;
+	}
+}

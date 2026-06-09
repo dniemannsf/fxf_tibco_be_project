@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="MovesForDriverRS" description="Event the contains move assignments for a road driver" GUID="2B1DACCE-6246-3AF6-5FFF-73212AF63E1D" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:MovesForDriverRS&quot;/&gt;" ttlUnits="Seconds">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/MovesForDriverRS"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/MovesForDriverRS"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/MovesForDriverRS"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/MovesForDriverRS"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://fedex.eden.messaging/EdenDockYardEvents/moveForDriversRS"/>
+  <registryImportEntries location="Schemas/DBConcepts/Oracle/MovesForDriverRS.xsd" namespace="http://fedex.eden.messaging/EdenDockYardEvents/moveForDriversRS"/>
+  <expiryAction folder="/Events/MovesForDriverRS" name="MovesForDriverRS_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="movesfordriverrs" type="/Events/MovesForDriverRS"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

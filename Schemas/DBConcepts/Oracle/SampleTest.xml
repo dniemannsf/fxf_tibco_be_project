@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tns:MoveAssignmentUpdate
+	xsi:schemaLocation="http://fedex.eden.messaging/EdenDockYardEvents MoveAssignmentUpdate.xsd"
+	xmlns:tns="http://fedex.eden.messaging/EdenDockYardEvents" xmlns:mv="http://fedex.eden.messaging/EdenDockYardEvents/moveType"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<tns:hdr empID="1519929" unitID="BHA007" SID="53781327011939048"
+		MsgID="0" TS="2012-01-19T22:29:52.000Z" />
+	<tns:moveAssignmentUpdate>
+		<mv:action>A</mv:action>
+		<mv:centerId>ORD</mv:centerId>
+		<mv:comments>Move created</mv:comments>
+		<mv:empId>836802</mv:empId>
+		<mv:acceptedEmpFName>Dan</mv:acceptedEmpFName>
+		<mv:acceptedEmpLName>MacLeod</mv:acceptedEmpLName>
+		<mv:from>10</mv:from>
+		<mv:fromLocType>DOOR</mv:fromLocType>
+		<mv:id>112233</mv:id>
+		<mv:lat>26.580322</mv:lat>
+		<mv:lon>80.0951</mv:lon>
+		<mv:manual>true</mv:manual>
+		<mv:prty>3</mv:prty>
+		<mv:reason>I need it</mv:reason>
+		<mv:to>03</mv:to>
+		<mv:toLocType>YARD</mv:toLocType>
+		<mv:trailer>T123</mv:trailer>
+		<mv:trailerClosedTo>MIA</mv:trailerClosedTo>
+		<mv:trailerLoadingGrp>H</mv:trailerLoadingGrp>
+		<mv:trailerOwner>DANM</mv:trailerOwner>
+		<mv:trailerStatus>CLS</mv:trailerStatus>
+		<mv:trailerType>INTERMODAL</mv:trailerType>
+		<mv:trailerTypeDesc>DES</mv:trailerTypeDesc>
+		<mv:trailerTypeOwner>DANM</mv:trailerTypeOwner>
+		<mv:trailerWeight>15000</mv:trailerWeight>
+		<mv:ts>2012-01-19T22:29:52.000Z</mv:ts>
+		<mv:unitId>BHA007</mv:unitId>
+	</tns:moveAssignmentUpdate>
+</tns:MoveAssignmentUpdate>

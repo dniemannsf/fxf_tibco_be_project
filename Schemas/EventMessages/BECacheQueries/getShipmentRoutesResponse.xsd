@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/getShipmentRoutesResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/getShipmentRoutesResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="getShipmentRoutesResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfShipmentRoutes"/>
+				<xs:element ref="ShipmentRouteDetails"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="numberOfShipmentRoutes" type="xs:int"/>
+	<xs:element name="ShipmentRouteDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="ShipmentRoute" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ShipmentRoute">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="trackingID"/>
+				<xs:element ref="trackingIDSuffix"/>
+				<xs:element ref="cutDate"/>
+				<xs:element ref="cutTime"/>
+				<xs:element ref="dispatchServiceCenterID"/>
+				<xs:element ref="properDestinationServiceCenterID"/>
+				<xs:element ref="groupDestinationServiceCenterID"/>
+				<xs:element ref="hubDestinationServiceCenterID"/>
+				<xs:element ref="routeType"/>
+				<xs:element ref="routeID"/>
+				<xs:element ref="earliestCutTimestamp"/>
+				<xs:element ref="loadToFlag"/>
+				<xs:element ref="serviceCode"/>
+				<xs:element ref="cycleCode"/>
+				<xs:element ref="departTimestamp"/>
+				<xs:element ref="departStartTimestamp"/>
+				<xs:element ref="departEndTimestamp"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="trackingID" type="xs:string"/>
+	<xs:element name="trackingIDSuffix" type="xs:string"/>
+	<xs:element name="cutDate" type="xs:dateTime"/>
+	<xs:element name="cutTime" type="xs:dateTime"/>
+	<xs:element name="dispatchServiceCenterID" type="xs:string"/>
+	<xs:element name="properDestinationServiceCenterID" type="xs:string"/>
+	<xs:element name="groupDestinationServiceCenterID" type="xs:string"/>
+	<xs:element name="hubDestinationServiceCenterID" type="xs:string"/>
+	<xs:element name="routeType" type="xs:string"/>
+	<xs:element name="routeID" type="xs:string"/>
+	<xs:element name="earliestCutTimestamp" type="xs:dateTime"/>
+	<xs:element name="loadToFlag" type="xs:boolean"/>
+	<xs:element name="serviceCode" type="xs:string"/>
+	<xs:element name="cycleCode" type="xs:string"/>
+	<xs:element name="departTimestamp" type="xs:dateTime"/>
+	<xs:element name="departStartTimestamp" type="xs:dateTime"/>
+	<xs:element name="departEndTimestamp" type="xs:dateTime"/>
+</xs:schema>

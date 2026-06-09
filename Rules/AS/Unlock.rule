@@ -1,0 +1,46 @@
+/**
+ * @description "Unlock concept with low priority to release all the locks at the end of RTC" 
+ * @author      "Jose Estefania" 
+ */
+rule Rules.AS.Unlock {
+	attribute {
+		priority = 10;
+		forwardChain = true;
+	}
+	declare {
+		Concept con;
+		
+	}
+	when {
+		
+	}
+	then {
+				
+			try
+			{
+			RuleFunctions.FdxAppLogger.info("Rules.AS.Unlock in the unlock function calling ASFunctions.ASUnlock...con@extId..."+con@extId);	
+						
+			
+			String extIdString  = ASFunctions.GetAsId(con); 
+				//String extIdString = con@extId;
+			RuleFunctions.FdxAppLogger.info("Rules.AS.Unlock ..asID is to unlock -->"+extIdString);
+			//String extIdString = con@extId;
+			ASFunctions.ASUnlock(extIdString,con);
+			RuleFunctions.FdxAppLogger.info("Rules.AS.Unlock CONCEPT UNLOCKED from AS ..asId-->"+extIdString);
+			
+			Instance.deleteInstance(con);
+			RuleFunctions.FdxAppLogger.info("Rules.AS.Unlock ..INSTANCE DELETED  "+extIdString);
+			
+			RuleFunctions.Utils.unlockConcept(extIdString,false);
+			
+			
+			RuleFunctions.FdxAppLogger.info("Rules.AS.Unlock ..CONCEPT UNLOCKED from BE -->"+extIdString);
+			
+			}catch(Exception e)
+			{
+				RuleFunctions.FdxAppLogger.info("Rules.AS.Unlock ..UNLOCKED con@extId-->");
+			}
+			
+				
+	}
+}

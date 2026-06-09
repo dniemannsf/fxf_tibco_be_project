@@ -1,0 +1,31 @@
+/**
+ * @description Delete a concept from AS metaspace.
+ */
+void rulefunction ASFunctions.removeConcept {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concept con;
+	}
+	body {
+		Object logger = Log.getLogger("ASFunctions.removeConcept");
+		String space = "";
+		long start = System.nanoTime();
+		try {
+			Object takeOptions = Metaspace.Space.Options.createTakeOptions();
+			Metaspace.Space.Options.setForget(takeOptions, true);
+			String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "");
+			space = ms + "." + ASUtil.getEntityType(con);
+			
+			Log.log(logger, "debug", "delete tuple to space %s", space);
+			Object tuple = Metaspace.Tuple.create();
+			//Metaspace.Tuple.putString(tuple, "extId", con@extId);
+			Metaspace.Tuple.putString(tuple, "asID", con@extId);
+			Metaspace.Space.take(space, tuple, takeOptions);
+		} catch (Exception e) {
+			Log.log(logger, "error", "Failed to delete data from space %s", e, space);
+		}
+		Stats.updateStats("AS_TAKE", 1, (System.nanoTime()-start)/1000000L);
+	}
+}

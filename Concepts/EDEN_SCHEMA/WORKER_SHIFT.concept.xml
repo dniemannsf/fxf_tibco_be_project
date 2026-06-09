@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/EDEN_SCHEMA/" folder="/Concepts/EDEN_SCHEMA/" name="WORKER_SHIFT" description="" GUID="78B3B03C-E21B-42BA-2382-40590BE1B427" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="EDEN_SCHEMA"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="WORKER_SHIFT"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[WORKER_SHIFT_ID]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/EDENDYDB.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="WORKER_SHIFT_ID" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="WORKER_SHIFT_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EMPLOYEE_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EMPLOYEE_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="9"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SERVICE_CENTER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SERVICE_CENTER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="IN_PUNCH_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="IN_PUNCH_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="OUT_PUNCH_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="OUT_PUNCH_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SHIFT_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SHIFT_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SHIFT_START_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SHIFT_START_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SHIFT_END_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SHIFT_END_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CURR_ROLE_NM" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CURR_ROLE_NM"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SHIFT_TIME_WORKED_NBR" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SHIFT_TIME_WORKED_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="BILLS_WORKED_NBR" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="BILLS_WORKED_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CREDITED_BILLS_WORKED_NBR" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CREDITED_BILLS_WORKED_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HU_WORKED_NBR" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HU_WORKED_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CREDITED_HU_WORKED_NBR" ownerProjectName="DockOperations" type="double" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CREDITED_HU_WORKED_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="EVENT_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="EVENT_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="LAST_EVENT_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="LAST_EVENT_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="GMT_OFFSET_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="GMT_OFFSET_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="3"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="1"/>
+    </extendedProperties>
+  </properties>
+  <properties name="RACF_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="RACF_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="9"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/EDEN_SCHEMA/WORKER_SHIFT"/>
+</element:Concept>

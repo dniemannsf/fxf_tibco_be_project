@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Assignments/" folder="/Concepts/Assignments/" name="DoorDefintion" description="Concepts that details all properties in a door set up for loading" GUID="3814235A-1B50-09AD-D3E0-2F2780B7FEDF" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="action" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="cityRoute1Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="cityRoute2Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="cityRoute3Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="cutDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="cutTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="doorId" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="departureCycleCd" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="doorStatusCd" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="moveAssignmentId" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="moveEquipmentId" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="planCloseDestinationId" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="planCloseDestinationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="roadDest1Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="roadDest1Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="roadDest1DefFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="roadDest2Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="roadDest2Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="roadDest2DefFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="roadDest3Id" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="roadDest3Type" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="roadDest3DefFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="serviceType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="serviceCenterId" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="activityTimestmp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/DoorDefintion"/>
+</element:Concept>

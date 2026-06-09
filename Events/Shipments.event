@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="Shipments" description="Events from shipment table of DB2 that contains detail shipment information" GUID="D0EEE855-D902-5326-47D0-0B4B51472E68" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:SHIPMENT&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInShipment" destinationName="InboundShipmentUpdate">
+  <extendedProperties/>
+  <properties name="proID" ownerProjectName="DockOperations" ownerPath="/Events/Shipments"/>
+  <properties name="suffixID" ownerProjectName="DockOperations" ownerPath="/Events/Shipments"/>
+  <properties name="totalWeight" ownerProjectName="DockOperations" type="int" ownerPath="/Events/Shipments"/>
+  <properties name="totalPieces" ownerProjectName="DockOperations" type="int" ownerPath="/Events/Shipments"/>
+  <properties name="totalHandlingUnits" ownerProjectName="DockOperations" type="int" ownerPath="/Events/Shipments"/>
+  <properties name="deliveryTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/Shipments"/>
+  <properties name="rerouteCnt" ownerProjectName="DockOperations" type="int" ownerPath="/Events/Shipments"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shipment"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\SHIPMENT.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shipment"/>
+  <expiryAction folder="/Events/Shipments" name="InboundShipmentEvent_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="inboundshipmentevent" type="/Events/Shipments"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

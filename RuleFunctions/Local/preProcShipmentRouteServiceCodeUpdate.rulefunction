@@ -1,0 +1,85 @@
+/**
+ * @description processes ShipmentRouteServiceCodeUpdate events triggered by loadShipmentRoute stratup function
+ */
+void rulefunction RuleFunctions.Local.preProcShipmentRouteServiceCodeUpdate 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		Events.LocalEvents.ShipmentRouteServiceCodeUpdate inShipmentRouteServiceCodeUpdate;
+	}
+	body 
+	{
+		try
+		{
+		  RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProcShipmentRouteServiceCodeUpdate-:  trackingID "+inShipmentRouteServiceCodeUpdate.shipmentTrackingID+" trackingSuffixID "+inShipmentRouteServiceCodeUpdate.shipmentTrackingSuffixID+" shipmentRouteID: "+inShipmentRouteServiceCodeUpdate.shipmentRouteExtID+" currentServiceCenter"+inShipmentRouteServiceCodeUpdate.currentServiceCenter+"  destinatinoServiceCenter"+inShipmentRouteServiceCodeUpdate.destinationServiceCenter);
+		 //Get shipment route that is associated with delivery route
+		 		 
+		  String shipmentRouteExternalID = inShipmentRouteServiceCodeUpdate.shipmentRouteExtID;
+		 
+			//changes for null pointer by 3822215
+			if(shipmentRouteExternalID != null)
+			{
+				 
+				 // modified for AS Lock by 3822215
+				 //Concepts.Shipment.ShipmentRoute shipmentRoute;
+					boolean gotLock = false;
+					if(RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false))
+					{ // attempt local lock
+						//shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+						gotLock = ASFunctions.ASLock(shipmentRouteExternalID,1,"ShipmentRoute"); //attempt remote AS lock
+					}
+				 
+				 //boolean gotLock = RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false);
+			 
+				 if(gotLock)
+				 {
+				 	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcShipmentRouteServiceCodeUpdate- Locked "+inShipmentRouteServiceCodeUpdate.shipmentRouteExtID);
+				 	
+		  		 	Concepts.Shipment.ShipmentRoute shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+		  		 	
+					if(shipmentRoute !=null )
+					{
+						RuleFunctions.AS.safeAssertObject(shipmentRoute);
+				 		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcShipmentRouteServiceCodeUpdate- Loaded "+inShipmentRouteServiceCodeUpdate.shipmentRouteExtID);
+				 		// should an Unlock Occur???
+					}
+					else
+					{
+						//unlock since shipmentRoute is null 
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcShipmentRouteServiceCodeUpdate- ShipmentRotue is null for: "+ shipmentRouteExternalID);
+						ASFunctions.ASUnlockWithConceptType(shipmentRouteExternalID,"ShipmentRoute");
+						RuleFunctions.Utils.unlockConcept(shipmentRouteExternalID,false);
+						Event.consumeEvent(inShipmentRouteServiceCodeUpdate);
+						
+					}
+				 }		 
+				 else
+				 {
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcShipmentRouteServiceCodeUpdate -  lock failed on shipmentRoute (" + shipmentRouteExternalID + ") rerouting inShipmentRouteServiceCodeUpdate event ");
+					if(Event.routeTo(inShipmentRouteServiceCodeUpdate,"/Channels/Local/InboundShipmentRouteServiceCodeUpdate",null) == null){
+						RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcShipmentRouteServiceCodeUpdate - REROUTING inShipmentRouteServiceCodeUpdate EVENT FAILED FOR: (" + shipmentRouteExternalID + ") ");
+					}
+					Event.consumeEvent(inShipmentRouteServiceCodeUpdate);
+				 }
+		
+			// for the null pointer issue 3822215	 
+			}
+			else
+			{
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcShipmentRouteServiceCodeUpdate - shipmentRouteExternalID is null");
+				Event.consumeEvent(inShipmentRouteServiceCodeUpdate);
+			} 
+		
+		}
+		catch(Exception e)
+		{
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcShipmentRouteServiceCodeUpdate - Exception Occured : Message ("  + e@message + ") : StackTrace=" + e@stackTrace + " : event payoad is : (" + inShipmentRouteServiceCodeUpdate@payload + ") ");
+		}
+		
+					 		 
+	}
+}

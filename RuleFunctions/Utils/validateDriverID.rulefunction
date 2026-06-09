@@ -1,0 +1,44 @@
+/**
+ * @description Validates driverID is 7 characters long.It driverID length is 7 return driverID. if driverID is 6 characters prepend "0" character to driverID and return driver ID
+ */
+String rulefunction RuleFunctions.Utils.validateDriverID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String driverID;
+	}
+	body {
+		if(driverID != null){
+			String validatedDriverID = null;
+			//get length of driverID
+			if( String.length(driverID) == 6){
+				// 11-6-2012 rlb0506 Added for Defect 6322 to handle issues of drivers with only 6 digit driver/employee number.
+				validatedDriverID = "0"+driverID;
+				return validatedDriverID;
+			}
+			else if( String.length(driverID) == 5){
+				// 11-6-2012 rlb0506 Added for Defect 6322 to handle issues of drivers with only 5 digit driver/employee number.
+				validatedDriverID = "00"+driverID;
+				return validatedDriverID;
+			}
+			else if( String.length(driverID) == 4){
+				// 11-6-2012 rlb0506 Added for Defect 6322 to handle issues of drivers with only 4 digit driver/employee number.
+				validatedDriverID = "000"+driverID;
+				return validatedDriverID;
+			}
+			else if( String.length(driverID) == 3){
+				// 11-6-2012 rlb0506 Added for Defect 6322 to handle issues of drivers with only 3 digit driver/employee number.
+				validatedDriverID = "0000"+driverID;
+				return validatedDriverID;
+			}
+			else{
+				return driverID;
+			}
+		}
+		else{
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Utils.validateDriverID-  driverID IS NULL!!!");
+			return driverID;
+		}
+	}
+}

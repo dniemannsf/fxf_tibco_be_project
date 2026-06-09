@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/centAtopSysCode" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/centAtopSysCode" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="CENT_ATOP_SYS_CODE" block="extension">
+		    <xs:sequence>
+		        <xs:element name="SYSTEM_CODE" type="xs:string" minOccurs="0"/>
+		        <xs:element name="TYPE_CODE" type="xs:string" minOccurs="0"/>
+		        <xs:element name="TYPE_DESCRIPTION" type="xs:string" minOccurs="0"/>
+		        <xs:element name="TYPE_VALUE_1" type="xs:string" minOccurs="0"/>
+		        <xs:element name="TYPE_VALUE_2" type="xs:string" minOccurs="0"/>
+		        <xs:element name="TYPE_VALUE_3" type="xs:string" minOccurs="0"/>
+		        <xs:element name="TYPE_VALUE_4" type="xs:string" minOccurs="0"/>
+		        <xs:element name="TYPE_VALUE_5" type="xs:string" minOccurs="0"/>
+		        <xs:element name="CHANGE_ID" type="xs:string" minOccurs="0"/>
+		        <xs:element name="CHANGE_DATE" type="xs:dateTime" minOccurs="0"/>
+		        <xs:element name="CHANGE_TIME" type="xs:string" minOccurs="0"/>
+		        <xs:element name="TYPE_VALUE" type="xs:string" minOccurs="0"/>
+            	<xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+            	<xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>		    		        
+		    </xs:sequence>
+    </xs:complexType>
+    <xs:element name="CENT_ATOP_SYS_CODE" type="tns:CENT_ATOP_SYS_CODE"/>
+</xs:schema>

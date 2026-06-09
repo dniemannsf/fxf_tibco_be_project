@@ -1,0 +1,16 @@
+/**
+ * @description generate worker Ext Id for Worker concepts
+ * @author SXJ2820 
+ * @Date 1 May 2012 
+ */
+String rulefunction RuleFunctions.People.generateWorkerExtId {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String employeeID;
+	}
+	body {
+		return "EMPLOYEE-" + employeeID;
+	}
+}

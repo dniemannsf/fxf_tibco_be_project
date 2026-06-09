@@ -1,0 +1,115 @@
+/**
+ * @ remove equipment from equipment's concept last known location and send event out with its
+ * last know and new location information
+ */
+void rulefunction RuleFunctions.Location.removeEquipmentFromLocation {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String equipmentExternalID;
+		String oldLocationExternalID;
+		String currentLocationExternalID;
+		String status;
+		DateTime startActivityTmstp;
+	}
+	body {
+		//boolean gotLock = false;
+	//	Events.EquipmentLocation equipmentLocationEvent = null;
+		String currentLocationType = RuleFunctions.Location.getLocationType(currentLocationExternalID);
+		String currentLocationCode = RuleFunctions.Location.getLocationCode(currentLocationExternalID);
+		String currentServiceCenter = String.substringBefore(currentLocationExternalID,"-");
+		String oldLocationType = RuleFunctions.Location.getLocationType(oldLocationExternalID);
+		String oldLocationCode = RuleFunctions.Location.getLocationCode(oldLocationExternalID);
+		String oldServiceCenter = String.substringBefore(oldLocationExternalID,"-");
+		String equipmentType = String.substringBefore(equipmentExternalID,"-");
+
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.removeEquipmentFromLocation a- equipmentExternalID: (" + equipmentExternalID + ") oldLocationExternalID: (" + oldLocationExternalID + ")  oldLocationType: (" + oldLocationType	+ ") oldLocationCode: ("  + oldLocationCode + ") oldServiceCenter: (" + oldServiceCenter + ") currentLocationExternalID: (" + currentLocationExternalID + ")  currentLocationType: (" + currentLocationType	+ ") currentLocationCode: ("  + currentLocationCode  + ") currentServiceCenter: (" + currentServiceCenter + ") ");					
+		
+		if(equipmentType == "TR" || equipmentType == "TK"){
+			//Equipment is a trailer
+			Concepts.Equipment.Trailer trailer = Instance.getByExtId(equipmentExternalID);
+			if(trailer == null){ 
+				trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer", equipmentExternalID);
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation BEFORE ASSERTING TRAILER");
+				//RuleFunctions.AS.safeAssertObject(trailer);
+			}
+			if(String.contains(oldLocationExternalID,"DOOR")){
+				//old location is a door
+				Concepts.Location.Door door = Instance.getByExtId(oldLocationExternalID);
+				if(door == null){
+			     	door = ASFunctions.getConceptByKey("/Concepts/Location/Door", oldLocationExternalID);
+			     	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation BEFORE ASSERTING door");
+			     	//RuleFunctions.AS.safeAssertObject(door);
+				}
+			    if(door != null ){
+			    	//door.status = "MTY";
+			    	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation Removing: (" + equipmentExternalID + ") from: (" + oldLocationExternalID + ") ");
+					RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.removeEquipmentFromLocation- Undispatched trailer " + equipmentExternalID);
+					Events.LocalEvents.DoorRemoveEquipment doorRemoveEquipmentEvent = Event.createEvent("xslt://{{/Events/LocalEvents/DoorRemoveEquipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:param name=\"startActivityTmstp\"/>\n    <xsl:param name=\"trailer\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <doorExternalID>\n                    <xsl:value-of select=\"tib:trim($door/asID)\"/>\n                </doorExternalID>\n                <startActivityTmstmp>\n                    <xsl:value-of select=\"$startActivityTmstp\"/>\n                </startActivityTmstmp>\n                <xsl:if test=\"$trailer/changeID\">\n                    <changeID>\n                        <xsl:value-of select=\"$trailer/changeID\"/>\n                    </changeID>\n                </xsl:if>\n                <fromEquipment>\n                    <xsl:value-of select=\"true()\"/>\n                </fromEquipment>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+				    RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation- Undispatched trailer SENDING doorRemoveEquipmentEvent@payload.." + doorRemoveEquipmentEvent@payload);
+				    Event.sendEvent(doorRemoveEquipmentEvent);
+				    RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation- Undispatched trailer AFTER SENDING doorRemoveEquipmentEvent@payload.." + doorRemoveEquipmentEvent@payload);
+				}
+			}
+
+			else if(String.contains(oldLocationExternalID,"ENROUTE-CITY") || String.contains(oldLocationExternalID,"ENROUTE-ROAD")){
+				//old location is an enroute
+				if(String.contains(oldLocationExternalID,"ENROUTE-ROAD") && oldServiceCenter != currentServiceCenter){
+					//trailer was undispatched; send out special message to remove from center due in screen; removes trailer from old location of ENROUTE-ROAD
+					RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.removeEquipmentFromLocation- Undispatched trailer " + equipmentExternalID);
+					
+					// US430 10-17-2012 START search for move assignment created for undispatched trailer
+					int[] moveID = RuleFunctions.Assignments.queryMoveEquipment(equipmentExternalID);
+				    
+					if(moveID != null){
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation- : " + String.valueOfInt(moveID@length) + " move assignment(s) to cancel");
+						//create and publish move request action event that sends move assignmentID to MT with a cancell action request
+						for(int i=0;i<moveID@length; i++){
+							int moveAssignmentID = moveID[i];
+							RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.removeEquipmentFromLocation- Sending cancel move for moveID:" + String.valueOfInt(moveAssignmentID) + " unitID:" + equipmentExternalID) ;
+							Events.MoveRequestAction moveActionEvent = Event.createEvent("xslt://{{/Events/MoveRequestAction}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/MoveRequestAction\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveAssignmentID\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"&quot;FXF&quot;\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;ASSIGNMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;MOVE-ACTION&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"&quot;XR&quot;\"/>\n                </FX_subEventCode>\n                <payload>\n                    <ns:moveAction>\n                        <moveID>\n                            <xsl:value-of select=\"$moveAssignmentID\"/>\n                        </moveID>\n                        <moveAction>\n                            <xsl:value-of select=\"2\"/>\n                        </moveAction>\n                    </ns:moveAction>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+							RuleFunctions.FdxAppLogger.debug(moveActionEvent@payload);
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation- Undispatched trailer SENDING moveActionEvent@payload.." + moveActionEvent@payload);
+							Event.sendEvent(moveActionEvent);
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation- Undispatched trailer AFTER SENDING moveActionEvent@payload.." + moveActionEvent@payload);
+						}
+					}
+					else{
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.removeEquipmentFromLocation- No move assignment to cancel for undispatched trailer unitID" + equipmentExternalID) ;
+					}
+					// US430 10-17-2012 END
+					
+				}
+				else if(String.contains(oldLocationExternalID,"ENROUTE-CITY")) {
+					//trailer's old location was ENROUTE-CITY  
+					//removes trailer from old location of ENROUTE-CITY
+					
+					// US394 10-17-2012 START
+					if((String.contains(oldLocationExternalID,"ENROUTE-CITY")) && currentLocationType == "CITY" && status == "SPOT"){
+						//driver was enroute home from city but dropped/spotted a trailer on the way.
+						int [] moveID = RuleFunctions.Assignments.queryMoveEquipment(equipmentExternalID);
+						
+						if(moveID != null){
+							//create and publish move request action event that sends move assignmentID to MT with a cancell action request
+							for(int i=0;i<moveID@length; i++){
+								int moveAssignmentID = moveID[i];
+								RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.removeEquipmentFromLocation- Sending cancel move for moveID:" + String.valueOfInt(moveAssignmentID) + " unitID:" + equipmentExternalID) ;
+								Events.MoveRequestAction moveActionEvent = Event.createEvent("xslt://{{/Events/MoveRequestAction}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/MoveRequestAction\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveAssignmentID\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"&quot;FXF&quot;\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;ASSIGNMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;MOVE-ACTION&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"&quot;XR&quot;\"/>\n                </FX_subEventCode>\n                <payload>\n                    <ns:moveAction>\n                        <moveID>\n                            <xsl:value-of select=\"$moveAssignmentID\"/>\n                        </moveID>\n                        <moveAction>\n                            <xsl:value-of select=\"2\"/>\n                        </moveAction>\n                    </ns:moveAction>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+								RuleFunctions.FdxAppLogger.debug(moveActionEvent@payload);
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation- Undispatched trailer SENDING moveActionEvent@payload.." + moveActionEvent@payload);
+								Event.sendEvent(moveActionEvent);
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.removeEquipmentFromLocation- Undispatched trailer AFTER SENDING moveActionEvent@payload.." + moveActionEvent@payload);
+							}
+						}
+						else{
+							RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.removeEquipmentFromLocation- No move assignment to cancel for dropped trailer unitID" + equipmentExternalID) ;
+						}
+					}
+					// US394 10-17-2012 END
+					
+				}
+			}
+		}
+	}
+}

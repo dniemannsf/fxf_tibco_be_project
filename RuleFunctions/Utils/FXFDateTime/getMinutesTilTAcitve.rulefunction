@@ -1,0 +1,19 @@
+/**
+ * @description returns time until next day in minutes
+ */
+long rulefunction RuleFunctions.Utils.FXFDateTime.getMinutesTilTAcitve {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime startDate;
+	}
+	body {
+		DateTime currentTime = DateTime.now();
+		long curTime = DateTime.getTimeInMillis(currentTime);
+		long startDt = DateTime.getTimeInMillis(startDate);
+		long milliTilNextDay = startDt - curTime;
+		
+		return ((milliTilNextDay/1000)/60);
+	}
+}

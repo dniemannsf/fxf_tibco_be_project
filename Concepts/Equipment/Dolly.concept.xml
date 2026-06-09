@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Equipment/" folder="/Concepts/Equipment/" name="Dolly" description="concept that holds dolly info in cache." GUID="A0784EF8-DCDB-9CEB-74C7-FBF08252DAC8" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="unitID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="ownerID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="locationExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="status" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="DBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="DBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="oldLocationExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="locationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="locationCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="oldLocationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="oldLocationCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="oldServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="activityTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="unitSubType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Dolly"/>
+</element:Concept>

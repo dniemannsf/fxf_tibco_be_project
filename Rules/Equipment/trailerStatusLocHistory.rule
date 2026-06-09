@@ -1,0 +1,74 @@
+/**
+ * @description publishes a trailer history event whenever a trailer status or location changes at a service center
+ * @author LALIT751894LT
+ */
+rule Rules.Equipment.trailerStatusLocHistory {
+	attribute {
+		priority = 7;
+		forwardChain = true;
+	}
+	declare {
+		Events.Equipment inEquipment;
+		Concepts.Equipment.Trailer trailer;
+	}
+	when {
+		inEquipment.unitType == trailer.type;
+		inEquipment.unitID == trailer.unitID;
+		inEquipment.ownerID == trailer.ownerID;
+	}
+	then {
+		try{
+			String trailerOldLocation = RuleFunctions.Location.generateDoorBayYardExtId(trailer.serviceCenterID,trailer.oldLocationType,trailer.oldLocationCode);
+			String trailerId = trailer.asID;
+			boolean publishTrlrHistoryEvt = false;
+			String eventType = null;
+			DateTime activityTmstp = DateTime.now();
+			
+			RuleFunctions.FdxAppLogger.info("Rules.Equipment.trailerStatusLocHistory- UnitID: " + trailerId +" oldStatus: " + inEquipment.oldStatus2  + " status: " + inEquipment.status2+ " oldLocation: " +inEquipment.oldLocation +" location: " +inEquipment.currLocation );
+				
+			if(	inEquipment.oldLocation != inEquipment.currLocation && (trailer.locationType == "DOOR" || trailer.locationType == "YARD")){
+				// trailer was moved to a new yard or door location
+				publishTrlrHistoryEvt = true;
+				eventType = "location";
+				
+				if(trailer.locationType == "DOOR"){
+					
+					Concepts.Location.Door door = Instance.getByExtId(trailer.locationExternalID);
+					
+					if(door != null){
+						activityTmstp = door.startActivityInGMT;
+					}
+				 
+				}
+			}
+			else if((trailer.locationType == "DOOR" || trailer.locationType == "YARD") && (inEquipment.oldStatus2 != inEquipment.status2) ){
+				//trailer changed status/location
+				publishTrlrHistoryEvt = true;
+				eventType = "status";
+				
+			}
+			
+			if(publishTrlrHistoryEvt)
+			{
+				RuleFunctions.FdxAppLogger.info("Rules.Equipment.trailerStatusLocHistory- SEND event for UnitID: " + trailerId +" oldStatus: " + trailer.oldStatus  + " status: " + trailer.status + " oldLocation: " +trailerOldLocation +" location: " +trailer.locationExternalID );
+				Events.EquipmentHistory equipHistEvt = Event.createEvent("xslt://{{/Events/EquipmentHistory}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentHistoryEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"eventType\"/>\n    <xsl:param name=\"trailer\"/>\n    <xsl:param name=\"activityTmstp\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;EQUIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;TRLR-HIST&quot;\"/>\n                </FX_eventCode>\n                <payload>\n                    <ns:EquipmentHistory>\n                        <eventType>\n                            <xsl:value-of select=\"$eventType\"/>\n                        </eventType>\n                        <xsl:if test=\"$trailer/oldLocationCode\">\n                            <fromLocationCd>\n                                <xsl:value-of select=\"$trailer/oldLocationCode\"/>\n                            </fromLocationCd>\n                        </xsl:if>\n                        <fromLocationType>\n                            <xsl:value-of select=\"$trailer/oldLocationType\"/>\n                        </fromLocationType>\n                        <serviceCenterID>\n                            <xsl:value-of select=\"$trailer/serviceCenterID\"/>\n                        </serviceCenterID>\n                        <startActivityTmstp>\n                            <xsl:value-of select=\"$activityTmstp\"/>\n                        </startActivityTmstp>\n                        <status>\n                            <xsl:value-of select=\"$trailer/status\"/>\n                        </status>\n                        <xsl:if test=\"$trailer/locationCode\">\n                            <toLocationCd>\n                                <xsl:value-of select=\"$trailer/locationCode\"/>\n                            </toLocationCd>\n                        </xsl:if>\n                        <toLocationType>\n                            <xsl:value-of select=\"$trailer/locationType\"/>\n                        </toLocationType>\n                        <unitID>\n                            <xsl:value-of select=\"$trailer/unitID\"/>\n                        </unitID>\n                        <unitOwnerID>\n                            <xsl:value-of select=\"$trailer/ownerID\"/>\n                        </unitOwnerID>\n                        <unitType>\n                            <xsl:value-of select=\"$trailer/type\"/>\n                        </unitType>\n                        <userID>\n                            <xsl:value-of select=\"$trailer/changeID\"/>\n                        </userID>\n                    </ns:EquipmentHistory>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+				RuleFunctions.FdxAppLogger.debug("Rules.Equipment.trailerStatusLocHistory- " + equipHistEvt@payload);
+				RuleFunctions.FdxAppLogger.info("Rules.Equipment.trailerStatusLocHistory- ..SENDING..equipHistEvt@payload" + equipHistEvt@payload);
+				Event.sendEvent(equipHistEvt);
+				RuleFunctions.FdxAppLogger.info("Rules.Equipment.trailerStatusLocHistory- ..AFTER SENDING..equipHistEvt@payload" + equipHistEvt@payload);
+				
+				
+			}
+		}
+		catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("Rules.Equipment.trailerStatusLocHistory- UnitID: " + trailer.asID +" oldStatus: " + inEquipment.oldStatus2  + " status: " + inEquipment.status2+ " oldLocation: " +inEquipment.oldLocation +" location: " +inEquipment.currLocation  + " " +e@stackTrace);
+			
+		}
+		finally{
+			
+			// newly added for WTC Robert and Siva
+			// Event.consumeEvent(inEquipment); 
+		}
+		
+	}
+}

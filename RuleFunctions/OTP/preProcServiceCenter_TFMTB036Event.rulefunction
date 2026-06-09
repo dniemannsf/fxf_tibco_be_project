@@ -1,0 +1,69 @@
+/**
+ * @description processes TFMTB036 Event and creates or updates ServiceCenter concept  
+ * SXJ2820, 23 Jan 2013
+ * 
+ */
+ 
+void rulefunction RuleFunctions.OTP.preProcServiceCenter_TFMTB036Event {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.OTP.TFTMTB036 inTFTMTB036;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcTFMTB036Event - event payoad: (" + inTFTMTB036@payload + ") ");
+	
+			inTFTMTB036.serviceCenter = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:TFMTB036/TF_TRMID/text()",inTFTMTB036,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/TFMTB036"));
+			inTFTMTB036.timeZone = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:TFMTB036/TF_TZONE/text()",inTFTMTB036,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/TFMTB036"));
+			inTFTMTB036.gmtOffset = XPath.evalAsDouble("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inTFTMTB036/payload/xsd3:TFMTB036/GMT_OFFSET_QTY</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/TFMTB036\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inTFTMTB036</variable>\n    </variables>\n</xpath>");		
+			inTFTMTB036.centerState = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:TFMTB036/TF_STATE/text()",inTFTMTB036,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/TFMTB036"));		
+			inTFTMTB036.centerCountry = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:TFMTB036/TF_CNTRY/text()",inTFTMTB036,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/TFMTB036"));		
+					
+			boolean gotLock = false;
+					
+			String serviceCenterExtID = RuleFunctions.OTP.extIDFunctions.generateServiceCenterExtID(RuleFunctions.Utils.myTrim(inTFTMTB036.serviceCenter));
+			//inTFTMTB036@extId = serviceCenterID;
+			
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcTFMTB036Event-Received TFMTB036 event for serviceCenter ExtId-"+serviceCenterExtID);
+			
+			// modified for AS Lock by 3822215
+			//Concepts.OTP.ServiceCenter serviceCenterInstance;
+			if(RuleFunctions.Utils.lockConcept(serviceCenterExtID,false))
+			{ // attempt local lock
+				//serviceCenterInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenterExtID);
+				gotLock = ASFunctions.ASLock(serviceCenterExtID,1,"ServiceCenter"); //attempt remote AS lock
+			}
+			
+			
+			//gotLock = RuleFunctions.Utils.lockConcept(serviceCenterExtID,false);
+			if(gotLock){
+				Concepts.OTP.ServiceCenter serviceCenterInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenterExtID);
+				//serviceCenterInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenterExtID);
+				//RuleFunctions.AS.safeAssertObject(serviceCenterInstance);
+				if(serviceCenterInstance == null)
+				{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcTFMTB036Event- Creating new serviceCenterInstance with ExtId-"+serviceCenterExtID);
+					serviceCenterInstance = Instance.createInstance("xslt://{{/Concepts/OTP/ServiceCenter}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"serviceCenterExtID\"/>\n    <xsl:param name=\"inTFTMTB036\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$serviceCenterExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inTFTMTB036/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inTFTMTB036/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inTFTMTB036/timeZone\">\n                    <timeZone>\n                        <xsl:value-of select=\"$inTFTMTB036/timeZone\"/>\n                    </timeZone>\n                </xsl:if>\n                <xsl:if test=\"$inTFTMTB036/gmtOffset\">\n                    <GMTOffset>\n                        <xsl:value-of select=\"$inTFTMTB036/gmtOffset\"/>\n                    </GMTOffset>\n                </xsl:if>\n                <xsl:if test=\"$inTFTMTB036/centerState\">\n                    <centerState>\n                        <xsl:value-of select=\"$inTFTMTB036/centerState\"/>\n                    </centerState>\n                </xsl:if>\n                <xsl:if test=\"$inTFTMTB036/centerCountry\">\n                    <centerCountry>\n                        <xsl:value-of select=\"$inTFTMTB036/centerCountry\"/>\n                    </centerCountry>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$serviceCenterExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+				}else
+				{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcServiceCenter_TFMTB036Event BEFORE ASSERTING SERVICECENTER INSTANCE");
+					RuleFunctions.AS.safeAssertObject(serviceCenterInstance);
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcTFMTB036Event-serviceCenterInstance Instance exists with ExtId-"+serviceCenterExtID+". Rule will udpate the current instance.");
+					// UPDATE WILL BE HANDLED IN RULE
+				}
+			}else {
+				// REROUTE THIS EVENT
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcServiceCenter_TFMTB036Event - Unable to lock serviceCenter ExtId : (" + serviceCenterExtID + ") for creating new instace. Rerouting event.");
+				if(Event.routeTo(inTFTMTB036,"/Channels/EventTFTMTB036Reroute/OutboundTFTMTB036Event",null) == null){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcServiceCenter_TFMTB036Event - REROUTING EVENT FAILED FOR TFMTB036 EVENT: (" + serviceCenterExtID + ") Consumed Event");
+				}
+				Event.consumeEvent(inTFTMTB036);
+			}
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcServiceCenter_TFMTB036Event - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace+ " : event payoad is : (" + inTFTMTB036@payload + ") ");							
+		}
+				
+	}
+}

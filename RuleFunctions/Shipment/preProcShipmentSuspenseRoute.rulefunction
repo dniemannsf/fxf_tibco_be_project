@@ -1,0 +1,97 @@
+/**
+ * @description processes Suspense route updates
+ * @author Sachin Joshi
+ */
+void rulefunction RuleFunctions.Shipment.preProcShipmentSuspenseRoute {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.ShipmentSuspenseRoute inShipmentSuspenseRoute;
+	}
+	body {
+		if(inShipmentSuspenseRoute@payload == null){
+			Event.consumeEvent(inShipmentSuspenseRoute);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentSuspenseRoute - inShipmentSuspenseRoute payload was NULL. Consummed inShipmentSuspenseRoute Event");
+		}
+		else{
+			try{
+				String cutTimeStamp1 = XPath.executeWithEvent("/*/payload/xsd3:SUSPENSE_LOAD_TO/CUT_TMSTP/text()",inShipmentSuspenseRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo");
+				inShipmentSuspenseRoute.cutTimeStamp = DateTime.parseString(cutTimeStamp1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+				// processes Suspense routes 
+				inShipmentSuspenseRoute.trackingID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SUSPENSE_LOAD_TO/FK_PRO_NUMBER/text()",inShipmentSuspenseRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo"));
+				inShipmentSuspenseRoute.trackingSuffixID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SUSPENSE_LOAD_TO/FK_SUFFIX_NUMBER/text()",inShipmentSuspenseRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo"));
+				inShipmentSuspenseRoute.dispatchServiceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SUSPENSE_LOAD_TO/FK_SUSP_CCID/text()",inShipmentSuspenseRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo"));
+				inShipmentSuspenseRoute.suspenseRouteID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SUSPENSE_LOAD_TO/FK_SUSPENSE_CODE/text()",inShipmentSuspenseRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo"));
+				
+				if(RuleFunctions.Utils.isTimestampYearOne(inShipmentSuspenseRoute.cutTimeStamp)){
+					inShipmentSuspenseRoute.cutTimeStamp = null;
+				}
+				
+				//inShipmentSuspenseRoute.routeType = "SUSPENSE";
+				inShipmentSuspenseRoute.loadToFlag = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SUSPENSE_LOAD_TO/LOAD_TO_FLAG/text()",inShipmentSuspenseRoute,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo"));
+				
+				//Nov 6 2012, SXJ2820, set routeType as per OTP City Routing requirements
+				if(String.equals(inShipmentSuspenseRoute.loadToFlag, "Y")){
+					inShipmentSuspenseRoute.routeType = "ALTERNATE";
+				} else {
+					inShipmentSuspenseRoute.routeType = "SUSPENSE";
+				}
+	
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentSuspenseRoute -  UPdated payload :" + inShipmentSuspenseRoute@payload);
+										
+				//String shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(inShipmentSuspenseRoute.dispatchServiceCenterID,inShipmentSuspenseRoute.suspenseRouteID, inShipmentSuspenseRoute.trackingID,inShipmentSuspenseRoute.trackingSuffixID);
+				// 15 NOV 2012, Updated the parameters sequence 
+				String shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(RuleFunctions.Utils.myTrim(inShipmentSuspenseRoute.dispatchServiceCenterID), RuleFunctions.Utils.myTrim(inShipmentSuspenseRoute.trackingID),RuleFunctions.Utils.myTrim(inShipmentSuspenseRoute.trackingSuffixID), RuleFunctions.Utils.myTrim(inShipmentSuspenseRoute.suspenseRouteID));
+							
+				// modified for AS Lock by 3822215
+				//Concepts.Shipment.ShipmentRoute shipmentRoute;
+				boolean gotLock = false;
+				
+				if(RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false))
+				{ // attempt local lock
+					//shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+					gotLock = ASFunctions.ASLock(shipmentRouteExternalID,1,"ShipmentRoute"); //attempt remote AS lock
+				}
+
+
+
+			
+				
+				//boolean gotLock = RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false);
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShipmentSuspenseRoute: Received Shipment Suspense Route event for ExtId-" + shipmentRouteExternalID);
+				if(gotLock){				 
+					Concepts.Shipment.ShipmentRoute shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+						RuleFunctions.AS.safeAssertObject(shipmentRoute);
+					
+					if(shipmentRoute == null && inShipmentSuspenseRoute.loadToFlag != "D")
+					{
+						//create new instance of shipment route in cache
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentSuspenseRoute - Creating new shipment route");
+						shipmentRoute = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteExternalID\"/>\n    <xsl:param name=\"inShipmentSuspenseRoute\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inShipmentSuspenseRoute/trackingID\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/trackingID\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentSuspenseRoute/trackingSuffixID\">\n                    <trackingIDSuffix>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/trackingSuffixID\"/>\n                    </trackingIDSuffix>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentSuspenseRoute/dispatchServiceCenterID\">\n                    <dispatchServiceCenterID>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/dispatchServiceCenterID\"/>\n                    </dispatchServiceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentSuspenseRoute/payload/ns:SUSPENSE_LOAD_TO/DB_LOAD_TSP\">\n                    <DBUpdateTimestamp>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/payload/ns:SUSPENSE_LOAD_TO/DB_LOAD_TSP\"/>\n                    </DBUpdateTimestamp>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentSuspenseRoute/payload/ns:SUSPENSE_LOAD_TO/LOAD_SEQ_NBR\">\n                    <DBUpdateSequenceNumber>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/payload/ns:SUSPENSE_LOAD_TO/LOAD_SEQ_NBR\"/>\n                    </DBUpdateSequenceNumber>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentSuspenseRoute/routeType\">\n                    <routeType>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/routeType\"/>\n                    </routeType>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentSuspenseRoute/suspenseRouteID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/suspenseRouteID\"/>\n                    </routeID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentSuspenseRoute/cutTimeStamp\">\n                    <earliestCutTimestamp>\n                        <xsl:value-of select=\"$inShipmentSuspenseRoute/cutTimeStamp\"/>\n                    </earliestCutTimestamp>\n                </xsl:if>\n                <loadToFlag>\n                    <xsl:value-of select=\"contains($inShipmentSuspenseRoute/loadToFlag,&quot;Y&quot;)\"/>\n                </loadToFlag>\n                <asID>\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						
+					}
+					/*else
+					{
+						RuleFunctions.AS.safeAssertObject(shipmentRoute);
+					}*/
+						
+					
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentSuspenseRoute - Found shipmentRoute with details :" +shipmentRoute.trackingID+"-"+shipmentRoute.trackingIDSuffix+"-"+shipmentRoute.routeID+"-"+shipmentRoute.dispatchServiceCenterID);
+					
+				}
+				else{
+					//lock failed reroute event to inbound queue
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentSuspenseRoute -  Lock failed on: (" + shipmentRouteExternalID +") ");
+					if(Event.routeTo(inShipmentSuspenseRoute,"/Channels/EventSuspenseLoadToReroute/OutboundSuspenseLoadToEvent",null) == null){
+						RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentSuspenseRoute - REROUTING EVENT FAILED FOR SHIPMENT SUSPENSE ROUTE: (" + shipmentRouteExternalID + ") Consumed Event");
+					}
+					//consume event so it will not enter RTC cycle
+					Event.consumeEvent(inShipmentSuspenseRoute);
+				}
+			}catch(Exception e){
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentSuspenseRoute - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace + " : event payoad is : (" + inShipmentSuspenseRoute@payload + ") ");
+			}				
+		}
+	}
+}

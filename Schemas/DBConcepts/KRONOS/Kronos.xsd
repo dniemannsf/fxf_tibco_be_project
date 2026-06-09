@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://fedex.eden.kronos.messaging/TimeclkPunchHist" 
+xmlns:tns="http://fedex.eden.kronos.messaging/TimeclkPunchHist" elementFormDefault="qualified">
+
+    <complexType name="TimeclkPunchHist">
+    	<sequence>
+    		<element name="empNbr" type="string" maxOccurs="1" minOccurs="1"/>
+    		<element name="beginDayTmstp" type="dateTime" maxOccurs="1" minOccurs="1"/>
+			<element name="defaultRoleCd" type="string" maxOccurs="1" minOccurs="0"/>
+			<element name="defaultRoleFlag" type="string" maxOccurs="1" minOccurs="0"/>
+    		<element name="defaultRoleTxt" type="string" maxOccurs="1" minOccurs="0"/>
+    		<element name="evtGmtOfstNbr" type="float" maxOccurs="1" minOccurs="0"/>
+    		<element name="punchCcidCd" type="string" maxOccurs="1" minOccurs="0"/>
+    		<element name="punchCcidTxt" type="string" maxOccurs="1" minOccurs="0"/>
+			<element name="punchRoleCd" type="string" maxOccurs="1" minOccurs="0"/>
+    		<element name="punchRoleTxt" type="string" maxOccurs="1" minOccurs="0"/>
+            <element name="punchShiftCd" type="string" maxOccurs="1" minOccurs="0"/>
+    		<element name="punchShiftTxt" type="string" maxOccurs="1" minOccurs="0"/>
+            <element name="punchSubsetCd" type="string" maxOccurs="1" minOccurs="0"/>
+    		<element name="punchSubsetTxt" type="string" maxOccurs="1" minOccurs="0"/>
+			<element name="punchTmstp" type="dateTime" maxOccurs="1" minOccurs="1"/>
+    		<element name="punchTypeCode" type="string" maxOccurs="1" minOccurs="1"/>
+			<element name="timeClockNm" type="string" maxOccurs="1" minOccurs="1"/>
+			<element name="manlKronosRecFlg" type="string" maxOccurs="1" minOccurs="0"/>
+			<element name="deletePunchFlg" type="string" maxOccurs="1" minOccurs="0"/> 
+            <element name="dbLoadTmstp" type="dateTime" maxOccurs="1" minOccurs="0"/> 
+            <element name="dbLoadSeqNbr" type="float" maxOccurs="1" minOccurs="0"/> 
+    	</sequence>
+    </complexType>
+
+    <element name="timeclkPunchHist"
+    	type="tns:TimeclkPunchHist">
+    </element>
+</schema>

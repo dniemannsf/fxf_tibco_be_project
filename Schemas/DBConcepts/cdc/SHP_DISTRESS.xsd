@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/shpDistress" 
+    targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/shpDistress" 
+    elementFormDefault="unqualified" 
+    attributeFormDefault="unqualified">
+    <xs:complexType name="SHP_DISTRESS" final="" block="extension">
+		<xs:sequence>
+			<xs:element name="PRO_NBR" type="xs:string" minOccurs="0"/>
+			<xs:element name="SUFFIX_NBR" type="xs:string" minOccurs="0"/>
+			<xs:element name="STATUS_CD" type="xs:string" minOccurs="0"/>
+            <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>			
+		</xs:sequence>
+    </xs:complexType>
+    <xs:element name="SHP_DISTRESS" type="tns:SHP_DISTRESS"/>
+</xs:schema>

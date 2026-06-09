@@ -1,0 +1,30 @@
+/**
+ * @description Looks for service center adjustments areturn service code of adjustment if found. Used for startup
+ */
+String rulefunction RuleFunctions.OTP.getServiceCenterAdjustment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String dispatchServiceCenterId;
+		String destinationServiceCenterId;
+		String sourceCode;
+	}
+	body {
+		
+		try{
+			String serviceAdjustmentExtId = RuleFunctions.OTP.extIDFunctions.generateServiceAdjustmentExtID(
+			RuleFunctions.Utils.myTrim(dispatchServiceCenterId), RuleFunctions.Utils.myTrim(destinationServiceCenterId),
+			RuleFunctions.Utils.myTrim(sourceCode));
+			Concepts.OTP.ServiceAdjustment serviceAdjustmentInstance = Instance.getByExtId(serviceAdjustmentExtId);
+			
+			if(serviceAdjustmentInstance != null){
+				return serviceAdjustmentInstance.serviceCode ;
+			}
+			return null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error(".OTP.getServiceCenterAdjustment-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+			return null;
+	}
+}

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xsd:schema
+	xmlns:tns="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/equipmentType"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	elementFormDefault="unqualified"
+	targetNamespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/equipmentType" xmlns:doordef="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorDefinitionType">
+
+	<xsd:import schemaLocation="DoorDefinitionType.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorDefinitionType"></xsd:import>
+	<xsd:annotation>
+		<xsd:appinfo>EdenDYMidTier</xsd:appinfo>
+		<xsd:documentation xml:lang="en">
+			This Schema defines the attributes for a move's equipment.
+		</xsd:documentation>
+	</xsd:annotation>
+
+	<xsd:complexType name="equipmentType">
+		<xsd:sequence>
+			<xsd:element name="closeToCcId" type="xsd:string" />
+			<xsd:element name="closeWeightQty" type="xsd:int" />
+			<xsd:element name="createdTmstp" type="xsd:dateTime" />
+			<xsd:element name="destination" type="xsd:string" />
+			<xsd:element name="dollyId" type="xsd:string" />
+			<xsd:element name="dollyOwner" type="xsd:string" />
+			<xsd:element name="dropLatitude" type="xsd:double" />
+			<xsd:element name="dropLocationCd" type="xsd:string" />
+			<xsd:element name="dropLocationTypeCd" type="xsd:string" />
+			<xsd:element name="dropLongitude" type="xsd:double" />
+			<xsd:element name="fromLatitude" type="xsd:double" />
+			<xsd:element name="fromLocationCd" type="xsd:string" />
+			<xsd:element name="fromLocationTypeCd" type="xsd:string" />
+			<xsd:element name="fromLongitude" type="xsd:double" />
+			<xsd:element name="futureDoorDefinition" type="doordef:DoorDefinitionType" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="hookNbr" type="xsd:int" />
+			<xsd:element name="loadedQuadCode" type="xsd:string" />
+			<xsd:element name="moveAssignmentId" type="xsd:int" />
+			<xsd:element name="origin" type="xsd:string" />
+			<xsd:element name="otherTypeDesc" type="xsd:string" />
+			<xsd:element name="selectionType" type="xsd:string" />
+			<xsd:element name="serviceType" type="xsd:string" />
+			<xsd:element name="status" type="xsd:string" />
+			<xsd:element name="trailerId" type="xsd:string" />
+			<xsd:element name="trailerOwnerId" type="xsd:string" />
+			<xsd:element name="trailerSequence" type="xsd:int" />
+			<xsd:element name="trailerType" type="xsd:string" />
+			<xsd:element name="trailerTypeOwnerId" type="xsd:string" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+</xsd:schema>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/LocalEvents/" folder="/Events/LocalEvents/" name="ShipmentRouteServiceCodeUpdate" description="Created to fix alias behind definition" GUID="712791C7-ECF6-09E0-7A5E-D2D98CC1B8C8" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundShipmentRouteServiceCodeUpdate">
+  <properties name="shipmentTrackingID" ownerProjectName="DockOperations" conceptTypePath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate" ownerPath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate"/>
+  <properties name="shipmentTrackingSuffixID" ownerProjectName="DockOperations" conceptTypePath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate" ownerPath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate"/>
+  <properties name="shipmentRouteExtID" ownerProjectName="DockOperations" conceptTypePath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate" ownerPath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate"/>
+  <properties name="currentServiceCenter" ownerProjectName="DockOperations" conceptTypePath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate" ownerPath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate"/>
+  <properties name="destinationServiceCenter" ownerProjectName="DockOperations" conceptTypePath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate" ownerPath="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate"/>
+  <expiryAction folder="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate" name="ShipmentRouteServiceCodeUpdate1_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="shipmentrouteservicecodeupdate1" type="/Events/LocalEvents/ShipmentRouteServiceCodeUpdate"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

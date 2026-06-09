@@ -1,0 +1,71 @@
+/**
+ * @description Handles ShipPickupHist events which are pickup confirmations from freight
+ */
+void rulefunction RuleFunctions.VFS.preProcShipPickupHist {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.VFS.ShipPickupHist inShipPickupHist;
+	}
+	body {
+		try{
+			inShipPickupHist.trackingId = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIP_PICKUP_HIST/FK_PRO_NUMBER/text()",inShipPickupHist,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/SHIP_PICKUP_HIST"));
+			inShipPickupHist.trackingSuffixId = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIP_PICKUP_HIST/FK_SUFFIX_NUMBER/text()",inShipPickupHist,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/SHIP_PICKUP_HIST"));
+			inShipPickupHist.CMOptionCd = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIP_PICKUP_HIST/CAPY_MGMT_OPT_CD/text()",inShipPickupHist,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/SHIP_PICKUP_HIST"));
+			boolean gotLock = false;
+			String shipmentExtID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inShipPickupHist.trackingId) ,RuleFunctions.Utils.myTrim(inShipPickupHist.trackingSuffixId));
+			if(inShipPickupHist.CMOptionCd != null && RuleFunctions.VFS.isCMOption(inShipPickupHist.CMOptionCd)){
+				
+				
+				
+				//Concepts.Shipment.Shipment shipment;
+				// modified for AS Lock by 3822215
+				if(RuleFunctions.Utils.lockConcept(shipmentExtID,false))
+				{ // attempt local lock
+					//shipment= ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtID);
+					gotLock = ASFunctions.ASLock(shipmentExtID,1,"Shipment"); //attempt remote AS lock
+				}
+				
+				//gotLock = RuleFunctions.Utils.lockConcept(shipmentExtID,false);
+				if(gotLock){
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.VFS.preProcShipPickupHist- Got lock for shipment:" + shipmentExtID);
+					Concepts.Shipment.Shipment shipment= ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtID);
+					//shipment= ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExtID);
+					//RuleFunctions.AS.safeAssertObject(shipment);
+									
+					if(shipment == null)
+					{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.VFS.preProcShipPickupHist- Shipment NOT in cache:" + shipmentExtID+ " CMOption: "+ inShipPickupHist.CMOptionCd);
+						Events.LocalEvents.CONT contEvent = Event.createEvent("xslt://{{/Events/LocalEvents/CONT}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inShipPickupHist\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$inShipPickupHist/trackingId\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipPickupHist/trackingId\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipPickupHist/trackingSuffixId\">\n                    <trackingSuffixID>\n                        <xsl:value-of select=\"$inShipPickupHist/trackingSuffixId\"/>\n                    </trackingSuffixID>\n                </xsl:if>\n                <xsl:if test=\"$inShipPickupHist/CMOptionCd\">\n                    <specialHandlingCode>\n                        <xsl:value-of select=\"$inShipPickupHist/CMOptionCd\"/>\n                    </specialHandlingCode>\n                </xsl:if>\n                <deleteFlag>\n                    <xsl:value-of select=\"&quot;I&quot;\"/>\n                </deleteFlag>\n                <sourceSystem>\n                    <xsl:value-of select=\"&quot;PICKUP_HIST&quot;\"/>\n                </sourceSystem>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+						Event.assertEvent(contEvent);
+						
+						ASFunctions.ASUnlockWithConceptType(shipmentExtID,"Shipment");
+						RuleFunctions.Utils.unlockConcept(shipmentExtID,false);
+					}
+					else
+					{
+						RuleFunctions.FdxAuditLog.info("RuleFunctions.VFS.preProcShipPickupHist- Shipment: BEFORE ASSERTING SHIPMENT");
+						RuleFunctions.AS.safeAssertObject(shipment);
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.VFS.preProcShipPickupHist- Shipment IS in cache:" + shipmentExtID+ " CMOption: "+ inShipPickupHist.CMOptionCd);
+					}
+				}
+				else{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.VFS.preProcShipPickupHist - Unable to lockConcept shipmentExtID: (" + shipmentExtID + ")...Rerouting Event ");
+					if(Event.routeTo(inShipPickupHist,"/Channels/InVFS/InShipPickupHist",null) == null){
+						RuleFunctions.FdxAppLogger.error("RuleFunctions.VFS.preProcShipPickupHist- REROUTING EVENT FAILED FOR SHIPMENT (" + shipmentExtID + ") Consumed Event");
+					}
+					Event.consumeEvent(inShipPickupHist);
+				}
+				
+			}
+			else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.VFS.preProcShipPickupHist- Shipment " + shipmentExtID+ " is not CM. Consuming Event");
+				Event.consumeEvent(inShipPickupHist);
+			}
+				
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.VFS.preProcShipPickupHist - Exception occured processing ShipPickupHist event :  ("  + e@message + ") StackTrace="+ e@stackTrace + " : event payoad is : (" + inShipPickupHist@payload + ") ");
+		}
+	}
+}

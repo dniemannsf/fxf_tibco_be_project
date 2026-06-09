@@ -1,0 +1,40 @@
+/**
+ * @description Logic to Delete all BayRoutes from the cache based on DoorBayRouteEvent. 
+ * All Bay route instances are deleted if the Bay is deleted
+ *  
+ * @author Sachin Joshi ...31 Jan 2013
+ */
+rule Rules.OTP.deleteAllBayRoutes {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {		
+		Events.OTP.DoorBayRoute  doorBayRouteEvent;
+		Events.LocationDelete inLocationDelete; 
+	}
+	when {		
+		doorBayRouteEvent.FX_eventCode == "BayRoute";
+		doorBayRouteEvent.FX_subEventCode == "DELETE";
+		//bayInstance.bayID == doorBayRouteEvent.doorID;
+		//bayInstance.serviceCenterID == doorBayRouteEvent.serviceCenterID;
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.deleteAllBayRoutes - processing DeleteDoorBayRoute event for Bay Id-"+doorBayRouteEvent.doorID+", Service Center -"+doorBayRouteEvent.serviceCenterID);
+		
+		RuleFunctions.FdxAppLogger.debug("Rules.OTP.deleteAllBayRoutes - BayRoutes that need to be deleted :"+doorBayRouteEvent.extIDsToDelete);
+		String[] extIDsArrayToDelete = String.tokenize(doorBayRouteEvent.extIDsToDelete,",");
+		
+		for(int i=0;i< extIDsArrayToDelete@length;i++){
+			String extIdToDelete = extIDsArrayToDelete[i];
+			Concepts.OTP.BayRoute bayRoute = Instance.getByExtId(extIdToDelete);
+			if(bayRoute != null){
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.deleteAllBayRoutes - Deleting BayRoute Instance :"+extIdToDelete); 
+				Instance.deleteInstance(bayRoute);
+				ASFunctions.removeConcept(bayRoute);		
+			}else{
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.deleteAllBayRoutes - BayRoute Instance :"+extIdToDelete+" not found in cache for deleting.");
+			}
+		}												
+	}
+}

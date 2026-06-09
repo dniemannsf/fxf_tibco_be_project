@@ -1,0 +1,279 @@
+/**
+ * @description findthe asID from concept.
+ */
+
+ String rulefunction ASFunctions.GetAsId 
+ {
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		 Concept con;
+	}
+	body 
+	{
+		if (null == con) {
+			RuleFunctions.FdxAppLogger.error("ASFunctions.GetAsId is null for concept");
+			return null;
+		}
+		String asId = con@extId;
+		if(con instanceof Concepts.Equipment.Trailer) 
+        {     
+           Concepts.Equipment.Trailer obj = con; 
+            asId =  obj.asID;
+           //return obj.asID;
+        }
+        else if(con instanceof Concepts.Equipment.Tractor)
+        {
+           Concepts.Equipment.Tractor obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+        else if(con instanceof Concepts.Equipment.Dolly)
+        {
+           Concepts.Equipment.Dolly obj = con;
+           asId =  obj.asID; 
+           
+           //return obj.asID;
+       	 }
+       	else if(con instanceof Concepts.NoMessageAlert.EquipmentOK)
+        {
+           Concepts.NoMessageAlert.EquipmentOK obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.NoMessageAlert.LocationMasterOK)
+        {
+           Concepts.NoMessageAlert.LocationMasterOK obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }
+       	else if(con instanceof Concepts.NoMessageAlert.ShipmentLocationOK)
+        {
+           Concepts.NoMessageAlert.ShipmentLocationOK obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }
+       	 else if(con instanceof Concepts.NoMessageAlert.ShipmentOK)
+        {
+           Concepts.NoMessageAlert.ShipmentOK obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }
+       	 else if(con instanceof Concepts.NoMessageAlert.ShipmentRouteOK)
+        {
+           Concepts.NoMessageAlert.ShipmentRouteOK obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }
+       	 else if(con instanceof Concepts.NoMessageAlert.ShpDistressOK)
+        {
+           Concepts.NoMessageAlert.ShpDistressOK obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }
+       	  else if(con instanceof Concepts.NoMessageAlert.ShpMovementOK)
+        {
+           Concepts.NoMessageAlert.ShpMovementOK obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }
+       	 else if(con instanceof Concepts.Location.City)
+        {
+           Concepts.Location.City obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }       	
+       	 else if(con instanceof Concepts.Location.CustomerLocation)
+        {
+           Concepts.Location.CustomerLocation obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }
+       	  else if(con instanceof Concepts.Location.Dock)
+        {
+           Concepts.Location.Dock obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }
+       	 else if(con instanceof Concepts.Location.Door)
+        {
+           Concepts.Location.Door obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	 }
+       	else if(con instanceof Concepts.Location.Bay)
+        {
+           Concepts.Location.Bay obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+        else if(con instanceof Concepts.Location.Enroute)
+        {
+           Concepts.Location.Enroute obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+        else if(con instanceof Concepts.Location.Yard)
+        {
+           Concepts.Location.Yard obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.Assignments.DoorDefintion)
+        {
+           Concepts.Assignments.DoorDefintion obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+		else if(con instanceof Concepts.Assignments.MoveAssignment)
+        {
+           Concepts.Assignments.MoveAssignment obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.Assignments.MoveEquipment)
+        {
+           Concepts.Assignments.MoveEquipment obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.Assignments.WorkAssignment)
+        {
+           Concepts.Assignments.WorkAssignment obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.Calender)
+        {
+           Concepts.OTP.Calender obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.CenterCycleRange)
+        {
+           Concepts.OTP.CenterCycleRange obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.CUST_CENTER_GROUP)
+        {
+           Concepts.OTP.CUST_CENTER_GROUP obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.ManifestShipmentDestination)
+        {
+           Concepts.OTP.ManifestShipmentDestination obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+		else if(con instanceof Concepts.OTP.OptimalDoor)
+        {
+           Concepts.OTP.OptimalDoor obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.ServiceAdjustment)
+        {
+           Concepts.OTP.ServiceAdjustment obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.ServiceCenter)
+        {
+           Concepts.OTP.ServiceCenter obj = con; 
+           asId =  obj.asID;
+           return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.SysCode)
+        {
+           Concepts.OTP.SysCode obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.BayRoute)
+        {
+           Concepts.OTP.BayRoute obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.DoorRoute)
+        {
+           Concepts.OTP.DoorRoute obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.OBDoorDefinition)
+        {
+           Concepts.OTP.OBDoorDefinition obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.ShipmentLoadLocation)
+        {
+           Concepts.OTP.ShipmentLoadLocation obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.OTP.ShipDestinations)
+        {
+           Concepts.OTP.ShipDestinations obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+        else if(con instanceof Concepts.People.SUPERVISOR_PROFILE)
+        {
+           Concepts.People.SUPERVISOR_PROFILE obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.People.SupervisorAction)
+        {
+           Concepts.People.SupervisorAction obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+           
+       	}
+       	else if(con instanceof Concepts.People.Worker)
+        {
+           Concepts.People.Worker obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.People.WorkerShift)
+        {
+           Concepts.People.WorkerShift obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.Shipment.Shipment)
+        {
+           Concepts.Shipment.Shipment obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.Shipment.ShipmentItem)
+        {
+           Concepts.Shipment.ShipmentItem obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+       	else if(con instanceof Concepts.Shipment.ShipmentRoute)
+        {
+           Concepts.Shipment.ShipmentRoute obj = con; 
+           asId =  obj.asID;
+           //return obj.asID;
+       	}
+		else
+		{
+			RuleFunctions.FdxAppLogger.info("ASFunctions.GetAsId...Concept is UNKNOWN..con@extId-->"+con@extId+"..asId.."+asId);
+		}
+		
+		RuleFunctions.FdxAppLogger.info("ASFunctions.GetAsId...Concept ..con@extId-->"+con@extId+"..asId.."+asId);
+		return asId;
+	}
+	
+}

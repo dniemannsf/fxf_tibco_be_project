@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="ShpValueAudit" description="Event sent when a shipment has a status value set" GUID="28E6234A-43BE-99D7-1638-E88E86F7ECCB" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:shpValueAudit&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInShpValueAudit" destinationName="InboundShpValueAudit">
+  <extendedProperties/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Events/ShpValueAudit"/>
+  <properties name="trackingSuffixID" ownerProjectName="DockOperations" ownerPath="/Events/ShpValueAudit"/>
+  <properties name="activityCode" ownerProjectName="DockOperations" ownerPath="/Events/ShpValueAudit"/>
+  <properties name="afterValue" ownerProjectName="DockOperations" ownerPath="/Events/ShpValueAudit"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/cdc/SHP_VALUE_AUDIT"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\SHP_VALUE_AUDIT.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/SHP_VALUE_AUDIT"/>
+  <expiryAction name="ShpValueAudit_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="shpvalueaudit" type="/Events/ShpValueAudit"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

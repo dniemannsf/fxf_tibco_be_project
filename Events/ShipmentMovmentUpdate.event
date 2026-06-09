@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="ShipmentMovmentUpdate" description="A new event based on the incoming Informatica CDC message for SHIPMENT MOVEMENT status update" GUID="E7447F95-A476-1A6C-5E7D-35CA6AD24986" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:SHP_MOVEMENT&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInSHPMovement" destinationName="InboundShipmentMovementUpdate">
+  <extendedProperties/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentMovmentUpdate"/>
+  <properties name="trackingSuffixID" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentMovmentUpdate"/>
+  <properties name="routingType" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentMovmentUpdate"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shpMovement"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\SHP_MOVEMENT.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/shpMovement"/>
+  <expiryAction name="ShipmentMovmentUpdate_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="shipmentmovmentupdate" type="/Events/ShipmentMovmentUpdate"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

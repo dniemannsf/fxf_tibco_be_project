@@ -1,0 +1,591 @@
+/**
+ * @description Preprocessor for incoming equipment event used to lock and load concepts into memory if they exist in cache or
+ * create them if they do not. Rule function is also used to clean up left over data from DB2.  
+ */
+void rulefunction RuleFunctions.Equipment.preProcEquipmentEvent 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		Events.Equipment inEquipment;
+	}
+	body 
+	{
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentEvent- inEquipment received");
+		
+		if(inEquipment@payload == null)
+		{
+			Event.consumeEvent(inEquipment);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Equipment.preProcEquipmentEvent - inEquipment payload was NULL! Consummed inEquipment Event ");
+		}
+		else
+		{
+			try
+			{
+					//11-8-2012 added for no message alert processing. rlb0506
+					boolean monitorEquipmentQueueFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorEquipmentQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+					String doorExternalID;
+					boolean doorLock = false;
+					boolean gotLock = false; // for trailer
+					Concepts.Equipment.Trailer trailer;
+					if(monitorEquipmentQueueFlag)
+					{
+						Concepts.NoMessageAlert.EquipmentOK equipmentOK;
+						boolean equipmentOKLock = false;
+						if(RuleFunctions.Utils.lockConceptNoRetry("EquipmentQueue",false))
+						{ // attempt local lock
+							equipmentOKLock = ASFunctions.ASLock("EquipmentQueue",1,"EquipmentOK"); //attempt remote AS lock sending 0 as no retry
+						}
+						
+													
+						//boolean equipmentOKLock = RuleFunctions.Utils.lockConceptNoRetry("EquipmentQueue",false);
+						
+						if(equipmentOKLock)
+						{
+							// load equipmentOK concept if it exist if not create it. 
+							//Concepts.NoMessageAlert.EquipmentOK 
+							equipmentOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/EquipmentOK","EquipmentQueue");
+							//RuleFunctions.AS.safeAssertObject(equipmentOK);
+							if(equipmentOK == null)
+							{
+								//Instance.createInstance("xslt://{{/Concepts/NoMessageAlert/EquipmentOK}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;EquipmentQueue&quot;\"/>\n                </xsl:attribute>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								 Instance.createInstance("xslt://{{/Concepts/NoMessageAlert/EquipmentOK}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;EquipmentQueue&quot;\"/>\n                </xsl:attribute>\n                <asID>\n                    <xsl:value-of select=\"&quot;EquipmentQueue&quot;\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							}
+							else
+							{
+								RuleFunctions.AS.safeAssertObject(equipmentOK);
+							}
+							
+						}
+					}
+					
+					inEquipment.unitID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/UNIT_NO/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					inEquipment.ownerID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/UNIT_OWNER_ID/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					inEquipment.unitType = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/UNIT_TYPE/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					inEquipment.status = RuleFunctions.Equipment.getEquipmentStatus(RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_STATUS_CD/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment")),RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/xsd3:INTRPT_STAT_CD/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment")));
+					inEquipment.shopStatus = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/INTRPT_STAT_CD/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					
+					
+					//DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+					long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+									
+									
+				if (inEquipment.unitType == "TR" || inEquipment.unitType == "TK")
+				{
+						//Equipment is of trailer type
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent - UnitType: (" + inEquipment.unitType + ") Payload: " + inEquipment@payload);
+						inEquipment.serviceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_CC_ID/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+						inEquipment.locationCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_LOCATION_CD/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+						inEquipment.locationType = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_LOCATION_TYPE/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+						inEquipment.serviceType = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/SVC_LEVEL_CD/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+						inEquipment.quadCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/LOADED_QUAD_CODE/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+						String closeTypeCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CLOSE_TYPE_CODE/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+						//String cutTime = XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CUT_TM/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+						//String dispatchToETATime = XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/DISP_TO_ETA_TM/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+				        
+				        //String cutTime = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CUT_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+						//String dispatchToETATime = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DISP_TO_ETA_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+						//String dispatchToETADate1 = XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/DISP_TO_ETA_DT/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+				    	//String cutDate1 = XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CUT_DT/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+				       	//DateTime dispatchToETADate = DateTime.parseString(dispatchToETADate1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+					    //DateTime cutDate = DateTime.parseString(cutDate1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+						
+						DateTime dispatchToETADate = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DISP_TO_ETA_DT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+						DateTime cutDate = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CUT_DT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");	
+
+						String cutTime = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/CUT_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+						String dispatchToETATime = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DISP_TO_ETA_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+				       // String unitSubType = null;
+				        
+				        //rlb0506 US489 added 2/11/2014
+				        
+				        inEquipment.changeID =  RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_STATUS_CHG_ID/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+				        inEquipment.nonShopStatus = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_STATUS_CD/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+				        
+				        					
+				       	if (inEquipment.ownerID != null)
+						{
+							inEquipment.unitSubType = "";
+						}
+				        
+						if((inEquipment.status != null && inEquipment.serviceCenterID != null) || (inEquipment.status == "TRPR" && (closeTypeCode != "" && closeTypeCode != null)) || inEquipment.status == "CITY" ||inEquipment.status == "DISP" || inEquipment.status == "ARRV" || inEquipment.status == "SPOT" || inEquipment.status == "CSTR"  || inEquipment.status == "CLOR" || inEquipment.status == "MTY"  || inEquipment.status == "TRPC" )
+						{
+							//set  properties on the event on entry 
+							if(inEquipment.status == "ARRV")
+							{
+								if(inEquipment.locationType != "YARD" && inEquipment.locationType != "DOOR" )
+								{
+									inEquipment.locationType = "YARD";
+									inEquipment.locationCode = "YARD";
+								}
+							}
+							else if(inEquipment.status == "DISP"){
+								//equipment is enroute to the service center from the road
+								inEquipment.locationType = "ENROUTE";
+								inEquipment.locationCode = "ROAD";
+							}
+							else if(inEquipment.status == "CITY" && (inEquipment.locationType == "INRT" && inEquipment.locationCode == "CITY")){//751894 add 5/20/2016 
+								inEquipment.locationType = "ENROUTE";
+							}
+
+							String currentLocationExternalID = RuleFunctions.Location.getLocationExtID(inEquipment.serviceCenterID,inEquipment.locationType,inEquipment.locationCode);
+						
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent- Altered  BE UnitID: "+inEquipment.unitID + " Status: " + inEquipment.status	+ "  LocationType:"  + inEquipment.locationType  + " LocationCode:" + inEquipment.locationCode );		
+							if(inEquipment.unitType == "TR"  || inEquipment.unitType == "TK")
+							{
+								//Equipment is a trailer or straight truck 
+								String trailerExternalID = RuleFunctions.Equipment.generateEquipmentId(inEquipment.unitType,inEquipment.unitID,inEquipment.ownerID);
+								
+								
+								
+								//boolean gotLock = RuleFunctions.Utils.lockConcept(trailerExternalID,false);
+								
+								//Concepts.Equipment.Trailer trailer= ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer",trailerExternalID);
+								//RuleFunctions.AS.safeAssertObject(trailer);
+								
+								
+								
+								if(RuleFunctions.Utils.lockConcept(trailerExternalID,false));
+								{ // attempt local lock
+									gotLock = ASFunctions.ASLock(trailerExternalID,1,"Trailer"); //attempt remote AS lock
+									
+								}
+							
+							
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent-...for Door and Trailer..inEquipment.locationType.."+inEquipment.locationType);	
+							if(inEquipment.locationType == "DOOR")
+							{
+								
+							
+								doorExternalID =RuleFunctions.Location.generateDoorBayYardExtId(inEquipment.serviceCenterID,inEquipment.locationType,inEquipment.locationCode);
+										
+								if(RuleFunctions.Utils.lockConcept(doorExternalID,false))
+								{ // attempt local lock
+									//door = ASFunctions.getConceptByKey("/Concepts/Location/Door",doorExternalID);;
+									doorLock = ASFunctions.ASLock(doorExternalID,1,"Door"); //attempt remote AS lock
+											
+								}
+							
+							
+								
+								if(gotLock && doorLock)
+								{
+									trailer = Instance.getByExtId(trailerExternalID); 
+									
+									if(trailer == null)
+									{
+										//if not in the local get it from AS
+										trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer",trailerExternalID);
+									}
+									
+									//RuleFunctions.AS.safeAssertObject(trailer);
+									RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentEvent-  ..trailerExternalID-->"+trailerExternalID);
+									if(trailer == null)
+									{
+										trailer = Instance.createInstance("xslt://{{/Concepts/Equipment/Trailer}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"trailerExternalID\"/>\n    <xsl:param name=\"inEquipment\"/>\n    <xsl:param name=\"currentLocationExternalID\"/>\n    <xsl:param name=\"cutTime\"/>\n    <xsl:param name=\"dispatchToETADate\"/>\n    <xsl:param name=\"dispatchToETATime\"/>\n    <xsl:param name=\"updateSequenceNumber\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$trailerExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inEquipment/unitType\">\n                    <type>\n                        <xsl:value-of select=\"$inEquipment/unitType\"/>\n                    </type>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/ownerID\">\n                    <ownerID>\n                        <xsl:value-of select=\"$inEquipment/ownerID\"/>\n                    </ownerID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/unitID\">\n                    <unitID>\n                        <xsl:value-of select=\"$inEquipment/unitID\"/>\n                    </unitID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/status\">\n                    <status>\n                        <xsl:value-of select=\"$inEquipment/status\"/>\n                    </status>\n                </xsl:if>\n                <locationExternalID>\n                    <xsl:value-of select=\"$currentLocationExternalID\"/>\n                </locationExternalID>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CURR_CC_ID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CURR_CC_ID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_SHIPMENT_QTY\">\n                    <shipmentCount>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_SHIPMENT_QTY\"/>\n                    </shipmentCount>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_PIECES_QTY\">\n                    <totalPieces>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_PIECES_QTY\"/>\n                    </totalPieces>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_HU_QTY\">\n                    <totalHandlingUnits>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_HU_QTY\"/>\n                    </totalHandlingUnits>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_WEIGHT_QTY\">\n                    <totalWeight>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_WEIGHT_QTY\"/>\n                    </totalWeight>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_HEADLOAD_ID\">\n                    <headLoadServiceCenterID>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_HEADLOAD_ID\"/>\n                    </headLoadServiceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_QUOTE_TYP_CD\">\n                    <quoteType>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_QUOTE_TYP_CD\"/>\n                    </quoteType>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/LOADED_QUAD_CODE\">\n                    <quadCode>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/LOADED_QUAD_CODE\"/>\n                    </quadCode>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/ULT_RD_DEST_ID\">\n                    <destinationServiceCenterID>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/ULT_RD_DEST_ID\"/>\n                    </destinationServiceCenterID>\n                </xsl:if>\n                <cutTime>\n                    <xsl:value-of select=\"$cutTime\"/>\n                </cutTime>\n                <xsl:if test=\"$inEquipment/serviceType\">\n                    <serviceLevel>\n                        <xsl:value-of select=\"$inEquipment/serviceType\"/>\n                    </serviceLevel>\n                </xsl:if>\n                <dispatchToETADate>\n                    <xsl:value-of select=\"$dispatchToETADate\"/>\n                </dispatchToETADate>\n                <dispatchToETATime>\n                    <xsl:value-of select=\"$dispatchToETATime\"/>\n                </dispatchToETATime>\n                <DBUpdateSequenceNumber>\n                    <xsl:value-of select=\"$updateSequenceNumber\"/>\n                </DBUpdateSequenceNumber>\n                <xsl:if test=\"$inEquipment/unitSubType\">\n                    <unitSubType>\n                        <xsl:value-of select=\"$inEquipment/unitSubType\"/>\n                    </unitSubType>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$trailerExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+										//RLB0506 US214 Add subType to trailer ie. pup, van, etc.
+										//trailer.unitSubType = RuleFunctions.Equipment.getEquipmentCategory(trailer.unitID,trailer.ownerID);
+										RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentEvent- trailer concept created ..trailerExternalID-->"+trailerExternalID);	
+									}
+									else
+									{   
+										RuleFunctions.AS.safeAssertObject(trailer);
+										RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentEvent- trailer asserted trailerExternalID-->"+trailerExternalID);
+											
+									}
+									inEquipment.currLocation = currentLocationExternalID;
+									inEquipment.oldLocation = trailer.locationExternalID;
+									
+									RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentEvent- Here 101"+trailer.locationExternalID+"..currentLocationExternalID.."+currentLocationExternalID);
+									
+									 
+									if(inEquipment.shopStatus != null && inEquipment.status == "MTY")
+									{
+										inEquipment.status = "SHOP";
+										inEquipment.status2 = "SHOP";
+									}
+									////********* Had to move to processor from rule on 3/20/2016 since BE5 no long allows event to propert to be updated in the rule. Should work the same as before
+									inEquipment.oldStatus = trailer.status;	
+									//rlb0506 Added 4/15/2014 to resolve issues with ACCOPS not publishing correct RACFID in initial equipment message. US489 and US563
+									if(inEquipment.changeID != null && inEquipment.changeID != "EQL")
+									{	
+										inEquipment.oldStatus2 = trailer.status2;
+										inEquipment.status2 = inEquipment.status;
+									}
+									else
+									{
+										inEquipment.oldStatus2 = trailer.status;
+										inEquipment.status2 = trailer.status;
+									}
+									inEquipment.oldLocationType = RuleFunctions.Location.getLocationType(trailer.locationExternalID);
+																		
+									if(inEquipment.locationType == "DOOR")
+									{
+									//load the door into memory
+										//String doorExternalID =RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(inEquipment.serviceCenterID),RuleFunctions.Utils.myTrim(inEquipment.locationType),RuleFunctions.Utils.myTrim(inEquipment.locationCode));
+										//boolean doorLock = RuleFunctions.Utils.lockConcept(doorExternalID,false);
+										
+										
+										
+										//if(doorLock)
+										//{
+											Concepts.Location.Door door = ASFunctions.getConceptByKey("/Concepts/Location/Door",doorExternalID);
+											//RuleFunctions.AS.safeAssertObject(door);
+											
+											if(door == null)
+											{
+										
+												ASFunctions.ASUnlockWithConceptType(doorExternalID,"Door");
+												RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent -  Door Concept does not exist (" + doorExternalID + ")");
+												RuleFunctions.Utils.unlockConcept(doorExternalID,false);
+											}
+											else
+											{
+												RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent -  Lock door concept " + doorExternalID + " updating with trailer " + trailerExternalID);
+												
+												RuleFunctions.AS.safeAssertObject(door);
+												
+												inEquipment.doorID = door@id;
+												
+												
+												//Concepts.Location.Door door1 = Instance.getByExtId(doorExternalID);
+												/*if(Instance.getByExtId(doorExternalID) == null)
+												{												
+													RuleFunctions.AS.safeAssertObject(door);
+												}
+												else
+												{
+													RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentEvent - Door concept exist in memory");
+												}*/
+											}
+											
+										/*}
+										//else
+										//{
+										//	RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentEvent -  lock failed on doorExternalID: (" + doorExternalID + ") rerouting " +inEquipment.unitID);
+											if(Event.routeTo(inEquipment,"/Channels/EventEquipmentReroute/OutboundEquipmentEvent",null) == null)
+											{
+												RuleFunctions.FdxAppLogger.error("RuleFunctions.Equipment.preProcEquipmentEvent - REROUTING EVENT FAILED FOR: (" + trailerExternalID + ") ");
+												RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.preProcEquipmentEvent - REROUTING EVENT FAILED FOR: (" + trailerExternalID + ") ");
+											}
+										
+											
+											
+											
+											Event.consumeEvent(inEquipment);
+											
+											RuleFunctions.Utils.unlockConcept(doorExternalID,false);
+											ASFunctions.ASUnlockWithConceptType(doorExternalID,"Door");  //added for AS Unlock
+											
+											ASFunctions.ASUnlockWithConceptType(trailerExternalID,"Trailer");
+											RuleFunctions.Utils.unlockConcept(trailerExternalID,false);
+											
+										}
+										*/
+										 //rlb0506 add US593 2-4-2014
+										if(inEquipment.status == "DLV" || inEquipment.status == "LOA" || inEquipment.nonShopStatus == "LL" || inEquipment.nonShopStatus == "LO" || inEquipment.nonShopStatus == "TR" )
+										{
+				        					inEquipment.doorECT = RuleFunctions.Utils.dateTimeMerge(cutDate,cutTime);	
+				        					
+										}
+										else
+										{
+											inEquipment.doorECT = null;
+										}
+										if(inEquipment.shopStatus != null && inEquipment.status == "MTY")
+										{
+											inEquipment.status = "SHOP";
+											inEquipment.status2 = "SHOP";
+										}
+									////********* Had to move to processor from rule on 3/20/2016 since BE5 no long allows event to propert to be updated in the rule. Should work the same as before
+										inEquipment.oldStatus = trailer.status;	
+										//rlb0506 Added 4/15/2014 to resolve issues with ACCOPS not publishing correct RACFID in initial equipment message. US489 and US563
+										if(inEquipment.changeID != null && inEquipment.changeID != "EQL")
+										{	
+											inEquipment.oldStatus2 = trailer.status2;
+											inEquipment.status2 = inEquipment.status;
+										}
+										else
+										{
+											inEquipment.oldStatus2 = trailer.status;
+											inEquipment.status2 = trailer.status;
+										}
+										inEquipment.oldLocationType = RuleFunctions.Location.getLocationType(trailer.locationExternalID);
+										}
+								}
+								
+								else
+								{
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent - DOOR lock failed on trailerExternalID: (" + trailerExternalID + ") ");
+									if(Event.routeTo(inEquipment,"/Channels/EventEquipmentReroute/OutboundEquipmentEvent",null) == null)
+									{
+										RuleFunctions.FdxAppLogger.error("RuleFunctions.Equipment.preProcEquipmentEvent - REROUTING EVENT FAILED FOR: (" + trailerExternalID + ") ");
+									}
+									Event.consumeEvent(inEquipment);
+									if(doorLock)
+									{
+										ASFunctions.ASUnlockWithConceptType(doorExternalID,"Door");
+										RuleFunctions.Utils.unlockConcept(doorExternalID,false);
+									}
+									if(gotLock)
+									{
+										
+										ASFunctions.ASUnlockWithConceptType(trailerExternalID,"Trailer");
+										RuleFunctions.Utils.unlockConcept(trailerExternalID,false);
+									}
+																		
+								}
+							}
+							else 							
+							{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent-.for Trailer.inEquipment.locationType.."+inEquipment.locationType);	
+							///*******
+								if(gotLock)
+								{
+									
+									trailer = Instance.getByExtId(trailerExternalID); 
+									
+									if(trailer == null)
+									{
+										//if not in the local get it from AS
+										trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer",trailerExternalID);
+									}
+									
+									 
+									
+									if(trailer == null)
+									{
+										trailer = Instance.createInstance("xslt://{{/Concepts/Equipment/Trailer}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"trailerExternalID\"/>\n    <xsl:param name=\"inEquipment\"/>\n    <xsl:param name=\"currentLocationExternalID\"/>\n    <xsl:param name=\"cutTime\"/>\n    <xsl:param name=\"dispatchToETADate\"/>\n    <xsl:param name=\"dispatchToETATime\"/>\n    <xsl:param name=\"updateSequenceNumber\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$trailerExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inEquipment/unitType\">\n                    <type>\n                        <xsl:value-of select=\"$inEquipment/unitType\"/>\n                    </type>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/ownerID\">\n                    <ownerID>\n                        <xsl:value-of select=\"$inEquipment/ownerID\"/>\n                    </ownerID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/unitID\">\n                    <unitID>\n                        <xsl:value-of select=\"$inEquipment/unitID\"/>\n                    </unitID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/status\">\n                    <status>\n                        <xsl:value-of select=\"$inEquipment/status\"/>\n                    </status>\n                </xsl:if>\n                <locationExternalID>\n                    <xsl:value-of select=\"$currentLocationExternalID\"/>\n                </locationExternalID>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CURR_CC_ID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CURR_CC_ID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_SHIPMENT_QTY\">\n                    <shipmentCount>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_SHIPMENT_QTY\"/>\n                    </shipmentCount>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_PIECES_QTY\">\n                    <totalPieces>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_PIECES_QTY\"/>\n                    </totalPieces>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_HU_QTY\">\n                    <totalHandlingUnits>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_HU_QTY\"/>\n                    </totalHandlingUnits>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_WEIGHT_QTY\">\n                    <totalWeight>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_WEIGHT_QTY\"/>\n                    </totalWeight>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_HEADLOAD_ID\">\n                    <headLoadServiceCenterID>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_HEADLOAD_ID\"/>\n                    </headLoadServiceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_QUOTE_TYP_CD\">\n                    <quoteType>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/CLOSE_QUOTE_TYP_CD\"/>\n                    </quoteType>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/LOADED_QUAD_CODE\">\n                    <quadCode>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/LOADED_QUAD_CODE\"/>\n                    </quadCode>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/payload/ns1:EQUIPMENT/ULT_RD_DEST_ID\">\n                    <destinationServiceCenterID>\n                        <xsl:value-of select=\"$inEquipment/payload/ns1:EQUIPMENT/ULT_RD_DEST_ID\"/>\n                    </destinationServiceCenterID>\n                </xsl:if>\n                <cutTime>\n                    <xsl:value-of select=\"$cutTime\"/>\n                </cutTime>\n                <xsl:if test=\"$inEquipment/serviceType\">\n                    <serviceLevel>\n                        <xsl:value-of select=\"$inEquipment/serviceType\"/>\n                    </serviceLevel>\n                </xsl:if>\n                <dispatchToETADate>\n                    <xsl:value-of select=\"$dispatchToETADate\"/>\n                </dispatchToETADate>\n                <dispatchToETATime>\n                    <xsl:value-of select=\"$dispatchToETATime\"/>\n                </dispatchToETATime>\n                <DBUpdateSequenceNumber>\n                    <xsl:value-of select=\"$updateSequenceNumber\"/>\n                </DBUpdateSequenceNumber>\n                <xsl:if test=\"$inEquipment/unitSubType\">\n                    <unitSubType>\n                        <xsl:value-of select=\"$inEquipment/unitSubType\"/>\n                    </unitSubType>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$trailerExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+										//RLB0506 US214 Add subType to trailer ie. pup, van, etc.
+										//trailer.unitSubType = RuleFunctions.Equipment.getEquipmentCategory(trailer.unitID,trailer.ownerID);
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent- trailer concept created");	
+									}
+									else
+									{
+										RuleFunctions.AS.safeAssertObject(trailer);
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent- trailer asserted");
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent inside Here 100-..trailer.locationExternalID"+trailer.locationExternalID+"..currentLocationExternalID"+currentLocationExternalID);
+											
+									}
+									inEquipment.currLocation = currentLocationExternalID;
+									inEquipment.oldLocation = trailer.locationExternalID;
+									if(inEquipment.shopStatus != null && inEquipment.status == "MTY")
+									{
+										inEquipment.status = "SHOP";
+										inEquipment.status2 = "SHOP";
+									}
+									////********* Had to move to processor from rule on 3/20/2016 since BE5 no long allows event to propert to be updated in the rule. Should work the same as before
+									inEquipment.oldStatus = trailer.status;	
+									//rlb0506 Added 4/15/2014 to resolve issues with ACCOPS not publishing correct RACFID in initial equipment message. US489 and US563
+									if(inEquipment.changeID != null && inEquipment.changeID != "EQL")
+									{	
+										inEquipment.oldStatus2 = trailer.status2;
+										inEquipment.status2 = inEquipment.status;
+									}
+									else
+									{
+										inEquipment.oldStatus2 = trailer.status;
+										inEquipment.status2 = trailer.status;
+									}
+									inEquipment.oldLocationType = RuleFunctions.Location.getLocationType(trailer.locationExternalID);
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent- Here 101"+trailer.locationExternalID+"..currentLocationExternalID.."+currentLocationExternalID);
+									
+								}
+								else
+								{
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent -  TRAILER lock failed on trailerExternalID: (" + trailerExternalID + ") ");
+									if(Event.routeTo(inEquipment,"/Channels/EventEquipmentReroute/OutboundEquipmentEvent",null) == null)
+									{
+										RuleFunctions.FdxAppLogger.error("RuleFunctions.Equipment.preProcEquipmentEvent - REROUTING EVENT FAILED FOR: (" + trailerExternalID + ") ");
+									}
+									Event.consumeEvent(inEquipment);
+									
+									//ASFunctions.ASUnlockWithConceptType(trailerExternalID,"Trailer");
+									//RuleFunctions.Utils.unlockConcept(trailerExternalID,false);
+									
+								}
+							}
+						}
+					}
+
+					
+
+				}
+				else if(inEquipment.unitType == "PO" )
+				{//Equipment is a tractor
+					//Create Tractor concept if it doesn't exist. Lock and load Tractor concept if it exist.
+					inEquipment.serviceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_CC_ID/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					inEquipment.locationCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_LOCATION_CD/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					inEquipment.locationType = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_LOCATION_TYPE/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					
+					if(inEquipment.unitType != null && inEquipment.unitID != null  && inEquipment.serviceCenterID != null)
+					{
+						//Set locationType and locationCode based on status if needed. Not sure what record will reflect. Will need to do more research on power unit updates to Equipment table
+						
+						if(inEquipment.status == "DISP")
+						{
+							//equipment is enroute to the service center from the road
+							inEquipment.locationType = "ENROUTE";
+							inEquipment.locationCode = "ROAD";
+						}
+						else if(inEquipment.status == "CITY")
+						{
+							//equipment is in the city of a service center
+							inEquipment.locationType = "CITY";
+							inEquipment.locationCode = "";
+						}
+					
+						String tractorExternalID = RuleFunctions.Equipment.generateEquipmentId(inEquipment.unitType,inEquipment.unitID,inEquipment.ownerID);
+						String tractorLocationExternalID = RuleFunctions.Location.getLocationExtID(RuleFunctions.Utils.myTrim(inEquipment.serviceCenterID),RuleFunctions.Utils.myTrim(inEquipment.locationType),RuleFunctions.Utils.myTrim(inEquipment.locationCode));
+						//Try to get lock on tractorExternalID
+						
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent - tractorExternalID-->"+tractorExternalID);
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent - tractorLocationExternalID-->"+tractorLocationExternalID);
+						boolean tractorLock = false;
+						if(RuleFunctions.Utils.lockConcept(tractorExternalID,false))
+						{ // attempt local lock
+							tractorLock = ASFunctions.ASLock(tractorExternalID,1,"Tractor"); //attempt remote AS lock
+						}
+						
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent - tractorExternalID-->"+tractorLock);
+						//boolean tractorLock = RuleFunctions.Utils.lockConcept(tractorExternalID,false);
+						
+						if(tractorLock)
+						{ 
+							// Got lock on tractorExternalID so check to make sure it exist. If does not exist, create it.
+							Concepts.Equipment.Tractor tractor= ASFunctions.getConceptByKey("/Concepts/Equipment/Tractor",tractorExternalID);
+							
+								//RuleFunctions.AS.safeAssertObject(tractor);
+
+							if(tractor == null)
+							{
+								tractor = Instance.createInstance("xslt://{{/Concepts/Equipment/Tractor}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"tractorExternalID\"/>\n    <xsl:param name=\"inEquipment\"/>\n    <xsl:param name=\"tractorLocationExternalID\"/>\n    <xsl:param name=\"updateSequenceNumber\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$tractorExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inEquipment/unitID\">\n                    <unitID>\n                        <xsl:value-of select=\"$inEquipment/unitID\"/>\n                    </unitID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/ownerID\">\n                    <ownerID>\n                        <xsl:value-of select=\"$inEquipment/ownerID\"/>\n                    </ownerID>\n                </xsl:if>\n                <locationExternalID>\n                    <xsl:value-of select=\"$tractorLocationExternalID\"/>\n                </locationExternalID>\n                <xsl:if test=\"$inEquipment/status\">\n                    <status>\n                        <xsl:value-of select=\"$inEquipment/status\"/>\n                    </status>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inEquipment/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <DBUpdateSequenceNumber>\n                    <xsl:value-of select=\"$updateSequenceNumber\"/>\n                </DBUpdateSequenceNumber>\n                <xsl:if test=\"$inEquipment/locationType\">\n                    <locationType>\n                        <xsl:value-of select=\"$inEquipment/locationType\"/>\n                    </locationType>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/locationCode\">\n                    <locationCode>\n                        <xsl:value-of select=\"$inEquipment/locationCode\"/>\n                    </locationCode>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$tractorExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							}
+							else
+							{
+								RuleFunctions.AS.safeAssertObject(tractor);
+							}
+						}
+						else
+						{
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent -  lock failed on trailerExternalID: (" + tractorExternalID + ") ");
+							if(Event.routeTo(inEquipment,"/Channels/EventEquipmentReroute/OutboundEquipmentEvent",null) == null)
+							{
+								RuleFunctions.FdxAppLogger.error("RuleFunctions.Equipment.preProcEquipmentEvent - REROUTING EVENT FAILED FOR: (" + tractorExternalID + ") ");
+							}
+							Event.consumeEvent(inEquipment);
+							
+						}	
+					}
+					else
+					{
+						//remove event since it is invalid
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent- Consuming invalid equipment tractor event unitType: " +inEquipment.unitType + " unitID:" +inEquipment.unitID + " serviceCenterID: " + inEquipment.serviceCenterID);
+						Event.consumeEvent(inEquipment);
+					}
+					
+				}
+				else if(inEquipment.unitType == "CV" )
+				{//Equipment is a dolly
+					//Create Dolly concept if it doesn't exist. Lock and load Dolly concept if it exist.
+					inEquipment.serviceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_CC_ID/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					inEquipment.locationCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_LOCATION_CD/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					inEquipment.locationType = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_LOCATION_TYPE/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					
+					if(inEquipment.unitType != null && inEquipment.unitID != null  && inEquipment.serviceCenterID != null)
+					{
+						//Set locationType and locationCode based on status if needed. Not sure what record will reflect. Will need to do more research on power unit updates to Equipment table
+						
+						 if(inEquipment.status == "DISP")
+						 {
+							//equipment is enroute to the service center from the road
+							inEquipment.locationType = "ENROUTE";
+							inEquipment.locationCode = "ROAD";
+						}
+						else if(inEquipment.status == "CITY")
+						{
+							//equipment is in the city of a service center
+							inEquipment.locationType = "CITY";
+							inEquipment.locationCode = "";
+						}
+
+												
+						String dollyExternalID = RuleFunctions.Equipment.generateEquipmentId(inEquipment.unitType,inEquipment.unitID,inEquipment.ownerID);
+						String dollyLocationExternalID = RuleFunctions.Location.getLocationExtID(RuleFunctions.Utils.myTrim(inEquipment.serviceCenterID),RuleFunctions.Utils.myTrim(inEquipment.locationType),RuleFunctions.Utils.myTrim(inEquipment.locationCode));
+						//Try to get lock on dollyExternalID
+						
+						//Concepts.Equipment.Dolly dolly;
+						boolean dollyLock = false;
+						if(RuleFunctions.Utils.lockConcept(dollyExternalID,false))
+						{ // attempt local lock
+							//dolly = ASFunctions.getConceptByKey("/Concepts/Equipment/Dolly",dollyExternalID);
+							dollyLock = ASFunctions.ASLock(dollyExternalID,1,"Dolly");; //attempt remote AS lock
+							
+						}
+						
+						//boolean gotLock = RuleFunctions.Utils.lockConcept(dollyExternalID,false);
+						
+						
+						
+						if(dollyLock )
+						{ 
+							// Got lock on tractorExternalID so check to make sure it exist. If does not exist, create it.
+							Concepts.Equipment.Dolly dolly = ASFunctions.getConceptByKey("/Concepts/Equipment/Dolly",dollyExternalID);
+							
+								//RuleFunctions.AS.safeAssertObject(dolly);
+							if(dolly == null)
+							{
+								dolly = Instance.createInstance("xslt://{{/Concepts/Equipment/Dolly}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"dollyExternalID\"/>\n    <xsl:param name=\"inEquipment\"/>\n    <xsl:param name=\"dollyLocationExternalID\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$dollyExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inEquipment/unitID\">\n                    <unitID>\n                        <xsl:value-of select=\"$inEquipment/unitID\"/>\n                    </unitID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/ownerID\">\n                    <ownerID>\n                        <xsl:value-of select=\"$inEquipment/ownerID\"/>\n                    </ownerID>\n                </xsl:if>\n                <locationExternalID>\n                    <xsl:value-of select=\"$dollyLocationExternalID\"/>\n                </locationExternalID>\n                <xsl:if test=\"$inEquipment/status\">\n                    <status>\n                        <xsl:value-of select=\"$inEquipment/status\"/>\n                    </status>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/serviceCenterID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inEquipment/serviceCenterID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/locationType\">\n                    <locationType>\n                        <xsl:value-of select=\"$inEquipment/locationType\"/>\n                    </locationType>\n                </xsl:if>\n                <xsl:if test=\"$inEquipment/locationCode\">\n                    <locationCode>\n                        <xsl:value-of select=\"$inEquipment/locationCode\"/>\n                    </locationCode>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$dollyExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							}
+							else
+							{
+								RuleFunctions.AS.safeAssertObject(dolly);
+							}
+						}
+						else
+						{
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent -  lock failed on dollyExternalID: (" + dollyExternalID + ") ");
+							if(Event.routeTo(inEquipment,"/Channels/EventEquipmentReroute/OutboundEquipmentEvent",null) == null)
+							{
+								RuleFunctions.FdxAppLogger.error("RuleFunctions.Equipment.preProcEquipmentEvent - REROUTING EVENT FAILED FOR: (" + dollyExternalID + ") ");
+							}
+							Event.consumeEvent(inEquipment);
+							
+							
+						}	
+					}
+					else
+					{
+						//remove event since it is invalid
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent- Consuming invalid equipment dolly event unitType: " +inEquipment.unitType + " unitID:" +inEquipment.unitID + " serviceCenterID: " + inEquipment.serviceCenterID);
+						Event.consumeEvent(inEquipment);
+					}
+				}
+				else if(inEquipment.unitType == "BY" )
+				{//Equipment is a bay 
+					//Create Bay concept if it doesn't exist. Lock and load Bay concept if it exist.
+					inEquipment.serviceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_CC_ID/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					String locationCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/UNIT_NO/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+					
+					//Remove "B" from beginning of string
+					inEquipment.unitID = String.substringAfter(locationCode, "B");
+					inEquipment.unitType = "BAY";
+				}
+				else
+				{
+					//Consume any other unit type we are not interested in.
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.preProcEquipmentEvent - Unit type " + inEquipment.unitType+  " invalid! Consuming equipment event for " + inEquipment.unitID);
+					Event.consumeEvent(inEquipment);
+				}
+			}
+			catch(Exception e) 
+			{
+				
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Equipment.preProcEquipmentEvent -##Exception occured## message:  ("  + e@message + ") StackTrace="+ e@stackTrace + " : event payoad is : (" + inEquipment@payload + ") ");
+			}
+		}
+	}
+}

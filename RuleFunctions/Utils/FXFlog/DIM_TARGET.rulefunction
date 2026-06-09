@@ -1,0 +1,14 @@
+/**
+ * @description log that handles reporting DIM Targeting
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.DIM_TARGET {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String logMessage;
+	}
+	body {
+		RuleFunctions.FdxCustomLogger.info("DIMTarget",logMessage);
+	}
+}

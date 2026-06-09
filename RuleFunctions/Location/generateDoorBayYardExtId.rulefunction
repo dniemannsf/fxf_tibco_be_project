@@ -1,0 +1,16 @@
+/**
+ * @description creates an external ID for dor bay and yard concept
+ */
+String rulefunction RuleFunctions.Location.generateDoorBayYardExtId {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String locationType;
+		String locationCode;
+	}
+	body {
+		return String.trim(serviceCenterID) + "-" + String.trim(locationType) + "-" + String.trim(locationCode); // CGT-DOOR-012
+	}
+}

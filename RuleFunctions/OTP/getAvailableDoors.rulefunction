@@ -1,0 +1,288 @@
+/**
+ * @description Given serviceCenterID (String) queries BE Doors cache and returns array all doors in MTY status at that service center
+ */
+ 
+String[] rulefunction RuleFunctions.OTP.getAvailableDoors {
+    attribute {
+        validity = ACTION;
+    }
+    scope {
+        String serviceCenterID;
+        boolean excludeMoveAssignmentDoors;
+       String otpOrNotOtp;
+        String incomingRequestChannel;
+       
+    }
+    body {
+    
+    	  try {
+    	  	
+    	  	if(otpOrNotOtp=="isOTP")
+          {	
+
+            RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getAvailableDoors- serviceCenterID:" + serviceCenterID + " Exclude MA doors:" + excludeMoveAssignmentDoors + ", " + "otpOrNotOtp" + otpOrNotOtp, incomingRequestChannel);
+
+            //Set filters and query Door Cache for doors in MTY status
+
+            // New Active Spaces query code rlb0506 1/30/2014	
+            /* String queryString = "select c" +
+                " from /Concepts/Location/Door as c" +
+                " where c.serviceCenterID = \"" + serviceCenterID + "\"" +
+                " and c.status  =\"MTY\" ";
+			*/
+            String[] prestrDoorList = null;
+            int temp;
+           // Object doorObjs = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+            
+            Object doorObjs = ASFunctions.executeQuery("/Concepts/Location/Door","serviceCenterID = \"" + serviceCenterID + "\" and status = \"MTY\"",-1);
+            
+            if (Query.Util.sizeOfList(doorObjs) > 0) {
+                RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getAvailableDoors- Total Location Doors: " + Query.Util.sizeOfList(doorObjs), "");
+                prestrDoorList = String[Query.Util.sizeOfList(doorObjs)] {};
+                int ndx = 0;
+				temp=0;
+                while (Query.Util.sizeOfList(doorObjs) > 0) {
+                    Concepts.Location.Door door = Query.Util.removeFromList(doorObjs, 0);
+                    if (RuleFunctions.Utils.FXFMath.isDigit(door.ID)) {
+                         prestrDoorList[ndx] = door.ID;
+						 RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- Door ID: " + door.ID, "");
+                        ndx++;
+						temp++;
+                    }
+                }
+            } else {
+                //nothing to do
+				
+                throw Exception.newException("WARNING", "No Doors", null);
+            }
+            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- prestrDoorlist length is: " + prestrDoorList@length, "");
+            //If excludeMoveAssignmentDoors is TRUE get all move assignments with trailers going to doors
+			
+            for(int i = 0; i < prestrDoorList@length; i++)
+            {
+            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- array elements: " + prestrDoorList[i], "");
+			}
+			
+			String[] strDoorList = null;
+			
+           RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- value of temp variable is:" +temp, "");
+		   
+		  strDoorList = String[temp] {};
+           for(int i=0;i < prestrDoorList@length; i++)
+            {
+            	if(prestrDoorList[i] == null)
+                {
+                 RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- do nothing", "");
+                }	
+                else
+                {
+            	 strDoorList[i]=prestrDoorList[i];  
+            	 RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- array elements: " + strDoorList[i], "");
+                }
+                        
+            }
+			 
+            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- strDoorlist length is: " + strDoorList@length, "");
+            
+                for(int i = 0; i < strDoorList@length; i++)
+            {
+            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- array elements: " + strDoorList[i], "");
+            }
+            if (strDoorList@length > 0 && excludeMoveAssignmentDoors) {
+                //MTY/UNL doors were found and we want to exclude doors that have move assignments with trailer going to the door
+                // Added for US375.1 AC10 will exclude doors that have move assignments in "NS" status
+                // 25 APR 2013, SXJ2820....we also need to exclude the doors that have move assignment starting from the door and its in Pending state.
+                // so commenting out the filter and handling all the conditions in IF loop below
+                // Commenting this filter will give all the moves for that service center 
+
+                RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getAvailableDoors- in excludeMoveAssignmentDoors", "");
+
+                // New Active Spaces query code rlb0506 1/30/2014	
+                /* queryString = "select c" +
+                    " from /Concepts/Assignments/MoveEquipment as c" +
+                    " where c.serviceCenterID = \"" + serviceCenterID + "\"" +
+                    " and (c.dropLocationType = \"DOOR\" or c.fromLocationType = \"DOOR\");";
+
+                Object moveEquipmentList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+                */
+                Object moveEquipmentList = ASFunctions.executeQuery("/Concepts/Assignments/MoveEquipment","serviceCenterID = \"" + serviceCenterID + "\" and ( dropLocationType = \"DOOR\" or fromLocationType = \"DOOR\") ",-1);
+                
+                RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getAvailableDoors- moveEquipments Array Length: " + Query.Util.sizeOfList(moveEquipmentList), "");
+
+                if (Query.Util.sizeOfList(moveEquipmentList) > 0) {
+
+                    //Copy move equipment into array to be reused. 
+                    Concept[] moveEquipments = Concept[Query.Util.sizeOfList(moveEquipmentList)] {};
+                    if (Query.Util.sizeOfList(moveEquipmentList) > 0) {
+                        int ndx = 0;
+                        while (Query.Util.sizeOfList(moveEquipmentList) > 0) {
+                            Concepts.Assignments.MoveEquipment moveEquip = Query.Util.removeFromList(moveEquipmentList, 0);
+                            moveEquipments[ndx] = moveEquip;
+                            ndx++;
+                        }
+                    }
+
+                    String[] returnDoorList = String[strDoorList@length] {};
+
+                    int iTotalAdded = 0;
+                    for (int i = 0; i < strDoorList@length; i++) {
+						
+                        String door = strDoorList[i];
+						
+                        returnDoorList[i] = door;
+						
+                        RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors-returnDoorList[i]"+returnDoorList[i]," ");
+                        iTotalAdded++;
+                        for (int j = 0; j < moveEquipments@length; j++) {
+                            Concepts.Assignments.MoveEquipment moveEquipment = moveEquipments[j];
+
+                            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- door.ID: " + door + "-" + RuleFunctions.Utils.FXFMath.isDigit(door), "");
+                            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- dropLocationCode: '" + moveEquipment.dropLocationCode + "'-" + RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.dropLocationCode), "");
+                            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- dropLocationType: '" + moveEquipment.dropLocationType + "'-" + RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.dropLocationType), "");
+                            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- fromLocationCode: '" + moveEquipment.fromLocationCode + "'-" + RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.fromLocationCode), "");
+                            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- fromLocationType: '" + moveEquipment.fromLocationType + "'-" + RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.fromLocationType), "");
+                            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- moveStatus: " + moveEquipment.moveStatus, "");
+                            RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- childMoveID: " + moveEquipment.childMoveID, "");
+
+                            if (RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.dropLocationCode) || RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.fromLocationCode)) {
+                                try {
+                                    RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- inside IF STATEMENT - door: " + door + ",dropLocationCode: " + moveEquipment.dropLocationCode, "");
+                                    
+									
+									if ((moveEquipment.dropLocationCode != null && moveEquipment.dropLocationType == "DOOR" && RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.dropLocationCode) && moveEquipment.moveStatus != "CP" && Number.intValue(door, 10) == Number.intValue(moveEquipment.dropLocationCode, 10)) || // US375, AC9, if there is move to door, exclude it  
+                                        (moveEquipment.fromLocationCode != null && moveEquipment.fromLocationType == "DOOR" && Number.intValue(door, 10) == Number.intValue(moveEquipment.fromLocationCode, 10) && moveEquipment.trailerID != null && moveEquipment.moveStatus == "NS") || // US375, AC10, if there is move Away from door and can not be started, exclude it
+                                        (moveEquipment.fromLocationCode != null && moveEquipment.fromLocationType == "DOOR" && Number.intValue(door, 10) == Number.intValue(moveEquipment.fromLocationCode, 10) && moveEquipment.childMoveID > 0)) { // US375, AC8, if there is roudtrip move associated with door, exclude it
+                                        RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- skipping door:" + door + ",pos: " + i, "");
+                                        returnDoorList[i] = null;
+                                        iTotalAdded--;
+                                        break;
+                                    }
+                                } catch (Exception e) {
+                                    //door is not excluded
+                                    RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getAvailableDoors- door.ID: " + door + "-" + RuleFunctions.Utils.FXFMath.isDigit(door), "");
+                            		RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getAvailableDoors- dropLocationCode: '" + moveEquipment.dropLocationCode + "'-" + RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.dropLocationCode), "");
+                            		RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getAvailableDoors- dropLocationType: '" + moveEquipment.dropLocationType + "'-" + RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.dropLocationType), "");
+                            		RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getAvailableDoors- fromLocationCode: '" + moveEquipment.fromLocationCode + "'-" + RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.fromLocationCode), "");
+                            		RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getAvailableDoors- fromLocationType: '" + moveEquipment.fromLocationType + "'-" + RuleFunctions.Utils.FXFMath.isDigit(moveEquipment.fromLocationType), "");
+                            		RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getAvailableDoors- moveStatus: " + moveEquipment.moveStatus, "");
+                            		RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getAvailableDoors- childMoveID: " + moveEquipment.childMoveID, "");
+									RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getAvailableDoors  -  Exception occured. Message is :  (" + e@message + ") StackTrace=" + e@stackTrace, incomingRequestChannel);
+                                }
+                            }
+                        }
+                    }
+
+                    //reset the return string and add the door that were not excluded                    
+                    strDoorList = null;
+                    if (iTotalAdded > 0) {
+                        strDoorList = String[iTotalAdded] {};
+                        int j = 0;
+                        for (int i = 0; i < returnDoorList@length; i++) {
+                            if (returnDoorList[i] != null) {
+                                strDoorList[j] = returnDoorList[i];
+                                
+                                j++;
+                            }
+                        }
+                    }
+                }
+            }
+			 for (int x = 0; x < strDoorList@length; x++) {
+             	if (strDoorList[x] == null)
+             	{
+             		strDoorList[x] = "";
+             		
+            	}
+            }
+            return RuleFunctions.Utils.FXFSort.StringSort(strDoorList);
+
+        } 
+    
+    	else
+    {
+    	 	RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getAvailableDoors- serviceCenterID:" + serviceCenterID + " Exclude MA doors:" + excludeMoveAssignmentDoors + ", " + "otpOrNotOtp :" + "NotOTP",incomingRequestChannel);
+
+        /*        String queryString = "select c" +
+               " from /Concepts/Location/Door as c" +
+                " where c.serviceCenterID = \"" + serviceCenterID + "\"";
+
+            Object doorObjs = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+          */  
+          
+			String[] strDoorList = null;          
+            Object doorObjs = ASFunctions.executeQuery("/Concepts/Location/Door","serviceCenterID = \"" + serviceCenterID + "\"",-1);
+            
+            if (Query.Util.sizeOfList(doorObjs) > 0) {
+            	
+                RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getAvailableDoors- Total Location Doors : " + Query.Util.sizeOfList(doorObjs), "");
+                strDoorList = String[Query.Util.sizeOfList(doorObjs)] {};
+               int ndx = 0;
+                while (Query.Util.sizeOfList(doorObjs) > 0) {
+                    Concepts.Location.Door door = Query.Util.removeFromList(doorObjs, 0);
+                    if (RuleFunctions.Utils.FXFMath.isDigit(door.ID)) {
+                        strDoorList[ndx] = door.ID;
+                        RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getAvailableDoors- Door ID: " + door.ID, "");
+                        ndx++;
+                   }
+                }
+            
+            } else
+            
+             {
+                //nothing to do
+              throw Exception.newException("WARNING", "No Doors", null);
+            }
+        	
+              
+            String[] returnDoorListAudit = String[strDoorList@length] {};
+            int iTotalAddedAudit = 0;
+                    for (int i = 0; i < strDoorList@length; i++) {
+                    	
+                       String doorAudit = strDoorList[i];
+                        returnDoorListAudit[i] = doorAudit;
+                         
+                        iTotalAddedAudit++;
+          
+          
+        	}
+        	
+        	  
+        	  strDoorList = null;
+        	if (iTotalAddedAudit > 0) {
+                        strDoorList = String[iTotalAddedAudit] {};
+                        int j = 0;
+                       for (int i = 0; i < returnDoorListAudit@length; i++) {
+                            if (returnDoorListAudit[i] != null) {
+                                strDoorList[j] = returnDoorListAudit[i];
+                               
+                                j++;
+                            }
+                       }
+                    }
+        	
+                    
+                   for (int x = 0; x < strDoorList@length; x++) {
+             	if (strDoorList[x] == null)
+             	{
+             		strDoorList[x] = "";
+             		
+            	}
+            }
+            return RuleFunctions.Utils.FXFSort.StringSort(strDoorList);
+        	}  
+    	
+    }  
+  	  catch (Exception e) {
+            if (String.contains("No Doors", e@message)) {
+                return null;
+            }
+
+            RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getAvailableDoors  -  Exception occured. Message is :  (" + e@message + ") StackTrace=" + e@stackTrace, incomingRequestChannel);
+        }
+
+        //we should not reach this point
+        return null;
+      	
+}
+} 	
+ 

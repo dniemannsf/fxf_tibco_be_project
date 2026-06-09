@@ -1,0 +1,33 @@
+/**
+ * @description 
+ */
+Concept rulefunction RuleFunctions.AS.Common.getSessionLockConceptByLockKey {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String sessionLockId;
+	}
+	body {
+		long startTime = System.nanoTime();
+		String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "DockOperations");
+		String space = ms + ".SessionLock";
+		try{
+	//		RuleFunctions.FdxAppLogger.debug("AS.Common.getConceptByASKey-  Retrieving tuple for " +spaceExtid+ " from Space: "+ space);
+			Object keyTuple = Metaspace.Tuple.create();	
+			Metaspace.Tuple.put(keyTuple,"lockId",sessionLockId);
+			Object resultTuple = Metaspace.Space.get(space, keyTuple);
+			
+			if(resultTuple != null){
+				RuleFunctions.FdxAppLogger.debug("AS.Common.getSessionLockConceptByLockKey- Retrieved tuple for " +sessionLockId+ " from Space: "+space+ " elapseTm: " +(System.nanoTime()-startTime)/1000000L  + " ms");
+				return   ASUtil.tupleToEntity(resultTuple, "/Concepts/Common/SessionLock", sessionLockId);
+			}
+			return null;
+		}
+		catch(Exception e)
+		{
+			RuleFunctions.FdxAppLogger.error("AS.Common.getSessionLockConceptByLockKey- Error in acquirying tuple for Space: "+ space+ " AS_ID: " +sessionLockId+ " StackTrace " +e@stackTrace);
+			return null;
+		}
+	}
+}

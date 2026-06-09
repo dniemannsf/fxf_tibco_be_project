@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<repository xmlns="http://www.tibco.com/xmlns/repo/types/2002">
+    <globalVariables>
+        <globalVariable>
+            <name>CMOptions</name>
+            <value>TLX,TLS,TLA,EXCL</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description/>
+            <constraint/>
+            <modTime>1420721571965</modTime>
+        </globalVariable>
+        <globalVariable>
+            <name>keywords</name>
+            <value>TLX,TLS,TLA,EXCL,CONT,GTE, SATD</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description/>
+            <constraint/>
+            <modTime>1420827802579</modTime>
+        </globalVariable>
+        <globalVariable>
+            <name>enable</name>
+            <value>true</value>
+            <type>Boolean</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description/>
+            <constraint/>
+            <modTime>1424898933446</modTime>
+        </globalVariable>
+    </globalVariables>
+</repository>

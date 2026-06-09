@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="BEUpdateTrailerLocationRS" description="use to pass map the UpdateTrailerLocationRS event from MT to a BEUpdateTrailerLocationRS" GUID="DCD12519-5B3F-2845-B307-6040F8933CCF" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:UpdateTrailerLocationRS&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutMoveAssignment" destinationName="OutboundMoveAssignmentEvents">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/BEUpdateTrailerLocationRS"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/BEUpdateTrailerLocationRS"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEUpdateTrailerLocationRS"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEUpdateTrailerLocationRS"/>
+  <properties name="messageID" ownerProjectName="DockOperations" ownerPath="/Events/BEUpdateTrailerLocationRS"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS"/>
+  <registryImportEntries location="Schemas\DBConcepts\Oracle\UpdateTrailerLocationRS.xsd" namespace="http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS"/>
+  <expiryAction name="BEUpdateTrailerLocationRS_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="beupdatetrailerlocationrs" type="/Events/BEUpdateTrailerLocationRS"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="ShipDestinations" description="Temporary Concept to hold Shipment Destinations" GUID="278B6E1A-BBD8-4162-51D6-2148555A1B79" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="TrackingID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipDestinations"/>
+  <properties name="trackingSuffixId" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipDestinations"/>
+  <properties name="destination01" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipDestinations"/>
+  <properties name="destination02" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipDestinations"/>
+  <properties name="destination03" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipDestinations"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/ShipDestinations"/>
+</element:Concept>

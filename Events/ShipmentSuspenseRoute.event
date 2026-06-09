@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="ShipmentSuspenseRoute" description="Suspense Route events from DB2 table SUSPENSE_LOAD_TO" GUID="93EACF9A-06E2-AE41-3987-489520F8C252" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:SUSPENSE_LOAD_TO&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInSuspenseLoadTo" destinationName="InboundSuspenseLoadToUpdate">
+  <extendedProperties/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="trackingSuffixID" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="dispatchServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="routeType" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="suspenseRouteID" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="loadToFlag" ownerProjectName="DockOperations" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <properties name="cutTimeStamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/ShipmentSuspenseRoute"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\SUSPENSE_LOAD_TO.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/suspenseLoadTo"/>
+  <expiryAction name="ShipmentLoadTo_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="shipmentloadto" type="/Events/ShipmentLoadTo"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

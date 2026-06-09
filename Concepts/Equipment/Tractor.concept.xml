@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Equipment/" folder="/Concepts/Equipment/" name="Tractor" description="concept that represents a tractor in cache" GUID="D41F0D72-AE0A-360B-5C79-0B6265720590" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="unitID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="ownerID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="locationExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="status" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="DBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="DBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="locationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="locationCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="oldLocationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="oldLocationCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="oldServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="activityTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="unitSubType" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Equipment/Tractor"/>
+</element:Concept>

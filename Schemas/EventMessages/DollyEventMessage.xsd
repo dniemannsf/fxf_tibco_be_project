@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DollyEvent"
+	xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DollyEventMessage"
+	elementFormDefault="unqualified"
+	xmlns:dolly="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DollyType"
+	xmlns:dem="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DollyEvent">
+
+	<xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DollyType" schemaLocation="../BaseTypes/DollyType.xsd"></xsd:import>
+	<xsd:element name="dolly" type="dolly:DollyType" />
+</xsd:schema>

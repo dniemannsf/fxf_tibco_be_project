@@ -1,0 +1,136 @@
+/**
+ * @description findthe sessionlock based on concept name.
+ */
+String rulefunction ASFunctions.getSessionLockSpaceByConceptType 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		//Event event;
+		
+		String conceptType;
+	}
+	body 
+	{
+		
+		String sessionLockSpace = null;
+		
+		    
+			
+			if( conceptType == "Trailer" )
+			{
+				sessionLockSpace = "TrailerSessionLock";
+			}
+			else if(conceptType == "Tractor")
+			{
+				sessionLockSpace = "TractorSessionLock";
+			}
+			else if(conceptType == "Dolly")
+			{
+				sessionLockSpace = "DollySessionLock";
+			}
+			else if(conceptType == "EquipmentOK" || conceptType == "LocationMasterOK" || conceptType == "ShipmentLocationOK" || conceptType == "ShipmentOK" 
+			|| conceptType == "ShipmentRouteOK" || conceptType == "ShpDistressOK" || conceptType == "ShpMovementOK"  )
+			{
+				sessionLockSpace = "NoMessageAlertSessionLock";
+			}	
+			else if(conceptType == "City" || conceptType == "CustomerLocation" || conceptType == "Dock")
+			{
+				sessionLockSpace = "LocationSessionLock";
+				
+			}
+			else if(conceptType == "Door")
+			{
+				sessionLockSpace = "DoorSessionLock";
+			}
+			else if(conceptType == "Bay")
+			{
+				sessionLockSpace = "BaySessionLock";
+			}
+			else if(conceptType == "Enroute")
+			{
+				sessionLockSpace = "EnrouteSessionLock";
+			}
+			else if(conceptType == "Yard")
+			{
+				sessionLockSpace = "YardSessionLock";
+			}			
+			else if(conceptType == "DoorDefintion") 
+			{
+				sessionLockSpace = "AssignmentsSessionLock";
+			}
+			else if(conceptType == "MoveAssignment")
+			{
+				sessionLockSpace = "MoveAssignmentSessionLock";
+			}
+			else if(conceptType == "MoveEquipment")
+			{
+				sessionLockSpace = "MoveEquipmentSessionLock";
+			}
+			else if(conceptType == "WorkAssignment")
+			{
+				sessionLockSpace = "WorkAssignmentSessionLock";
+			}
+			else if(conceptType == "Calender" || conceptType == "CenterCycleRange" || conceptType == "CUST_CENTER_GROUP"  || conceptType == "ManifestShipmentDestination" || conceptType == "OptimalDoor" || conceptType == "ServiceAdjustment" || conceptType == "ServiceCenter" || conceptType == "SysCode") 
+			{
+				sessionLockSpace = "OTPSessionLock";
+			}
+			else if(conceptType == "BayRoute")
+			{
+				sessionLockSpace = "BayRouteSessionLock";
+			}
+			else if(conceptType == "DoorRoute")
+			{
+				sessionLockSpace = "DoorRouteSessionLock";
+			}
+			else if(conceptType == "OBDoorDefinition")
+			{
+				sessionLockSpace = "OBDoorDefinitionSessionLock";
+			}
+			else if(conceptType == "ShipmentLoadLocation")
+			{
+				sessionLockSpace = "ShipmentLoadLocationSessionLock";
+			}
+			else if(conceptType == "ShipDestinations")
+			{
+				sessionLockSpace = "ShipDestinationsSessionLock";
+			}
+			else if(conceptType == "SUPERVISOR_PROFILE" || conceptType == "SupervisorAction") 
+			{
+				sessionLockSpace = "PeopleSessionLock";
+			}
+			else if(conceptType == "Worker")
+			{
+				sessionLockSpace = "WorkerSessionLock";
+			}
+			else if(conceptType == "WorkerShift")
+			{
+				sessionLockSpace = "WorkerShiftSessionLock";
+			}
+			else if(conceptType == "Shipment") 
+			{
+				sessionLockSpace = "ShipmentSessionLock";
+			}
+			else if(conceptType == "ShipmentItem") 
+			{
+				sessionLockSpace = "ShipmentItemSessionLock";
+			}
+			else if(conceptType == "ShipmentRoute") 
+			{
+				sessionLockSpace = "ShipmentRouteSessionLock";
+			}
+			else
+			{
+				RuleFunctions.FdxAppLogger.info("ASFunctions.getSessionLockSpaceByConceptType...concept type space is NOT DEFINED here"+conceptType);
+			}
+			
+				
+
+		
+		//RuleFunctions.FdxAppLogger.info("ASFunctions.getSessionLockSpaceByEvent- entityType: "+entityType+"..spaceName: "+sessionLockSpace);
+		return System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + "." + sessionLockSpace;
+	}
+}

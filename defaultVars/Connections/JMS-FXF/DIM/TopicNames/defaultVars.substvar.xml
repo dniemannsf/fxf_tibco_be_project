@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<repository xmlns="http://www.tibco.com/xmlns/repo/types/2002">
+    <globalVariables>
+        <globalVariable>
+            <name>OutboundDIMMaintenance</name>
+            <value>fxClientDestinationUID=D.FDFR.FXFOPS.DIM_UPDATE</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description/>
+            <constraint/>
+            <modTime>1410202980030</modTime>
+        </globalVariable>
+    </globalVariables>
+</repository>

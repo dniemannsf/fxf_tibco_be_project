@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:MoveAssignmentUpdate xmlns:p="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType" xmlns:tns="http://fedex.eden.messaging/EdenDockYardEvents" xmlns:tns1="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType" xmlns:tns2="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/equipmentType" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://fedex.eden.messaging/EdenDockYardEvents MoveAssignmentUpdate.xsd ">
+  <tns:hdr tmstp="2012-06-12T13:17:56.156Z" sourceAddr="FDFR.FXFOPS.EDENMT.MOVE_ASSIGNMENT" sessionId="" msgId="40" driverEquipId="E280" driverEmplId="836802"/>
+  <tns:moveAssignment>
+    <p:accptedFName>ROBERT</p:accptedFName>
+    <p:accptedLName>BYRANT</p:accptedLName>
+    <p:acceptedTmstp>2001-12-31T12:00:00</p:acceptedTmstp>
+    <p:childMoveId>0</p:childMoveId>
+    <p:childMoveCreatedTmstp>2001-12-31T12:00:00</p:childMoveCreatedTmstp>
+    <p:completedTmstp>2001-12-31T12:00:00</p:completedTmstp>
+    <p:createdTmstp>2001-12-31T12:00:00</p:createdTmstp>
+    <p:driverEmplId>752876</p:driverEmplId>
+    <p:driverEquipId>R6543</p:driverEquipId>
+    <p:driverType>PND</p:driverType>
+    <p:hostlerDropLocCd>NONE</p:hostlerDropLocCd>
+    <p:hostlerDropLocTypeCd>NONE</p:hostlerDropLocTypeCd>
+    <p:hostlerReasonId>0</p:hostlerReasonId>
+    <p:hostlerReasonText>BECAUSE</p:hostlerReasonText>
+    <p:instructionDesc>HURRY UP</p:instructionDesc>
+    <p:manualFlg>true</p:manualFlg>
+    <p:moveAssignmentId>70000</p:moveAssignmentId>
+    <p:moveEquipment>
+      <tns2:closeToCcId>ATL</tns2:closeToCcId>
+      <tns2:closeWeightQty>0</tns2:closeWeightQty>
+      <tns2:createdTmstp>2001-12-31T12:00:00</tns2:createdTmstp>
+      <tns2:destination>MCN</tns2:destination>
+      <tns2:dollyId>dollyId</tns2:dollyId>
+      <tns2:dollyOwner>dollyOwner</tns2:dollyOwner>
+      <tns2:dropLatitude>0.0</tns2:dropLatitude>
+      <tns2:dropLocationCd>DOOR</tns2:dropLocationCd>
+      <tns2:dropLocationTypeCd>250</tns2:dropLocationTypeCd>
+      <tns2:dropLongitude>0.0</tns2:dropLongitude>
+      <tns2:fromLatitude>0.0</tns2:fromLatitude>
+      <tns2:fromLocationCd>YARD</tns2:fromLocationCd>
+      <tns2:fromLocationTypeCd>AA</tns2:fromLocationTypeCd>
+      <tns2:fromLongitude>0.0</tns2:fromLongitude>
+      <tns2:hookNbr>0</tns2:hookNbr>
+      <tns2:loadedQuadCode>8760</tns2:loadedQuadCode>
+      <tns2:moveAssignmentId>0</tns2:moveAssignmentId>
+      <tns2:origin>ATL</tns2:origin>
+      <tns2:otherTypeDesc>NONE</tns2:otherTypeDesc>
+      <tns2:serviceType>PRTY</tns2:serviceType>
+      <tns2:status>PD</tns2:status>
+      <tns2:trailerId>X3043</tns2:trailerId>
+      <tns2:trailerOwnerId></tns2:trailerOwnerId>
+      <tns2:trailerType>TR</tns2:trailerType>
+      <tns2:trailerTypeOwnerId></tns2:trailerTypeOwnerId>
+    </p:moveEquipment>
+    <p:moveStatus>PD</p:moveStatus>
+    <p:moveStatusComments>NO MORE MOVES</p:moveStatusComments>
+    <p:moveType>PND</p:moveType>
+    <p:notStartedTmstp>2001-12-31T12:00:00</p:notStartedTmstp>
+    <p:parentMoveId>1</p:parentMoveId>
+    <p:parentMoveCreatedTmstp>2001-12-31T12:00:00</p:parentMoveCreatedTmstp>
+    <p:priority>0</p:priority>
+    <p:responseDesc>NO DESC</p:responseDesc>
+    <p:serviceCenterId>ATL</p:serviceCenterId>
+    <p:supervisorId>765899</p:supervisorId>
+  </tns:moveAssignment>
+</tns:MoveAssignmentUpdate>

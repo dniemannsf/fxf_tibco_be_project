@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/afCalendar" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/afCalendar" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="AF_CALENDAR" block="extension">
+		<xs:sequence>
+		    <xs:element name="GREG_DT" type="xs:dateTime" minOccurs="0"/>
+		    <xs:element name="JULIAN_DT" type="xs:double" minOccurs="0"/>
+		    <xs:element name="WEEKDAYNM" type="xs:string" minOccurs="0"/>
+		    <xs:element name="WEEKDAYCD" type="xs:string" minOccurs="0"/>
+		    <xs:element name="PAYROLL_WEEKDAYCD" type="xs:string" minOccurs="0"/>
+		    <xs:element name="BANK_HOLIDAY_CD" type="xs:string" minOccurs="0"/>
+		    <xs:element name="CANADA_HOLIDAY_CD" type="xs:string" minOccurs="0"/>
+		    <xs:element name="LNHAUL_HOLIDAY_CD" type="xs:string" minOccurs="0"/>
+		    <xs:element name="HOLIDAY_FLG" type="xs:string" minOccurs="0"/>
+		    <xs:element name="REV_WEEKDAYCD" type="xs:string" minOccurs="0"/>
+		    <xs:element name="MEXICO_HOLIDAY_CD" type="xs:string" minOccurs="0"/>
+		    <xs:element name="MEX_REV_HOLIDAY_CD" type="xs:string" minOccurs="0"/>
+		    <xs:element name="PT_FXNL_HOLD_FLG" type="xs:string" minOccurs="0"/>
+		    <xs:element name="PT_FXFE_HOLD_FLG" type="xs:string" minOccurs="0"/>
+            <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>		    
+		</xs:sequence>
+    </xs:complexType>
+    <xs:element name="AF_CALENDAR" type="tns:AF_CALENDAR"/>
+</xs:schema>

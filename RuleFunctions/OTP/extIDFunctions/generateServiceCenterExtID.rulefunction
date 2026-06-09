@@ -1,0 +1,15 @@
+/**
+ * @description creates an external ID for ServiceCenter concept given ServiceCenter
+ * SXJ2820, 15 Jan 2013
+ */
+String rulefunction RuleFunctions.OTP.extIDFunctions.generateServiceCenterExtID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+	}
+	body {
+		return serviceCenterID; //SGF, CGT, ABS
+	}
+}

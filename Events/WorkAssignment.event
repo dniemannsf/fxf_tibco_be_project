@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="WorkAssignment" description="event use to publish work assignment data" GUID="B436EB6D-31C8-AAEE-9CED-E45629FB8DFB" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutWorkAssignment" destinationName="OutboundWorkerAssignmentEvents">
+  <extendedProperties/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/WorkAssignmentMessage"/>
+  <registryImportEntries location="Schemas\EventMessages\WorkAssignmentMessage.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/WorkAssignmentMessage"/>
+  <expiryAction name="WorkAssignment_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="workassignment" type="/Events/WorkAssignment"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

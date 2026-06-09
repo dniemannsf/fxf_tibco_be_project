@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="DoorBayRoute" description="Door / Bay Route event sent out to BE to update or delete Door/Bay routes" GUID="E1A70BEE-41D0-9084-8374-BF35025FE7BA" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:doorBayRouteStatus&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="OTPInternalChannel">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/Door"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/Door"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/Door"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/Door"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/Door"/>
+  <properties name="doorID" ownerProjectName="DockOperations" ownerPath="/Events/Door"/>
+  <properties name="inRoute1Id" ownerProjectName="DockOperations" ownerPath="/Events/OTP/DoorBayRoute"/>
+  <properties name="inRoute2Id" ownerProjectName="DockOperations" ownerPath="/Events/OTP/DoorBayRoute"/>
+  <properties name="inRoute3Id" ownerProjectName="DockOperations" ownerPath="/Events/OTP/DoorBayRoute"/>
+  <properties name="extIDsToDelete" ownerProjectName="DockOperations" ownerPath="/Events/OTP/DoorBayRoute"/>
+  <properties name="typeCode" ownerProjectName="DockOperations" ownerPath="/Events/OTP/DoorBayRoute"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents"/>
+  <registryImportEntries location="Schemas\EventMessages\DoorBayRouteStatusChange.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents"/>
+  <expiryAction name="Door_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="door" type="/Events/Door"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

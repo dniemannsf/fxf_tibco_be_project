@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/custCenterGroup" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/custCenterGroup" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+<xs:complexType name="CUST_CENTER_GROUP" block="extension">
+    <xs:sequence>
+	<xs:element name="GROUP_ID" type="xs:string" minOccurs="0"/>
+	<xs:element name="CUST_CENTER_ID" type="xs:string" minOccurs="0"/>
+	<xs:element name="CHANGE_USERID" type="xs:string" minOccurs="0"/>
+	<xs:element name="CHANGE_DATE" type="xs:dateTime" minOccurs="0"/>
+	<xs:element name="CHANGE_TIME" type="xs:string" minOccurs="0"/>
+	<xs:element name="SVC_LEVEL_CD" type="xs:string" minOccurs="0"/>
+	<xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+	<xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/> 
+	<xs:element name="DELT_FLG" type="xs:string" minOccurs="0"/>               
+    </xs:sequence>
+</xs:complexType>
+<xs:element name="CUST_CENTER_GROUP" type="tns:CUST_CENTER_GROUP"/>
+</xs:schema>

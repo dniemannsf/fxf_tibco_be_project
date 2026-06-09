@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/EquipmentLocation"
+	elementFormDefault="unqualified"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:elu="http://www.fedex.com/xmlns/fdfr/fxfops/EquipmentLocationUpdate"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:common="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes"
+	xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/EquipmentLocation">
+
+	<xsd:import	namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes"
+		schemaLocation="../BaseTypes/CommonTypes.xsd" />
+
+	<xsd:element name="equipmentLocation" type="EquipmentLocation" />
+
+	<xsd:complexType name="EquipmentLocation" final=""
+		block="extension">
+		<xsd:sequence>
+			<xsd:element name="oldLocation" type="common:LocationType" minOccurs="0"/>
+			<xsd:element name="currentLocation" type="common:LocationType" minOccurs="1"/>
+			<xsd:element name="equipment" type="EquipmentType" minOccurs="1" />
+			<xsd:element name="updateTime" type="xsd:dateTime" minOccurs="0" />
+		</xsd:sequence>
+    </xsd:complexType>
+
+	<xsd:complexType name="EquipmentType">
+		<xsd:sequence>
+			<xsd:element name="unitType" type="xsd:string" minOccurs="1"></xsd:element>
+			<xsd:element name="unitID" type="xsd:string" minOccurs="1"></xsd:element>
+			<xsd:element name="unitOwnerID" type="xsd:string" minOccurs="0"></xsd:element>
+			<xsd:element name="status" type="xsd:string" minOccurs="0"></xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+
+</xsd:schema>

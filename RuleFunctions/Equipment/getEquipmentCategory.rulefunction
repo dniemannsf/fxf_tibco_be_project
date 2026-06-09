@@ -1,0 +1,52 @@
+/**
+ * @description Used when new equipment is added to system. Reads  to get the category of unit (van,pup,etc)
+ */
+String rulefunction RuleFunctions.Equipment.getEquipmentCategory {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String unitID;
+		String unitOwnerID;
+	}
+	body {
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.getEquipmentCategory- unitID:" + unitID + " unitOwnerID:" +unitOwnerID);
+		try{
+				//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+			  	int connnectStatus = Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS");
+			  	
+			  	if(connnectStatus == 0){
+			  		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+			  		
+			  	}
+				RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.getEquipmentCategory-  Connection Status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+				/*								
+				String sqlString = "SELECT ETYPE " +     
+				"FROM MCMTB067 " + 
+				"WHERE COMPANY ='M' " + 
+				"AND EUNIT = 'FXF'"+unitID +"' "+
+				"WITH UR";
+
+				Object result = Query.Util.executeInDynamicQuerySession(sqlString, null, false);Concepts.HRO_DBT2.FFTA.MCMTB067
+				*/
+				//Object result = ASFunctions.executeQuery("/Concepts/HRO_DBT2/FFTA/MCMTB067"," COMPANY ='M' AND EUNIT = 'FXF" + unitID + "' WITH UR",-1);
+				Object result = ASFunctions.executeQuery("/Concepts/HRO_DBT2/FFTA/MCMTB067"," COMPANY =\"M\" AND EUNIT = \"FXF\"" + unitID + "\" WITH UR",-1);
+				
+				if(Query.Util.sizeOfList(result) >0){
+					// Get record.  should only return one row
+					Concepts.HRO_DBT2.FFTA.MCMTB067 mCMTB067 = Query.Util.removeFromList(result,0);
+					// return the ETYPE for equipment in question
+					return mCMTB067.ETYPE;	
+				}
+					
+			}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Equipment.getEquipmentCategory -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			}
+			finally{	
+				Database.unsetConnection();	
+				
+			}	
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Equipment.getEquipmentCategory- No subtype found for " +unitID);
+			return null;
+	}
+}

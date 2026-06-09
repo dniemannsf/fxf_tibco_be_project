@@ -1,0 +1,54 @@
+/**
+ * @description This function 
+ * a. looks for Shipment Item Concepts for the given shipment
+ * b. if found, matches them with specialHandling codes on DoorRoutes  
+ * c. Return boolean true or false. 
+ * SXJ2820, 18 NOV 2013
+ */
+boolean rulefunction RuleFunctions.OTP.checkSHCodeMatch {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.OTP.DoorRoute doorRouteInstance;
+		Concepts.Shipment.Shipment shipment;
+		String incomingRequestChannel;
+	}
+	body {
+		//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.checkSHCodeMatch-Input propertyArray@length is :"+doorRouteInstance.specialHandling@length+". stringToCheck -"+stringToCheck);
+		boolean shCodeMatchFound = false;
+		if(doorRouteInstance != null && doorRouteInstance.specialHandling@length > 0) {
+			
+		// New Active Spaces query code rlb0506 1/30/2014	
+			/*String queryString = "select c" +
+		    					" from /Concepts/Shipment/ShipmentItem as c" +
+		    					" where c.trackingID = \"" +shipment.trackingID+ "\""+
+		    					" and c.trackingIDSuffix = \"" +shipment.trackingIDSuffix+"\";";
+		    
+			Object shipmentItems = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			*/
+			//Object shipmentItems = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentItem","trackingID = '" + shipment.trackingID + "' and trackingIDSuffix = '" + shipment.trackingIDSuffix + "'",-1);
+			Object shipmentItems = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentItem","trackingID = \"" + shipment.trackingID + "\" and trackingIDSuffix = \"" + shipment.trackingIDSuffix + "\"",-1);
+			
+			RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.OTP.getRoadNormalRoutingDoorsSH - Found "+Query.Util.sizeOfList(shipmentItems)+" shipmentItems in cache from query for shipment "+shipment.trackingID+"-"+shipment.trackingIDSuffix, incomingRequestChannel);	
+	 	
+	 		if(Query.Util.sizeOfList(shipmentItems) > 0){
+	 			while(Query.Util.sizeOfList(shipmentItems) > 0){
+	 				Concepts.Shipment.ShipmentItem shipmentItemInstance = Query.Util.removeFromList(shipmentItems, 0);
+	 				String shipmentSHCode = shipmentItemInstance.specialHandlingCode;
+	 				
+	 				// Match shipment SHCode with DoorRoute SHCodes
+					for(int i=0;i<doorRouteInstance.specialHandling@length;i++){
+						String doorRouteSHCode = doorRouteInstance.specialHandling[i];
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.checkSHCodeMatch-doorRouteSHCode is :"+doorRouteSHCode + " , shipmentSHCode is "+shipmentSHCode);
+						if(doorRouteSHCode == shipmentSHCode){
+							shCodeMatchFound = true;
+							return shCodeMatchFound;
+						}
+					}
+	 			} 
+	 		}// end if(shipmentItems != null && shipmentItems@length > 0)
+		} //end if(doorRouteInstance != null && doorRouteInstance.specialHandling@length > 0)
+		return shCodeMatchFound; 
+	}// end body
+}// end function

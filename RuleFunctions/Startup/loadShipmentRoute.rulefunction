@@ -1,0 +1,320 @@
+/**
+ * @description Loads current shipment in DB2 shipment_route table into cache
+ */
+void rulefunction RuleFunctions.Startup.loadShipmentRoute 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		
+	}
+	body 
+	{
+		Concepts.StartUp.Inference2CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference2CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf2loadStats&quot;\"/>\n                </xsl:attribute>\n                <asID>\n                    <xsl:value-of select=\"&quot;inf2loadStats&quot;\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		if(cacheStats != null)
+		{
+			ASFunctions.saveConcept(cacheStats,RuleFunctions.Helper.getConceptTTL(cacheStats));
+			// changes to improve startup perf - 3822215
+			Instance.deleteInstance(cacheStats);
+		}	
+		RuleFunctions.FdxAppLogger.info("ShipmentRoute load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		cacheStats.loadStartTime = DateTime.now();
+		DateTime loadShipmentRouteStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadShipmentRoute*****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentRouteDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		String loadCalenderDays = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/CalenderDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Service Centers are " + serviceCenters);
+		
+/*
+22 Feb 2013, sxj2820
+Added this subquery
+	 
+  and b.disp_orig_cc_id in (select tf_trmid from dbOwner.tfmtb036 where tf_cmpny = '1' 
+  and tf_pdfg = 'Y' 
+  and tf_datea < current date 
+  and tf_dateb > current date) 
+	
+to below query to filter out dispatch service centers that are non-freight
+
+27 Feb 2013, sxj2820
+Added this filter to both queries 
+			"AND DEPART_DATE "+loadCalenderDays+"  "+
+to filter out shipmentRoutes that are older than calender instances in cache  
+	*/		
+		String prodQuery =
+	 		"SELECT  DISP_ORIG_CC_ID,B.PRO_NUMBER,B.SUFFIX_NUMBER,DEPART_DATE,DEPART_TIME, PROPER_DEST_CC_ID,GROUP_DEST_CC_ID,HUB_DEST_CC_ID, D.SVC_LEVEL_CD as SVC_LEVEL_CD " +
+			"FROM SHIPMENT_LOCATION A, SHIPMENT_ROUTE B , SHIPMENT D, EQUIPMENT C " +
+			"WHERE A.FK_PRO_NUMBER = B.PRO_NUMBER " +
+			"AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NUMBER " +
+			"AND A.FK_PRO_NUMBER = D.PRO_NUMBER " +
+			"AND A.FK_SUFFIX_NUMBER = D.SUFFIX_NUMBER " +
+			"AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID " +
+			"AND A.FK_UNIT_NUMBER = C.UNIT_NO " +
+			"AND A.FK_UNIT_TYPE = C.UNIT_TYPE " +
+			"AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID " + 
+			"AND D.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' "	+
+			"and B.prim_route_flag <> 'N' "+
+			"and disp_orig_cc_id > '  ' "+			
+			"AND DEPART_DATE "+loadCalenderDays+"  "+				
+			"AND C.CURR_CC_ID " + serviceCenters + " " +
+		   "and b.disp_orig_cc_id in (select tf_trmid from tfmtb036  "+
+		    " where tf_cmpny = '1'  "+
+		  "and tf_pdfg = 'Y'  "+
+		  "and tf_datea < current date "+
+		  "and tf_dateb > current date) " +						
+			"WITH UR";
+			
+		String nonProdQuery =
+			"SELECT  DISP_ORIG_CC_ID,B.PRO_NUMBER,B.SUFFIX_NUMBER,DEPART_DATE,DEPART_TIME, PROPER_DEST_CC_ID,GROUP_DEST_CC_ID,HUB_DEST_CC_ID, D.SVC_LEVEL_CD as SVC_LEVEL_CD " +
+			"FROM SHIPMENT_LOCATION A, SHIPMENT_ROUTE B , SHIPMENT D, EQUIPMENT C " +
+			"WHERE A.FK_PRO_NUMBER = B.PRO_NUMBER " +
+			"AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NUMBER " +
+			"AND A.FK_PRO_NUMBER = D.PRO_NUMBER " +
+			"AND A.FK_SUFFIX_NUMBER = D.SUFFIX_NUMBER " +
+			"AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID " +
+			"AND A.FK_UNIT_NUMBER = C.UNIT_NO " +
+			"AND A.FK_UNIT_TYPE = C.UNIT_TYPE " +
+			"AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID " + 
+			"AND D.ACT_DELIVERY_TSP = '0001-01-01-00.00.00' "	+
+			"and B.prim_route_flag <> 'N' "+
+			"and disp_orig_cc_id > '  ' "+				
+			"AND A.ACTIVITY_TIMESTAMP "+ days +" " +
+			"AND DEPART_DATE "+loadCalenderDays+"  "+
+			"AND C.CURR_CC_ID " + serviceCenters + " " +
+		//	"AND B.PRO_NUMBER = '400101357317' " +
+		   "and b.disp_orig_cc_id in (select tf_trmid from tfmtb036  "+
+		    " where tf_cmpny = '1'  "+
+		  "and tf_pdfg = 'Y'  "+
+		  "and tf_datea < current date "+
+		  "and tf_dateb > current date) " +			
+		  "WITH UR";		
+			
+		try {	
+			Concept[] records = null;
+			RuleFunctions.FdxAppLogger.info("Only Loading ShipmentRoutes that have depart_date :" + loadCalenderDays);
+		if(dbOwner == "PROD"){
+			RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+//			RuleFunctions.FdxAppLogger.info("Query is :" + prodQuery);
+			//Application is running in the production envrironment. So we want to pull data from production database using production query.
+			// 5 Feb 2013, Updated Query for US 419....added SVC_LEVEL_CD in it 
+			records = Database.queryUsingSQL("/Concepts/HRO_DBT2/FFTA/SHIPMENT_ROUTE",prodQuery,false);
+			
+			
+		}
+		else{
+			//Application is running in the TEST/QA envrironment. So we want to pull data from TEST/QA database using TEST/QA specific query.
+			RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			RuleFunctions.FdxAppLogger.info("Days are " + days);
+//			RuleFunctions.FdxAppLogger.info("Query is :" + nonProdQuery);
+			records = Database.queryUsingSQL("/Concepts/HRO_DBT2/FFTA/SHIPMENT_ROUTE",nonProdQuery,false);
+		}
+				
+			if(records != null)
+			{
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+					records@length);
+				String currentServiceCenter = "";
+				int shipmentRouteCount = 0;
+				DateTime[] startEndTmstps = null;
+				DateTime departStartTmstp = null;
+				DateTime departEndTmstp = null;
+				
+				for (int i = 0; i < records@length; i++) 
+				{
+					Concepts.HRO_DBT2.FFTA.SHIPMENT_ROUTE temp  = records[i];
+					DateTime cutDate = null;
+					DateTime cutTime = null;
+					DateTime earliestCutTimestamp = null;
+					DateTime departDate = temp.DEPART_DATE;
+					DateTime departTime = DateTime.parseString(temp.DEPART_TIME,"HH:mm:ss");
+					cutDate = RuleFunctions.Shipment.getCutDate(departDate,departTime);
+					cutTime = RuleFunctions.Shipment.getCutTime(departTime);
+					
+					
+					//add to simplfy queries. create earliest cut time timestamp during this process instead of in query.				 
+					if(cutDate != null && cutDate != null)
+					{
+						int year = DateTime.getYear(cutDate);
+						int month = DateTime.getMonth(cutDate);
+						int day = DateTime.getDate(cutDate);
+						int hour = DateTime.getHour(cutTime);
+						int minute = DateTime.getMinute(cutTime);
+						DateTime earliestCutTime = DateTime.createTime(year,month,day,hour,minute,0,"GMT");
+						earliestCutTimestamp = DateTime.parseString(DateTime.format(earliestCutTime,"yyyy-MM-dd HH:mm"),"yyyy-MM-dd HH:mm");
+						
+						String dispatchServiceCenterID = String.trim(temp.DISP_ORIG_CC_ID);
+						String trackingID = String.trim(temp.PRO_NUMBER);
+						String trackingSuffixID = String.trim(temp.SUFFIX_NUMBER);
+						
+						String properDestinationServiceCenterID = RuleFunctions.Utils.myTrim(temp.PROPER_DEST_CC_ID);
+						String groupDestinationServiceCenterID =  RuleFunctions.Utils.myTrim(temp.GROUP_DEST_CC_ID);
+						String hubDestinationServiceCenterID = RuleFunctions.Utils.myTrim(temp.HUB_DEST_CC_ID);
+						//rlb0506 ADD 7.15.2013 set service level on shipment route using shipment concept
+						String serviceLevel = null;
+						String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(
+						RuleFunctions.Utils.myTrim(trackingID),RuleFunctions.Utils.myTrim(trackingSuffixID));
+						Concepts.Shipment.Shipment shipment = RuleFunctions.Instance.getByExtIdByUri(shipmentExternalID, "/Concepts/Shipment/Shipment");
+						if(shipment != null)
+						{
+							serviceLevel = shipment.serviceLevel;
+							ASFunctions.saveConcept(shipment,RuleFunctions.Helper.getConceptTTL(shipment));
+							// changes to improve startup perf - 3822215
+							Instance.deleteInstance(shipment);
+						}
+						
+						//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.loadShipmentRoute: ServiceLevelCode is "+serviceLevelCode);
+						
+						
+						String shipmentRouteExternalID = "";
+						Concepts.Shipment.ShipmentRoute shipmentRoute = null;
+						String serviceLevelCode = ""; 
+						DateTime departStartDatetime = null;
+						DateTime departEndDatetime = null;
+												
+					
+						// 19FEB2013, SXJ2820 , changes for US 419
+						DateTime departDateTime = RuleFunctions.OTP.getDateTimestmapByMerge(departDate,departTime,0);
+						String departDateTimestamp = DateTime.format(departDateTime,"MM-dd-yyyy HH:mm:ss.SSS");
+							
+							// Get Cycle Code
+							String cycleCode = RuleFunctions.Shipment.setCycleCode(dispatchServiceCenterID, DateTime.format(departDateTime,"MM-dd-yyyy HH:mm:ss"));
+						
+						if(properDestinationServiceCenterID == null) {properDestinationServiceCenterID = "***";}
+						if(groupDestinationServiceCenterID == null) {groupDestinationServiceCenterID = "***";}
+						if(hubDestinationServiceCenterID == null) {hubDestinationServiceCenterID = "***";}
+						
+						
+						
+						if(properDestinationServiceCenterID != null)
+						{
+							shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(RuleFunctions.Utils.myTrim(dispatchServiceCenterID),RuleFunctions.Utils.myTrim(trackingID),RuleFunctions.Utils.myTrim(trackingSuffixID),"P");
+							//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute: Looking for P type shipment Route in cache :" + shipmentRouteExternalID);
+							shipmentRoute = RuleFunctions.Instance.getByExtIdByUri(shipmentRouteExternalID, "/Concepts/Shipment/ShipmentRoute");
+							if(shipmentRoute == null && dispatchServiceCenterID != properDestinationServiceCenterID)
+							{
+								shipmentRouteCount++;
+									//RLB0506 3/16/2016 New function written to set departStartTmstmp and departEndTmstp that is NOT dependent on CenterCycleRange concept. fix production issue
+									startEndTmstps = RuleFunctions.OTP.generateDepartStartEndTmstps(RuleFunctions.Utils.myTrim(dispatchServiceCenterID),RuleFunctions.Utils.myTrim(cycleCode),
+									departDateTime);
+									departStartTmstp = startEndTmstps[0]; 
+									departEndTmstp = startEndTmstps[1];
+
+								//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute: Creating P type shipment Route in cache :" + shipmentRouteExternalID);								 
+								shipmentRoute = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteExternalID\"/>\n    <xsl:param name=\"trackingID\"/>\n    <xsl:param name=\"trackingSuffixID\"/>\n    <xsl:param name=\"earliestCutTimestamp\"/>\n    <xsl:param name=\"cutTime\"/>\n    <xsl:param name=\"dispatchServiceCenterID\"/>\n    <xsl:param name=\"properDestinationServiceCenterID\"/>\n    <xsl:param name=\"groupDestinationServiceCenterID\"/>\n    <xsl:param name=\"hubDestinationServiceCenterID\"/>\n    <xsl:param name=\"serviceLevelCode\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departStartTmstp\"/>\n    <xsl:param name=\"departEndTmstp\"/>\n    <xsl:param name=\"departDateTime\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </xsl:attribute>\n                <trackingID>\n                    <xsl:value-of select=\"$trackingID\"/>\n                </trackingID>\n                <trackingIDSuffix>\n                    <xsl:value-of select=\"$trackingSuffixID\"/>\n                </trackingIDSuffix>\n                <cutDate>\n                    <xsl:value-of select=\"$earliestCutTimestamp\"/>\n                </cutDate>\n                <cutTime>\n                    <xsl:value-of select=\"$cutTime\"/>\n                </cutTime>\n                <dispatchServiceCenterID>\n                    <xsl:value-of select=\"$dispatchServiceCenterID\"/>\n                </dispatchServiceCenterID>\n                <properDestinationServiceCenterID>\n                    <xsl:value-of select=\"$properDestinationServiceCenterID\"/>\n                </properDestinationServiceCenterID>\n                <groupDestinationServiceCenterID>\n                    <xsl:value-of select=\"$groupDestinationServiceCenterID\"/>\n                </groupDestinationServiceCenterID>\n                <hubDestinationServiceCenterID>\n                    <xsl:value-of select=\"$hubDestinationServiceCenterID\"/>\n                </hubDestinationServiceCenterID>\n                <routeType>\n                    <xsl:value-of select=\"&quot;P&quot;\"/>\n                </routeType>\n                <routeID>\n                    <xsl:value-of select=\"$properDestinationServiceCenterID\"/>\n                </routeID>\n                <earliestCutTimestamp>\n                    <xsl:value-of select=\"$earliestCutTimestamp\"/>\n                </earliestCutTimestamp>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceLevelCode\"/>\n                </serviceCode>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartTmstp\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndTmstp\"/>\n                </departEndTimestamp>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departDateTime\"/>\n                </departTimestamp>\n                <asID>\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								
+								
+								//RLB0506 ADD 7.15.2013 Fix Defect 7430 make sure serviceCode gets so that doorRoute query does not fail.
+								
+								shipmentRoute.serviceCode = serviceLevel;
+								String scAdjustmentCd = RuleFunctions.OTP.getServiceCenterAdjustment(shipmentRoute.dispatchServiceCenterID,shipmentRoute.properDestinationServiceCenterID,"GROUP");
+								if(scAdjustmentCd != null)
+								{
+									shipmentRoute.serviceCode = scAdjustmentCd;
+								}
+		
+							}							
+						}
+						ASFunctions.saveConcept(shipmentRoute,RuleFunctions.Helper.getConceptTTL(shipmentRoute));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(shipmentRoute);	
+						
+						// Create ShipmentRoute if group Dest is not NULL
+						if(groupDestinationServiceCenterID != null)
+						{
+							shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(RuleFunctions.Utils.myTrim(dispatchServiceCenterID),
+							RuleFunctions.Utils.myTrim(trackingID),
+							RuleFunctions.Utils.myTrim(trackingSuffixID),"G");
+							//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute: Looking for G type shipment Route in cache :" + shipmentRouteExternalID);
+							shipmentRoute = RuleFunctions.Instance.getByExtIdByUri(shipmentRouteExternalID, "/Concepts/Shipment/ShipmentRoute");
+							if(shipmentRoute == null && dispatchServiceCenterID != properDestinationServiceCenterID){
+								shipmentRouteCount++;
+								//RLB0506 3/16/2016 New function written to set departStartTmstmp and departEndTmstp that is NOT dependent on CenterCycleRange concept. fix production issue
+								startEndTmstps = RuleFunctions.OTP.generateDepartStartEndTmstps(
+								RuleFunctions.Utils.myTrim(dispatchServiceCenterID),
+								RuleFunctions.Utils.myTrim(cycleCode),departDateTime);
+								departStartTmstp = startEndTmstps[0]; 
+								departEndTmstp = startEndTmstps[1];
+
+								//29 Mar 2013, for setting the  ServiceCode, an local event will be sent that will invoke the rule to update shipmentRoute concept
+								
+								//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute: Creating G type shipment Route in cache :" + shipmentRouteExternalID);
+								shipmentRoute = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteExternalID\"/>\n    <xsl:param name=\"trackingID\"/>\n    <xsl:param name=\"trackingSuffixID\"/>\n    <xsl:param name=\"earliestCutTimestamp\"/>\n    <xsl:param name=\"cutTime\"/>\n    <xsl:param name=\"dispatchServiceCenterID\"/>\n    <xsl:param name=\"properDestinationServiceCenterID\"/>\n    <xsl:param name=\"groupDestinationServiceCenterID\"/>\n    <xsl:param name=\"hubDestinationServiceCenterID\"/>\n    <xsl:param name=\"serviceLevelCode\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departStartTmstp\"/>\n    <xsl:param name=\"departEndTmstp\"/>\n    <xsl:param name=\"departDateTime\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </xsl:attribute>\n                <trackingID>\n                    <xsl:value-of select=\"$trackingID\"/>\n                </trackingID>\n                <trackingIDSuffix>\n                    <xsl:value-of select=\"$trackingSuffixID\"/>\n                </trackingIDSuffix>\n                <cutDate>\n                    <xsl:value-of select=\"$earliestCutTimestamp\"/>\n                </cutDate>\n                <cutTime>\n                    <xsl:value-of select=\"$cutTime\"/>\n                </cutTime>\n                <dispatchServiceCenterID>\n                    <xsl:value-of select=\"$dispatchServiceCenterID\"/>\n                </dispatchServiceCenterID>\n                <properDestinationServiceCenterID>\n                    <xsl:value-of select=\"$properDestinationServiceCenterID\"/>\n                </properDestinationServiceCenterID>\n                <groupDestinationServiceCenterID>\n                    <xsl:value-of select=\"$groupDestinationServiceCenterID\"/>\n                </groupDestinationServiceCenterID>\n                <hubDestinationServiceCenterID>\n                    <xsl:value-of select=\"$hubDestinationServiceCenterID\"/>\n                </hubDestinationServiceCenterID>\n                <routeType>\n                    <xsl:value-of select=\"&quot;G&quot;\"/>\n                </routeType>\n                <routeID>\n                    <xsl:value-of select=\"$groupDestinationServiceCenterID\"/>\n                </routeID>\n                <earliestCutTimestamp>\n                    <xsl:value-of select=\"$earliestCutTimestamp\"/>\n                </earliestCutTimestamp>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceLevelCode\"/>\n                </serviceCode>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartTmstp\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndTmstp\"/>\n                </departEndTimestamp>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departDateTime\"/>\n                </departTimestamp>\n                <asID>\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								
+								
+								//RLB0506 ADD 7.15.2013 Fix Defect 7430 make sure serviceCode gets so that doorRoute query does not fail.
+								shipmentRoute.serviceCode = serviceLevel;
+
+								
+							}														
+						}
+						ASFunctions.saveConcept(shipmentRoute,RuleFunctions.Helper.getConceptTTL(shipmentRoute));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(shipmentRoute);	
+						
+						// Create ShipmentRoute if Hub Dest is not NULL
+						if(hubDestinationServiceCenterID != null)
+						{
+							shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(
+							RuleFunctions.Utils.myTrim(dispatchServiceCenterID),
+							RuleFunctions.Utils.myTrim(trackingID),RuleFunctions.Utils.myTrim(trackingSuffixID),"H");
+							//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute: Looking for H type shipment Route in cache :" + shipmentRouteExternalID);
+							shipmentRoute = RuleFunctions.Instance.getByExtIdByUri(shipmentRouteExternalID, "/Concepts/Shipment/ShipmentRoute");
+							if(shipmentRoute == null && dispatchServiceCenterID != properDestinationServiceCenterID)
+							{
+								shipmentRouteCount++;
+								
+								//RLB0506 3/16/2016 New function written to set departStartTmstmp and departEndTmstp that is NOT dependent on CenterCycleRange concept. fix production issue
+								startEndTmstps = RuleFunctions.OTP.generateDepartStartEndTmstps(
+								RuleFunctions.Utils.myTrim(dispatchServiceCenterID),
+								RuleFunctions.Utils.myTrim(cycleCode),
+								departDateTime);
+								departStartTmstp = startEndTmstps[0]; 
+								departEndTmstp = startEndTmstps[1];
+
+								//29 Mar 2013, SXJ2820 for setting the  ServiceCode, an local event will be sent that will invoke the rule to update shipmentRoute concept
+ 
+								//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute: Creating H type shipment Route in cache :" + shipmentRouteExternalID);
+								shipmentRoute = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteExternalID\"/>\n    <xsl:param name=\"trackingID\"/>\n    <xsl:param name=\"trackingSuffixID\"/>\n    <xsl:param name=\"earliestCutTimestamp\"/>\n    <xsl:param name=\"cutTime\"/>\n    <xsl:param name=\"dispatchServiceCenterID\"/>\n    <xsl:param name=\"properDestinationServiceCenterID\"/>\n    <xsl:param name=\"groupDestinationServiceCenterID\"/>\n    <xsl:param name=\"hubDestinationServiceCenterID\"/>\n    <xsl:param name=\"serviceLevelCode\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departStartTmstp\"/>\n    <xsl:param name=\"departEndTmstp\"/>\n    <xsl:param name=\"departDateTime\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </xsl:attribute>\n                <trackingID>\n                    <xsl:value-of select=\"$trackingID\"/>\n                </trackingID>\n                <trackingIDSuffix>\n                    <xsl:value-of select=\"$trackingSuffixID\"/>\n                </trackingIDSuffix>\n                <cutDate>\n                    <xsl:value-of select=\"$earliestCutTimestamp\"/>\n                </cutDate>\n                <cutTime>\n                    <xsl:value-of select=\"$cutTime\"/>\n                </cutTime>\n                <dispatchServiceCenterID>\n                    <xsl:value-of select=\"$dispatchServiceCenterID\"/>\n                </dispatchServiceCenterID>\n                <properDestinationServiceCenterID>\n                    <xsl:value-of select=\"$properDestinationServiceCenterID\"/>\n                </properDestinationServiceCenterID>\n                <groupDestinationServiceCenterID>\n                    <xsl:value-of select=\"$groupDestinationServiceCenterID\"/>\n                </groupDestinationServiceCenterID>\n                <hubDestinationServiceCenterID>\n                    <xsl:value-of select=\"$hubDestinationServiceCenterID\"/>\n                </hubDestinationServiceCenterID>\n                <routeType>\n                    <xsl:value-of select=\"&quot;H&quot;\"/>\n                </routeType>\n                <routeID>\n                    <xsl:value-of select=\"$hubDestinationServiceCenterID\"/>\n                </routeID>\n                <earliestCutTimestamp>\n                    <xsl:value-of select=\"$earliestCutTimestamp\"/>\n                </earliestCutTimestamp>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceLevelCode\"/>\n                </serviceCode>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartTmstp\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndTmstp\"/>\n                </departEndTimestamp>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departDateTime\"/>\n                </departTimestamp>\n                <asID>\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+															
+								
+								//RLB0506 ADD 7.15.2013 Fix Defect 7430 make sure serviceCode gets so that doorRoute query does not fail.
+								shipmentRoute.serviceCode = serviceLevel;
+
+							}							
+						}												
+						ASFunctions.saveConcept(shipmentRoute,RuleFunctions.Helper.getConceptTTL(shipmentRoute));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(shipmentRoute);						
+					}
+					Instance.deleteInstance(temp);
+				}
+				DateTime loadShipmentRouteEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadShipmentRouteEndTime) - DateTime.getTimeInMillis(loadShipmentRouteStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("ShipmentRoute total: " + String.valueOfInt(shipmentRouteCount));
+				RuleFunctions.FdxAppLogger.info("ShipmentRoute load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("ShipmentRoute load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+			}
+			records = null;
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured########loadShipmentRoute"  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentRoute - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

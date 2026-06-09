@@ -1,0 +1,179 @@
+/**
+ * @description load current move equipment from oracle Datebase
+ * May 15, 2012 Richard Miller New process to load the Move Equipment
+ */
+void rulefunction RuleFunctions.Startup.loadMoveEquipment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {	
+		RuleFunctions.FdxAppLogger.info("loadMoveEquipment load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		Concepts.StartUp.Inference1CacheStats cacheStat = ASFunctions.getConceptByKey("/Concepts/StartUp/Inference1CacheStats","inf1loadStats");
+	    RuleFunctions.AS.safeAssertObject(cacheStat);
+		//RuleFunctions.Utils.lockConcept("loadStats",false);
+		DateTime loadMoveEquipmentStartTime = DateTime.now();		
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/EDENDYDB");
+		RuleFunctions.FdxAppLogger.info("--> database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/EDENDYDB"));
+				
+		try {	
+        Concepts.EDEN_SCHEMA.MOVE_EQUIPMENT[] records =  Database.queryUsingSQL(
+				"/Concepts/EDEN_SCHEMA/MOVE_EQUIPMENT",
+				"SELECT "+
+				"MOVE_EQUIPMENT.MOVE_ASSIGNMENT_ID, MOVE_EQUIPMENT.MOVE_CREATED_TMSTP, " +
+				"HOOK_NBR,  TRAILER_ID,   TRAILER_TYPE_OWNER_ID,  TRAILER_TYPE,  TRAILER_OWNER_ID,  " +
+				"DROP_LATITUDE_NBR,  DROP_LOCATION_CD,  DROP_LOCATION_TYPE_CD,  DROP_LONGITUDE_NBR, " + 
+				"FROM_LATITUDE_NBR,  FROM_LOCATION_CD,  FROM_LOCATION_TYPE_CD,  FROM_LONGITUDE_NBR, " + 
+				"DOLLY_ID,  DOLLY_OWNER_ID,  OTHER_TYPE_DESC, MOVE_ASSIGNMENT.SERVICE_CENTER_ID, MOVE_ASSIGNMENT.CURR_STATUS " +
+				"FROM MOVE_EQUIPMENT, MOVE_ASSIGNMENT  " +
+				"Where MOVE_EQUIPMENT.move_assignment_id  = MOVE_ASSIGNMENT.move_assignment_id " +
+				"AND MOVE_ASSIGNMENT.curr_status in ('PD', 'AC', 'CR', 'NS', 'UN')" ,				
+			false);
+		
+			
+			int moveEquipmentCount = 0;
+			int moveAssignmentCount = 0;
+			
+			RuleFunctions.FdxAppLogger.info("-- >> Executed the loadMoveEquipment Query, number of records fetched: " + 	records@length);
+			
+			if(records!=null && records@length > 0){
+			for (int i = 0; i < records@length; i++) 
+			{
+				//RuleFunctions.FdxAppLogger.info("1");
+	            Concepts.EDEN_SCHEMA.MOVE_EQUIPMENT temp = records[i];							
+			    	
+		    	String moveAssignmentExternalID = RuleFunctions.Assignments.generateMoveAssignmentExternalID(RuleFunctions.Utils.myTrim(temp.SERVICE_CENTER_ID), RuleFunctions.Utils.myTrim(String.valueOfInt(temp.MOVE_ASSIGNMENT_ID)));
+		 		String moveEquipmentExternalID = RuleFunctions.Assignments.generateMoveEquipmentExternalID(RuleFunctions.Utils.myTrim(temp.SERVICE_CENTER_ID),RuleFunctions.Utils.myTrim(String.valueOfInt(temp.MOVE_ASSIGNMENT_ID)), RuleFunctions.Utils.myTrim(String.valueOfInt(temp.HOOK_NBR)));
+			    
+				// Concepts.Assignments.MoveAssignment moveAssignment = Cluster.DataGrid.CacheLoadConceptByExtId(moveAssignmentExternalID,false);
+				Concepts.Assignments.MoveAssignment moveAssignment = RuleFunctions.Instance.getByExtIdByUri(moveAssignmentExternalID, "/Concepts/Assignments/MoveAssignment");
+                   if (moveAssignment == null) {
+                   	   moveAssignmentCount ++;
+ 	                   moveAssignment = Instance.createInstance("xslt://{{/Concepts/Assignments/MoveAssignment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveAssignmentExternalID\"/>\n    <xsl:param name=\"temp\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$moveAssignmentExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$temp/MOVE_CREATED_TMSTP\">\n                    <createdTimestamp>\n                        <xsl:value-of select=\"$temp/MOVE_CREATED_TMSTP\"/>\n                    </createdTimestamp>\n                </xsl:if>\n                <moveAssignmentID>\n                    <xsl:value-of select=\"round($temp/MOVE_ASSIGNMENT_ID)\"/>\n                </moveAssignmentID>\n                <xsl:if test=\"$temp/SERVICE_CENTER_ID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$temp/SERVICE_CENTER_ID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$moveAssignmentExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+                   	   ASFunctions.saveConcept(moveAssignment,RuleFunctions.Helper.getConceptTTL(moveAssignment));
+                   	   // changes to improve startup perf - 3822215
+						Instance.deleteInstance(moveAssignment);
+                   	   
+                   }else{
+						ASFunctions.saveConcept(moveAssignment,RuleFunctions.Helper.getConceptTTL(moveAssignment));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(moveAssignment);
+				   }
+                
+			    String moveType = moveAssignment.moveType;
+			    // Concepts.Assignments.MoveEquipment moveEquipment = Cluster.DataGrid.CacheLoadConceptByExtId("moveEquipmentExternalID",false);
+			     Concepts.Assignments.MoveEquipment moveEquipment = RuleFunctions.Instance.getByExtIdByUri(moveEquipmentExternalID, "/Concepts/Assignments/MoveEquipment");
+   		        if(moveEquipment == null && moveAssignment != null){
+   		           moveEquipment = Instance.createInstance("xslt://{{/Concepts/Assignments/MoveEquipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveEquipmentExternalID\"/>\n    <xsl:param name=\"temp\"/>\n    <xsl:param name=\"moveType\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$moveEquipmentExternalID\"/>\n                </xsl:attribute>\n                <moveAssignmentID>\n                    <xsl:value-of select=\"round($temp/MOVE_ASSIGNMENT_ID)\"/>\n                </moveAssignmentID>\n                <xsl:if test=\"$temp/MOVE_CREATED_TMSTP\">\n                    <createdTimestamp>\n                        <xsl:value-of select=\"$temp/MOVE_CREATED_TMSTP\"/>\n                    </createdTimestamp>\n                </xsl:if>\n                <xsl:if test=\"$temp/DOLLY_ID\">\n                    <dollyID>\n                        <xsl:value-of select=\"$temp/DOLLY_ID\"/>\n                    </dollyID>\n                </xsl:if>\n                <xsl:if test=\"$temp/DOLLY_OWNER_ID\">\n                    <dollyOwner>\n                        <xsl:value-of select=\"$temp/DOLLY_OWNER_ID\"/>\n                    </dollyOwner>\n                </xsl:if>\n                <xsl:if test=\"$temp/DROP_LATITUDE_NBR\">\n                    <dropLatitude>\n                        <xsl:value-of select=\"$temp/DROP_LATITUDE_NBR\"/>\n                    </dropLatitude>\n                </xsl:if>\n                <xsl:if test=\"$temp/DROP_LOCATION_CD\">\n                    <dropLocationCode>\n                        <xsl:value-of select=\"$temp/DROP_LOCATION_CD\"/>\n                    </dropLocationCode>\n                </xsl:if>\n                <xsl:if test=\"$temp/DROP_LOCATION_TYPE_CD\">\n                    <dropLocationType>\n                        <xsl:value-of select=\"$temp/DROP_LOCATION_TYPE_CD\"/>\n                    </dropLocationType>\n                </xsl:if>\n                <xsl:if test=\"$temp/DROP_LONGITUDE_NBR\">\n                    <dropLongitude>\n                        <xsl:value-of select=\"$temp/DROP_LONGITUDE_NBR\"/>\n                    </dropLongitude>\n                </xsl:if>\n                <xsl:if test=\"$temp/FROM_LATITUDE_NBR\">\n                    <fromLatitude>\n                        <xsl:value-of select=\"$temp/FROM_LATITUDE_NBR\"/>\n                    </fromLatitude>\n                </xsl:if>\n                <xsl:if test=\"$temp/FROM_LOCATION_CD\">\n                    <fromLocationCode>\n                        <xsl:value-of select=\"$temp/FROM_LOCATION_CD\"/>\n                    </fromLocationCode>\n                </xsl:if>\n                <xsl:if test=\"$temp/FROM_LOCATION_TYPE_CD\">\n                    <fromLocationType>\n                        <xsl:value-of select=\"$temp/FROM_LOCATION_TYPE_CD\"/>\n                    </fromLocationType>\n                </xsl:if>\n                <xsl:if test=\"$temp/FROM_LONGITUDE_NBR\">\n                    <fromLongitude>\n                        <xsl:value-of select=\"$temp/FROM_LONGITUDE_NBR\"/>\n                    </fromLongitude>\n                </xsl:if>\n                <xsl:if test=\"$temp/OTHER_TYPE_DESC\">\n                    <otherTypeDescription>\n                        <xsl:value-of select=\"$temp/OTHER_TYPE_DESC\"/>\n                    </otherTypeDescription>\n                </xsl:if>\n                <hookNumber>\n                    <xsl:value-of select=\"round($temp/HOOK_NBR)\"/>\n                </hookNumber>\n                <xsl:if test=\"$temp/TRAILER_ID\">\n                    <trailerID>\n                        <xsl:value-of select=\"$temp/TRAILER_ID\"/>\n                    </trailerID>\n                </xsl:if>\n                <xsl:if test=\"$temp/TRAILER_OWNER_ID\">\n                    <trailerOwnerID>\n                        <xsl:value-of select=\"$temp/TRAILER_OWNER_ID\"/>\n                    </trailerOwnerID>\n                </xsl:if>\n                <xsl:if test=\"$temp/TRAILER_TYPE\">\n                    <trailerType>\n                        <xsl:value-of select=\"$temp/TRAILER_TYPE\"/>\n                    </trailerType>\n                </xsl:if>\n                <xsl:if test=\"$temp/SERVICE_CENTER_ID\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$temp/SERVICE_CENTER_ID\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$temp/CURR_STATUS\">\n                    <moveStatus>\n                        <xsl:value-of select=\"$temp/CURR_STATUS\"/>\n                    </moveStatus>\n                </xsl:if>\n                <moveType>\n                    <xsl:value-of select=\"$moveType\"/>\n                </moveType>\n                <asID>\n                    <xsl:value-of select=\"$moveEquipmentExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+                   moveAssignment.moveEquipmentExternalID[moveAssignment.moveEquipmentExternalID@length] = moveEquipmentExternalID;
+                   moveEquipmentCount ++;
+                   ASFunctions.saveConcept(moveEquipment,RuleFunctions.Helper.getConceptTTL(moveEquipment));
+                   // changes to improve startup perf - 3822215
+						Instance.deleteInstance(moveEquipment);
+			    }
+			    else if(moveEquipment != null || (moveEquipment != null && moveAssignment != null) || (moveEquipment != null && moveAssignment == null)){
+					ASFunctions.saveConcept(moveEquipment,RuleFunctions.Helper.getConceptTTL(moveEquipment));
+					// changes to improve startup perf - 3822215
+						Instance.deleteInstance(moveEquipment);
+				}
+			    
+			    Instance.deleteInstance(temp);
+			}
+			
+			}
+			
+			// Add 5/21/2015 to load initial future door destinations
+			
+			String sqlString ="SELECT DOOR_DESTINATION.MOVE_ASSIGNMENT_ID,DOOR_DESTINATION.DOOR_ID,DOOR_DESTINATION.DOOR_STATUS_CD,DOOR_DESTINATION.SERVICE_TYPE_CD,DOOR_DESTINATION.LOCATION_CUT_DATE,DOOR_DESTINATION.EQUIPMENT_CUT_DATE,DOOR_DESTINATION.DEPARTURE_CYCLE_CD,DOOR_DESTINATION.CITY_ROUTE1_ID,DOOR_DESTINATION.CITY_ROUTE2_ID,DOOR_DESTINATION.CITY_ROUTE3_ID,DOOR_DESTINATION.PLAN_CLOSE_SERV_CTR_ID,DOOR_DESTINATION.PLAN_CLOSE_SERV_CTR_CD,DOOR_DESTINATION.ROAD_DEST1_SERV_CTR_ID,DOOR_DESTINATION.ROAD_DEST1_SERV_CTR_CD,DOOR_DESTINATION.ROAD_DEST2_SERV_CTR_ID,DOOR_DESTINATION.ROAD_DEST2_SERV_CTR_CD,DOOR_DESTINATION.ROAD_DEST3_SERV_CTR_ID,DOOR_DESTINATION.ROAD_DEST3_SERV_CTR_CD,DOOR_DESTINATION.ACTIVE_CD,MOVE_EQUIPMENT.HOOK_NBR,MOVE_ASSIGNMENT.SERVICE_CENTER_ID "+
+				"FROM DOOR_DESTINATION LEFT OUTER JOIN MOVE_ASSIGNMENT ON DOOR_DESTINATION.MOVE_ASSIGNMENT_ID = MOVE_ASSIGNMENT.MOVE_ASSIGNMENT_ID " +
+				"LEFT OUTER JOIN MOVE_EQUIPMENT ON DOOR_DESTINATION.MOVE_ASSIGNMENT_ID = MOVE_EQUIPMENT.MOVE_ASSIGNMENT_ID  " +
+				"WHERE DOOR_DESTINATION.ACTIVE_CD ='Y' " + 
+				"AND MOVE_ASSIGNMENT.CURR_STATUS in ('PD', 'AC', 'CR', 'NS', 'UN') " ;
+			 RuleFunctions.FdxAppLogger.debug(sqlString);
+			 
+			Concepts.EDEN_SCHEMA.DOOR_DESTINATION[] doorDefRecords =  Database.queryUsingSQL("/Concepts/EDEN_SCHEMA/DOOR_DESTINATION",sqlString,false);
+			RuleFunctions.FdxAppLogger.info("-- >> Executed loadFuturDoor Query, number of records fetched: " + 	doorDefRecords@length);
+			int doorDefTotal = 0;
+			if(doorDefRecords!=null && doorDefRecords@length > 0){	
+				for (int i = 0; i < doorDefRecords@length; i++){
+					//RuleFunctions.FdxAppLogger.info("2");
+		            Concepts.EDEN_SCHEMA.DOOR_DESTINATION temp = doorDefRecords[i];	
+		            String moveEquipmentExternalID = RuleFunctions.Assignments.generateMoveEquipmentExternalID(String.toUpperCase(String.trim(temp.SERVICE_CENTER_ID)),String.valueOfInt(temp.MOVE_ASSIGNMENT_ID), String.valueOfInt(temp.HOOK_NBR));
+		            String futureDoorDefExtId = RuleFunctions.Assignments.generateFutureDoorDefExtId(RuleFunctions.Utils.myTrim(moveEquipmentExternalID));
+		            	            
+		            
+		            Concepts.Assignments.DoorDefintion futureDoorDef = RuleFunctions.Instance.getByExtIdByUri(futureDoorDefExtId, "/Concepts/Assignments/DoorDefintion");
+		            
+				    if(futureDoorDef == null){
+				    	doorDefTotal++;
+				    				    	
+				    	futureDoorDef = Instance.createInstance("xslt://{{/Concepts/Assignments/DoorDefintion}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"futureDoorDefExtId\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$futureDoorDefExtId\"/>\n                </xsl:attribute>\n                <asID>\n                    <xsl:value-of select=\"$futureDoorDefExtId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+				    	futureDoorDef.cityRoute1Id = RuleFunctions.Utils.myTrim(temp.CITY_ROUTE1_ID);
+				    	futureDoorDef.cityRoute2Id = RuleFunctions.Utils.myTrim(temp.CITY_ROUTE3_ID);
+				    	futureDoorDef.cityRoute3Id = RuleFunctions.Utils.myTrim(temp.CITY_ROUTE3_ID);
+					    futureDoorDef.cutDate  = temp.LOCATION_CUT_DATE;
+					    futureDoorDef.cutTime  = temp.EQUIPMENT_CUT_DATE;
+					    futureDoorDef.doorId = RuleFunctions.Utils.myTrim(temp.DOOR_ID);
+					    futureDoorDef.departureCycleCd = RuleFunctions.Utils.myTrim(temp.DEPARTURE_CYCLE_CD);
+					    futureDoorDef.doorStatusCd = RuleFunctions.Utils.myTrim(temp.DOOR_STATUS_CD);
+					    futureDoorDef.moveAssignmentId = RuleFunctions.Utils.myTrim(String.valueOfInt(temp.MOVE_ASSIGNMENT_ID));
+					    futureDoorDef.moveEquipmentId = moveEquipmentExternalID;
+					    futureDoorDef.planCloseDestinationId = RuleFunctions.Utils.myTrim(temp.PLAN_CLOSE_SERV_CTR_ID);
+					    futureDoorDef.planCloseDestinationType = RuleFunctions.Utils.myTrim(temp.PLAN_CLOSE_SERV_CTR_CD);
+					    futureDoorDef.roadDest1Id = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_SERV_CTR_ID);
+					    futureDoorDef.roadDest1Type = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_SERV_CTR_CD);
+					 	futureDoorDef.roadDest2Id = RuleFunctions.Utils.myTrim(temp.ROAD_DEST2_SERV_CTR_ID);
+					 	futureDoorDef.roadDest2Type = RuleFunctions.Utils.myTrim(temp.ROAD_DEST2_SERV_CTR_CD);
+					 	futureDoorDef.roadDest3Id = RuleFunctions.Utils.myTrim(temp.ROAD_DEST3_SERV_CTR_ID);
+					 	futureDoorDef.roadDest3Type = RuleFunctions.Utils.myTrim(temp.ROAD_DEST3_SERV_CTR_CD);
+					 	futureDoorDef.serviceType = RuleFunctions.Utils.myTrim(temp.SERVICE_TYPE_CD);
+					 	futureDoorDef.serviceCenterId = RuleFunctions.Utils.myTrim(temp.SERVICE_CENTER_ID);
+					 	Concepts.Assignments.MoveEquipment moveEquipment = RuleFunctions.Instance.getByExtIdByUri(moveEquipmentExternalID, "/Concepts/Assignments/MoveEquipment");
+				    	if(moveEquipment != null){
+					 		moveEquipment.futureDoorDefExtId = futureDoorDefExtId;
+					 		ASFunctions.saveConcept(moveEquipment,RuleFunctions.Helper.getConceptTTL(moveEquipment));
+					 		// changes to improve startup perf - 3822215
+						Instance.deleteInstance(moveEquipment);
+				    	}
+				    	ASFunctions.saveConcept(futureDoorDef,RuleFunctions.Helper.getConceptTTL(futureDoorDef));
+				    	// changes to improve startup perf - 3822215
+						Instance.deleteInstance(futureDoorDef);
+				    }
+				    else if (futureDoorDef != null){
+				    	ASFunctions.saveConcept(futureDoorDef,RuleFunctions.Helper.getConceptTTL(futureDoorDef));
+				    	// changes to improve startup perf - 3822215
+						Instance.deleteInstance(futureDoorDef);
+				    }
+				    
+				    Instance.deleteInstance(temp);
+		        }	
+			}		
+			/*DateTime loadMoveEquipmentEndTime = DateTime.now();
+			//  This is the last start-up function, so the loadEndTime will be set here ONLY!			
+			
+			long totalLoadTime1 = DateTime.getTimeInMillis( loadMoveEquipmentEndTime) - DateTime.getTimeInMillis(loadMoveEquipmentStartTime);
+			long totalLoadTime = DateTime.getTimeInMillis(loadMoveEquipmentEndTime) - DateTime.getTimeInMillis(cacheStat.loadStartTime);
+					
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("Move Equipment total: " + String.valueOfInt(moveEquipmentCount));
+     		RuleFunctions.FdxAppLogger.info("Move Equipment Move Assignment total: " + String.valueOfInt(moveAssignmentCount));
+			RuleFunctions.FdxAppLogger.info("Move Equipment load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("Move Equipment load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime1),"mm:ss"));	
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("CONCEPT CREATION COMPLETE: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("TOTAL TIME LAPSE= " + DateTime.format(DateTime.parseLong(totalLoadTime),"HH:mm:ss"));*/
+							
+		} catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("-->>  ** Exception occured in loadMoveEquipment: " + e@message);
+    		RuleFunctions.FdxAppLogger.error("-->>  ** StackTrace: "+e@stackTrace);
+ 		  }
+ 		  finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadMoveEquipment - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

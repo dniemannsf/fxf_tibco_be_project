@@ -1,0 +1,25 @@
+/**
+ * @description Deletes move assignment from cache with status is XR
+ * @author LAOIT751894LT
+ */
+rule Rules.Assignments.cancelMoveAssignment {
+	attribute {
+		priority = 6;
+		forwardChain = true;
+	}
+	declare {
+		Concepts.Assignments.MoveAssignment moveAssignment;
+	}
+	when {
+		moveAssignment.moveStatus == "XR";
+	}
+	then {
+		try{
+		// Delete move assignment instance from cache
+			RuleFunctions.FdxAppLogger.info("Rules.Assignments.cancelMoveAssignment- Deleting serviceCenterID: (" + moveAssignment.serviceCenterID + ")  moveAssignmentID: (" + String.valueOfInt(moveAssignment.moveAssignmentID) + ") from cache");
+			RuleFunctions.Assignments.deleteMoveAssignment(moveAssignment);
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.Assignments.cancelMoveAssignment-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}

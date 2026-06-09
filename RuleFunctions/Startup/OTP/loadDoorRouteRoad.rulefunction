@@ -1,0 +1,340 @@
+/**
+ * @description Loads current Door routes for Road routing from DB2
+ * @author SXJ2820
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadDoorRouteRoad {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference2CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf2loadStats&quot;\"/>\n                </xsl:attribute>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		
+		RuleFunctions.FdxAppLogger.info("DoorRouteRoad load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//cacheStats.loadStartTime = DateTime.now();
+		
+		DateTime loadDoorRouteRoadStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadDoorRouteRoad *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		String loadCalenderDays = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/CalenderDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	
+			Concept[] records = null;
+//		if(dbOwner == "PROD"){
+			//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			records = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/LOCATION_MASTER" ,
+				"select LM.cust_center_id,  LM.location_type_code, LM.location_code, LM.road_dest1_id , LM.road_dest1_code , 	"+
+				"  LM.depart_cycle_code, LM.cut_date, cut_time, LM.svc_level_cd, DD.def_type_cd, DD.def_type_cd_desc "+
+				"  from location_master LM	 "+
+				"  left outer join  ob_door_definition DD "+
+				"  on  (DD.door_cc_id = LM.cust_center_id "+
+				"  and DD.door_nbr = LM.location_code "+
+				"  and DD.def_type_cd in ('DC', 'GC') "+
+				"  and DD.line_dest_cc_id = LM.road_dest1_id "+
+				"  and DD.line_dest_type_cd = LM.road_dest1_code) "+
+				"  where LM.activity_code = 'LOA' "+
+				"  and LM.location_type_code = 'DOOR' "+
+				"  and LM.road_dest1_id > '  ' "+
+				"  and LM.cust_center_id in (select tf_trmid from tfmtb036 "+
+				"  where tf_cmpny = '1' "+
+				"  and tf_pdfg = 'Y' "+
+				"  and tf_datea <= current date "+
+				"  and tf_dateb > current date) "+
+				"  and LM.location_code not in (select DD2.door_nbr from ob_door_definition DD2 "+
+				"  where DD2.door_cc_id = LM.cust_center_id "+
+				"  and DD2.def_type_cd in ('ER', 'ED') ) "+
+				"  and LM.cust_center_id "+ serviceCenters +" "+
+				"  and LM.cut_date "+loadCalenderDays+" " +
+				//"  and LM.location_code ='034' " +
+				"  UNION "+
+				"  select LM.cust_center_id,  LM.location_type_code, LM.location_code, LM.road_dest2_id as road_dest1_id, LM.road_dest2_code as road_dest1_code, "+
+				"  LM.depart_cycle_code, LM.cut_date, cut_time, LM.svc_level_cd,  DD.def_type_cd , DD.def_type_cd_desc  "+
+				"  from location_master LM "+
+				"  left outer join  ob_door_definition DD	"+
+				"  on  (DD.door_cc_id = LM.cust_center_id "+
+				"  and DD.door_nbr = LM.location_code "+
+				"  and DD.def_type_cd in ('DC', 'GC') "+
+				"  and DD.line_dest_cc_id = LM.road_dest2_id "+
+				"  and DD.line_dest_type_cd = LM.road_dest2_code) "+
+				"  where LM.activity_code = 'LOA' "+
+				"  and LM.location_type_code = 'DOOR' "+
+				"  and LM.road_dest2_id > '  ' "+
+				"  and LM.cust_center_id in (select tf_trmid from tfmtb036 "+
+				"  where tf_cmpny = '1' "+
+				"  and tf_pdfg = 'Y' "+
+				"  and tf_datea <= current date "+
+				"  and tf_dateb > current date) "+
+				"  and LM.location_code not in (select DD2.door_nbr from ob_door_definition DD2 "+
+				"  where DD2.door_cc_id = LM.cust_center_id "+
+				"  and DD2.def_type_cd in ('ER', 'ED') ) "+
+				"  and LM.cust_center_id "+ serviceCenters +" "+
+				"  and LM.cut_date "+loadCalenderDays+" " +
+				//"  and LM.location_code ='034' " +
+				"  UNION "+
+				"  select LM.cust_center_id,  LM.location_type_code, LM.location_code, LM.road_dest3_id as road_dest1_id, LM.road_dest3_code as road_dest1_code, "+
+				"  LM.depart_cycle_code, LM.cut_date, cut_time, LM.svc_level_cd,   DD.def_type_cd , DD.def_type_cd_desc  "+
+				"  from location_master LM "+
+				"  left outer join  ob_door_definition DD "+
+				"  on  (DD.door_cc_id = LM.cust_center_id "+
+				"  and DD.door_nbr = LM.location_code "+
+				"  and DD.def_type_cd in ('DC', 'GC') "+
+				"  and DD.line_dest_cc_id = LM.road_dest3_id "+
+				"  and DD.line_dest_type_cd = LM.road_dest3_code) "+
+				"  where LM.activity_code = 'LOA' "+
+				"  and LM.location_type_code = 'DOOR' "+
+				"  and LM.road_dest3_id > '  ' "+
+				"  and LM.cust_center_id in (select tf_trmid from tfmtb036 "+
+				"  where tf_cmpny = '1' "+
+				"  and tf_pdfg = 'Y' "+
+				"  and tf_datea <= current date "+
+				"  and tf_dateb > current date)	"+
+				"  and LM.location_code not in (select DD2.door_nbr from ob_door_definition DD2 "+
+				"  where DD2.door_cc_id = LM.cust_center_id "+
+				"  and DD2.def_type_cd in ('ER', 'ED') ) "+
+				"  and LM.cust_center_id "+ serviceCenters +" "+
+				"  and LM.cut_date "+loadCalenderDays+" " +
+				//"  and LM.location_code ='034' " +
+				"  UNION "+
+				"  select LM.cust_center_id,  LM.location_type_code, LM.location_code, LM.ult_road_dest_id as road_dest1_id, 'U'||LM.ult_road_dest_cd as road_dest1_code, "+
+				"  LM.depart_cycle_code, LM.cut_date, cut_time, LM.svc_level_cd, '' as def_type_cd, '' as def_type_cd_desc "+
+				"  from location_master LM "+
+				"  where LM.activity_code = 'LOA' "+
+				"  and LM.location_type_code = 'DOOR' "+
+				"  and LM.ult_road_dest_id > '  ' "+
+				"  and LM.cust_center_id in (select tf_trmid from tfmtb036 "+
+				"  where tf_cmpny = '1' "+
+				"  and tf_pdfg = 'Y' "+
+				"  and tf_datea <= current date "+
+				"  and tf_dateb > current date) "+
+				"  and LM.cust_center_id "+ serviceCenters +" "+
+				"  and LM.cut_date "+loadCalenderDays+" " ,false);
+				//"  and LM.location_code ='034' "  							
+//		}	
+			RuleFunctions.FdxAppLogger.info("Only Loading DoorRoutes that have cut_date :" + loadCalenderDays);	
+			if(records != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+					records@length);
+					
+				//int doorRouteCount = 0;
+				String doorRouteExtID;
+				String checkInternational;
+				int roadRoutesCount = 0;
+
+				
+				for (int i = 0; i < records@length; i++) {
+					// boolean variables for 5 checkInternational values
+					boolean checkInternationalADMIS = false;
+					boolean checkInternationalACCEPT = false;
+					boolean checkInternationalNOKLOD = false;
+					boolean checkInternationalOKLOAD = false;
+					boolean checkInternationalREJECT = false;
+
+					int specialHandlingCount = 0;
+								
+					//11-08-2013, R3 Sprint 1, US 521
+					//specialHandling value to set from ObDoorDefinition concepts
+					//String specialHandlingValue = "";
+					
+					Concepts.HRO_DBT2.FFTA.LOCATION_MASTER temp  = records[i];
+//					RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRouteRoad: DOor ID  -" + temp.LOCATION_CODE);					
+					String scID = RuleFunctions.Utils.myTrim(temp.CUST_CENTER_ID);
+					String doorID = RuleFunctions.Utils.myTrim(temp.LOCATION_CODE);
+					String locationType = RuleFunctions.Utils.myTrim(temp.LOCATION_TYPE_CODE);
+					String typeCode = "ROAD";
+					String routeID = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_ID);
+					String routeType = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_CODE);
+					String departCycleCode = RuleFunctions.Utils.myTrim(temp.DEPART_CYCLE_CODE);
+					
+					String cutTime = RuleFunctions.Utils.myTrim(temp.CUT_TIME);
+					DateTime tempDate = RuleFunctions.Utils.dateTimeMerge(temp.CUT_DATE,cutTime);
+					DateTime cutTimestamp = RuleFunctions.Utils.BEFormatDateTime(tempDate);
+					DateTime departTimestamp = DateTime.addMinute(cutTimestamp, 30);
+									
+					String serviceLevelCode = RuleFunctions.Utils.myTrim(temp.SVC_LEVEL_CD);				
+//					RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRouteRoad: SVC_LEVEL_CD 1 -" + temp.SVC_LEVEL_CD);	
+					String DefTypeCode = RuleFunctions.Utils.myTrim(temp.DEF_TYPE_CD);
+					//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRouteRoad: DefTypeCode 2 -" + DefTypeCode);
+					String DefTypeDesc = RuleFunctions.Utils.myTrim(temp.DEF_TYPE_CD_DESC);
+					//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRouteRoad: DefTypeDesc 3 -" + DefTypeDesc);
+					
+					String lineRoute = "NULL";
+					String lineType = "NULL";
+					
+					if(RuleFunctions.Utils.FXFMath.isDigit(doorID))
+					{
+
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.OTP.loadDoorRouteRoad scID-->"+scID+" doorID-->"+doorID+"routeID-->"+routeID+" routeType-->"+routeType);
+						
+					if(scID != null && doorID != null && routeID != null && routeType != null  ){
+						//checkInternational = RuleFunctions.OTP.getCheckInternationalValue(scID,doorID,routeID,routeType);
+						Object[] checkInternationalArray = RuleFunctions.OTP.getCheckInternationalValue(scID, doorID, routeID, routeType);
+						if(checkInternationalArray!=null) {
+							for(int j=0;j<checkInternationalArray@length;j++){
+								if(checkInternationalArray[j] != null){
+//									RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRouteRoad: found getCheckInternational Value of : " + checkInternationalArray[j]);
+									if(checkInternationalArray[j] == "ADMIS"){
+										checkInternationalADMIS = true;
+									} else if(checkInternationalArray[j] == "ACCEPT"){
+										checkInternationalACCEPT = true;
+									} else if(checkInternationalArray[j] == "NOKLOD"){
+										checkInternationalNOKLOD = true;
+									} else if(checkInternationalArray[j] == "OKLOAD"){
+										checkInternationalOKLOAD = true;
+									} else if(checkInternationalArray[j] == "REJECT"){ 
+										checkInternationalREJECT = true;
+									}
+								}//end if
+							}// end for
+						}//end outer if 
+	
+						if(DefTypeCode != null) {
+							routeID = DefTypeDesc;
+							
+							if(DefTypeCode == "DC"){
+								routeType = "P";
+							} else if(DefTypeCode == "GC"){
+								routeType = "G";
+							}
+							
+//							RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRouteRoad: RouteID -" + routeID);
+//							RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRouteRoad: RouteType -" + routeType);
+							
+							if(String.length(RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_ID)) > 0){
+								lineRoute = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_ID);
+							}
+							
+							if(String.length(RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_CODE)) > 0){
+								lineType = RuleFunctions.Utils.myTrim(temp.ROAD_DEST1_CODE);
+							}
+							
+						}
+						
+						String cycleCode = "";					
+						if(departCycleCode == "A"){
+							cycleCode = "AM";
+						} else if(departCycleCode == "P"){
+							cycleCode = "PM";
+						}else if(departCycleCode == "H"){
+							cycleCode = "HUB";
+						}
+
+					String[] specialHandlingArray = RuleFunctions.OTP.getDoorSpecialHandlingValue(scID, doorID, routeID, routeType); 
+					String[] delayStatArray = RuleFunctions.OTP.getDoorDelayStatCodes(scID, doorID, routeID, routeType); 
+				//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.OTP.loadDoorRouteRoad:specialHandlingCode Array length is :"+specialHandlingArray@length +". For scId/doorID :"+scID+"/"+doorID+"/"+routeID+"/"+routeType);
+					
+					
+						//doorRouteCount++;
+						roadRoutesCount++;
+						doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteROADExtID(
+																	RuleFunctions.Utils.myTrim(scID), 
+																						"DOOR", 
+																			RuleFunctions.Utils.myTrim(doorID), 
+																						"ROAD",
+																			RuleFunctions.Utils.myTrim(routeID),
+																			RuleFunctions.Utils.myTrim(routeType),"",
+																			RuleFunctions.Utils.myTrim(lineRoute),
+																			RuleFunctions.Utils.myTrim(lineType)); 
+						Concepts.OTP.DoorRoute doorRoute = RuleFunctions.Instance.getByExtIdByUri(doorRouteExtID, "/Concepts/OTP/DoorRoute");
+						if(doorRoute == null){
+							//RLB0506 3/16/2016 New function written to set departStartTmstmp and departEndTmstp that is NOT dependent on CenterCycleRange concept. fix production issue
+							DateTime[] startEndTmstps = RuleFunctions.OTP.generateDepartStartEndTmstps(
+							RuleFunctions.Utils.myTrim(scID),
+							RuleFunctions.Utils.myTrim(cycleCode),
+							departTimestamp);
+							DateTime departStartTmstp = startEndTmstps[0]; 
+							DateTime departEndTmstp = startEndTmstps[1];
+							
+							doorRoute = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"scID\"/>\n    <xsl:param name=\"doorID\"/>\n    <xsl:param name=\"typeCode\"/>\n    <xsl:param name=\"routeID\"/>\n    <xsl:param name=\"routeType\"/>\n    <xsl:param name=\"serviceLevelCode\"/>\n    <xsl:param name=\"cycleCode\"/>\n    <xsl:param name=\"departTimestamp\"/>\n    <xsl:param name=\"departStartTmstp\"/>\n    <xsl:param name=\"departEndTmstp\"/>\n    <xsl:param name=\"lineRoute\"/>\n    <xsl:param name=\"lineType\"/>\n    <xsl:param name=\"checkInternational\"/>\n    <xsl:param name=\"checkInternationalADMIS\"/>\n    <xsl:param name=\"checkInternationalACCEPT\"/>\n    <xsl:param name=\"checkInternationalNOKLOD\"/>\n    <xsl:param name=\"checkInternationalOKLOAD\"/>\n    <xsl:param name=\"checkInternationalREJECT\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$scID\"/>\n                </serviceCenterID>\n                <doorID>\n                    <xsl:value-of select=\"$doorID\"/>\n                </doorID>\n                <typeCode>\n                    <xsl:value-of select=\"$typeCode\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$routeID\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"$routeType\"/>\n                </routeType>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceLevelCode\"/>\n                </serviceCode>\n                <cycleCode>\n                    <xsl:value-of select=\"$cycleCode\"/>\n                </cycleCode>\n                <departTimestamp>\n                    <xsl:value-of select=\"$departTimestamp\"/>\n                </departTimestamp>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartTmstp\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndTmstp\"/>\n                </departEndTimestamp>\n                <lineRoute>\n                    <xsl:value-of select=\"$lineRoute\"/>\n                </lineRoute>\n                <lineType>\n                    <xsl:value-of select=\"$lineType\"/>\n                </lineType>\n                <checkInternational>\n                    <xsl:value-of select=\"$checkInternational\"/>\n                </checkInternational>\n                <checkInternationalADMIS>\n                    <xsl:value-of select=\"$checkInternationalADMIS\"/>\n                </checkInternationalADMIS>\n                <checkInternationalACCEPT>\n                    <xsl:value-of select=\"$checkInternationalACCEPT\"/>\n                </checkInternationalACCEPT>\n                <checkInternationalNOKLOD>\n                    <xsl:value-of select=\"$checkInternationalNOKLOD\"/>\n                </checkInternationalNOKLOD>\n                <checkInternationalOKLOAD>\n                    <xsl:value-of select=\"$checkInternationalOKLOAD\"/>\n                </checkInternationalOKLOAD>\n                <checkInternationalREJECT>\n                    <xsl:value-of select=\"$checkInternationalREJECT\"/>\n                </checkInternationalREJECT>\n                <specialHandlingCodesCount>\n                    <xsl:value-of select=\"0\"/>\n                </specialHandlingCodesCount>\n                <delayCodeCount>\n                    <xsl:value-of select=\"0\"/>\n                </delayCodeCount>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							
+							String doorExtId = RuleFunctions.Location.generateDoorBayYardExtId(
+							RuleFunctions.Utils.myTrim(scID), 
+							RuleFunctions.Utils.myTrim(locationType),
+							RuleFunctions.Utils.myTrim(doorID));
+							Concepts.Location.Door door = ASFunctions.getConceptByKey("/Concepts/Location/Door",doorExtId);
+							RuleFunctions.AS.safeAssertObject(door);
+							if(specialHandlingArray != null){
+								
+								//Update specialHandling code values in newly created DoorRoute instance's property Array
+								if(specialHandlingArray@length > 0){
+									for(int j=0;j<specialHandlingArray@length;j++){
+										if(specialHandlingArray[j] != null && String.length(specialHandlingArray[j]) > 0){
+											//Append the value to the end of existign propertyArray
+											RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.OTP.loadDoorRouteRoad:Setting specialHandlingCode value:"+specialHandlingArray[j]);
+											doorRoute.specialHandling[doorRoute.specialHandling@length] = specialHandlingArray[j];
+											specialHandlingCount ++;
+											doorRoute.specialHandlingCodesCount = specialHandlingCount; 
+											//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.OTP.loadDoorRouteRoad:doorRoute.specialHandlingCodesCount is :"+doorRoute.specialHandlingCodesCount);
+										}//end if 											 
+									}// end for 
+								}							
+							}
+							
+							
+							if(delayStatArray != null){
+								//Update delay/stat code values in newly created DoorRoute instance's property Array
+								if(delayStatArray@length > 0){
+									for(int j=0;j<delayStatArray@length;j++){
+										if(delayStatArray[j] != null && String.length(delayStatArray[j]) > 0){
+											//Append the value to the end of existign propertyArray
+											//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.OTP.loadDoorRouteRoad:Setting delayStatCode value:"+delayStatArray[j]);
+											doorRoute.delayCodes[doorRoute.delayCodes@length] = delayStatArray[j];
+											doorRoute.delayCodeCount = doorRoute.delayCodes@length; 
+											//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.OTP.loadDoorRouteRoad:doorRoute.delayCodeCount is :"+doorRoute.delayCodeCount);
+										}//end if 											 
+									}// end for 
+								}
+							}
+															
+					
+							// Update the Door Concept with number of door routes created for that door  
+							if(door != null) {
+								door.roadRoutesCount++;
+//								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.OTP.loadDoorRouteRoad:Found Door Concept to update DoorRouteCount"+door.doorRouteCount);
+								//door.doorRouteCount = door.doorRouteCount + 1;
+								ASFunctions.saveConcept(door,RuleFunctions.Helper.getConceptTTL(door));
+								// changes to improve startup perf - 3822215
+								Instance.deleteInstance(door);						
+							}
+								
+						}
+						ASFunctions.saveConcept(doorRoute,RuleFunctions.Helper.getConceptTTL(doorRoute));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(doorRoute);	
+					}
+					else{
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRouteRoad: ** SKIPPED creating duplicate DoorRoute with ExtID(serviceCenterID-locationType-doorBayID-typeCode-routeIdentifier-routeType-lineRoute-lineType) -" + doorRouteExtID);
+					}	
+					
+					}
+					else{
+						RuleFunctions.FdxAppLogger.info("Found Invalid door:"+doorID);
+					}
+						
+				}
+				DateTime loadDoorRouteEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadDoorRouteEndTime) - DateTime.getTimeInMillis(loadDoorRouteRoadStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("DoorRoute total: " + String.valueOfInt(roadRoutesCount));
+				RuleFunctions.FdxAppLogger.info("DoorRoute load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("DoorRoute load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+			}
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadDoorRouteRoad "  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+    		
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorRouteRoad - Connection released to connection pool");
+			Database.unsetConnection();					
+		}
+	}
+}

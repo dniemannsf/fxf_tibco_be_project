@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Shipment/" folder="/Concepts/Shipment/" name="ShipmentRoute" description="contains route cute date and time reference for each service center within the service route" GUID="2DBCCB44-F282-01AA-9122-CB5BA15404A4" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="trackingIDSuffix" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="cutDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="cutTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="dispatchServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="properDestinationServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="groupDestinationServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="hubDestinationServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="DBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="DBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="routeType" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="routeID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="earliestCutTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="loadToFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="serviceCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="cycleCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="departStartTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="departEndTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="departTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentRoute"/>
+</element:Concept>

@@ -1,0 +1,30 @@
+/**
+ * @description Deletes CustCenterGroup Concept from cache 
+ * @author Sachin Joshi Jan 29, 2013
+ */
+rule Rules.OTP.custCenterGroupDelete {
+	attribute {
+		priority = 3;
+		forwardChain = true;
+	}
+	declare {		
+		Events.OTP.CustCenterGroup inCustCenterGroup;		
+	}
+	when {		
+		inCustCenterGroup.action == "DELETE";
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.custCenterGroupDelete - processing CustCenterGroup Delete event for extID-"+inCustCenterGroup.extID);
+		Concepts.OTP.CUST_CENTER_GROUP custCenterGroup = Instance.getByExtId(inCustCenterGroup.extID);
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.custCenterGroupDelete - Deleting CustCenterGroup Instance :"+inCustCenterGroup.extID); 
+		Instance.deleteInstance(custCenterGroup);
+		ASFunctions.removeConcept(custCenterGroup);
+		
+		String serviceAdjustmentextID = RuleFunctions.OTP.extIDFunctions.generateServiceAdjustmentExtID(inCustCenterGroup.groupID,inCustCenterGroup.serviceCenterID,"GROUP");
+		Concepts.OTP.ServiceAdjustment serviceAdjustmentInstance = Instance.getByExtId(serviceAdjustmentextID);
+		if(serviceAdjustmentInstance != null){
+			Instance.deleteInstance(serviceAdjustmentInstance);
+			ASFunctions.removeConcept(serviceAdjustmentInstance);
+		}
+	}
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<BWSharedResource>
+    <name>FXFInTFMTB036</name>
+    <resourceType>ae.shared.JMSConnectionKey</resourceType>
+    <description/>
+    <config>
+        <NamingEnvironment>
+            <UseJNDI>true</UseJNDI>
+            <ProviderURL>tcp://localhost:7222</ProviderURL>
+            <NamingURL>%%Connections/JMS-FXF/CDC/JNDIContextURL%%</NamingURL>
+            <NamingInitialContextFactory>%%Connections/JMS-FXF/CDC/JNDIContextFactory%%</NamingInitialContextFactory>
+            <TopicFactoryName>%%Connections/JMS-FXF/CDC/TCF_TFMTB036%%</TopicFactoryName>
+            <QueueFactoryName>%%Connections/JMS-FXF/CDC/QCF_TFMTB036%%</QueueFactoryName>
+            <NamingPrincipal>%%Connections/JMS-FXF/CDC/JNDIUserName%%</NamingPrincipal>
+            <NamingCredential>%%Connections/JMS-FXF/CDC/JNDIUserPassword%%</NamingCredential>
+        </NamingEnvironment>
+        <ConnectionAttributes>
+            <username>%%Connections/JMS-FXF/CDC/7299_JMSUserName%%</username>
+            <password>%%Connections/JMS-FXF/CDC/7299_JMSUserPassword%%</password>
+            <clientID/>
+            <autoGenClientID>true</autoGenClientID>
+        </ConnectionAttributes>
+        <UseXACF>false</UseXACF>
+        <useSsl>false</useSsl>
+        <UseSharedJndiConfig>false</UseSharedJndiConfig>
+        <AdmFactorySslPassword>#!oxZSdAf5aL9adnrbkLBl4g==</AdmFactorySslPassword>
+        <ssl xmlns="http://www.tibco.com/xmlns/aemeta/services/2002">
+            <cert isRef="true"/>
+            <identity isRef="true"/>
+            <trustStorePassword>#!RJ3daOt40RGLld62NhujZg==</trustStorePassword>
+            <trace>true</trace>
+            <debugTrace>true</debugTrace>
+            <verifyHostName>true</verifyHostName>
+            <expectedHostName/>
+            <strongCipherSuitesOnly>true</strongCipherSuitesOnly>
+        </ssl>
+        <JndiSharedConfiguration/>
+        <JNDIProperties/>
+    </config>
+</BWSharedResource>

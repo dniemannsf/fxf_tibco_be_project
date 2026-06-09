@@ -1,0 +1,97 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.WorkerShift.preProcWorkerShiftEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.WorkerShift inWorkerShift;
+	}
+	body {
+		RuleFunctions.FdxAppLogger.debug(inWorkerShift@payload);
+		try{
+			//Add code to support MT TRANSFER process 8/12/2013 last minute change
+			int workerShiftCount = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>count($inWorkerShift/payload/xsd3:workerShift/workerShiftType)</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://fedex.eden.messaging/EdenDockYardEvents\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inWorkerShift</variable>\n    </variables>\n</xpath>");
+			
+			 
+			for(int i=1;i <= workerShiftCount;i++)
+			{//cycle thru the array of workshifttype events
+			
+				
+				inWorkerShift.employeeID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inWorkerShift/payload/xsd2:workerShift/workerShiftType[number($i) ]/emplId</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inWorkerShift</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>"));
+				inWorkerShift.punchTypeCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inWorkerShift/payload/xsd2:workerShift/workerShiftType[number($i) ]/eventCd</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inWorkerShift</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>"));
+			    inWorkerShift.punchTimestamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inWorkerShift/payload/xsd2:workerShift/workerShiftType[number($i) ]/lastEventTmstp</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inWorkerShift</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>");
+			    inWorkerShift.currentRole = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inWorkerShift/payload/xsd2:workerShift/workerShiftType[number($i) ]/currentRole</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inWorkerShift</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>"));
+			    inWorkerShift.punchShiftCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inWorkerShift/payload/xsd2:workerShift/workerShiftType[number($i) ]/shiftId</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inWorkerShift</variable>\n        <variable>i</variable>\n    </variables>\n</xpath>"));
+			   // inWorkerShift.serviceCenterID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inWorkerShift/payload/xsd2:workerShift/workerShiftType[number(1) ]/serviceCenterId</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inWorkerShift</variable>\n    </variables>\n</xpath>"));
+			    
+			    //RuleFunctions.FdxAppLogger.info("RuleFunctions.WorkerShift.preProcWorkerShiftEvent- workerShiftExternalID:"+workerShiftCount+"..i.."+i);
+			    String RACFID = RuleFunctions.Utils.getRACFIDByEmployeeID(inWorkerShift.employeeID);
+			    
+				 
+				 if(inWorkerShift.punchTimestamp != null){   
+				    if(RACFID != null){
+					    String workerShiftExternalID = RuleFunctions.Kronos.generateWorkerShiftExternalID(
+					    RuleFunctions.Utils.myTrim(RACFID));
+					  
+					 	
+					 	//Concepts.People.WorkerShift workerShift;
+						// modified for AS Lock by 3822215
+						boolean gotLock = false;
+						if(RuleFunctions.Utils.lockConcept(workerShiftExternalID,false))
+						{ // attempt local lock
+							//workerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", workerShiftExternalID);
+							gotLock = ASFunctions.ASLock(workerShiftExternalID,1,"WorkerShift"); //attempt remote AS lock
+						}
+						
+						//boolean gotLock = RuleFunctions.Utils.lockConcept(workerShiftExternalID,false);
+						
+						if(gotLock){
+							Concepts.People.WorkerShift workerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", workerShiftExternalID);
+							//workerShift = ASFunctions.getConceptByKey("/Concepts/People/WorkerShift", workerShiftExternalID);
+							//RuleFunctions.AS.safeAssertObject(workerShift);
+							
+							//Create WorkerShift concept if it does not exist
+							if(workerShift == null)
+							{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.WorkerShift.preProcWorkerShiftEvent-- Creating " + workerShiftExternalID);
+								 workerShift = Instance.createInstance("xslt://{{/Concepts/People/WorkerShift}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"workerShiftExternalID\"/>\n    <xsl:param name=\"inWorkerShift\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$workerShiftExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inWorkerShift/employeeID\">\n                    <employeeID>\n                        <xsl:value-of select=\"$inWorkerShift/employeeID\"/>\n                    </employeeID>\n                </xsl:if>\n                <serviceCenterID>\n                    <xsl:value-of select=\"tib:trim($inWorkerShift/payload/ns:workerShift/workerShiftType[1]/serviceCenterId)\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$inWorkerShift/punchTypeCode\">\n                    <eventCode>\n                        <xsl:value-of select=\"$inWorkerShift/punchTypeCode\"/>\n                    </eventCode>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$workerShiftExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							 }
+							 else
+							 {
+							 	RuleFunctions.AS.safeAssertObject(workerShift);
+							 }
+						}
+						else
+						{
+							//Reroute inWorkerShift event to inbound queue for processing
+							//RuleFunctions.FdxAppLogger.info("RuleFunctions.WorkerShift.preProcWorkerShiftEvent- Lock failed on workerShiftExternalID: (" + workerShiftExternalID + ") ");
+							if(Event.routeTo(inWorkerShift,"/Channels/DYInDYMT/InboundWorkerShift",null) == null){
+								RuleFunctions.FdxAppLogger.error("RuleFunctions.WorkerShift.preProcWorkerShiftEvent- REROUTING EVENT FAILED FOR: (" + workerShiftExternalID + ") ");
+						}
+							Event.consumeEvent(inWorkerShift);
+					}	
+				    }
+				     else{
+                        RuleFunctions.FdxAppLogger.debug("RuleFunctions.WorkerShift.preProcWorkerShiftEvent- No Worker Concept exist. So creating worker and workershift concepts for employee: " + inWorkerShift.employeeID);
+				        boolean bCreated = RuleFunctions.WorkerShift.createWorkerShiftFromDBRead(inWorkerShift.employeeID);
+				    if(bCreated){
+	                    RuleFunctions.FdxAppLogger.debug("RuleFunctions.WorkerShift.preProcWorkerShiftEvent-  Worker and workershift concept created for employee: " + inWorkerShift.employeeID);
+		              }
+					   else{
+	                    RuleFunctions.FdxAppLogger.error("RuleFunctions.WorkerShift.preProcWorkerShiftEvent- Could not find/create Worker Concept in cache for employee:" + inWorkerShift.employeeID + ". Consuming event.");
+						 Event.consumeEvent(inWorkerShift);
+						}	      
+				      }
+		    		}
+				else{
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.WorkerShift.preProcWorkerShiftEvent -  "+ inWorkerShift.punchTypeCode+ " timestamp is null !!! : event payoad is : (" + inWorkerShift@payload + ") ");
+					Event.consumeEvent(inWorkerShift);
+				}
+			}
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.WorkerShift.preProcWorkerShiftEvent -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace + e@stackTrace + " : event payoad is : (" + inWorkerShift@payload + ") ");
+		}		
+	}
+}

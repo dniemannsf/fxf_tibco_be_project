@@ -1,0 +1,30 @@
+/**
+ * @description 
+ */
+boolean rulefunction RuleFunctions.Utils.FXFDateTime.manualKronosTimestampEquals {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime timestamp1;
+		DateTime timestamp2;
+	}
+	body {
+		try{
+			//Added b/c manual KRONOS drops seconds off of the timestamp when making updates so we can not compare using seconds. Only use this Manual KRONOS timestamps compare
+			if(timestamp1 != null && timestamp2 != null){
+			String t1 = DateTime.format(timestamp1,"MM-dd-yyyy HH:mm");
+			String t2 = DateTime.format(timestamp2,"MM-dd-yyyy HH:mm");
+			boolean result = String.equals(t1,t2);
+			RuleFunctions.FdxAppLogger.debug("Utils.FXFDateTime.manualKronosTimestampEqualsUtils.FXFDateTime.kronosDateCompare- t1= " + t1 +" t2= " +t2 + "return " + result);
+			return result;
+			}
+			return false;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Utils.FXFDateTime.manualKronosTimestampEquals-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			return false;
+		}
+		
+		
+	}
+}

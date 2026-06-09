@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OracleConcepts/EDENTAB/" folder="/Concepts/OracleConcepts/EDENTAB/" name="MOVE_EQUIPMENT" description="" GUID="A43C1A97-E014-0827-68D7-C56D498FFAE7" ownerProjectName="DockOperations">
+  <extendedProperties>
+    <properties xsi:type="designtime:SimpleProperty" name="SCHEMA_NAME" value="EDENTAB"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_NAME" value="MOVE_EQUIPMENT"/>
+    <properties xsi:type="designtime:SimpleProperty" name="OBJECT_TYPE" value="T"/>
+    <properties xsi:type="designtime:SimpleProperty" name="PRIMARY_KEY_PROPS" value="[]"/>
+    <properties xsi:type="designtime:SimpleProperty" name="JDBC_RESOURCE" value="/SharedResources/JDBCConnections/EDENDYDB.sharedjdbc"/>
+  </extendedProperties>
+  <properties name="MOVE_ASSIGNMENT_ID" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MOVE_ASSIGNMENT_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="MOVE_CREATED_TMSTP" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="MOVE_CREATED_TMSTP"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="TIMESTAMP(6)"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="11"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="6"/>
+    </extendedProperties>
+  </properties>
+  <properties name="HOOK_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="HOOK_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="0"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="-127"/>
+    </extendedProperties>
+  </properties>
+  <properties name="TRAILER_OWNER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="TRAILER_OWNER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="TRAILER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="TRAILER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="7"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="TRAILER_TYPE_OWNER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="TRAILER_TYPE_OWNER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="TRAILER_TYPE" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="TRAILER_TYPE"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="OTHER_TYPE_DESC" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="OTHER_TYPE_DESC"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="25"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DOLLY_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DOLLY_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="7"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DOLLY_OWNER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DOLLY_OWNER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DROP_LATITUDE_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DROP_LATITUDE_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="7"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DROP_LOCATION_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DROP_LOCATION_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DROP_LOCATION_TYPE_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DROP_LOCATION_TYPE_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="DROP_LONGITUDE_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="DROP_LONGITUDE_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="7"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FROM_LATITUDE_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FROM_LATITUDE_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="7"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FROM_LOCATION_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FROM_LOCATION_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FROM_LOCATION_TYPE_CD" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FROM_LOCATION_TYPE_CD"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="FROM_LONGITUDE_NBR" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="FROM_LONGITUDE_NBR"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="NUMBER"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="10"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="7"/>
+    </extendedProperties>
+  </properties>
+  <properties name="SERVICE_CENTER_ID" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="SERVICE_CENTER_ID"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="CURR_STATUS" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT">
+    <extendedProperties>
+      <properties xsi:type="designtime:SimpleProperty" name="COLUMN_NAME" value="CURR_STATUS"/>
+      <properties xsi:type="designtime:SimpleProperty" name="DATA_TYPE" value="VARCHAR2"/>
+      <properties xsi:type="designtime:SimpleProperty" name="LENGTH" value="4"/>
+      <properties xsi:type="designtime:SimpleProperty" name="PRECISION" value="0"/>
+    </extendedProperties>
+  </properties>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OracleConcepts/EDENTAB/MOVE_EQUIPMENT"/>
+</element:Concept>

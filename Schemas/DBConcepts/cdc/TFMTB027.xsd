@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="TFMTB027" block="extension">
+	    <xs:sequence>
+	        <xs:element name="TF_CHGID" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_CHGDT" type="xs:dateTime" minOccurs="0"/>
+	        <xs:element name="TF_CHGTM" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_CMPNY" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_CTLTYP" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_RECID" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_KEY" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_GDESC" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_KEYL" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_KEYT" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_DESL" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_DEST" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD1N" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD1L" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD1T" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD2N" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD2L" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD2T" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD3N" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD3L" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD3T" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD4N" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD4L" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD4T" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_RDESC" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD1V" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD2V" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD3V" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD4V" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_USERID" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD5N" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD5L" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD5T" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD6N" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD6L" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD6T" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD5V" type="xs:string" minOccurs="0"/>
+	        <xs:element name="TF_FLD6V" type="xs:string" minOccurs="0"/>
+            <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>		    	        
+         </xs:sequence>
+    </xs:complexType>
+    <xs:element name="TFMTB027" type="tns:TFMTB027"/>
+</xs:schema>

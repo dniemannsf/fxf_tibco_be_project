@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema 
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DollyType"
+	xmlns:dolly="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DollyType" elementFormDefault="unqualified" 
+	xmlns:common="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes">
+	<xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes" schemaLocation="CommonTypes.xsd"/>
+
+	<xsd:complexType name="DollyType">
+		<xsd:sequence>			
+			<xsd:element name="status" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="tmstp" type="xsd:dateTime" maxOccurs="1" minOccurs="1"/>
+			<xsd:element name="unitId" type="xsd:string" maxOccurs="1" minOccurs="1"/>
+			<xsd:element name="unitOwnerId" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="unitSubType" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+</xsd:schema>

@@ -1,0 +1,112 @@
+/**
+ * @description this functions loads the existing DB2 information for the Distressed Shipments
+ */
+void rulefunction RuleFunctions.Startup.loadDistressShipmentData {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		//Concepts.StartUp.Inference1CacheStats cacheStat = Cluster.DataGrid.CacheLoadConceptByExtId("inf1loadStats",false);
+		//RuleFunctions.Utils.lockConcept("loadStats",false);
+		RuleFunctions.FdxAppLogger.info("DistressedShipmentdata load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		DateTime distressedShipmentDataStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadDistressShipmentData - starting to initialize ShipmentDistress concepts *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		//String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);	
+		try {
+			Concept[] records = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/SHP_DISTRESS",
+				"SELECT B.PRO_NBR, " +
+				"B.SUFFIX_NBR, " +
+				"B.SHIPMENT_TYPE_CD, "+
+		  		"B.STATUS_CD " +
+				"FROM SHIPMENT_LOCATION A, SHP_DISTRESS B, EQUIPMENT C " +
+				"WHERE A.FK_PRO_NUMBER = B.PRO_NBR " +
+				"AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NBR " +
+				"AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID " +
+				"AND A.FK_UNIT_NUMBER = C.UNIT_NO " +
+				"AND A.FK_UNIT_TYPE = C.UNIT_TYPE " +
+				"AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID " + 
+				"AND A.ACTIVITY_TIMESTAMP "+ days +" " +
+				"AND B.STATUS_CD IN('AD','MD') ",	
+				
+				//"AND C.CURR_CC_ID = 'MCN' " +
+				//"AND C.CURR_CC_ID IN ('MCN', 'SBO', 'CGT', 'BMM', 'NSL','BHM','JOP', 'HRU') " +
+				false);	
+						
+			RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+				records@length);
+			int distressedShipmentCount = 0;	
+			for (int i = 0; i < records@length; i++) {
+				Concepts.HRO_DBT2.FFTA.SHP_DISTRESS temp  = records[i];
+		
+				String proNumber = String.trim(temp.PRO_NBR);
+				String suffix = String.trim(temp.SUFFIX_NBR);
+								
+				// Create shipment extID based on proNUmber & Suffix
+				String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(proNumber),	RuleFunctions.Utils.myTrim(suffix));
+				// Check for the Shipment concept. If it doesn't exist, create it
+				//Concepts.Shipment.Shipment shipment = Cluster.DataGrid.CacheLoadConceptByExtId(shipmentExternalID,false);
+				Concepts.Shipment.Shipment shipment = RuleFunctions.Instance.getByExtIdByUri(shipmentExternalID, "/Concepts/Shipment/Shipment");
+				
+				if (shipment != null) {
+				//Don't create shipment because if it does not exist already it's been delivered. 751894 Changed 5/18/2016
+					// Update the distress flag in Shipment instance to true
+					shipment.distressedFlag = true;
+					
+					//if shipment concept is associate with a container access container in memory and set distressed property value				
+					if(shipment.containerExternalID != null){
+						//if container is a trailer
+						if(String.substringBefore(shipment.containerExternalID,"-") == "TR" || String.substringBefore(shipment.containerExternalID,"-") == "TK"){
+							Concepts.Equipment.Trailer trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer",shipment.containerExternalID);
+				    		RuleFunctions.AS.safeAssertObject(trailer);
+							if(trailer != null){
+								
+								//set the trailer concept's alternate routing property to TRUE
+							  	trailer.DistressAltRouteShipmentFlag = true;
+							  	ASFunctions.saveConcept(trailer,RuleFunctions.Helper.getConceptTTL(trailer));
+							  	// changes to improve startup perf - 3822215
+								Instance.deleteInstance(trailer);
+							}
+						}
+					}
+					distressedShipmentCount++;
+					ASFunctions.saveConcept(shipment,RuleFunctions.Helper.getConceptTTL(shipment));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(shipment);
+					
+				}				
+			}
+			DateTime distressedShipmentDataEndTime = DateTime.now();
+			//DateTime loadEndTime = DateTime.now();
+			long totalLoadTime1 = DateTime.getTimeInMillis(distressedShipmentDataEndTime) - DateTime.getTimeInMillis(distressedShipmentDataStartTime);
+			
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("Total Distressed Shipment found at startup : " + String.valueOfInt(distressedShipmentCount));
+			RuleFunctions.FdxAppLogger.info("Distress Shipments update complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("Distressed Shipment update time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime1),"mm:ss"));	
+						
+			RuleFunctions.FdxAppLogger.info("=============================================");
+//			long totalLoadTime = DateTime.getTimeInMillis(loadEndTime) - DateTime.getTimeInMillis(cacheStat.loadStartTime);		
+//			RuleFunctions.FdxAppLogger.info("CONCEPT CREATION COMPLETE: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+//			RuleFunctions.FdxAppLogger.info("TOTAL TIME LAPSE= " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));
+		records = null;
+		} catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadDistressShipmentData : " + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDistressShipmentData - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

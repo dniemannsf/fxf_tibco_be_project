@@ -1,0 +1,42 @@
+/**
+ * @description given location external ID returns the location type
+ */
+String rulefunction RuleFunctions.Location.getLocationType {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String locationExternalID;
+	}
+	body {
+		try{
+			if(locationExternalID != null){
+				if(String.contains(locationExternalID,"YARD")){
+				   return "YARD";
+				}
+				else if(String.contains(locationExternalID,"DOOR")){
+				   return "DOOR";
+				}
+				else if(String.contains(locationExternalID,"CITY") && !(String.contains(locationExternalID,"ENROUTE"))){
+				   return "CITY";
+				}
+				else if(String.contains(locationExternalID,"ENROUTE")){
+				   return "ENROUTE";
+				}
+				else{
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.getLocationType - Did not get valid locationExternalID: (" + locationExternalID + ") ");
+					return "";
+				}
+			}
+			else{
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.getLocationType - Did not get valid locationExternalID: (" + locationExternalID + ") ");
+				
+				return "";
+			}
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.getLocationType- locationExternalID=(" +locationExternalID + ") Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			return "";
+		}	
+		
+	}
+}

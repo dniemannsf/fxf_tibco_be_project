@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Assignments/" folder="/Concepts/Assignments/" name="MoveAssignment" description="Concept used to save move assignment date in cache. The external ID for cache lookup is serviceCenterID-moveAssignmentID" GUID="D1B57558-BBCE-DCA0-D14C-CBE830DD7A0B" ownerProjectName="DockOperations" superConceptPath="">
+  <extendedProperties/>
+  <properties name="acceptedFirstName" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="acceptedLastName" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="createdTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="completedTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="driverEmployeeID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="driverType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="hostlerDropLocationCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="hostlerDropLocationType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="hostlerReasonID" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="hostlerReasonText" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="driverEquipmentID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="instructions" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="manualFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="moveAssignmentID" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="moveStatus" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="moveStatusComments" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="moveType" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="parentMoveID" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="movePriority" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="responseDescription" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="supervisorID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="moveEquipmentExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="externalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="acceptedTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="parentIDCreatedTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="childMoveID" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="childMoveCreatedTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="messageInstance" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="sessionID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="sourceAddress" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="notStartedTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="messageTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="messageID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="DBUpdateTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="DBUpdateSequenceNumber" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/MoveAssignment"/>
+</element:Concept>

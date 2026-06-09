@@ -1,0 +1,33 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.FdxAppLogger.info {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String msg;
+	}
+	body 
+	{
+		if(msg != null)
+			{
+			Object o = Log.getLogger("RuleFunctions.FdxAppLogger.info");
+		//Log.log(o, "info", msg);
+		
+		
+			if(String.contains(msg,"%") )
+			{
+		
+				String s1 = String.replaceAll(msg,"%"," ");
+			//FXF_LOG.info(s1);
+				Log.log(o, "info", s1);
+			}
+			else
+			{
+			//FXF_LOG.info(msg);
+				Log.log(o, "info", msg);
+			}		
+		}				
+	}
+}

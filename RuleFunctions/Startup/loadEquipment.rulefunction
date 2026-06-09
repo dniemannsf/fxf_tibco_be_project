@@ -1,0 +1,402 @@
+/**
+ * @description Creates BE equipment concepts
+ */
+void rulefunction RuleFunctions.Startup.loadEquipment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		Concepts.StartUp.Inference1CacheStats cachStat = ASFunctions.getConceptByKey("/Concepts/StartUp/Inference1CacheStats","loadStats");
+		RuleFunctions.AS.safeAssertObject(cachStat);
+		RuleFunctions.FdxAppLogger.info("Equipment load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		DateTime loadEquipmentStartTime = DateTime.now();
+		 Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("*******Loading Equipment****** *******");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+       try{
+			Concepts.HRO_DBT2.FFTA.EQUIPMENT [] rawEquip = Database.queryUsingSQL(
+			"/Concepts/HRO_DBT2/FFTA/EQUIPMENT","SELECT  CURR_LOCATION_CD, UNIT_TYPE ,UNIT_DOMICLE_CC_ID,UNIT_OWNER_ID ,UNIT_NO , CURR_STATUS_CD ,CURR_CC_ID ,CURR_LOCATION_TYPE , " +        
+	        "SVC_LEVEL_CD , CLOSE_TO_CC_ID , ULT_RD_DEST_ID , CUT_DT , CUT_TM , CLOSE_HEADLOAD_ID , LOADED_QUAD_CODE, CLOSE_SHIPMENT_QTY , CLOSE_PIECES_QTY, CLOSE_HU_QTY , " +
+	        "CLOSE_WEIGHT_QTY, DELAY_MEMO_FLG, DISP_TO_ETA_DT, 	INTRPT_STAT_CD, " +  
+	        "COALESCE(B.ETYPE,'') AS ETYPE  " +  //added to get equipment category       
+			"FROM EQUIPMENT A " +
+			"LEFT JOIN  MCMTB067 B " + 
+			"ON B.COMPANY ='M'  " + 
+			"AND EUNIT = 'FXF'||UNIT_NO " +                                                          
+			"WHERE UNIT_TYPE IN ( 'TR','TK', 'PO' ,'CV', 'DK','BY') " +
+			"AND CURR_CC_ID " + serviceCenters + " " +
+			//"and CURR_CC_ID  IN ('MCN', 'SBO', 'CGT', 'BMM','NSL','BHM','JOP', 'HRU') " +
+			"AND INTRPT_STAT_CD != 'NS' " +
+			"ORDER BY UNIT_TYPE, CURR_LOCATION_CD, CURR_STATUS_CD " +
+			"WITH UR; ",false);	
+			Database.unsetConnection();
+			RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+						rawEquip@length);
+		
+			int yardIndex = 0;
+			int customerLocationIndex = 0;
+			int cityIndex = 0;
+			int trailerCount,tractorCount,dollyCount = 0;
+			
+			if(rawEquip != null && rawEquip@length > 0){
+			for (int i=0; i<rawEquip@length; i++)
+			{
+				String unitNbr = RuleFunctions.Utils.myTrim(rawEquip[i].UNIT_NO);
+				String unitType =RuleFunctions.Utils.myTrim(rawEquip[i].UNIT_TYPE);
+				String unitOwner = RuleFunctions.Utils.myTrim(rawEquip[i].UNIT_OWNER_ID);
+				String unitDomicleId = RuleFunctions.Utils.myTrim(rawEquip[i].UNIT_DOMICLE_CC_ID);
+				String closeToCCId = rawEquip[i].CLOSE_TO_CC_ID;
+				int closeShpQty = rawEquip[i].CLOSE_SHIPMENT_QTY;
+				int closePieceQty = rawEquip[i].CLOSE_PIECES_QTY;
+				int closeHUQty = rawEquip[i].CLOSE_HU_QTY;
+				int closeWeightQty =rawEquip[i].CLOSE_WEIGHT_QTY;
+				DateTime dispToEtaDate = rawEquip[i].DISP_TO_ETA_DT;
+				DateTime dispToEtaTime = rawEquip[i].DISP_TO_ETA_DT;
+				String currStatus = RuleFunctions.Equipment.getEquipmentStatus(RuleFunctions.Utils.myTrim(rawEquip[i].CURR_STATUS_CD), RuleFunctions.Utils.myTrim(rawEquip[i].INTRPT_STAT_CD));
+				String shopStatus = RuleFunctions.Utils.myTrim(rawEquip[i].INTRPT_STAT_CD);
+				String closeStrQuoteTyp = RuleFunctions.Utils.myTrim(rawEquip[i].CLOSE_QUOTE_TYP_CD);
+				String currCCId = RuleFunctions.Utils.myTrim(rawEquip[i].CURR_CC_ID);
+				String currLocationType =  RuleFunctions.Utils.myTrim(rawEquip[i].CURR_LOCATION_TYPE);
+				String currLocation = RuleFunctions.Utils.myTrim(rawEquip[i].CURR_LOCATION_CD);
+				String svcLevel = RuleFunctions.Utils.myTrim(rawEquip[i].SVC_LEVEL_CD);
+				String closeHeadloadId = RuleFunctions.Utils.myTrim(rawEquip[i].CLOSE_HEADLOAD_ID);
+				String ultRoadDestId =  RuleFunctions.Utils.myTrim(rawEquip[i].ULT_RD_DEST_ID);
+				String cutTime = rawEquip[i].CUT_TM;
+				DateTime cutDate = RuleFunctions.Utils.dateTimeMerge(rawEquip[i].CUT_DT,cutTime);
+				String loadQuadCode = RuleFunctions.Utils.myTrim(rawEquip[i].LOADED_QUAD_CODE);
+				String unitSubType = RuleFunctions.Utils.myTrim(rawEquip[i].ETYPE);
+				String delayMemoFlg = RuleFunctions.Utils.myTrim(rawEquip[i].DELAY_MEMO_FLG);
+	//		   	String yardExternalID;
+				String doorExternalID;
+	//			String customerLocationExternalID;
+	//			String enrouteExternalID;
+	//			String cityExternalID;
+				Concepts.Equipment.Trailer trailer = null;
+				String trailerExternalID = null;
+			//start eval	
+			if (currCCId == null || currLocationType == null || currLocation == null){
+			 	continue;	
+			}
+			
+			
+			
+			if(unitType == "TR" || unitType == "TK"){
+				//Unit is a trailer so create concept based on following logic	
+				String trailerLocationExternalID = null;
+				
+				if(currStatus == "ARRV"){
+					if(currLocationType != "YARD" && currLocationType != "DOOR" ){
+						currLocationType = "YARD";
+						currLocation = "YARD";
+						trailerLocationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation); 
+					}
+					else if(currLocationType == "YARD" || currLocationType == "DOOR" ){
+						//Trailer is at a door or in a specific yard zone
+						trailerLocationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation);
+					}
+				}
+				else if(currStatus == "TRPR" && (currLocation == "YARD" && currLocationType == "MISC")){
+					//equipment is in the yard 
+					currLocationType = "YARD";
+					currLocation = "YARD";
+					trailerLocationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation); 
+				}
+				else if(currStatus == "DISP"){
+					//equipment is enroute to the service center from the road
+					currLocationType = "ENROUTE";
+					currLocation = "ROAD";
+					trailerLocationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation); 
+				}	
+				else if(currStatus == "CITY" && (currLocationType == null || currLocationType == "")){
+					if("IN-CITY" == RuleFunctions.Location.getEquipmentCityStatus(dispToEtaDate)){
+						//equipment is in the city of a service center
+						currLocationType = "CITY";
+						currLocation = "";
+						trailerLocationExternalID =RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation);
+					}
+					else if("ENROUTE-FROM" == RuleFunctions.Location.getEquipmentCityStatus(dispToEtaDate)){
+						//equipment is enroute to service center from city
+						currLocationType = "ENROUTE";
+						currLocation = "CITY";
+						trailerLocationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation);
+					}
+				}
+				else if(currLocationType == "CUST" && currLocation != "CITY" ){
+					//equipment is in the city of a service center
+					currLocationType = "CITY";
+					currLocation = "";
+					trailerLocationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation);
+				}
+				else if(currLocationType == "YARD" && currLocation != null){
+					// Trailer is in a valid yard zone
+					trailerLocationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation); 
+				}
+				else if (currLocationType != "DOOR" && currLocationType != "YARD"){
+					currLocationType = "YARD";
+					currLocation = "YARD";
+					trailerLocationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation); 
+				} 
+				
+				//check to see if trailer exist. if it does not exist create it.			
+				trailerExternalID = RuleFunctions.Equipment.generateEquipmentId(RuleFunctions.Utils.myTrim(unitType),
+				RuleFunctions.Utils.myTrim(unitNbr),
+				RuleFunctions.Utils.myTrim(unitOwner));
+				trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer",trailerExternalID);
+				RuleFunctions.AS.safeAssertObject(trailer);
+				if(trailer == null){
+					//create Trailer concept
+					trailerCount++;
+					trailer = Instance.createInstance("xslt://{{/Concepts/Equipment/Trailer}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"trailerExternalID\"/>\n    <xsl:param name=\"unitType\"/>\n    <xsl:param name=\"unitOwner\"/>\n    <xsl:param name=\"unitNbr\"/>\n    <xsl:param name=\"currStatus\"/>\n    <xsl:param name=\"trailerLocationExternalID\"/>\n    <xsl:param name=\"currCCId\"/>\n    <xsl:param name=\"closeShpQty\"/>\n    <xsl:param name=\"closePieceQty\"/>\n    <xsl:param name=\"closeHUQty\"/>\n    <xsl:param name=\"closeWeightQty\"/>\n    <xsl:param name=\"closeHeadloadId\"/>\n    <xsl:param name=\"shopStatus\"/>\n    <xsl:param name=\"loadQuadCode\"/>\n    <xsl:param name=\"ultRoadDestId\"/>\n    <xsl:param name=\"cutTime\"/>\n    <xsl:param name=\"svcLevel\"/>\n    <xsl:param name=\"dispToEtaDate\"/>\n    <xsl:param name=\"dispToEtaTime\"/>\n    <xsl:param name=\"currLocationType\"/>\n    <xsl:param name=\"unitSubType\"/>\n    <xsl:param name=\"currLocation\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$trailerExternalID\"/>\n                </xsl:attribute>\n                <type>\n                    <xsl:value-of select=\"$unitType\"/>\n                </type>\n                <ownerID>\n                    <xsl:value-of select=\"$unitOwner\"/>\n                </ownerID>\n                <unitID>\n                    <xsl:value-of select=\"$unitNbr\"/>\n                </unitID>\n                <status>\n                    <xsl:value-of select=\"$currStatus\"/>\n                </status>\n                <locationExternalID>\n                    <xsl:value-of select=\"$trailerLocationExternalID\"/>\n                </locationExternalID>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$currCCId\"/>\n                </serviceCenterID>\n                <shipmentCount>\n                    <xsl:value-of select=\"$closeShpQty\"/>\n                </shipmentCount>\n                <totalPieces>\n                    <xsl:value-of select=\"$closePieceQty\"/>\n                </totalPieces>\n                <totalHandlingUnits>\n                    <xsl:value-of select=\"$closeHUQty\"/>\n                </totalHandlingUnits>\n                <totalWeight>\n                    <xsl:value-of select=\"$closeWeightQty\"/>\n                </totalWeight>\n                <headLoadServiceCenterID>\n                    <xsl:value-of select=\"$closeHeadloadId\"/>\n                </headLoadServiceCenterID>\n                <shopStatus>\n                    <xsl:value-of select=\"$shopStatus\"/>\n                </shopStatus>\n                <quadCode>\n                    <xsl:value-of select=\"$loadQuadCode\"/>\n                </quadCode>\n                <destinationServiceCenterID>\n                    <xsl:value-of select=\"$ultRoadDestId\"/>\n                </destinationServiceCenterID>\n                <cutTime>\n                    <xsl:value-of select=\"$cutTime\"/>\n                </cutTime>\n                <serviceLevel>\n                    <xsl:value-of select=\"$svcLevel\"/>\n                </serviceLevel>\n                <dispatchToETADate>\n                    <xsl:value-of select=\"$dispToEtaDate\"/>\n                </dispatchToETADate>\n                <dispatchToETATime>\n                    <xsl:value-of select=\"$dispToEtaTime\"/>\n                </dispatchToETATime>\n                <oldLocationType>\n                    <xsl:value-of select=\"$currLocationType\"/>\n                </oldLocationType>\n                <unitSubType>\n                    <xsl:value-of select=\"$unitSubType\"/>\n                </unitSubType>\n                <locationType>\n                    <xsl:value-of select=\"$currLocationType\"/>\n                </locationType>\n                <locationCode>\n                    <xsl:value-of select=\"$currLocation\"/>\n                </locationCode>\n                <oldLocationCode>\n                    <xsl:value-of select=\"$currLocation\"/>\n                </oldLocationCode>\n                <oldServiceCenterID>\n                    <xsl:value-of select=\"$currCCId\"/>\n                </oldServiceCenterID>\n                <asID>\n                    <xsl:value-of select=\"$trailerExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					
+					if(unitOwner != null){
+					  trailer.unitSubType = "";	
+					}
+					if(delayMemoFlg == "Y"){
+						trailer.delayMemoFlag = true;
+					}
+					if(shopStatus != null && trailer.status == "MTY"){//rlb0506 added 4/1/2014 per business request. All trailers with show original status if interrupt code exist unless trailer is MTY
+						trailer.status = "SHOP";
+					}
+				}
+				
+				if(currLocationType == "DOOR"){
+					//trailer is in door at service center
+					doorExternalID = RuleFunctions.Location.generateDoorBayYardExtId(
+					RuleFunctions.Utils.myTrim(currCCId),RuleFunctions.Utils.myTrim(currLocationType),
+					RuleFunctions.Utils.myTrim(currLocation));
+					//Concepts.Location.Door door = Cluster.DataGrid.CacheLoadConceptByExtId(doorExternalID,false);
+					Concepts.Location.Door door = RuleFunctions.Instance.getByExtIdByUri(doorExternalID, "/Concepts/Location/Door");
+					if(door == null){
+						door = Instance.createInstance("xslt://{{/Concepts/Location/Door}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorExternalID\"/>\n    <xsl:param name=\"currCCId\"/>\n    <xsl:param name=\"currLocation\"/>\n    <xsl:param name=\"currStatus\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorExternalID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$currCCId\"/>\n                </serviceCenterID>\n                <ID>\n                    <xsl:value-of select=\"$currLocation\"/>\n                </ID>\n                <status>\n                    <xsl:value-of select=\"$currStatus\"/>\n                </status>\n                <asID>\n                    <xsl:value-of select=\"$doorExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						ASFunctions.saveConcept(door,RuleFunctions.Helper.getConceptTTL(door));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(door);
+					}else if(door != null){
+							 	ASFunctions.saveConcept(door,RuleFunctions.Helper.getConceptTTL(door));
+							 	// changes to improve startup perf - 3822215
+								Instance.deleteInstance(door);
+					}
+					
+					trailer.locationExternalID = doorExternalID;
+					if(unitType == "TR" || unitType == "TK"){
+						if (door != null && door.trailerExternalID == null) {
+							//Add trailer to door concept
+							door.trailerExternalID = trailerExternalID;
+					 		door.status = trailer.status;
+					 		trailer.locationExternalID = doorExternalID;
+					 		
+					 		//rlb0506 US293 added 2-5-2014
+							if(currStatus == "LOA" || currStatus == "DLV"){
+								trailer.doorECT = cutDate;
+							}
+					
+					// 		RuleFunctions.FdxAppLogger.info("Trailer " + trailer.unitID + " at door " + trailer.locationExternalID + " status= " + trailer.status);
+						}
+					}
+				}
+				ASFunctions.saveConcept(trailer,RuleFunctions.Helper.getConceptTTL(trailer));
+				// changes to improve startup perf - 3822215
+				Instance.deleteInstance(trailer);
+											
+			}
+			else if(unitType == "PO"){
+				//Unit is a power/tractor. So create concept based on the following logic
+				String locationExternalID = null;
+			
+				if(currStatus == "DISP"){
+					//Equipment is enroute to the service center from the road
+					currLocationType = "ENROUTE";
+					currLocation = "ROAD";
+				}
+				else if(currStatus == "CITY"){
+					//Equipment is in the City. 
+					currLocationType = "CITY";
+					currLocation = null;
+				}
+				else if(currStatus == "AV" ||  currStatus == "SHOP"){
+					//Equipment is on the service center's  yard
+					if(currLocationType == "YARD" && currLocation != null){
+					// Tractor has a valid yard zone so place it into that yard zone
+					}
+					else{
+						//Tractor does not have a valid yard zone so we place it in the default yard of service center
+						currLocationType = "YARD";
+						currLocation = "YARD";
+					}
+				}
+				else{
+					//Tractor does not have a valid yard zone so we place it in the default yard of service center
+					currLocationType = "YARD";
+					currLocation = "YARD";
+				}
+				
+				locationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation);
+				if(locationExternalID == null){
+					RuleFunctions.FdxAppLogger.info("loadEquipment-POSSIBLE BAD DATA!!! IM Tractor  "+ unitNbr+ " owner" + unitOwner  + " status:" + currStatus);
+				}
+				String tractorExternalID = RuleFunctions.Equipment.generateEquipmentId(
+				RuleFunctions.Utils.myTrim(unitType),RuleFunctions.Utils.myTrim(unitNbr),RuleFunctions.Utils.myTrim(unitOwner));
+				Concepts.Equipment.Tractor tractor = RuleFunctions.Instance.getByExtIdByUri(tractorExternalID, "/Concepts/Equipment/Tractor");
+				if(tractor == null){
+					//create tractor concept
+					tractorCount++;Instance.createInstance("xslt://{{/Concepts/Equipment/Tractor}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"tractorExternalID\"/>\n    <xsl:param name=\"unitNbr\"/>\n    <xsl:param name=\"unitOwner\"/>\n    <xsl:param name=\"locationExternalID\"/>\n    <xsl:param name=\"currStatus\"/>\n    <xsl:param name=\"currCCId\"/>\n    <xsl:param name=\"currLocationType\"/>\n    <xsl:param name=\"currLocation\"/>\n    <xsl:param name=\"unitSubType\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$tractorExternalID\"/>\n                </xsl:attribute>\n                <unitID>\n                    <xsl:value-of select=\"$unitNbr\"/>\n                </unitID>\n                <ownerID>\n                    <xsl:value-of select=\"$unitOwner\"/>\n                </ownerID>\n                <locationExternalID>\n                    <xsl:value-of select=\"$locationExternalID\"/>\n                </locationExternalID>\n                <status>\n                    <xsl:value-of select=\"$currStatus\"/>\n                </status>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$currCCId\"/>\n                </serviceCenterID>\n                <locationType>\n                    <xsl:value-of select=\"$currLocationType\"/>\n                </locationType>\n                <locationCode>\n                    <xsl:value-of select=\"$currLocation\"/>\n                </locationCode>\n                <unitSubType>\n                    <xsl:value-of select=\"$unitSubType\"/>\n                </unitSubType>\n                <asID>\n                    <xsl:value-of select=\"$tractorExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					ASFunctions.saveConcept(tractor,RuleFunctions.Helper.getConceptTTL(tractor));
+					// changes to improve startup perf - 3822215
+				Instance.deleteInstance(tractor);
+				}else{
+					ASFunctions.saveConcept(tractor,RuleFunctions.Helper.getConceptTTL(tractor));
+					// changes to improve startup perf - 3822215
+				Instance.deleteInstance(tractor);
+				}
+				
+			}
+			else if(unitType == "CV"){
+				//Equipment is a dolly. So create concept based on the following logic
+				String locationExternalID = null;
+				if(currStatus == "DISP"){
+					//Dolly is enroute to the service center from the road
+					currLocationType = "ENROUTE";
+					currLocation = "ROAD";
+				}
+				else if(currStatus == "CITY" ){
+					//Dolly is in the City. 
+					currLocationType = "CITY";
+					currLocation = "";
+				}
+				else if(currStatus == "AV" ||  currStatus == "SHOP"){
+					//Equipment is on the service center's  yard
+					if(currLocationType == "YARD" && currLocation != null){
+						//Dolly has a valid yard zone so place it into that yard zone
+						
+					}
+					else{
+						//Dolly does not have a valid yard zone so we place it in the default yard of service center
+						currLocationType = "YARD";
+						currLocation = "YARD";
+					}
+				}// Added 10-1-2013 by RLB0506 to set the location type and code if status was spotted	
+				else if (currStatus == "SPOT"){
+					if (currLocationType == "CUST"){
+						currLocationType = "CITY";
+						currLocation = "";
+					}
+					else if(currLocationType == "YARD" && currLocation != null && currLocation != ""){
+						// Use the currLocationType and currLocation code from DB2 read
+					}
+					else{
+						//Dolly does not have a valid yard zone so we place it in the default yard of service center
+						currLocationType = "YARD";
+						currLocation = "YARD";
+					}
+					
+					
+				}
+				else{
+					//Dolly does not have a valid yard zone so we place it in the default yard of service center
+					currLocationType = "YARD";
+					currLocation = "YARD";
+					
+				}
+				// Added 10-1-2013 by RLB0506 END	
+				
+				locationExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation);  
+				if(locationExternalID == null){
+					RuleFunctions.FdxAppLogger.info("loadEquipment-BAD DATA!!! IM DOLLY UNIT " + unitNbr+ " owner:" + unitOwner  + " status:" + currStatus);
+				}
+				String dollyExternalID = RuleFunctions.Equipment.generateEquipmentId(RuleFunctions.Utils.myTrim(unitType),RuleFunctions.Utils.myTrim(unitNbr),RuleFunctions.Utils.myTrim(unitOwner));
+				Concepts.Equipment.Dolly dolly = RuleFunctions.Instance.getByExtIdByUri(dollyExternalID, "/Concepts/Equipment/Dolly");
+				if(dolly == null){
+					//Dolly does not exist so create it. 
+					dollyCount++;
+					Instance.createInstance("xslt://{{/Concepts/Equipment/Dolly}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"dollyExternalID\"/>\n    <xsl:param name=\"unitNbr\"/>\n    <xsl:param name=\"unitOwner\"/>\n    <xsl:param name=\"locationExternalID\"/>\n    <xsl:param name=\"currStatus\"/>\n    <xsl:param name=\"currCCId\"/>\n    <xsl:param name=\"currLocationType\"/>\n    <xsl:param name=\"currLocation\"/>\n    <xsl:param name=\"unitSubType\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$dollyExternalID\"/>\n                </xsl:attribute>\n                <unitID>\n                    <xsl:value-of select=\"$unitNbr\"/>\n                </unitID>\n                <ownerID>\n                    <xsl:value-of select=\"$unitOwner\"/>\n                </ownerID>\n                <locationExternalID>\n                    <xsl:value-of select=\"$locationExternalID\"/>\n                </locationExternalID>\n                <status>\n                    <xsl:value-of select=\"$currStatus\"/>\n                </status>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$currCCId\"/>\n                </serviceCenterID>\n                <locationType>\n                    <xsl:value-of select=\"$currLocationType\"/>\n                </locationType>\n                <locationCode>\n                    <xsl:value-of select=\"$currLocation\"/>\n                </locationCode>\n                <oldLocationType>\n                    <xsl:value-of select=\"$currLocationType\"/>\n                </oldLocationType>\n                <oldLocationCode>\n                    <xsl:value-of select=\"$currLocation\"/>\n                </oldLocationCode>\n                <oldServiceCenterID>\n                    <xsl:value-of select=\"$currCCId\"/>\n                </oldServiceCenterID>\n                <unitSubType>\n                    <xsl:value-of select=\"$unitSubType\"/>\n                </unitSubType>\n                <asID>\n                    <xsl:value-of select=\"$dollyExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					ASFunctions.saveConcept(dolly,RuleFunctions.Helper.getConceptTTL(dolly));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(dolly);
+					
+				}else{
+					ASFunctions.saveConcept(dolly,RuleFunctions.Helper.getConceptTTL(dolly));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(dolly);
+				}
+				
+			}
+			else if(unitType == "BY" ){//Equipment is a bay 
+				//Create Bay concept if it doesn't exist. If it does initialize the shipment totals
+				
+				//Remove "B" from beginning of string
+				currLocation = String.substringAfter(unitNbr, "B");
+				currLocationType = "BAY";
+							
+			//	RuleFunctions.FdxAppLogger.debug("Trailer:" + unitNbr +" status:" +currStatus +" currLocationType:" + currLocationType + " currLocationCode:" +currLocation);
+				
+				String bayExternalID = RuleFunctions.Location.getLocationExtID(currCCId,currLocationType,currLocation);
+			
+				Concepts.Location.Bay bay = RuleFunctions.Instance.getByExtIdByUri(bayExternalID, "/Concepts/Location/Bay");
+				
+				if(bay == null){
+					//bay does not exist so create it. 
+					bay = Instance.createInstance("xslt://{{/Concepts/Location/Bay}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"bayExternalID\"/>\n    <xsl:param name=\"currLocation\"/>\n    <xsl:param name=\"currCCId\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$bayExternalID\"/>\n                </xsl:attribute>\n                <bayID>\n                    <xsl:value-of select=\"$currLocation\"/>\n                </bayID>\n                <shipmentCount>\n                    <xsl:value-of select=\"0\"/>\n                </shipmentCount>\n                <totalPieces>\n                    <xsl:value-of select=\"0\"/>\n                </totalPieces>\n                <totalWeight>\n                    <xsl:value-of select=\"0\"/>\n                </totalWeight>\n                <totalHandlingUnits>\n                    <xsl:value-of select=\"0\"/>\n                </totalHandlingUnits>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$currCCId\"/>\n                </serviceCenterID>\n                <asID>\n                    <xsl:value-of select=\"$bayExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					ASFunctions.saveConcept(bay,RuleFunctions.Helper.getConceptTTL(bay));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(bay);
+				}else{
+					ASFunctions.saveConcept(bay,RuleFunctions.Helper.getConceptTTL(bay));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(bay);
+				}
+					
+			}
+			else if(unitType == "DK"){
+				//create local extId for dock concept
+				String externalId = RuleFunctions.Location.generateDockExtId(RuleFunctions.Utils.myTrim(unitDomicleId),RuleFunctions.Utils.myTrim(unitNbr));
+				//Concepts.Location.Dock dock = Cluster.DataGrid.CacheLoadConceptByExtId(externalId,false);
+				Concepts.Location.Dock dock = RuleFunctions.Instance.getByExtIdByUri(externalId, "/Concepts/Location/Dock");
+			//	RuleFunctions.FdxAppLogger.debug("Dock ExtID " + externalId);
+				if(dock == null){
+					//create Dock concept
+					dock = Instance.createInstance("xslt://{{/Concepts/Location/Dock}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"externalId\"/>\n    <xsl:param name=\"currCCId\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$externalId\"/>\n                </xsl:attribute>\n                <shipmentCount>\n                    <xsl:value-of select=\"0\"/>\n                </shipmentCount>\n                <totalHandlingUnits>\n                    <xsl:value-of select=\"0\"/>\n                </totalHandlingUnits>\n                <totalPieces>\n                    <xsl:value-of select=\"0\"/>\n                </totalPieces>\n                <totalWeight>\n                    <xsl:value-of select=\"0\"/>\n                </totalWeight>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$currCCId\"/>\n                </serviceCenterID>\n                <asID>\n                    <xsl:value-of select=\"$externalId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					ASFunctions.saveConcept(dock,RuleFunctions.Helper.getConceptTTL(dock));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(dock);
+				}
+				else{
+					ASFunctions.saveConcept(dock,RuleFunctions.Helper.getConceptTTL(dock));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(dock);
+				}
+				
+			}
+				
+		}
+       }
+		DateTime loadEquipmentEndTime = DateTime.now();
+		long totalLoadTime = DateTime.getTimeInMillis(loadEquipmentEndTime) - DateTime.getTimeInMillis(loadEquipmentStartTime);
+		RuleFunctions.FdxAppLogger.info("=============================================");
+		RuleFunctions.FdxAppLogger.info("Trailer total: "+String.valueOfInt(trailerCount));
+		RuleFunctions.FdxAppLogger.info("Tractor total: "+String.valueOfInt(tractorCount));
+		RuleFunctions.FdxAppLogger.info("Dolly total: "+String.valueOfInt(dollyCount));
+		RuleFunctions.FdxAppLogger.info("Equipment load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		RuleFunctions.FdxAppLogger.info("Equipment load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+		RuleFunctions.FdxAppLogger.info("=============================================");
+	rawEquip = null;
+	}
+	catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadEquipment" + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+	}
+	finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadEquipment - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

@@ -1,0 +1,338 @@
+/**
+ * @description process shipment movement....creates Bay, Trailer, Dock instances
+ */
+void rulefunction RuleFunctions.Shipment.preProcShipmentLocationEvent 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		Events.ShipmentLocation inShipmentLocation;
+	}
+	body 
+	{
+	RuleFunctions.FdxAppLogger.debug(inShipmentLocation@payload);	
+	if(inShipmentLocation@payload == null)
+	{
+		Event.consumeEvent(inShipmentLocation);
+		RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentLocationEvent -  payload was NULL, Consummed inShipmentLocation Event");
+		
+	}
+	else
+	{
+		try
+		{
+			//11-8-2012 added for no message alert processing. rlb0506
+			boolean monitorShimentLocationFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorShipmentLocationQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+			if(monitorShimentLocationFlag){
+				
+				// modified for AS Lock by 3822215
+				//Concepts.NoMessageAlert.ShipmentLocationOK shipmentLocationOK;
+					boolean shipmentLocationQueueOKLock = false;
+					if(RuleFunctions.Utils.lockConceptNoRetry("ShipmentLocationQueue",false))
+					{ // attempt local lock
+						shipmentLocationQueueOKLock = ASFunctions.ASLock("ShipmentLocationQueue",1,"ShipmentLocationOK"); //attempt remote AS lock
+					}
+				
+				//boolean shipmentLocationQueueOKLock = RuleFunctions.Utils.lockConceptNoRetry("ShipmentLocationQueue",false);
+				if(shipmentLocationQueueOKLock)
+				{
+					// load ShipmentOK concept if it exist if not create it. 
+					Concepts.NoMessageAlert.ShipmentLocationOK shipmentLocationOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentLocationOK", "ShipmentLocationQueue");
+					shipmentLocationOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/ShipmentLocationOK", "ShipmentLocationQueue");
+						//RuleFunctions.AS.safeAssertObject(shipmentLocationOK);
+					if(shipmentLocationOK == null)
+					{
+						Instance.createInstance("xslt://{{/Concepts/NoMessageAlert/ShipmentLocationOK}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;ShipmentLocationQueue&quot;\"/>\n                </xsl:attribute>\n                <asID>\n                    <xsl:value-of select=\"&quot;ShipmentLocationQueue&quot;\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					}
+					else
+					{
+						RuleFunctions.AS.safeAssertObject(shipmentLocationOK);
+					}
+				}
+			}
+			
+	    	//RuleFunctions.FdxAppLogger.debug(inShipmentLocation@payload);
+		    inShipmentLocation.trackingID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOCATION/FK_PRO_NUMBER/text()",inShipmentLocation,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation"));
+		  	inShipmentLocation.trackingIDSuffix = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOCATION/FK_SUFFIX_NUMBER/text()",inShipmentLocation,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation"));
+		   	inShipmentLocation.serviceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOCATION/FK_UNIT_DOM_CC_ID/text()",inShipmentLocation,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation"));
+		  	inShipmentLocation.type = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOCATION/FK_UNIT_TYPE/text()",inShipmentLocation,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation"));
+		  	inShipmentLocation.unitID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOCATION/FK_UNIT_NUMBER/text()",inShipmentLocation,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation"));
+		  	inShipmentLocation.unitOwnerID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_LOCATION/FK_UNIT_OWNER_ID/text()",inShipmentLocation,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation"));
+		   	inShipmentLocation.containerExternalID = RuleFunctions.Shipment.getContainerExtID(inShipmentLocation.serviceCenterID,inShipmentLocation.type,inShipmentLocation.unitID,inShipmentLocation.unitOwnerID);
+		   	int rerouteMax = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/RerouteCnts/shipLocationRerouteMax</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		   	
+		   	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentLocationEvent: Received ShipmentLocation event for container ExtId-" + inShipmentLocation.containerExternalID);
+		   		
+		  // 	long DBUpdateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentLocation/payload/xsd3:SHIPMENT_LOCATION/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentLocation</variable>\n    </variables>\n</xpath>");
+		  	String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inShipmentLocation.trackingID),RuleFunctions.Utils.myTrim(inShipmentLocation.trackingIDSuffix));
+		  	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentLocationEvent: Shipment ExtId-" + shipmentExternalID);
+		  	boolean gotShipmentLock = false;
+		  	boolean continueProcess = false;
+		  	boolean gotOldContainerLock = false;
+		  	String oldContainerExternalID = null;
+		  	
+		  	//Concepts.Shipment.Shipment shipment;
+		  	
+		  	if(inShipmentLocation.rerouteCnt < rerouteMax)
+			{
+				
+				// modified for AS Lock by 3822215
+				
+				if(RuleFunctions.Utils.lockConcept(shipmentExternalID,false))
+				{ // attempt local lock
+					//shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+					gotShipmentLock = ASFunctions.ASLock(shipmentExternalID,1,"Shipment"); //attempt remote AS lock
+					
+				}
+				//gotShipmentLock = RuleFunctions.Utils.lockConcept(shipmentExternalID,false);
+			}
+			else
+			{
+				// modified for AS Lock by 3822215
+					
+					if(RuleFunctions.Utils.lockConceptRandWait(shipmentExternalID,false))
+					{ // attempt local lock
+						//shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+						gotShipmentLock = ASFunctions.ASLock(shipmentExternalID,1,"Shipment"); //attempt remote AS lock
+					}
+				
+					//gotShipmentLock = RuleFunctions.Utils.lockConceptRandWait(shipmentExternalID,false);
+			}			  			 		  	
+		   		  	
+		   	if(gotShipmentLock)
+		   	{
+			  	Concepts.Shipment.Shipment shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+			  	
+				//RuleFunctions.AS.safeAssertObject(shipment);
+				if(shipment == null)
+				{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentLocationEvent: Shipment not found in Cache. Created new Shipment with ExtId-" + shipmentExternalID);
+					shipment = Instance.createInstance("xslt://{{/Concepts/Shipment/Shipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentLocation\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentExternalID\"/>\n    <xsl:param name=\"inShipmentLocation\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inShipmentLocation/trackingID\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipmentLocation/trackingID\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/trackingIDSuffix\">\n                    <trackingIDSuffix>\n                        <xsl:value-of select=\"$inShipmentLocation/trackingIDSuffix\"/>\n                    </trackingIDSuffix>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/containerExternalID\">\n                    <containerExternalID>\n                        <xsl:value-of select=\"$inShipmentLocation/containerExternalID\"/>\n                    </containerExternalID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/DB_LOAD_TSP\">\n                    <locationDBUpdateTimestamp>\n                        <xsl:value-of select=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/DB_LOAD_TSP\"/>\n                    </locationDBUpdateTimestamp>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/LOAD_SEQ_NBR\">\n                    <locationDBUpdateSequenceNumber>\n                        <xsl:value-of select=\"$inShipmentLocation/payload/ns:SHIPMENT_LOCATION/LOAD_SEQ_NBR\"/>\n                    </locationDBUpdateSequenceNumber>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/serviceCenterID\">\n                    <currentServiceCenterID>\n                        <xsl:value-of select=\"$inShipmentLocation/serviceCenterID\"/>\n                    </currentServiceCenterID>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$shipmentExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+				    //new shipment so no old container so set continueProcess to true
+				    continueProcess = true;
+				}
+				else
+				{//shipment exist so need to try to process old container
+						RuleFunctions.FdxAuditLog.info("RuleFunctions.Shipment.preProcShipmentLocationEvent: BEFORE ASSERTING SHIPMENT");
+						RuleFunctions.AS.safeAssertObject(shipment);
+						
+						if(shipment.containerExternalID != null)
+						{
+							int strLength = String.length(shipment.containerExternalID);
+							oldContainerExternalID = String.substring(shipment.containerExternalID,0,strLength);// old location of shipment
+							inShipmentLocation.oldContainerExternalID = oldContainerExternalID;
+							
+							String oldContainerType = RuleFunctions.Shipment.getContainerType(shipment.containerExternalID);
+							inShipmentLocation.oldType = oldContainerType;	
+								if(oldContainerType == "TR" || oldContainerType == "TK")
+								{
+										//container is a trailer
+									
+									// modified for AS Lock by 3822215
+									//Concepts.Equipment.Trailer trailer;
+									if(RuleFunctions.Utils.lockConcept(shipment.containerExternalID,false))
+									{ // attempt local lock
+										//trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer", shipment.containerExternalID);
+										gotOldContainerLock = ASFunctions.ASLock(shipment.containerExternalID,1,"Trailer"); //attempt remote AS lock
+										
+									}
+									
+									//gotOldContainerLock = RuleFunctions.Utils.lockConcept(shipment.containerExternalID,false);
+									if(gotOldContainerLock)
+									{
+										continueProcess = true;
+										Concepts.Equipment.Trailer trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer", shipment.containerExternalID);
+										
+										//RuleFunctions.AS.safeAssertObject(trailer);
+										
+										String[] buffer = String.split(shipment.containerExternalID,"-");
+										String trailerType = buffer[0];
+										String trailerID = buffer[1];
+										if(trailer == null)
+										{
+											trailer = Instance.createInstance("xslt://{{/Concepts/Equipment/Trailer}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipment\"/>\n    <xsl:param name=\"trailerType\"/>\n    <xsl:param name=\"trailerID\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:if test=\"$shipment/containerExternalID\">\n                    <xsl:attribute name=\"extId\">\n                        <xsl:value-of select=\"$shipment/containerExternalID\"/>\n                    </xsl:attribute>\n                </xsl:if>\n                <type>\n                    <xsl:value-of select=\"$trailerType\"/>\n                </type>\n                <unitID>\n                    <xsl:value-of select=\"$trailerID\"/>\n                </unitID>\n                <asID>\n                    <xsl:value-of select=\"$shipment/containerExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+											//RLB0506 US214 Add subType to trailer ie. pup, van, etc.
+											// trailer.unitSubType = RuleFunctions.Equipment.getEquipmentCategory(trailer.unitID,trailer.ownerID);
+										}
+										else
+										{
+											RuleFunctions.AS.safeAssertObject(trailer);
+										}
+									}
+									else
+									{
+										if(inShipmentLocation.rerouteCnt < rerouteMax)
+										{
+											inShipmentLocation.rerouteCnt++;
+											if(Event.routeTo(inShipmentLocation,"/Channels/EventShipmentLocationReroute/OutboundShipmentLocationEvent",null) == null)
+											{
+												RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentLocationEvent - REROUTING EVENT FAILED FOR SHIPMENT LOCATION OF: (" + shipmentExternalID + ") Consumed Event");
+											}
+											Event.consumeEvent(inShipmentLocation);
+											//ASFunctions.ASUnlockWithConceptType(shipmentExternalID,"Shipment");
+											//RuleFunctions.Utils.unlockConcept(shipmentExternalID,false);
+										}
+										else
+										{
+											RuleFunctions.Utils.FXFlog.lockFailureError("RuleFunctions.Shipment.preProcShipmentLocationEvent- Unable to get all locks for shipmentExtID: (" + shipmentExternalID + ") Rerouted " + inShipmentLocation.rerouteCnt + " times. Consuming event. " + inShipmentLocation@payload);
+											Event.consumeEvent(inShipmentLocation);
+										}
+										
+										if(gotShipmentLock)
+										{
+											RuleFunctions.Utils.unlockConcept(shipmentExternalID,false);
+											ASFunctions.ASUnlockWithConceptType(shipmentExternalID,"Shipment");
+											
+										}
+									
+									}
+										
+								}
+								else if(oldContainerType == "BAY"){
+								     									//container is a bay
+									continueProcess = true;
+								}
+								else if(oldContainerType == "DOCK"){
+									//container is a dock
+									continueProcess = true;
+								}
+							
+					}
+					else
+					{
+						//for some reason shipment is not associated with a container. so we want to continue processing
+						continueProcess = true;
+					}
+				}
+
+				if(continueProcess)
+				{//got lock on oldContainer or no lock needed, so continue process
+				
+						if(inShipmentLocation.type == "TR" || inShipmentLocation.type == "TK")
+						{
+							//container is a trailer
+								// check to see if old location and new location is the same. if so we don't want to lock trailer concept.
+							if (oldContainerExternalID != inShipmentLocation.containerExternalID)
+							{
+								//Concepts.Equipment.Trailer trailer;
+								
+								// modified for AS Lock by 3822215
+								boolean gotNewContainerLock = false;
+								if(RuleFunctions.Utils.lockConcept(inShipmentLocation.containerExternalID,false))
+								{ // attempt local lock
+									//trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer", inShipmentLocation.containerExternalID);
+									gotNewContainerLock = ASFunctions.ASLock(inShipmentLocation.containerExternalID,1,"Trailer"); //attempt remote AS lock
+									
+								}
+								
+								
+								//boolean gotNewContainerLock = RuleFunctions.Utils.lockConcept(inShipmentLocation.containerExternalID,false);
+								if(gotNewContainerLock)
+								{
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentLocationEvent -  Locked container: (" + inShipmentLocation.containerExternalID + ") ");
+				
+									Concepts.Equipment.Trailer trailer = ASFunctions.getConceptByKey("/Concepts/Equipment/Trailer", inShipmentLocation.containerExternalID);
+									//RuleFunctions.AS.safeAssertObject(trailer);
+									
+									if(trailer == null)
+									{
+										trailer = Instance.createInstance("xslt://{{/Concepts/Equipment/Trailer}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inShipmentLocation\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:if test=\"$inShipmentLocation/containerExternalID\">\n                    <xsl:attribute name=\"extId\">\n                        <xsl:value-of select=\"$inShipmentLocation/containerExternalID\"/>\n                    </xsl:attribute>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/type\">\n                    <type>\n                        <xsl:value-of select=\"$inShipmentLocation/type\"/>\n                    </type>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/unitOwnerID\">\n                    <ownerID>\n                        <xsl:value-of select=\"$inShipmentLocation/unitOwnerID\"/>\n                    </ownerID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentLocation/unitID\">\n                    <unitID>\n                        <xsl:value-of select=\"$inShipmentLocation/unitID\"/>\n                    </unitID>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$inShipmentLocation/containerExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");										
+										//RLB0506 US214 Add subType to trailer ie. pup, van, etc.
+										// trailer.unitSubType = RuleFunctions.Equipment.getEquipmentCategory(trailer.unitID,trailer.ownerID);
+									}
+									else
+									{
+										RuleFunctions.AS.safeAssertObject(trailer);
+									}
+								}
+								else
+								{
+									if(inShipmentLocation.rerouteCnt < rerouteMax)
+									{
+										inShipmentLocation.rerouteCnt++;
+									    if(Event.routeTo(inShipmentLocation,"/Channels/EventShipmentLocationReroute/OutboundShipmentLocationEvent",null) == null)
+									    {
+											RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentLocationEvent - REROUTING EVENT FAILED FOR SHIPMENT LOCATION OF: (" + shipmentExternalID + ") Consumed Event");
+										}
+										Event.consumeEvent(inShipmentLocation);
+										if(gotShipmentLock)
+										{
+											RuleFunctions.Utils.unlockConcept(shipmentExternalID,false);
+											ASFunctions.ASUnlockWithConceptType(shipmentExternalID,"Shipment");
+											
+											// code added by 3822215 for defect
+											//gotShipmentLock = false;
+										}
+										if(gotOldContainerLock)
+										{
+											RuleFunctions.Utils.unlockConcept(shipment.containerExternalID,false);
+											ASFunctions.ASUnlockWithConceptType(shipment.containerExternalID,"Trailer");
+											
+											// code added by 3822215 for defect
+											//gotOldContainerLock = false;
+										}
+									}
+									else
+									{
+										RuleFunctions.Utils.FXFlog.lockFailureError("RuleFunctions.Shipment.preProcShipmentLocationEvent- Unable to get all locks for shipmentExtID: (" + shipmentExternalID + ") Rerouted " + inShipmentLocation.rerouteCnt + " times. Consuming event. " + inShipmentLocation@payload);
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentLocationEvent- Unable to get all locks for shipmentExtID: (" + shipmentExternalID + ") Rerouted " + inShipmentLocation.rerouteCnt + " times. Consuming event. " + inShipmentLocation@payload);
+										
+										Event.consumeEvent(inShipmentLocation);
+									}
+								}
+							}
+						}
+						else if(inShipmentLocation.type == "BY"){
+							inShipmentLocation.type = "BAY";
+
+						}
+						else if(inShipmentLocation.type == "DK"){
+							inShipmentLocation.type = "DOCK";
+
+						}
+			   	}
+	
+	/*RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShipmentLocationEvent Before final unlock - Here 12-0 in gotShipmentLock"+gotShipmentLock);		   
+			   // code added by 3822215 for defect
+			   if(gotShipmentLock)
+			   {
+						RuleFunctions.Utils.unlockConcept(shipmentExternalID,false);
+						ASFunctions.ASUnlockWithConceptType(shipmentExternalID,"Shipment");
+	RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShipmentLocationEvent - Here 12-1 in gotShipmentLock"+gotShipmentLock);									
+				}
+				if(gotOldContainerLock)
+				{
+						RuleFunctions.Utils.unlockConcept(shipment.containerExternalID,false);
+						ASFunctions.ASUnlockWithConceptType(shipment.containerExternalID,"Trailer");
+	RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShipmentLocationEvent - Here 13-1 in gotOldContainerLock"+gotShipmentLock);										
+				}
+			   	// end of code added by 3822215 for defect
+			   	
+		*/	   	
+		   	}
+			else{
+				if(inShipmentLocation.rerouteCnt < rerouteMax){
+					inShipmentLocation.rerouteCnt++;
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentLocationEvent - Lock failed on: (" + shipmentExternalID +") rerouteCnt: " +inShipmentLocation.rerouteCnt);
+					if(Event.routeTo(inShipmentLocation,"/Channels/EventShipmentLocationReroute/OutboundShipmentLocationEvent",null) == null)
+					{
+						RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentLocationEvent - REROUTING EVENT FAILED FOR SHIPMENT LOCATION OF: (" + shipmentExternalID + ") Consumed Event");
+					}
+					Event.consumeEvent(inShipmentLocation);
+				}
+				else
+				{
+					RuleFunctions.Utils.FXFlog.lockFailureError("RuleFunctions.Shipment.preProcShipmentLocationEvent- Unable to lockConcept shipmentExtID: (" + shipmentExternalID + ") Rerouted " + inShipmentLocation.rerouteCnt + " times. Consuming event. " + inShipmentLocation@payload);
+					Event.consumeEvent(inShipmentLocation);
+				}
+			}
+							
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentLocationEvent - ##Exception occured##: ("  + e@message + ") StackTrace: "+ e@stackTrace + " : event payoad is : (" + inShipmentLocation@payload + ") ");
+		}
+	}
+  }
+}

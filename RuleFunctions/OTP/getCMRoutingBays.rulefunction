@@ -1,0 +1,59 @@
+/**
+ * @description : Fetching the bays for CM shipments
+ */
+String[] rulefunction RuleFunctions.OTP.getCMRoutingBays {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+		Concepts.Shipment.Shipment shipment;
+		Concepts.Shipment.ShipmentRoute shipmentRoute;
+		String routeType;
+		String incomingRequestChannel;
+	}
+	body {
+		try{
+			String validBays = null;
+		
+		/*	String queryString = "select c" +
+		    					" from /Concepts/OTP/BayRoute as c" +
+		    					" where c.serviceCenterID = \"" +shipmentRoute.dispatchServiceCenterID+ "\""+
+		    					" and c.typeCode = \"" +"ROAD"+ "\""+
+		    		//			" and c.routeType = \"" +routeType+ "\""+
+		    					" and c.routeID = \"" +shipmentRoute.routeID+"\";";
+		    
+			Object bayRouteList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			*/
+			Object bayRouteList = ASFunctions.executeQuery("/Concepts/OTP/BayRoute","serviceCenterID = \"" + shipmentRoute.dispatchServiceCenterID + "\" and typeCode = \"ROAD\" and routeID = \"" + shipmentRoute.routeID + "\"",-1);
+			
+		RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getCMRoutingBays-BayRoutes array length : "+ Query.Util.sizeOfList(bayRouteList),incomingRequestChannel);
+						
+		if(Query.Util.sizeOfList(bayRouteList) > 0){
+			//bayRoutes = Query.Util.listToArray(bayRouteList);
+			while(Query.Util.sizeOfList(bayRouteList) > 0){
+				Concepts.OTP.BayRoute bayRoute= Query.Util.removeFromList(bayRouteList, 0);
+					if(validBays == null){
+						validBays =  bayRoute.bayID;
+					}
+					else{
+						validBays = validBays +","+ bayRoute.bayID;
+					}
+				}
+			}
+
+			if(validBays != null){
+			String[] sortedBays = RuleFunctions.Utils.FXFSort.doorBaySort(validBays,"BAY", incomingRequestChannel);
+	     		for(int i=0;i<sortedBays@length;i++){
+				sortedBays[i] = sortedBays[i]+":"+shipmentRoute.routeID+":"+routeType;
+				}
+				return sortedBays;
+
+		    	}
+				return null;	
+			}catch (Exception e) {
+	RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getCMRoutingBays -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace,incomingRequestChannel);
+			}		
+		return null;
+	}
+}	

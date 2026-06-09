@@ -1,0 +1,123 @@
+/**
+ * @description As SYSTEM_CODE of INTLLO data is added or updated, add or update the corresponding concept entry.  
+ * The INTLLO enties are used to identify the center pairs that do not require a service type match when determining the door or bay loading for a shipment.
+ * @author SXJ2820 24 Jan 2013
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadSysCode {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+			
+	}
+	body {
+		RuleFunctions.FdxAppLogger.info("SysCode load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//cacheStats.loadStartTime = DateTime.now();
+		DateTime loadSysCodeStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadSysCode *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentRouteDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	
+			// Concepts.HRO_DBT2.FFTA.OB_DOOR_DEFINITION [] records = null;
+//		if(dbOwner == "PROD"){
+			//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			String query1 =
+			  " SELECT SYSTEM_CODE, TYPE_CODE, TYPE_VALUE_1, TYPE_VALUE_2 "+
+			  " FROM CENT_ATOP_SYS_CODE "+
+			  " WHERE "+
+			  " SYSTEM_CODE = 'INTLLO' "+
+			  " AND TYPE_VALUE_1 > '  ' ";			 
+//			RuleFunctions.FdxAppLogger.info("Query 1 = " + query1);
+			Concept[] records1 = Database.queryUsingSQL(
+			  "/Concepts/HRO_DBT2/FFTA/CENT_ATOP_SYS_CODE",query1 ,false);
+
+//			Database.unsetConnection();
+			int sysCodeCount1 = 0;
+			if(records1 != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query 1, number of records fetched: " +
+					records1@length);
+				String sysCodeExtID1;
+				for (int i = 0; i < records1@length; i++) {
+					Concepts.HRO_DBT2.FFTA.CENT_ATOP_SYS_CODE temp  = records1[i];					
+					String systemCode1 = RuleFunctions.Utils.myTrim(temp.SYSTEM_CODE);
+					String codeType1 = RuleFunctions.Utils.myTrim(temp.TYPE_CODE);
+					String value1  = RuleFunctions.Utils.myTrim(temp.TYPE_VALUE_1);
+					String value2  = RuleFunctions.Utils.myTrim(temp.TYPE_VALUE_2);
+					
+					if(systemCode1 != null && codeType1 != null){
+						sysCodeCount1++;
+						sysCodeExtID1 = RuleFunctions.OTP.extIDFunctions.generateSyCodeExtID(
+						RuleFunctions.Utils.myTrim(systemCode1), 
+						RuleFunctions.Utils.myTrim(codeType1));
+						Concepts.OTP.SysCode sysCodeInstance = Instance.createInstance("xslt://{{/Concepts/OTP/SysCode}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"sysCodeExtID1\"/>\n    <xsl:param name=\"systemCode1\"/>\n    <xsl:param name=\"codeType1\"/>\n    <xsl:param name=\"value1\"/>\n    <xsl:param name=\"value2\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$sysCodeExtID1\"/>\n                </xsl:attribute>\n                <systemCode>\n                    <xsl:value-of select=\"$systemCode1\"/>\n                </systemCode>\n                <codeType>\n                    <xsl:value-of select=\"$codeType1\"/>\n                </codeType>\n                <value1>\n                    <xsl:value-of select=\"$value1\"/>\n                </value1>\n                <value2>\n                    <xsl:value-of select=\"$value2\"/>\n                </value2>\n                <asID>\n                    <xsl:value-of select=\"$sysCodeExtID1\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");							
+						ASFunctions.saveConcept(sysCodeInstance,RuleFunctions.Helper.getConceptTTL(sysCodeInstance));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(sysCodeInstance);
+					}
+				}
+			}
+				
+ 			//******* Running Query 2
+			String query2 =
+				" select  TF_RECID, TF_KEY, "+
+				" time('00.00.00') + int(substr(tf_fld1v,7,2)) hours + int(substr(tf_fld1v,9,2)) minutes as START_TIME, TF_FLD1V, "+
+				" time('00.00.00') + int(substr(tf_fld2v,7,2)) hours + int(substr(tf_fld2v,9,2)) minutes as END_TIME, TF_FLD2V "+
+				" from TFMTB027 "+
+				" where tf_cmpny = '1' "+
+				" and tf_ctltyp = 'D' "+
+				" and tf_recid = 'LHRCYCLE' ";												
+//			RuleFunctions.FdxAppLogger.debug("Query 2 = " + query2);
+			Concept[] records2 = Database.queryUsingSQL(
+			  "/Concepts/HRO_DBT2/FFTA/TFMTB027",query2 ,false);
+
+			Database.unsetConnection();
+			if(records2 != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query 2, number of records fetched: " +
+					records2@length);
+				
+				String sysCodeExtID2;
+				for (int i = 0; i < records2@length; i++) {
+					Concepts.HRO_DBT2.FFTA.TFMTB027 temp  = records2[i];					
+					String systemCode2 = RuleFunctions.Utils.myTrim(temp.TF_RECID);
+					String codeType2 = RuleFunctions.Utils.myTrim(temp.TF_KEY);
+					String value3 = RuleFunctions.Utils.myTrim(temp.TF_FLD1V);
+					String value4 = RuleFunctions.Utils.myTrim(temp.TF_FLD2V);
+					DateTime startTime = temp.START_TIME;
+					DateTime endTime = temp.END_TIME;
+								
+					if(systemCode2 != null && codeType2 != null){
+						sysCodeExtID2 = RuleFunctions.OTP.extIDFunctions.generateSyCodeExtID(
+						RuleFunctions.Utils.myTrim(systemCode2), RuleFunctions.Utils.myTrim(codeType2));
+						Concepts.OTP.SysCode sysCodeInstance2 = Instance.createInstance("xslt://{{/Concepts/OTP/SysCode}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"sysCodeExtID2\"/>\n    <xsl:param name=\"systemCode2\"/>\n    <xsl:param name=\"codeType2\"/>\n    <xsl:param name=\"value3\"/>\n    <xsl:param name=\"value4\"/>\n    <xsl:param name=\"startTime\"/>\n    <xsl:param name=\"endTime\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$sysCodeExtID2\"/>\n                </xsl:attribute>\n                <systemCode>\n                    <xsl:value-of select=\"$systemCode2\"/>\n                </systemCode>\n                <codeType>\n                    <xsl:value-of select=\"$codeType2\"/>\n                </codeType>\n                <value1>\n                    <xsl:value-of select=\"$value3\"/>\n                </value1>\n                <value2>\n                    <xsl:value-of select=\"$value4\"/>\n                </value2>\n                <startTime>\n                    <xsl:value-of select=\"$startTime\"/>\n                </startTime>\n                <endTime>\n                    <xsl:value-of select=\"$endTime\"/>\n                </endTime>\n                <asID>\n                    <xsl:value-of select=\"$sysCodeExtID2\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");						
+						ASFunctions.saveConcept(sysCodeInstance2,RuleFunctions.Helper.getConceptTTL(sysCodeInstance2));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(sysCodeInstance2);
+					}					
+				}
+			}
+			DateTime loadSysCodeEndTime = DateTime.now();
+			long totalLoadTime = DateTime.getTimeInMillis(loadSysCodeEndTime) - DateTime.getTimeInMillis(loadSysCodeStartTime);
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("SysCode total: " + String.valueOfInt(sysCodeCount1));
+			RuleFunctions.FdxAppLogger.info("SysCode load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("SysCode load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			
+			records1 = null;
+			//records2 = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadSysCode "  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadSysCode - Connection released to connection pool");
+			Database.unsetConnection();	
+		}
+	} //end body 
+}// end function

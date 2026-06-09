@@ -1,0 +1,59 @@
+/**
+ * @description Takes dateTime date and offset and String time and returns complete dateTime object
+ */
+DateTime rulefunction RuleFunctions.Utils.dateTimeMerge {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime dateTime;
+		String time;
+		
+	}
+	body {
+		try{
+			if(time != null && dateTime != null){
+				//if dateTime year is 0001-01-01 return null
+				
+				int year = DateTime.getYear(dateTime);
+				if(year == 1){
+					return null;
+				}
+				//get hours,minutes, and seconds from time
+				String time1 = String.trim(time);
+				//RuleFunctions.FdxAppLogger.debug("length " + String.length(time1));
+				
+				int hours = 0;
+				int minutes = 0;
+				int seconds = 0;
+				if(String.length(time) > 8){
+					hours = Number.intValue( String.substring(time1,11,13),10);
+					minutes = Number.intValue(String.substring(time1,14,16),10);
+					seconds = Number.intValue(String.substring(time1,17,19),10);
+				}
+				else{
+					hours = Number.intValue( String.substring(time1,0,2),10);
+					minutes = Number.intValue(String.substring(time1,3,5),10);
+					seconds = Number.intValue(String.substring(time1,6,8),10); 
+				}
+				
+				//update hours, minutes, seconds of dateTime 
+				DateTime dT = DateTime.addHour(dateTime,hours);
+			    DateTime dT1 = DateTime.addMinute(dT,minutes);
+			    DateTime dateTimeMerged = DateTime.addSecond(dT1,seconds);
+				//RuleFunctions.FdxAppLogger.debug(time1);
+				//RuleFunctions.FdxAppLogger.debug(String.valueOfInt(DateTime.getMinute(dateTimeMerged)));
+				return dateTimeMerged;
+			}
+			else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.dateTimeMerge=> has null value");
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.dateTimeMerge=> dateTime=" + dateTime);
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.dateTimeMerge=> time=" +time);
+				return null;
+			}
+			}catch (Exception e) {
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Utils.dateTimeMerge -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			}	
+			return null;	
+	}
+}

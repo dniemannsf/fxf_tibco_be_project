@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPResponse"
+	 xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/OTPAuditType"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPResponse"
+	 elementFormDefault="unqualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="OTPResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="Result"/>
+				<xs:element ref="OptimalDoorResults" minOccurs="0"/>
+				<xs:element ref="AuditLog" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="OptimalDoorResults">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="OptimalDoorDetails" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="OptimalDoorDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="sequenceId"/>
+				<xs:element ref="DoorId"/>
+				<xs:element ref="totalrunFeet"/>
+				<xs:element ref="additionalRunFeet"/>
+				<xs:element ref="TravelTimeInMin"/>
+				<xs:element ref="AdditionalTravelTime"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="sequenceId" type="xs:string"/>
+	<xs:element name="DoorId" type="xs:string"/>
+	<xs:element name="totalrunFeet" type="xs:int"/>
+	<xs:element name="additionalRunFeet" type="xs:int"/>
+	<xs:element name="TravelTimeInMin" type="xs:int"/>
+	<xs:element name="AdditionalTravelTime" type="xs:int"/>
+	<xs:element name="Result">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="status"/>
+				<xs:element ref="statusMessages"/>
+				<xs:element ref="doorsReturned"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="status" type="xs:string"/>
+	<xs:element name="message" type="xs:string"/>
+	<xs:element name="doorsReturned" type="xs:int"/>
+	<xs:element name="AuditLog">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="otpAuditType"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="otpAuditType">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="trailerId" type="xs:string"/>
+				<xs:element name="trailerOwnerId" type="xs:string"/>
+				<xs:element name="requestTimestamp" type="xs:dateTime"/>
+				<xs:element name="trailerType" type="xs:string"/>
+				<xs:element name="serviceCenter" type="xs:string"/>
+				<xs:element name="excludedShipments" type="xs:string" minOccurs="0"/>
+				<xs:element name="excludeDoors" type="xs:boolean"/>
+				<xs:element name="nbrDoorDistanceEntries" type="xs:int"/>
+				<xs:element name="nbrOtpDoorsReturned" type="xs:int"/>
+				<xs:element ref="otpAuditDoorType" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="otpShipmentDoorType" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="otpAvailableLocationType" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+		<xs:element name="otpAuditDoorType">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="sequenceId"/>
+				<xs:element ref="DoorId"/>
+				<xs:element ref="totalrunFeet"/>
+				<xs:element ref="additionalRunFeet"/>
+				<xs:element ref="TravelTimeInMin"/>
+				<xs:element ref="AdditionalTravelTime"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="otpShipmentDoorType">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="trackingId" type="xs:string"/>
+				<xs:element name="trackingSuffix" type="xs:string"/>
+				<xs:element name="handlingUnits" type="xs:int"/>
+				<xs:element name="loadingLoc1" type="xs:string"/>
+				<xs:element name="loadingLoc1RouteID" type="xs:string"/>
+				<xs:element name="loadingLoc1RouteType" type="xs:string"/>
+				<xs:element name="loadingLoc2" type="xs:string"/>
+				<xs:element name="loadingLoc2RouteID" type="xs:string"/>
+				<xs:element name="loadingLoc2RouteType" type="xs:string"/>
+				<xs:element name="loadingLoc3" type="xs:string"/>
+				<xs:element name="loadingLoc3RouteID" type="xs:string"/>
+				<xs:element name="loadingLoc3RouteType" type="xs:string"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="otpAvailableLocationType">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="locationId" type="xs:string"/>
+				<xs:element name="locationStatus" type="xs:string"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="otpResponseType">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="sequence" type="xs:int"/>
+				<xs:element name="doorId" type="xs:string"/>
+				<xs:element name="totalRunFeet" type="xs:int"/>
+				<xs:element name="additionalRunFeet" type="xs:int"/>
+				<xs:element name="travelMinutes" type="xs:int"/>
+				<xs:element name="additionalTravelMinutes" type="xs:int"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="statusMessages">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="message" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

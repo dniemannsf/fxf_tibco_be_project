@@ -1,0 +1,31 @@
+/**
+ * @description Logs info related to application such as version number, etc
+ */
+void rulefunction RuleFunctions.Startup.ApplicationInfo {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+			
+		int shipmentRerouteMax = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/RerouteCnts/shipmentRerouteMax</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		int shipmLocationRerouteMax = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/RerouteCnts/shipLocationRerouteMax</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		int lockRandonWaitTmMultiplier = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/RerouteCnts/randWaitMultiplier</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		
+		RuleFunctions.FdxAppLogger.info("**************APPLICATION INFO***************");
+		RuleFunctions.FdxAppLogger.info("*********************************************");
+		RuleFunctions.FdxAppLogger.info("* BE Version 5.5 HotFix06");
+		RuleFunctions.FdxAppLogger.info("* Applications: D&Y/OTP");
+		RuleFunctions.FdxAppLogger.info("* D&Y Version:6.5.4");
+		RuleFunctions.FdxAppLogger.info("* Deploy Date:" + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		RuleFunctions.FdxAppLogger.info("* Event Reroute Maxs- Shipment: " +String.valueOfInt(shipmentRerouteMax)+ " ShipmentLocation: " +String.valueOfInt(shipmLocationRerouteMax)+ " LockRandomWaitMultiplier: " + String.valueOfInt(lockRandonWaitTmMultiplier));
+		RuleFunctions.FdxAppLogger.info("*********************************************");
+		RuleFunctions.FdxAppLogger.info("*********************************************");
+		RuleFunctions.FdxAppLogger.info(".");
+		RuleFunctions.FdxAppLogger.info(".");
+		RuleFunctions.FdxAppLogger.info(".");
+		
+	}
+}

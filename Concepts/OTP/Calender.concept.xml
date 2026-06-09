@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="Calender" description="Load and maintain some of the columns from AF-CALENDAR in the Calendar concept.  There should be few updates on this table, but a CDC feed should still be created to handle those few updates." GUID="BFD637C5-439D-59A0-3969-8D02863F89CF" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="gregorianDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/Calender"/>
+  <properties name="dayOfWeek" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/Calender"/>
+  <properties name="holidayCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/Calender"/>
+  <properties name="linehaulDayCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/Calender"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/Calender"/>
+</element:Concept>

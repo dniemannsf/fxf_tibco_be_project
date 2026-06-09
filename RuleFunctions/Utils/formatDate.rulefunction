@@ -1,0 +1,23 @@
+/**
+ * @description input: String date with '/' returns String time HH:mm:ss format
+ */
+String rulefunction RuleFunctions.Utils.formatDate {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String date;
+	}
+	body {
+		if(date != null){
+		String strDate =  String.trim(date);
+			String strTime = String.trim(String.substringAfter(date," "));
+			String formattedTime = String.substring(strTime,0,8);
+			return formattedTime;
+		}
+		else{
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Utils.formatDate -  date: (" + date + ") ");
+			return null;
+		}
+	}
+}

@@ -1,0 +1,14 @@
+/**
+ * @description Custom INFO logger for Dimensioning process
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.DIM_INFO {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String logMessage;
+	}
+	body {
+		RuleFunctions.FdxCustomLogger.info("DIMLogger",logMessage);
+	}
+}

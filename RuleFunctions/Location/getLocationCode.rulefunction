@@ -1,0 +1,42 @@
+/**
+ * @description returns the location code if one exist.
+ */
+String rulefunction RuleFunctions.Location.getLocationCode {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String locationExternalID;
+	}
+	body {
+		try{
+			if(locationExternalID != null){
+				String[] buffer = String.split(locationExternalID, "-");
+				String code = "";
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.getLocationCode - locationExternalID: (" + locationExternalID + ") ");
+				if(String.contains(locationExternalID,"YARD") || String.contains(locationExternalID,"DOOR") || String.contains(locationExternalID,"ENROUTE")){
+				   code = buffer[2];
+				   RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.getLocationCode - locationExternalID: (" + locationExternalID + ") getLocationCode returned: (" + code + ") ");
+				   return  code;
+				
+				}
+				else if(String.contains(locationExternalID,"CITY") && !(String.contains(locationExternalID,"ENROUTE")) ){
+				   RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.getLocationCode - locationExternalID: (" + locationExternalID + ") getLocationCode returned: (" + code + ") ");
+				   return  code;
+				}
+				else{
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.getLocationCode- invalid locationExternalID " + locationExternalID);
+					return code ;
+				}
+			}
+			else{
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.getLocationCode - NULL Error - locationExternalID: (" + locationExternalID + ")");
+				return "";
+			}
+		}
+		catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.getLocationCode- locationExternalID=(" +locationExternalID + ") Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			return "";
+		}	
+	}
+}

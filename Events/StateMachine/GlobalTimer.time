@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<event:TimeEvent xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:event="http:///com/tibco/cep/designtime/core/model/event" namespace="/Events/StateMachine/" folder="/Events/StateMachine/" name="GlobalTimer" description="" GUID="675FCD16-DA4F-2F18-7B66-3F048F2628F5" ownerProjectName="DockOperations" type="TimeEvent" superEventPath="" scheduleType="repeat" timeEventCount="1" interval="%%ApplicationConfiguration/GlobalTimerSchedulerInterval%%" intervalUnit="Minutes"/>

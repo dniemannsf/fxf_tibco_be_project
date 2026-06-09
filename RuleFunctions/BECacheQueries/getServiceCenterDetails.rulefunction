@@ -1,0 +1,75 @@
+/**
+ * @description 
+ */
+Events.BECacheQueries.ServiceCenterResponse rulefunction RuleFunctions.BECacheQueries.getServiceCenterDetails {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.BECacheQueries.ServiceCenterRequest SOAPEventIn;
+	}
+	body {
+		Events.BECacheQueries.ServiceCenterResponse SOAPEventOut;
+		String serviceCenterId ="";
+		
+		try {		
+			Concepts.OTP.ServiceCenter[] serviceCenterDetailsResult = null;
+			int numberOfServiceCentersReturned = 0;
+						
+			//1- Collect input parameters
+			serviceCenterId = RuleFunctions.Utils.myTrim(String.toUpperCase(XPath.executeWithEvent("/*/payload/xsd4:message/xsd3:Envelope/xsd3:Body/xsd2:serviceCenterRequest/xsd2:serviceCenterId/text()",SOAPEventIn,"xsd4=www.tibco.com/be/ontology/Events/BECacheQueries/ServiceCenterRequest,xsd3=http://schemas.xmlsoap.org/soap/envelope/,xsd2=http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterRequest")));
+	
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.BECacheQueries.getServiceCenterDetails-Received request with input parameters: serviceCenterId "+serviceCenterId);
+
+			if(serviceCenterId != "") {
+
+			//2- get the shipmentRoutes from cache
+			 
+		// New Active Spaces query code rlb0506 1/30/2014	
+				/*String queryString = "select c" +
+		    					" from /Concepts/OTP/ServiceCenter as c" +
+		    					" where c.serviceCenterID = \"" +String.toUpperCase(serviceCenterId)+"\";";
+		    	
+		    	Object serviceCenterConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);		
+		    	*/
+		    //Object serviceCenterConcepts = ASFunctions.executeQuery("/Concepts/OTP/ServiceCenter"," serviceCenterID = '" + String.toUpperCase(serviceCenterId) + "'",-1);		
+		    Object serviceCenterConcepts = ASFunctions.executeQuery("/Concepts/OTP/ServiceCenter"," serviceCenterID = \"" + String.toUpperCase(serviceCenterId) + "\"",-1);
+			//Collections.size(serviceCenterConcepts);
+			//Collections.
+			// 3- populate response array				
+			if(Query.Util.sizeOfList(serviceCenterConcepts) > 0){
+				numberOfServiceCentersReturned = Query.Util.sizeOfList(serviceCenterConcepts);
+				serviceCenterDetailsResult = Concepts.OTP.ServiceCenter[numberOfServiceCentersReturned]{};
+				int ndx = 0;
+				while(Query.Util.sizeOfList(serviceCenterConcepts) > 0){
+					Concepts.OTP.ServiceCenter serviceCenterInstance = Query.Util.removeFromList(serviceCenterConcepts,0);
+					serviceCenterDetailsResult[ndx] = serviceCenterInstance;
+					ndx++;
+					RuleFunctions.Utils.FXFlog.logCacheQueryDebug("RuleFunctions.BECacheQueries.getServiceCenterDetails - Adding ServiceCenter "+ serviceCenterInstance.asID +" in output array.");
+				}	 											
+			}
+					 
+				//7- PREPARE RESPONSE
+				//doorsReturned = otpFinalResult@length;				
+				SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/ServiceCenterResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns2=\"www.tibco.com/be/ontology/Events/BECacheQueries/ServiceCenterResponse\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"numberOfServiceCentersReturned\"/>\n    <xsl:param name=\"serviceCenterDetailsResult\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns2:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns:serviceCenterResponse>\n                                    <ns:numberOfServiceCenterConcepts>\n                                        <xsl:value-of select=\"$numberOfServiceCentersReturned\"/>\n                                    </ns:numberOfServiceCenterConcepts>\n                                    <ns:ServiceCenterDetails>\n                                        <xsl:for-each select=\"$serviceCenterDetailsResult/elements\">\n                                            <ns:ServiceCenter>\n                                                <ns:serviceCenterID>\n                                                    <xsl:value-of select=\"serviceCenterID\"/>\n                                                </ns:serviceCenterID>\n                                                <ns:amStartTime>\n                                                    <xsl:value-of select=\"amStartTime\"/>\n                                                </ns:amStartTime>\n                                                <ns:amEndTime>\n                                                    <xsl:value-of select=\"amEndTime\"/>\n                                                </ns:amEndTime>\n                                                <ns:pmStartTime>\n                                                    <xsl:value-of select=\"pmStartTime\"/>\n                                                </ns:pmStartTime>\n                                                <ns:pmEndTime>\n                                                    <xsl:value-of select=\"pmEndTime\"/>\n                                                </ns:pmEndTime>\n                                                <ns:hubStartTime>\n                                                    <xsl:value-of select=\"hubStartTime\"/>\n                                                </ns:hubStartTime>\n                                                <ns:hubEndTime>\n                                                    <xsl:value-of select=\"hubEndTime\"/>\n                                                </ns:hubEndTime>\n                                                <ns:timeZone>\n                                                    <xsl:value-of select=\"timeZone\"/>\n                                                </ns:timeZone>\n                                                <ns:GMTOffset>\n                                                    <xsl:value-of select=\"GMTOffset\"/>\n                                                </ns:GMTOffset>\n                                                <ns:centerState>\n                                                    <xsl:value-of select=\"centerState\"/>\n                                                </ns:centerState>\n                                                <ns:centerCountry>\n                                                    <xsl:value-of select=\"centerCountry\"/>\n                                                </ns:centerCountry>\n                                            </ns:ServiceCenter>\n                                        </xsl:for-each>\n                                    </ns:ServiceCenterDetails>\n                                </ns:serviceCenterResponse>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns2:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");					
+			}else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.BECacheQueries.getServiceCenterDetails-Inside service Center Empty condition");
+				SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/ServiceCenterResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns2=\"www.tibco.com/be/ontology/Events/BECacheQueries/ServiceCenterResponse\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"numberOfServiceCentersReturned\"/>\n    <xsl:param name=\"serviceCenterDetailsResult\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns2:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns:serviceCenterResponse>\n                                    <ns:numberOfServiceCenterConcepts>\n                                        <xsl:value-of select=\"$numberOfServiceCentersReturned\"/>\n                                    </ns:numberOfServiceCenterConcepts>\n                                    <ns:ServiceCenterDetails>\n                                        <xsl:for-each select=\"$serviceCenterDetailsResult/elements\">\n                                            <ns:ServiceCenter>\n                                                <ns:serviceCenterID>\n                                                    <xsl:value-of select=\"serviceCenterID\"/>\n                                                </ns:serviceCenterID>\n                                                <ns:amStartTime>\n                                                    <xsl:value-of select=\"amStartTime\"/>\n                                                </ns:amStartTime>\n                                                <ns:amEndTime>\n                                                    <xsl:value-of select=\"amEndTime\"/>\n                                                </ns:amEndTime>\n                                                <ns:pmStartTime>\n                                                    <xsl:value-of select=\"pmStartTime\"/>\n                                                </ns:pmStartTime>\n                                                <ns:pmEndTime>\n                                                    <xsl:value-of select=\"pmEndTime\"/>\n                                                </ns:pmEndTime>\n                                                <ns:hubStartTime>\n                                                    <xsl:value-of select=\"hubStartTime\"/>\n                                                </ns:hubStartTime>\n                                                <ns:hubEndTime>\n                                                    <xsl:value-of select=\"hubEndTime\"/>\n                                                </ns:hubEndTime>\n                                                <ns:timeZone>\n                                                    <xsl:value-of select=\"timeZone\"/>\n                                                </ns:timeZone>\n                                                <ns:GMTOffset>\n                                                    <xsl:value-of select=\"GMTOffset\"/>\n                                                </ns:GMTOffset>\n                                                <ns:centerState>\n                                                    <xsl:value-of select=\"centerState\"/>\n                                                </ns:centerState>\n                                                <ns:centerCountry>\n                                                    <xsl:value-of select=\"centerCountry\"/>\n                                                </ns:centerCountry>\n                                            </ns:ServiceCenter>\n                                        </xsl:for-each>\n                                    </ns:ServiceCenterDetails>\n                                </ns:serviceCenterResponse>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns2:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");		
+			}			
+		}//End Try
+		catch(Exception e){
+			String error  = e@message;
+			String displayMessage = e@message;
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.BECacheQueries.getServiceCenterDetails: Input params are : serviceCenterId "+serviceCenterId);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.BECacheQueries.getServiceCenterDetails: Exception Occured : Message is : "+e@message);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.BECacheQueries.getServiceCenterDetails: Exception Occured : Stack Trace is : "+e@stackTrace);		
+			SOAPEventOut = Event.createEvent("xslt://{{/Events/BECacheQueries/ServiceCenterResponse}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/serviceCenterResponse\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:ns2=\"www.tibco.com/be/ontology/Events/BECacheQueries/ServiceCenterResponse\" xmlns:ns1=\"http://schemas.xmlsoap.org/soap/envelope/\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd ns2 ns1\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"displayMessage\"/>\n    <xsl:param name=\"error\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <payload>\n                    <ns2:message>\n                        <ns1:Envelope>\n                            <ns1:Body>\n                                <ns:serviceCenterResponse>\n                                    <ns:numberOfServiceCenterConcepts>\n                                        <xsl:value-of select=\"0\"/>\n                                    </ns:numberOfServiceCenterConcepts>\n                                    <ns:ServiceCenterDetails/>\n                                </ns:serviceCenterResponse>\n                                <ns1:Fault>\n                                    <faultcode>\n                                        <xsl:value-of select=\"$displayMessage\"/>\n                                    </faultcode>\n                                    <faultstring>\n                                        <xsl:value-of select=\"$error\"/>\n                                    </faultstring>\n                                </ns1:Fault>\n                            </ns1:Body>\n                        </ns1:Envelope>\n                    </ns2:message>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			Event.replyEvent(SOAPEventIn, SOAPEventOut);
+			return SOAPEventOut;		 						
+	} //end catch	
+			//9- Send Response
+			Event.replyEvent(SOAPEventIn, SOAPEventOut);
+			return SOAPEventOut;		 
+			
+	}// end body
+}

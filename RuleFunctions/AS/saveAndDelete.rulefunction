@@ -1,0 +1,32 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.AS.saveAndDelete {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concept con;		
+	}
+	body {
+		//Object logger = Log.getLogger("Rules.cache.storeToCache");
+		// store updated concept into AS
+		
+		//String extIdString  = ASFunctions.GetAsId(con);
+		
+		//if (con@extId != null) {
+			
+		if (con != null) 
+		{
+			long ttl = RuleFunctions.Helper.getConceptTTL(con);
+			//Log.log(logger, "info", "Store concept %s to AS with TTL %d", con@extId, ttl);
+			ASFunctions.saveConcept(con, ttl);
+		}
+		// remove the concept from working memory
+		//Log.log(logger, "info", "Delete concept %s from working memory", con@extId);
+		//Instance.deleteInstance(con);
+		
+		
+		
+	}
+}

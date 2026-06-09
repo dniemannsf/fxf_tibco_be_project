@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/NoMessageAlert/" folder="/Concepts/NoMessageAlert/" name="ShipmentLocationOK" description="Concept used to check if shipment location messages are not being sent from Informatica" GUID="9B8E0781-F234-CF48-6AB0-BC2584E8AE9C" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/NoMessageAlert/ShipmentLocationOK"/>
+</element:Concept>

@@ -1,0 +1,91 @@
+/**
+ * @description this function sets the cycleCode value from serviceCenter Concept.
+ * 11 FEB 2013, sxj2820
+ * 
+ */
+String rulefunction RuleFunctions.Shipment.setCycleCode {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenter;
+		String departTimeStr;
+	}
+	body {
+		//String serviceCenter = "BUF";
+		DateTime departTimeTimestmamp = DateTime.parseString(departTimeStr, "MM-dd-yyyy HH:mm:ss");
+		
+			int hour = DateTime.getHour(departTimeTimestmamp);
+			int min = DateTime.getMinute(departTimeTimestmamp);
+			int second = DateTime.getSecond(departTimeTimestmamp);
+			String tz = DateTime.getTimeZone(departTimeTimestmamp,false);
+
+			//9 APR 2013, SXJ2820, setting the date of 1970-1-1 so that it can be easily compared with 
+			DateTime departTime = DateTime.createTime(1970,0,1,hour, min, second,tz);
+		
+		String cycleCode = "";
+		Concepts.OTP.ServiceCenter serviceCenterInstance  = Instance.getByExtId(serviceCenter);
+ 		if(serviceCenterInstance == null)
+ 		{
+		 	serviceCenterInstance = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenter);
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.setCycleCode..assert service center ");
+			/*if(serviceCenterInstance != null)
+			{
+				RuleFunctions.AS.safeAssertObject(serviceCenterInstance);
+			}*/
+			
+			
+		}
+		//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.setCycleCode: servicecenter instance is  "+ serviceCenterInstance@extId);
+		
+		
+		if(serviceCenterInstance != null){
+						
+			if(RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.amStartTime) || RuleFunctions.Utils.BEDateTimeAfter(departTime, serviceCenterInstance.amStartTime)){
+				if(RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.amEndTime) || RuleFunctions.Utils.BEDateTimeBefore(departTime, serviceCenterInstance.amEndTime))
+				cycleCode = "AM";
+			}
+			
+			
+			if(RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.pmStartTime) || RuleFunctions.Utils.BEDateTimeAfter(departTime, serviceCenterInstance.pmStartTime)){
+				if(RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.pmEndTime) || RuleFunctions.Utils.BEDateTimeBefore(departTime, serviceCenterInstance.pmEndTime))
+				cycleCode = "PM";
+			}
+
+			if(RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.hubStartTime) || RuleFunctions.Utils.BEDateTimeAfter(departTime, serviceCenterInstance.hubStartTime)){
+				cycleCode = "HUB";
+				if(! RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.hubStartTime)){
+					if(RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.hubEndTime) || RuleFunctions.Utils.BEDateTimeBefore(departTime, serviceCenterInstance.hubEndTime)){
+						cycleCode = "HUB";
+					}
+				}				
+			}
+
+			if(cycleCode == ""){
+				if(RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.hubStartTime) || RuleFunctions.Utils.BEDateTimeBefore(departTime, serviceCenterInstance.hubStartTime)){
+					cycleCode = "HUB";				
+					if(! RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.hubStartTime)){
+						if(RuleFunctions.Utils.BEDateTimeEquals(departTime, serviceCenterInstance.hubEndTime) || RuleFunctions.Utils.BEDateTimeBefore(departTime, serviceCenterInstance.hubEndTime)){
+							cycleCode = "HUB";
+						}									
+					}
+				}									
+			}
+			
+		}else{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.setCycleCode: ServiceCenterInstance "+ serviceCenter +" is not found in Cache." );
+			
+			// RETURN SCNOTFOUND if service center is not found
+			cycleCode = "SCNOTFOUND";  
+		}
+		
+		if(cycleCode == ""){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.setCycleCode: Returning CycleCode is "+ cycleCode+"Input paramaters are ServiceCenter/departTimeStr :"+serviceCenter+"/"+departTimeStr);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.setCycleCode: serviceCenterInstance.amStartTime/serviceCenterInstance.amEndTime is "+ serviceCenterInstance.amStartTime+"/"+serviceCenterInstance.amEndTime);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.setCycleCode: serviceCenterInstance.pmStartTime/serviceCenterInstance.pmEndTime is "+ serviceCenterInstance.pmStartTime+"/"+serviceCenterInstance.pmEndTime);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.setCycleCode: serviceCenterInstance.hubStartTime/serviceCenterInstance.hubEndTime is "+ serviceCenterInstance.hubStartTime+"/"+serviceCenterInstance.hubEndTime);
+		}
+	//	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.setCycleCode: Returning CycleCode is "+ cycleCode+"Input paramaters are ServiceCenter/departTimeStr :"+serviceCenter+"/"+departTimeStr);
+		return cycleCode;
+	}
+}

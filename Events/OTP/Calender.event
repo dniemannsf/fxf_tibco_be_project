@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="Calender" description="Event for inbound AF_CALENDER feed" GUID="701158DF-F729-FE3A-6280-0CAAAC73E69A" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:AF_CALENDAR&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInAFCalender" destinationName="InboundAFCalenderUpdate">
+  <extendedProperties/>
+  <properties name="gregDate" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/OTP/Calender"/>
+  <properties name="dayOFWeek" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="holidayCode" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="lnHaulHolidayCode" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="extID" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/afCalendar"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\AF_CALENDAR.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/afCalendar"/>
+  <expiryAction name="ObDoorDefinition_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="obdoordefinition" type="/Events/OTP/ObDoorDefinition"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

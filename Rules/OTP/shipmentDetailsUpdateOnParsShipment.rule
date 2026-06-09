@@ -1,0 +1,32 @@
+/**
+ * updates shipment details concept in cache
+ * @author SXJ2820
+ */
+rule Rules.OTP.shipmentDetailsUpdateOnParsShipment {
+	attribute {
+		priority = 1;
+		forwardChain = true;
+	}
+	declare {
+		Events.OTP.ParsShipment inParsShipment;
+		Concepts.Shipment.Shipment shipment;
+	}
+	when {
+		inParsShipment.proNumber == shipment.trackingID;
+		inParsShipment.proSuffixNumber == shipment.trackingIDSuffix;
+	}
+	then {
+		try{
+			//RuleFunctions.FdxAppLogger.info("Rules.OTP.shipmentDetailsUpdateOnParsShipment- processing Update Shipment for Shipment ProId-" + inParsShipment.proNumber + ", SuffixId- " + inParsShipment.proSuffixNumber);
+			//DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inParsShipment/payload/xsd2:SHIPMENT/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inParsShipment</variable>\n    </variables>\n</xpath>");
+			//long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inParsShipment/payload/xsd2:SHIPMENT/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inParsShipment</variable>\n    </variables>\n</xpath>");
+		
+			shipment.internationalFlag = inParsShipment.internationalFlag;
+			shipment.cargoAdminFlag = inParsShipment.cargoAdminFlag;
+			shipment.internationalStage = inParsShipment.curentStage;
+					
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.OTP.shipmentDetailsUpdateOnParsShipment -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}	

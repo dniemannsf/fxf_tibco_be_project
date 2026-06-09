@@ -1,0 +1,86 @@
+/**
+ * @description Logic to Delete the Bay Route from the cache based on DoorBayRouteEvent. 
+ * Bay route instances are deleted if the routeIDs are changed for exisitng Bays.
+ *  
+ * @author Sachin Joshi .....14 Nov 2012.........updated on 16 Nov 2012...updated on 31 Jan 2013
+ */
+rule Rules.OTP.bayRouteDelete {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {		
+		Events.OTP.DoorBayRoute  doorBayRouteEvent;
+		//Concepts.Location.Bay bayInstance;
+		Events.LocationMaster inLocationMaster;
+	}
+	when {		
+		doorBayRouteEvent.FX_eventCode == "BayRoute";
+		doorBayRouteEvent.FX_subEventCode == "DELETE";
+		//bayInstance.bayID == doorBayRouteEvent.doorID;
+		//bayInstance.serviceCenterID == doorBayRouteEvent.serviceCenterID;
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.bayRouteDelete - processing DeleteDoorBayRoute event for Bay Id-"+doorBayRouteEvent.doorID+", Service Center -"+doorBayRouteEvent.serviceCenterID);
+		
+		RuleFunctions.FdxAppLogger.debug("Rules.OTP.bayRouteDelete - BayRoutes that need to be deleted :"+doorBayRouteEvent.extIDsToDelete);
+		
+		if(doorBayRouteEvent.extIDsToDelete != null){
+			String[] extIDsArrayToDelete = String.tokenize(doorBayRouteEvent.extIDsToDelete,",");
+			
+			if(extIDsArrayToDelete@length > 0){
+				for(int i=0;i< extIDsArrayToDelete@length;i++){
+					String extIdToDelete = extIDsArrayToDelete[i];
+					
+					Concepts.OTP.BayRoute bayRoute = Instance.getByExtId(extIdToDelete);
+					if(bayRoute == null){
+						bayRoute = ASFunctions.getConceptByKey("/Concepts/OTP/BayRoute",extIdToDelete);
+					}
+					else{
+						// only do this if the data is already in local cache.
+						RuleFunctions.FdxAppLogger.info("Rules.OTP.bayRouteDelete - Deleting from internal cache BayRoute Instance :"+extIdToDelete);
+						Instance.deleteInstance(bayRoute);
+					}	
+					
+					if(bayRoute != null){
+						RuleFunctions.FdxAppLogger.info("Rules.OTP.bayRouteDelete - Deleting from AS BayRoute Instance :"+extIdToDelete); 
+						//Instance.deleteInstance(bayRoute);
+						ASFunctions.removeConcept(bayRoute);
+					}else{
+						RuleFunctions.FdxAppLogger.info("Rules.OTP.bayRouteDelete - BayRoute Instance :"+extIdToDelete+" not found in cache for deleting.");
+					}
+					
+				}		
+			}else{
+				RuleFunctions.FdxAppLogger.debug("Rules.OTP.bayRouteDelete - No BayRoutes to delete:");
+			}		
+		}
+		
+		
+		// Create BayRoutes for ROAD only for the condition when BayEvent is received for LOA status and Bay is already in LOA.
+		if(doorBayRouteEvent.typeCode == "ROAD"){
+			String bayExtID = RuleFunctions.Location.generateDoorBayYardExtId(inLocationMaster.serviceCenter,"BAY",inLocationMaster.locationCode);
+			Concepts.Location.Bay bayInstance = Instance.getByExtId(bayExtID);
+			if(bayInstance != null){
+				int bayRoutesCreated = RuleFunctions.OTP.createBayRoutesForRoadRouting(bayInstance,
+																						inLocationMaster.serviceCenter,
+																						inLocationMaster.locationTypeCode,
+																						inLocationMaster.roadDest1ID,
+																						inLocationMaster.roadDest1Type,
+																						inLocationMaster.roadDest2ID,
+																						inLocationMaster.roadDest2Type,
+																						inLocationMaster.roadDest3ID,
+																						inLocationMaster.roadDest3Type,
+																						inLocationMaster.roadDest1ServiceCode,
+																						inLocationMaster.roadDest2ServiceCode,
+																						inLocationMaster.roadDest3ServiceCode);
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.bayRouteDelete - created "+bayRoutesCreated+" Bay routes of type ROAD by calling createBayRoutesForRoadRouting()");																						
+			}else{
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.bayRouteDelete - Not able to find Bay with extID "+bayExtID+" in cache. Can not create BayRoutes of type ROAD for this Bay.");
+			}
+			
+ 			
+		}
+														
+	}
+}

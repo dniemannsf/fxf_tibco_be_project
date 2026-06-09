@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"  
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/NMFC_SHIPMENT" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/NMFC_SHIPMENT"  
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="NMFC_SHIPMENT" final="" block="extension">
+       <xs:sequence>
+           <xs:element name="FK_PRO_NUMBER" type="xs:string" minOccurs="0"/>
+           <xs:element name="FK_SUFFIX_NUMBER" type="xs:string" minOccurs="0"/>
+            <xs:element name="LINE_NUMBER" type="xs:string" minOccurs="0"/>
+           <xs:element name="LINE_TEXT" type="xs:string" minOccurs="0"/>
+           <xs:element name="NATL_MTR_FRT_CLASS" type="xs:string" minOccurs="0"/>
+           <xs:element name="FB_CLASS_RATING_CD" type="xs:string" minOccurs="0"/>
+           <!-- Added For Informatica Purpose -->
+           <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+           <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>
+	</xs:sequence>
+    </xs:complexType>
+    <xs:element name="NMFC_SHIPMENT" type="tns:NMFC_SHIPMENT"/>
+</xs:schema>

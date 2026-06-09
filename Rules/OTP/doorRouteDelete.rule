@@ -1,0 +1,48 @@
+/**
+ * @description Logic to Delete the Door Route from the cache based on DoorBayRouteEvent. 
+ * Door/Bay route instances are deleted if associated Door is removed from DLV status OR if the Door is deleted.
+ * This rule works for  City routing and Road Routing.
+ * @author Sachin Joshi Nov 6, 2012...updated on 16 Nov 2012...updated 14 Dec 2012
+ */
+rule Rules.OTP.doorRouteDelete {
+	attribute {
+		priority = 3;
+		forwardChain = true;
+	}
+	declare {		
+		Events.OTP.DoorBayRoute  doorBayRouteEvent;
+		//Concepts.Location.Door doorInstance;
+		Events.LocationMaster inLocationMaster;
+	}
+	when {		
+		doorBayRouteEvent.FX_eventCode == "DoorRoute";
+		doorBayRouteEvent.FX_subEventCode == "DELETE";
+
+		//doorInstance.ID == doorBayRouteEvent.doorID;
+		//doorInstance.serviceCenterID == doorBayRouteEvent.serviceCenterID;
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.doorRouteDelete - processing DeleteDoorBayRoute event for Door Id-"+doorBayRouteEvent.doorID+", Service Center -"+doorBayRouteEvent.serviceCenterID);
+			
+		RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteDelete - DoorRoutes that need to be deleted :"+doorBayRouteEvent.extIDsToDelete);
+		String[] extIDsArrayToDelete = String.tokenize(doorBayRouteEvent.extIDsToDelete,",");
+		
+		for(int i=0;i< extIDsArrayToDelete@length;i++){
+			String extIdToDelete = extIDsArrayToDelete[i];
+			Concepts.OTP.DoorRoute doorRoute = Instance.getByExtId(extIdToDelete);
+			if(doorRoute != null){
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.doorRouteDelete - Deleting DoorRoute Instance :"+extIdToDelete);
+				Instance.deleteInstance(doorRoute);
+				ASFunctions.removeConcept(doorRoute);
+			}else{
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.doorRouteDelete - DoorRoute Instance :"+extIdToDelete+" not found in cache for deleting.");
+			}
+		}
+		
+		// Create DoorRoutes for ROAD only for the condition when DoorEvent is received for LOA status and Door is already in LOA. 
+		if(doorBayRouteEvent.typeCode == "ROAD" && inLocationMaster.activityCode == "LOA"){
+			int doorROutesCreated = RuleFunctions.OTP.createDoorRoutesForRoadRouting(inLocationMaster);
+			RuleFunctions.FdxAppLogger.info("Rules.OTP.doorRouteDelete - created "+doorROutesCreated+" Door routes for Road by calling createDoorRoutesForRoadRouting()"); 			
+		}
+	}
+}

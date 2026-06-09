@@ -1,0 +1,48 @@
+/**
+ * @description Deletes shipment item record when a shipment is delivered off.
+ * @author LALIT751894LT3
+ */
+rule Rules.Shipment.deleteShipItem {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.Shipments inShipment;
+	}
+	when {
+		
+	}
+	then {
+		try{
+			
+			if(!String.equals(DateTime.format(inShipment.deliveryTimestamp, "yyyy-MM-dd"),"0001-01-01")){
+				
+				// Search shipment Items storing shCodes for the given shipment
+				/*String queryString = "select c" +
+		    					" from /Concepts/Shipment/ShipmentItem as c" +
+		    					" where c.trackingID = \"" +inShipment.proID+ "\""+
+		    					" and c.trackingIDSuffix = \"" +inShipment.suffixID+"\";";
+		    
+				Object shipmentItems = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+				//Object shipmentItems = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentItem","trackingID = '" + inShipment.proID + "' and trackingIDSuffix = '" + inShipment.suffixID + "'",-1);
+				Object shipmentItems = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentItem","trackingID = \"" + inShipment.proID + "\" and trackingIDSuffix = \"" + inShipment.suffixID + "\"",-1);
+	
+				RuleFunctions.FdxAppLogger.info("Rules.Shipment.deleteShipItem- Found "+Query.Util.sizeOfList(shipmentItems)+" shipmentItems in cache for this shipment.");
+		
+				if(shipmentItems != null && Query.Util.sizeOfList(shipmentItems) != 0){	
+					//cycle thru and delete all shipment Items concepts
+					while(Query.Util.sizeOfList(shipmentItems) > 0){
+						Concepts.Shipment.ShipmentItem shipmentItemInstance =  Query.Util.removeFromList(shipmentItems, 0);;
+						RuleFunctions.FdxAppLogger.info("Rules.Shipment.deleteShipItem - Deleting ShipmentItem :" +shipmentItemInstance.asID);
+						Instance.deleteInstance(shipmentItemInstance);
+						ASFunctions.removeConcept(shipmentItemInstance);
+					}			
+				}// enf if
+			}
+				
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.Shipment.deleteShipItem- Exception occured: " +inShipment.proID+ " ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}

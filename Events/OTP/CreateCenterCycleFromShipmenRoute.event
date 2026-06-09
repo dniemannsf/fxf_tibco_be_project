@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="CreateCenterCycleFromShipmenRoute" description="Event sent to local queue when a shipmentRoute is created. We create the CenterCycleRange concept for shipmentRoute if it does not exist, then route this event to a another local queue that will handle updating the departStartTimestamp and departEndTimestamp on the respected shipment route. " GUID="C234FA6F-B818-5986-EA0C-462E18C2349C" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds">
+  <extendedProperties/>
+  <expiryAction name="CreateCenterCycleFromShipmenRoute_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="createcentercyclefromshipmenroute" type="/Events/OTP/CreateCenterCycleFromShipmenRoute"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

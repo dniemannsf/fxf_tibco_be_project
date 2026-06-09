@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:UpdateTrailerLocationRS xmlns:tns="http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS" xmlns:tns1="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType" xmlns:tns2="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/statusType" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS UpdateTrailerLocationRS.xsd ">
+  <hdr driverEmplId="" driverEquipId="" driverType="" msgId="" msgInstance="" sessionId="" sourceAddr="" tmstp="2001-12-31T12:00:00"/>
+  <status>
+    <success>true</success>
+    <errors>
+      <code>0</code>
+      <text>text</text>
+    </errors>
+  </status>
+</tns:UpdateTrailerLocationRS>

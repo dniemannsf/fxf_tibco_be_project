@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/moveEquipmentsResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/moveEquipmentsResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="moveEquipmentsResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="Result"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="Result">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfMEsReturned"/>
+				<xs:element ref="MEDetails"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="numberOfMEsReturned" type="xs:int"/>
+	<xs:element name="MEDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="MoveEquipment" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="MoveEquipment">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="extId"/>
+				<xs:element ref="serviceCenterID"/>
+				<xs:element ref="moveAssignmentID"/>
+				<xs:element ref="closeToCcID"/>
+				<xs:element ref="dropLocationCode"/>
+				<xs:element ref="dropLocationType"/>
+				<xs:element ref="fromLocationCode"/>
+				<xs:element ref="fromLocationType"/>
+				<xs:element ref="status"/>
+				<xs:element ref="trailerID"/>
+				<xs:element ref="trailerOwnerID"/>
+				<xs:element ref="trailerType"/>
+				<xs:element ref="moveStatus"/>
+				<xs:element ref="childMoveID"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="extId" type="xs:string"/>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="moveAssignmentID" type="xs:string"/>
+	<xs:element name="closeToCcID" type="xs:string"/>
+	<xs:element name="dropLocationCode" type="xs:string"/>
+	<xs:element name="dropLocationType" type="xs:string"/>
+	<xs:element name="fromLocationCode" type="xs:string"/>
+	<xs:element name="fromLocationType" type="xs:string"/>
+	<xs:element name="status" type="xs:string"/>
+	<xs:element name="trailerID" type="xs:string"/>
+	<xs:element name="trailerOwnerID" type="xs:string"/>
+	<xs:element name="trailerType" type="xs:string"/>
+	<xs:element name="moveStatus" type="xs:string"/>
+	<xs:element name="childMoveID" type="xs:string"/>
+</xs:schema>

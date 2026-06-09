@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="CUST_CENTER_MISC" description="Event for inbound CUST_CENTER_MISC feed" GUID="9DA29BC1-3BBA-8D9F-E54C-9ADFA1123227" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:CUST_CENTER_MISC&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInCustCenterMisc" destinationName="InboundCUST_CENTER_MISCUpdate">
+  <extendedProperties/>
+  <properties name="amStartTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/OTP/Calender"/>
+  <properties name="amEndTime" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="pmStartTime" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="pmEndTime" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="hubStartTime" ownerProjectName="DockOperations" ownerPath="/Events/OTP/Calender"/>
+  <properties name="hubEndTime" ownerProjectName="DockOperations" ownerPath="/Events/OTP/CUST_CENTER_MISC"/>
+  <properties name="serviceCenter" ownerProjectName="DockOperations" ownerPath="/Events/OTP/CUST_CENTER_MISC"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\CUST_CENTER_MISC.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc"/>
+  <expiryAction name="ObDoorDefinition_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="obdoordefinition" type="/Events/OTP/ObDoorDefinition"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

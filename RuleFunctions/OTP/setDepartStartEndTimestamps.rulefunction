@@ -1,0 +1,84 @@
+/**
+ * @description this function searches for matching CenterCycleRange instance in cache. If found it returns DepartStart & DepartEnd Timestamps in an array.   
+ * 
+ */
+Object[] rulefunction RuleFunctions.OTP.setDepartStartEndTimestamps {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String cycleCode;
+		String departTimestampStr; 
+	}
+	body {
+		DateTime [] departTimeStampsArray = {DateTime.now(),DateTime.now()};
+		
+		Concepts.OTP.ServiceCenter serviceCenterInstance  = Instance.getByExtId(serviceCenterID);
+		
+		if(serviceCenterInstance == null){
+			serviceCenterInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenterID);
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.setDepartStartEndTimestamps BEFORE ASSERTING SERVICECENTER INSTANCE");
+			RuleFunctions.AS.safeAssertObject(serviceCenterInstance);
+		}
+		
+		if(serviceCenterInstance == null){
+			//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.setDepartStartEndTimestamps- Service Center instance "+serviceCenterID+" not found in cache. Returning Null startEnddateTimes");
+			return null;		
+			 	
+		}
+			DateTime departTimestamp = DateTime.parseString(departTimestampStr,"MM-dd-yyyy HH:mm:ss.SSS");
+			//long departTimeStampLong = DateTime.getTimeInMillis(departTimestamp);
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.setDepartStartEndTimestamps - Input parameters are :"+serviceCenterID+"-"+cycleCode+"-"+departTimestampStr);
+		
+			/*String queryString = "select c " +
+		    					" from /Concepts/OTP/CenterCycleRange as c" +
+		    					" where c.serviceCenterID = \"" +serviceCenterID+ "\""+
+		    					" and c.cycleCode = \"" +cycleCode+"\";";
+
+			Object resultList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			*/
+			boolean matchFound = false;
+			Object resultList = ASFunctions.executeQuery("/Concepts/OTP/CenterCycleRange","serviceCenterID = \"" + serviceCenterID + "\" and cycleCode = \"" + cycleCode + "\"",-1);
+			
+			while(Query.Util.sizeOfList(resultList) > 0){
+				Concepts.OTP.CenterCycleRange centerCycleRangeInstance = Query.Util.removeFromList(resultList, 0);
+				//centerCycleRangeInstance = Instance.getByExtId(centerCycleRangeInstance@extId);
+					if(BEDateTimeAfter(departTimestamp,centerCycleRangeInstance.startTimestamp) && BEDateTimeBefore(departTimestamp,centerCycleRangeInstance.endTimestamp)) {
+								matchFound = true; 
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.setDepartStartEndTimestamps - Found CenterCycleRange Instance with extID :" + centerCycleRangeInstance.asID);
+								departTimeStampsArray[0] = centerCycleRangeInstance.startTimestamp;
+								departTimeStampsArray[1] = centerCycleRangeInstance.endTimestamp;
+								break;
+								//return departTimeStampsArray;
+					}			
+				}
+				
+			if(! matchFound) {
+				try{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.setDepartStartEndTimestamps - CenterCycleRange Instance for :" + serviceCenterID+"-"+cycleCode +" is not in Cache. Creating New one with these parameters :"+DateTime.format(departTimestamp, "yyyy-MM-dd HH:mm:ss")+"-"+serviceCenterID+"-"+cycleCode);
+					String extID = RuleFunctions.OTP.createCenterCycleRange(departTimestamp,serviceCenterID,cycleCode, true);
+					Concepts.OTP.CenterCycleRange centerCycleRangeInstance = Instance.getByExtId(extID);
+					
+					if(centerCycleRangeInstance == null){
+						centerCycleRangeInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/CenterCycleRange", extID);
+						RuleFunctions.AS.safeAssertObject(centerCycleRangeInstance);
+	
+					}
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.setDepartStartEndTimestamps - CenterCycleRange with extID is found in cache :" + centerCycleRangeInstance@extId);
+					departTimeStampsArray[0] = centerCycleRangeInstance.startTimestamp;
+					departTimeStampsArray[1] = centerCycleRangeInstance.endTimestamp;				
+					////RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.setDepartStartEndTimestamps - Done setting the dates in return array");
+				}catch(Exception e){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.setDepartStartEndTimestamps - EXCEPTION OCCURED while creating CenterCycleRange Instance for :" + serviceCenterID+"-"+cycleCode +" is not in Cache. Creating New one with these parameters :"+DateTime.format(departTimestamp, "yyyy-MM-dd HH:mm:ss")+"-"+serviceCenterID+"-"+cycleCode);					
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.setDepartStartEndTimestamps - EXCEPTION is " +e@message );
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.setDepartStartEndTimestamps - STACK TRACE is " +e@stackTrace);
+					return departTimeStampsArray;
+				}
+
+			}
+			//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.setDepartStartEndTimestamps - Returning object array with length :"+departTimeStampsArray@length);
+			return departTimeStampsArray;
+		}
+	}// end body  
+//} // end function

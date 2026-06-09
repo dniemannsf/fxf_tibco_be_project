@@ -1,0 +1,18 @@
+/**
+ * @description creates a external ID for shipment route given trackingID and trackingSuffixID as input parameters
+ */
+String rulefunction RuleFunctions.Shipment.generateShipmentRouteEXTID {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String dispatchServiceCenterID;
+		String trackingID;
+		String trackingSuffixID;
+		String route;
+	}
+	body {
+				//return dispatchServiceCenterID +"-"+ trackingID + "-" + trackingSuffixID;
+		return dispatchServiceCenterID + "-" +route+ "-" +trackingID+ "-" + trackingSuffixID;
+	}
+}

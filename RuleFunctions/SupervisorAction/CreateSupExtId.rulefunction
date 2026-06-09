@@ -1,0 +1,15 @@
+/**
+ * @description create supervisor Ext id - created based on review comment from Robert 11/11/2013
+ */
+String rulefunction RuleFunctions.SupervisorAction.CreateSupExtId {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+		String SupId;
+	}
+	body {
+		return "SUP"+"-"+SupId;
+	}
+}

@@ -1,0 +1,81 @@
+/**
+ * @description this function returns the extId for centerCycleRange    
+ * 
+ */
+String rulefunction RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String cycleCode;
+		String departTimestampStr; 
+	}
+	body {
+		//DateTime [] departTimeStampsArray = {DateTime.now(),DateTime.now()};
+		String centerCyleRangeExtId = "";
+		// look for center concept in memory. 
+		Concepts.OTP.ServiceCenter serviceCenterInstance = Instance.getByExtId(serviceCenterID);
+		
+		if(serviceCenterInstance == null){
+		 	serviceCenterInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/ServiceCenter", serviceCenterID);
+		 	RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking- BEFORE ASSERTING SERVICECENTER INSTANCE");
+		 	RuleFunctions.AS.safeAssertObject(serviceCenterInstance);
+		}
+		
+		if(serviceCenterInstance == null){
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking- Service Center instance "+serviceCenterID+" not found in cache. Returning Null startEnddateTimes");
+			return null;		
+			 	
+		}
+			DateTime departTimestamp = DateTime.parseString(departTimestampStr,"MM-dd-yyyy HH:mm:ss.SSS");
+			//long departTimeStampLong = DateTime.getTimeInMillis(departTimestamp);
+			//RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking - Input parameters are :"+serviceCenterID+"-"+cycleCode+"-"+departTimestampStr);
+			
+		// New Active Spaces query code rlb0506 1/30/2014	
+		/*	String queryString = "select c" +
+		    					" from /Concepts/OTP/CenterCycleRange as c" +
+		    					" where c.serviceCenterID = \"" +serviceCenterID+ "\""+
+		    					" and c.cycleCode = \"" +cycleCode+"\";";
+		    
+			Object centerCycleRangeConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);	
+			*/
+			Object centerCycleRangeConcepts = ASFunctions.executeQuery("/Concepts/OTP/CenterCycleRange","serviceCenterID = \"" + serviceCenterID + "\" and cycleCode = \"" + cycleCode + "\"",-1);
+			
+			boolean matchFound = false;
+			
+			if(Query.Util.sizeOfList(centerCycleRangeConcepts) > 0){
+					while(Query.Util.sizeOfList(centerCycleRangeConcepts) > 0){
+					Concepts.OTP.CenterCycleRange centerCycleRangeInstance =  Query.Util.removeFromList(centerCycleRangeConcepts, 0);
+					//if((departTimeStampLong > centerCycleRangeInstance.startTimestamp) && (departTimeStampLong < centerCycleRangeInstance.endTimestamp)){
+					if(BEDateTimeAfter(departTimestamp,centerCycleRangeInstance.startTimestamp) && BEDateTimeBefore(departTimestamp,centerCycleRangeInstance.endTimestamp)) {
+								matchFound = true;
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking - Found CenterCycleRange Instance with extID :" + centerCycleRangeInstance.asID);
+								centerCyleRangeExtId = centerCycleRangeInstance.asID;
+								break;
+								//return departTimeStampsArray;
+					}			
+				}
+			}
+	
+			if(! matchFound) {
+				try{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking - CenterCycleRange Instance for :" + serviceCenterID+"-"+cycleCode +" is not in Cache. "
+									+" Need to find the extID with these parameters :"+DateTime.format(departTimestamp, "yyyy-MM-dd HH:mm:ss")+"-"+serviceCenterID+"-"+cycleCode);
+					
+					// Call createCenterCycleRange function with last parameter as false boolean value. 
+					// This means that createCenterCycleRange function will not create instance but will only return extID
+					centerCyleRangeExtId = RuleFunctions.OTP.createCenterCycleRange(departTimestamp, serviceCenterID, cycleCode, false);
+							
+				}catch(Exception e){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking - EXCEPTION OCCURED while looking for CenterCycleRange Instance for :" + serviceCenterID+"-"+cycleCode +" for locking. with these parameters :"+DateTime.format(departTimestamp, "yyyy-MM-dd HH:mm:ss")+"-"+serviceCenterID+"-"+cycleCode);					
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking - EXCEPTION is " +e@message );
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking - STACK TRACE is " +e@stackTrace);
+					return centerCyleRangeExtId;
+				}
+			}
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.getCenterCycleRangeExtIDForLocking - Returning centerCyleRangeExtId as :"+centerCyleRangeExtId);
+			return centerCyleRangeExtId;
+		}
+	}// end body  
+//} // end function

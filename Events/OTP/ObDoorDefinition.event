@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="ObDoorDefinition" description="Event for inbound OB_DOOR_DEFINITION feed" GUID="B9384F1D-14FE-FECB-D9CB-02CABE0515EE" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:OB_DOOR_DEFINITION&quot;/&gt;" ttl="10" ttlUnits="Seconds" channelURI="/Channels/DYInOBDoorDefinition" destinationName="InboundObDoorDefinitionUpdate">
+  <extendedProperties/>
+  <properties name="serviceCenter" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="doorID" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="lineDest" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="lineDestType" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="typeCode" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="routeID" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="addedTimeStamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="defTypeCd" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="actionCode" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="extIDToDelete" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <properties name="defTypeDesc" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ObDoorDefinition"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/obDoorDefinition"/>
+  <registryImportEntries location="Schemas/DBConcepts/cdc/OB_DOOR_DEFINITION.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/obDoorDefinition"/>
+  <expiryAction name="ObDoorDefinition_expiryAction" ownerProjectName="DockOperations" actionText="//When event expires we need to sent the event to create or delete GC or DC DoorRoutes&#13;&#10;//Event.routeTo(obdoordefinition,&quot;/Channels/Local/InboundOBDestinationGCorDC&quot;,null);" conditionText="">
+    <symbols>
+      <symbolList idName="obdoordefinition" type="/Events/OTP/ObDoorDefinition"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

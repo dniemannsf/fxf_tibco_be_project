@@ -1,0 +1,15 @@
+/**
+ * @description Ues RuleFunctions.FdxCustomLogger to log the messages using OTPLogger defined in log4j.xml
+ */
+void  rulefunction RuleFunctions.Utils.FXFlog.logCacheQueryDebug {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String logMessage;
+	}
+	body {
+		RuleFunctions.FdxCustomLogger.debug("BECacheQueryLogger",logMessage);
+	//	return logMessage;
+	}
+}

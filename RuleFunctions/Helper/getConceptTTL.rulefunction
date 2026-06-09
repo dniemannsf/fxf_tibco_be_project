@@ -1,0 +1,20 @@
+/**
+ * @description determine AS TTL of a concept, -1 means no expiration
+ */
+long rulefunction RuleFunctions.Helper.getConceptTTL {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concept con;
+	}
+	body {
+		if(con == null){
+			return 0;
+		}
+		Object logger = Log.getLogger("RuleFunctions.Helper.getConceptTTL");
+		long ttl = -1;
+		//Log.log(logger, "info", "TTL for concept %s is %d", con@extId, ttl);
+		return ttl;
+	}
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="EquipmentHistory" description="Used to publish changes in a equipments status, location, etc." GUID="9DB9EE71-EAF4-1013-6AD2-A5C68998CB2A" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:EquipmentHistory&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutEquipment" destinationName="OutboundEquipmentEvents">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/EquipmentHistory"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/EquipmentHistory"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/EquipmentHistory"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/EquipmentHistory"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentHistoryEvents"/>
+  <registryImportEntries location="Schemas\EventMessages\EquipmentHistoryMessage.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentHistoryEvents"/>
+  <expiryAction name="EquipmentHistory_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="equipmenthistory" type="/Events/EquipmentHistory"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

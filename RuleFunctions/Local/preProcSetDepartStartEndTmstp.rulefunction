@@ -1,0 +1,62 @@
+/**
+ * @description Preprocessor that handles setting depart start and end timestamps on shipmentroute concept after the started is completed
+ */
+void rulefunction RuleFunctions.Local.preProcSetDepartStartEndTmstp {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.OTP.SetDepartStartEndTimestamp inSetDepartStartEndTmstp;
+	}
+	body {
+		
+		try{
+		
+		 //Get shipment route that is associated with delivery route
+		 String shipmentRouteExternalID = inSetDepartStartEndTmstp.shipmentRouteExternalID;
+		 
+		 // modified for AS Lock by 3822215
+		 //Concepts.Shipment.ShipmentRoute shipmentRoute;
+		boolean gotLock = false;
+		if(RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false))
+		{ // attempt local lock
+			//shipmentRoute  = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+			gotLock = ASFunctions.ASLock(shipmentRouteExternalID,1,"ShipmentRoute"); //attempt remote AS lock
+		}
+		 
+		 //boolean gotLock = RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false);
+		 
+		 if(gotLock){
+  		 	 Concepts.Shipment.ShipmentRoute shipmentRoute  = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+  		 	 
+			 if(shipmentRoute != null )
+			 {
+			 	RuleFunctions.AS.safeAssertObject(shipmentRoute);
+			 	Object[] startAndEndDateArray = RuleFunctions.OTP.setDepartStartEndTimestamps(
+																				inSetDepartStartEndTmstp.dispatchServiceCenterID,
+																				inSetDepartStartEndTmstp.cycleCode,
+																				inSetDepartStartEndTmstp.departDateTime);
+																				
+				shipmentRoute.departStartTimestamp = startAndEndDateArray[0];
+				shipmentRoute.departEndTimestamp = startAndEndDateArray[1];
+																								
+			 }
+			 else
+			 {
+			  	ASFunctions.ASUnlockWithConceptType(shipmentRouteExternalID,"ShipmentRoute");
+			  	RuleFunctions.Utils.unlockConcept(shipmentRouteExternalID,false);
+			  	
+			 }
+		 }		 
+		 else{
+			//RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcSetDepartStartEndTmstp-  lock failed on shipmentRoute (" + shipmentRouteExternalID + ") rerouting inSetDepartStartEndTmstp event ");
+			if(Event.routeTo(inSetDepartStartEndTmstp,"/Channels/Local/InboundSetDepartStartEndTmstp",null) == null){
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcSetDepartStartEndTmstp- REROUTING inShipmentRouteServiceCodeUpdate EVENT FAILED FOR: (" + shipmentRouteExternalID + ") ");
+			}
+			//Event.consumeEvent(inSetDepartStartEndTmstp);	 
+		 }
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcSetDepartStartEndTmstp- Exception Occured : Message ("  + e@message + ") : StackTrace=" + e@stackTrace + " : event payoad is : (" + inSetDepartStartEndTmstp.shipmentRouteExternalID+ ") ");
+		}		 		
+	}
+}

@@ -1,0 +1,30 @@
+/**
+ * @description Retries to lock concept 3 times and has a random wait time
+ */
+void rulefunction RuleFunctions.Shipment.randomWaitLock {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String lockkey;
+		boolean localOnly;
+	}
+	body {
+           boolean locSuccessful = false;
+           int lockRetryMax = 3;
+           int lockRetries = 0;
+           long wait = 10000 + ((20000 - 10000) * Math.random());
+                                  
+           while (!locSuccessful){
+              lockRetries++;
+              locSuccessful = Cluster.DataGrid.Lock(lockkey, wait, localOnly);
+              if (!locSuccessful)
+              {
+                  System.debugOut("Failed to acquire lock: "+lockkey);
+                  if (lockRetries >= lockRetryMax)
+                              throw Exception.newException("LockException", "Unable to acquire lock: "+lockkey, null);                            
+              }                       
+           }  
+		
+	}
+}

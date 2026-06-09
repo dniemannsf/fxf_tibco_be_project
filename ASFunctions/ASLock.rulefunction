@@ -1,0 +1,126 @@
+/**
+ * @description acquire cluster-wide lock by create a record in AS SessionLock space, use it to control multi-threaded operation or timer processes that can execute only once within each time period.
+ */
+boolean rulefunction ASFunctions.ASLock 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		String lockId;
+		int maxTryCount;
+		//Concept conkey;
+		//Event event;
+		String conceptType;
+	}
+	body 
+	{
+		
+		//Object logger = Log.getLogger("ASFunctions.ASLock");
+		//String entityType = ASUtil.getEntityType(conkey);
+		
+		String space =  null;
+		
+		 if(conceptType != null){
+			space  = ASFunctions.getSessionLockSpaceByConceptType(conceptType);
+			
+		}
+		else{
+			RuleFunctions.FdxAppLogger.error("ASFunctions.ASLock- Concept Type is null!!!");
+		}		
+	
+
+					
+		
+		//String space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".GenericSessionLock";
+		//long lockWait = System.getGlobalVariableAsInt(   "Connections/AS/LockInterval", 100);
+		//String space;
+		long lockWait = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/Connections/AS/LockInterval</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");// time to wait on the lock
+
+							
+		
+		
+		//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock ..space is.."+space+" for conceptType"+conceptType);
+		
+
+		Object tuple = Metaspace.Tuple.create();
+		Metaspace.Tuple.putString( tuple, "lockId", lockId);
+		Metaspace.Tuple.putLong( tuple, "createTime", System.currentTimeMillis());
+		//DateTime.parseLong(System.currentTimeMillis());
+		//Metaspace.Tuple.putLong( tuple, "createTime", DateTime.parseLong(System.currentTimeMillis()));
+		//Log.log(logger, "debug", "acquire lock on %s", lockId);
+		
+		//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock ..lockId"+lockId+"  maxTryCount..."+maxTryCount+"AFTER Metaspace.Tuple.create(");
+		
+		//lockWait =  XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/Application/LockConceptRetry/checkShipmentDataWaitRetryTmToWaitInMs</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		long lockTTL = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/Lock/commonTTLInMilliseconds</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		
+		Object putOptions = Metaspace.Space.Options.createPutOptions();
+		//putOptions = Metaspace.Space.Options.setTTL( putOptions, -2 );
+		putOptions = Metaspace.Space.Options.setTTL( putOptions, lockTTL);
+		putOptions = Metaspace.Space.Options.setLock( putOptions, true ); // lock on put
+		putOptions = Metaspace.Space.Options.setLockWait(putOptions, lockWait);
+		
+	
+		long start = System.nanoTime();
+		boolean done = false;
+		for ( int tryNumber = 0; tryNumber < maxTryCount; tryNumber++ ) 
+		{
+			//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock ..lockId"+lockId+"  maxTryCount..."+maxTryCount+"IN FOR LOOP");
+			
+			// Extra logging for later tries
+			/*if ( 2*tryNumber > maxTryCount ) 
+			{
+				//Log.log(logger, "info", "Lock on %s was tried %d times", lockId, tryNumber);
+				//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock ..lockId"+lockId+"  maxTryCount..."+maxTryCount+" acquire lock on %s"+lockId+"Lock on %s was tried %d times"+lockId+"tryNumber"+ tryNumber);
+				RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock ..lockId"+lockId+"  maxTryCount..."+maxTryCount+" acquire lock on "+lockId+"Lock on "+lockId+"tryNumber"+ tryNumber);
+			}*/
+
+			try 
+			{
+				// Put the info tuple into the space.  If a prior lock on the lock key expired instead of being released,
+				// its info tuple will still be in the space and will be returned by the put.
+				
+				//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock ..lockId"+lockId+"  maxTryCount..."+maxTryCount+"BEFORE Metaspace.Space.put( space, tuple, putOptions )");
+				
+				Object existing = Metaspace.Space.put( space, tuple, putOptions );
+				
+				//Creating record for unlock from storeToAS.
+				//Concepts.Common.SessionLockKey.SessionLockKey(null,lockId,space);
+			
+				
+				
+				
+				//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock ..lockId"+lockId+"  maxTryCount..."+maxTryCount+"AFTER Metaspace.Space.put( space, tuple, putOptions )");
+		
+				if (existing != null) 
+				{
+					//Log.log(logger, "warn", "Previous lock on %s was not cleaned up", lockId);
+					//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock WARN Previous lock on %s was not cleaned up..lockId"+lockId+"  maxTryCount..."+maxTryCount+" acquire lock on %s"+lockId);
+					//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock WARN Previous lock on "+lockId+" was not cleaned up maxTryCount..."+maxTryCount);
+				}
+				done = true;
+				
+				break;
+			}
+			catch( Exception err ) 
+			{
+				//Log.logException(logger, "error", "Failed to acquire lock on %s", err, lockId);
+				//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock ERROR Failed to acquire lock on %s..lockId"+lockId+"  maxTryCount..."+maxTryCount+" acquire lock on %s"+lockId);
+				//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock ..lockId"+lockId+"  maxTryCount..."+maxTryCount+" ERROR Failed to acquire  "+err);
+			}
+		}
+		
+		if (!done) 
+		{
+			//Log.log(logger, "warn", "Failed to acquire locks on %s after %d tries", lockId, maxTryCount);
+			//RuleFunctions.FdxAppLogger.info("ASFunctions.ASLock WARN Failed to acquire locks on %s after %d tries..lockId"+lockId+"  maxTryCount..."+maxTryCount+" acquire lock on %s"+lockId);
+		}
+		Stats.updateStats("AS_LOCK", 1, (System.nanoTime() - start)/1000000);
+
+		
+		return done;
+	}
+}

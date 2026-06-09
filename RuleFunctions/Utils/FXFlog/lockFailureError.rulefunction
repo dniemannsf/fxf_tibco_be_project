@@ -1,0 +1,14 @@
+/**
+ * @description logs information about lock failure when lock is never achieved after n trys
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.lockFailureError {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String logMessage;
+	}
+	body {
+		RuleFunctions.FdxCustomLogger.error("LOCK_FAILED",logMessage);
+	}
+}

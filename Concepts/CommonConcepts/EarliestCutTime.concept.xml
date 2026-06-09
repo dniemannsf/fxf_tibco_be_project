@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/CommonConcepts/" folder="/Concepts/CommonConcepts/" name="EarliestCutTime" description="Temporary concept that is used in the queries to return earliest cut times and the number of shipments with that time. concept will be deleted once the info is returned and inserted into the outbound traier message" GUID="1AC07D91-F67C-11BC-4244-CDA5F947B713" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="earliestCutTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/CommonConcepts/EarliestCutTime"/>
+  <properties name="shipmentCountForECT" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/CommonConcepts/EarliestCutTime"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/CommonConcepts/EarliestCutTime"/>
+</element:Concept>

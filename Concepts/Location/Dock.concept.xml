@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Location/" folder="/Concepts/Location/" name="Dock" description="BE model that represents a centers dock location" GUID="3BC88045-BCD0-A96F-E94C-BC8F172E6F85" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="shipmentCount" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Dock"/>
+  <properties name="totalHandlingUnits" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Dock"/>
+  <properties name="totalPieces" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Dock"/>
+  <properties name="totalWeight" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Location/Dock"/>
+  <properties name="shipmentExternalID" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Location/Dock"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Dock"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Location/Dock"/>
+</element:Concept>

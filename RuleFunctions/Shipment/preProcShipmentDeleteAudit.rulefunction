@@ -1,0 +1,118 @@
+/**
+ * @description processes shipment delete Audit event.....locks shipment in preproc, deletes shipment and shipment routes in rule  
+ */
+void rulefunction RuleFunctions.Shipment.preProcShipmentDeleteAudit {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.ShipmentDeleteAudit inShipmentDeleteAudit;
+	}
+	body {
+		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentDeleteAudit - Payload is : "+inShipmentDeleteAudit@payload);
+		if(inShipmentDeleteAudit@payload == null){
+			Event.consumeEvent(inShipmentDeleteAudit);
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentDeleteAudit -  payload was NULL, Consummed inShipmentDeleteAudit Event");
+		}
+		else{
+		try{
+		    inShipmentDeleteAudit.trackingID = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentDeleteAudit/payload/xsd3:SHP_DELETE_AUDIT/PRO_NUMBER</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shpDeleteAudit\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentDeleteAudit</variable>\n    </variables>\n</xpath>"));
+		  	inShipmentDeleteAudit.trackingIDSuffix = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentDeleteAudit/payload/xsd3:SHP_DELETE_AUDIT/SUFFIX_NUMBER</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shpDeleteAudit\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentDeleteAudit</variable>\n    </variables>\n</xpath>"));		   	
+		   	RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShipmentDeleteAudit: Received ShipmentDeleteAudit event for trackingID/Suffix-" + inShipmentDeleteAudit.trackingID+"-"+inShipmentDeleteAudit.trackingIDSuffix);
+		   		
+		  	String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inShipmentDeleteAudit.trackingID),RuleFunctions.Utils.myTrim(inShipmentDeleteAudit.trackingIDSuffix));
+		  	inShipmentDeleteAudit.shipmentExtID = shipmentExternalID; 
+		  	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentDeleteAudit: Shipment ExtId to delete -" + shipmentExternalID);
+		  			  				  			 	
+		   	
+		   //	Concepts.Shipment.Shipment shipment;
+		   	// modified for AS Lock by 3822215
+			boolean gotShipmentLock = false;
+			if(RuleFunctions.Utils.lockConcept(shipmentExternalID,false))
+			{ // attempt local lock
+			//	shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+				gotShipmentLock = ASFunctions.ASLock(shipmentExternalID,1,"Shipment"); //attempt remote AS lock
+			}
+		   	
+		   	//gotShipmentLock = RuleFunctions.Utils.lockConcept(shipmentExternalID,false);
+		  	
+		   	if(gotShipmentLock){
+			  	Concepts.Shipment.Shipment shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+			  	RuleFunctions.FdxAuditLog.info("RuleFunctions.Shipment.preProcShipmentDeleteAudit BEFORE ASSERTING ");
+				RuleFunctions.AS.safeAssertObject(shipment);
+				if(shipment == null)
+				{
+					ASFunctions.ASUnlockWithConceptType(shipmentExternalID,"Shipment");
+					RuleFunctions.Utils.unlockConcept(shipmentExternalID,false);
+					// Consume incoming Event 
+					Event.consumeEvent(inShipmentDeleteAudit);
+				} 
+				else
+				{
+					//RuleFunctions.AS.safeAssertObject(shipment); 
+					// Lock and Load the shipment routes in Cache so that they can be deleted in rule
+				// New Active Spaces query code rlb0506 1/30/2014	
+				/*	String queryString = "select c" +
+					" from /Concepts/Shipment/ShipmentRoute as c" +
+					" where c.trackingID = \"" +inShipmentDeleteAudit.trackingID+ "\"" +
+					" and c.trackingIDSuffix = \"" +inShipmentDeleteAudit.trackingIDSuffix+"\";";
+					
+					Object shipmentRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);*/
+					Object shipmentRoutes = ASFunctions.executeQuery("/Concepts/Shipment/ShipmentRoute","trackingID = \"" + inShipmentDeleteAudit.trackingID + "\" and trackingIDSuffix = \"" + inShipmentDeleteAudit.trackingIDSuffix + "\"",-1);
+									
+					if(Query.Util.sizeOfList(shipmentRoutes) > 0){	
+						//cycle thru and lock all shipment route concepts
+						while(Query.Util.sizeOfList(shipmentRoutes) > 0){
+							Concepts.Shipment.ShipmentRoute shipmentRouteTemp = Query.Util.removeFromList(shipmentRoutes, 0);
+							String shipmentRouteExternalID = shipmentRouteTemp.asID;
+							
+							// modified for AS Lock by 3822215
+							//Concepts.Shipment.ShipmentRoute shipmentRoute;
+							
+							boolean gotShipmentRouteLock = false;
+							if(RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false))
+							{ // attempt local lock
+								//shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+								gotShipmentRouteLock = ASFunctions.ASLock(shipmentRouteExternalID,1,"ShipmentRoute"); //attempt remote AS lock
+								
+							}
+							
+
+							
+							//boolean gotShipmentRouteLock = RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false);
+							if(gotShipmentRouteLock)
+							{// load shipment route in working memory
+								Concepts.Shipment.ShipmentRoute shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+								if(shipmentRoute != null)
+								{
+									RuleFunctions.AS.safeAssertObject(shipmentRoute);
+								}
+								else
+								{
+									ASFunctions.ASUnlockWithConceptType(shipmentRouteExternalID,"ShipmentRoute");
+									RuleFunctions.Utils.unlockConcept(shipmentRouteExternalID,false);
+								}
+							}
+							else
+							{
+								RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentDeleteAudit- Unable to lock ShipmentRoute for deletion :" + shipmentRouteExternalID +". shipmentDelete.Rule will try to delete this route.");
+							}
+						}
+						
+					}
+				
+				}
+		   	}
+			else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentDeleteAudit - Lock failed on: (" + shipmentExternalID +") ");
+				if(Event.routeTo(inShipmentDeleteAudit,"/Channels/EventShipmentDeleteAuditReroute/OutboundShipmentDeleteAuditEvent",null) == null){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentDeleteAudit - REROUTING EVENT FAILED FOR SHIPMENT DELETE AUDIT OF: (" + shipmentExternalID + ") Consumed Event");
+				}
+				Event.consumeEvent(inShipmentDeleteAudit);
+			}
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentDeleteAudit - ##Exception occured##: ("  + e@message + ") StackTrace: "+ e@stackTrace + " : event payoad is : (" + inShipmentDeleteAudit@payload + ") ");
+		}
+	}
+  }
+}

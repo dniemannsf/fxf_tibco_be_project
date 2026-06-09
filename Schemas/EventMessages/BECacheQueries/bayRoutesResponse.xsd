@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/bayRoutesResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/bayRoutesResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="bayRoutesResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfBayRoutes"/>
+				<xs:element ref="BayRouteDetails"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="BayRouteDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="BayRoute" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="BayRoute">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="serviceCenterID"/>
+				<xs:element ref="bayID"/>
+				<xs:element ref="typeCode"/>
+				<xs:element ref="routeID"/>
+				<xs:element ref="routeType"/>
+				<xs:element ref="serviceCode"/>
+				<xs:element ref="positionSequence"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="bayID" type="xs:string"/>
+	<xs:element name="typeCode" type="xs:string"/>
+	<xs:element name="routeID" type="xs:string"/>
+	<xs:element name="routeType" type="xs:string"/>
+	<xs:element name="serviceCode" type="xs:string"/>
+	<xs:element name="positionSequence" type="xs:string"/>
+	<xs:element name="numberOfBayRoutes" type="xs:int"/>
+</xs:schema>

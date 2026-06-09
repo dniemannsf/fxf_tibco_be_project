@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<repository xmlns="http://www.tibco.com/xmlns/repo/types/2002">
+    <globalVariables>
+        <globalVariable>
+            <name>InboundDimensioning</name>
+            <value>fxClientDestinationUID=D.FDFR.FXFOPS.DIM_MAINTENANCE.DIM</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description/>
+            <constraint/>
+            <modTime>1406739159182</modTime>
+        </globalVariable>
+        <globalVariable>
+            <name>InboundDIMMT</name>
+            <value>fxClientDestinationUID=D.FDFR.FXFOPS.DIMMT.DIM</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description>Events published from DIM MT</description>
+            <constraint/>
+            <modTime>1408393215892</modTime>
+        </globalVariable>
+        <globalVariable>
+            <name>InboundNMFCShipment</name>
+            <value>fxClientDestinationUID=D.FDFR.CDC.SHIPMENT_ITEM.NMFC.FXFOPS</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description>SHIPMENT_ITEM events that are NMFC based</description>
+            <constraint/>
+            <modTime>1408505069195</modTime>
+        </globalVariable>
+    </globalVariables>
+</repository>

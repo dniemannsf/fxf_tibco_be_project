@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<BWSharedResource>
+    <name>ACCOPS</name>
+    <resourceType>ae.shared.JDBCSharedResource</resourceType>
+    <description>ACCOPS data source connection</description>
+    <config>
+        <description>ACCOPS data source connection</description>
+        <resourceType>ae.shared.JDBCSharedResource</resourceType>
+        <driver>com.ibm.db2.jcc.DB2Driver</driver>
+        <maxConnections>24</maxConnections>
+        <loginTimeout>120</loginTimeout>
+        <connectionType>JDBC</connectionType>
+        <UseSharedJndiConfig>false</UseSharedJndiConfig>
+        <location>%%Connections/JDBC-ACCOPS/ConnectionURL%%</location>
+        <user>%%Connections/JDBC-ACCOPS/JDBCUserName%%</user>
+        <password>%%Connections/JDBC-ACCOPS/JDBCUserPassword%%</password>
+        <ContextFactory>com.tibco.tibjms.naming.TibjmsInitialContextFactory</ContextFactory>
+        <ProviderUrl>tibjmsnaming://localhost:7222</ProviderUrl>
+        <UserName/>
+        <UserPassword>#!K05ZQWq/mvzB+Osx51fO4w==</UserPassword>
+        <jndiDataSourceName/>
+        <JndiSharedConfiguration/>
+        <xaDsClass/>
+    </config>
+</BWSharedResource>

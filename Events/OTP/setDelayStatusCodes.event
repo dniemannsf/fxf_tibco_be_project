@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="setDelayStatusCodes" description="Event sent to preProcSetCodes add delay and status codes on door routes" GUID="FEA0E91F-5A70-C27F-C095-51882F5C2796" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundSetDelayStatusCodes">
+  <extendedProperties/>
+  <properties name="doorRouteExtId" ownerProjectName="DockOperations" ownerPath="/Events/OTP/setDelayStatusCodes"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/OTP/setDelayStatusCodes"/>
+  <properties name="doorID" ownerProjectName="DockOperations" ownerPath="/Events/OTP/setDelayStatusCodes"/>
+  <properties name="routeID" ownerProjectName="DockOperations" ownerPath="/Events/OTP/setDelayStatusCodes"/>
+  <properties name="routeType" ownerProjectName="DockOperations" ownerPath="/Events/OTP/setDelayStatusCodes"/>
+  <expiryAction name="setDelayCodes_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="setdelaycodes" type="/Events/OTP/setDelayStatusCodes"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

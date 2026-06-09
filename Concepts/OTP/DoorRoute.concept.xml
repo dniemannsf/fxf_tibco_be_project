@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/OTP/" folder="/Concepts/OTP/" name="DoorRoute" description="Used  for OTP routing to access the status and loading destinations of the doors at a servcie center" GUID="EFD48FC3-DB7F-9CF4-F303-C75E74CF8AF8" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="doorID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="typeCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="routeID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="routeType" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="serviceCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="cycleCode" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="departTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="departStartTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="departEndTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="lineRoute" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="lineType" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="checkInternational" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="positionSequence" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="checkInternationalADMIS" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="checkInternationalACCEPT" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="checkInternationalNOKLOD" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="checkInternationalOKLOAD" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="checkInternationalREJECT" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="specialHandling" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="specialHandlingCodesCount" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="delayCodes" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="delayCodeCount" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/OTP/DoorRoute"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/OTP/DoorRoute"/>
+</element:Concept>

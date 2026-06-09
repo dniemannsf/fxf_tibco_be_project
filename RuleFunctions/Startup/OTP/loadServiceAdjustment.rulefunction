@@ -1,0 +1,266 @@
+/**
+ * @description TT34 currently performs repeated reads against TFMTB036, CUST_ATOP_SYS_CODE and CUST_CENTER_GROUP to determine whether the 
+ * service of PRTY can be used to search for a loading bay or door.  So instead of requiring the shipments service to match the door or bays 
+ * service, in some cases no service match is required.  This is accomplished by setting the shipment and door's service to PRTY. 
+ * This concept is built as a cobmination of all these separate table reads.  So this concept is a list of center pairs that can be read.  The initial load is two queries.
+ * @author SXJ2820 22 Jan 2013
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadServiceAdjustment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+			
+	}
+	body {
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference2CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf2loadStats&quot;\"/>\n                </xsl:attribute>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.getByExtId("inf2loadStats");
+		 
+		RuleFunctions.FdxAppLogger.info("ServiceAdjustment load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//cacheStats.loadStartTime = DateTime.now();
+		DateTime loadServiceAdjustmentStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadServiceAdjustment *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentRouteDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	
+			// Concepts.HRO_DBT2.FFTA.OB_DOOR_DEFINITION [] records = null;
+//		if(dbOwner == "PROD"){
+			//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			String query1 =
+			  " SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2, 'CS-CO' As TF_USR3 "+
+			  " FROM TFMTB036 A, TFMTB036 B, CENT_ATOP_SYS_CODE C "+
+			  " where a.tf_cmpny = '1' "+
+			  " and a.tf_datea < current date "+
+			  " and a.tf_dateb > current date "+
+			  " and a.tf_pdfg = 'Y' "+
+			  " and b.tf_cmpny = '1' "+
+			  " and b.tf_datea < current date "+
+			  " and b.tf_dateb > current date "+
+			  " and b.tf_pdfg = 'Y' "+
+			  " and a.tf_trmid <> b.tf_trmid "+
+			  " and C.SYSTEM_CODE = 'INTLLO' "+
+			  " AND C.TYPE_CODE LIKE 'CS-CO%'  AND C.TYPE_VALUE_1 = A.TF_TRMID  AND C.TYPE_VALUE_2 = B.TF_CNTRY   "+
+			  " UNION "+
+			  " SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2,  'CS-ST' AS TF_USR3 "+
+			  " FROM TFMTB036 A, TFMTB036 B, CENT_ATOP_SYS_CODE C "+
+			  " where a.tf_cmpny = '1' "+
+			  " and a.tf_datea < current date "+
+			  " and a.tf_dateb > current date "+
+			  " and a.tf_pdfg = 'Y' "+
+			  " and b.tf_cmpny = '1' "+
+			  " and b.tf_datea < current date "+
+			  " and b.tf_dateb > current date "+
+			  " and b.tf_pdfg = 'Y' "+
+			  " and a.tf_trmid <> b.tf_trmid "+
+			  " and C.SYSTEM_CODE = 'INTLLO' "+
+			  " AND C.TYPE_CODE LIKE 'CS-ST%'  AND C.TYPE_VALUE_1 = A.TF_TRMID  AND C.TYPE_VALUE_2 = B.TF_STATE "+
+			  " UNION "+
+			  " SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2,  'CS-CS' AS TF_USR3 "+
+			  " FROM TFMTB036 A, TFMTB036 B, CENT_ATOP_SYS_CODE C "+
+			  " where a.tf_cmpny = '1' "+
+			  " and a.tf_datea < current date "+
+			  " and a.tf_dateb > current date "+
+			  " and a.tf_pdfg = 'Y' "+
+			  " and b.tf_cmpny = '1' "+
+			  " and b.tf_datea < current date "+
+			  " and b.tf_dateb > current date "+
+			  " and b.tf_pdfg = 'Y' "+
+			  " and a.tf_trmid <> b.tf_trmid "+
+			  " and C.SYSTEM_CODE = 'INTLLO' "+
+			  " AND C.TYPE_CODE LIKE 'CS-CS%'  AND C.TYPE_VALUE_1 = A.TF_TRMID  AND C.TYPE_VALUE_2 = B.TF_TRMID "+
+			  " UNION "+
+			  " SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2,  'CO-CO' AS TF_USR3 "+
+			  " FROM TFMTB036 A, TFMTB036 B, CENT_ATOP_SYS_CODE C "+
+			  " where a.tf_cmpny = '1' "+
+			  " and a.tf_datea < current date "+
+			  " and a.tf_dateb > current date "+
+			  " and a.tf_pdfg = 'Y' "+
+			  " and b.tf_cmpny = '1' "+
+			  " and b.tf_datea < current date "+
+			  " and b.tf_dateb > current date "+
+			  " and b.tf_pdfg = 'Y' "+
+			  " and a.tf_trmid <> b.tf_trmid "+
+			  " and C.SYSTEM_CODE = 'INTLLO' "+
+			  " AND C.TYPE_CODE LIKE 'CO-CO%'  AND C.TYPE_VALUE_1 = A.TF_CNTRY  AND C.TYPE_VALUE_2 = B.TF_CNTRY "+
+			  " UNION "+
+			  " SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2,  'CO-ST' AS TF_USR3 "+
+			  " FROM TFMTB036 A, TFMTB036 B, CENT_ATOP_SYS_CODE C "+ 
+			  " where a.tf_cmpny = '1' "+
+			  " and a.tf_datea < current date "+
+			  " and a.tf_dateb > current date "+
+			  " and a.tf_pdfg = 'Y' "+
+			  " and b.tf_cmpny = '1' "+
+			  " and b.tf_datea < current date "+
+			  " and b.tf_dateb > current date "+
+			  " and b.tf_pdfg = 'Y' "+
+			  " and a.tf_trmid <> b.tf_trmid "+
+			  " and C.SYSTEM_CODE = 'INTLLO' "+
+			  " AND C.TYPE_CODE LIKE 'CO-ST%'  AND C.TYPE_VALUE_1 = A.TF_CNTRY  AND C.TYPE_VALUE_2 = B.TF_STATE "+
+			  " UNION "+
+			  " SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2,  'CO-CS' AS TF_USR3 "+
+			  " FROM TFMTB036 A, TFMTB036 B, CENT_ATOP_SYS_CODE C "+
+			  " where a.tf_cmpny = '1' "+
+			  " and a.tf_datea < current date "+
+			  " and a.tf_dateb > current date "+
+			  " and a.tf_pdfg = 'Y' "+
+			  " and b.tf_cmpny = '1' "+
+			  " and b.tf_datea < current date "+
+			  " and b.tf_dateb > current date "+
+			  " and b.tf_pdfg = 'Y' "+
+			  " and a.tf_trmid <> b.tf_trmid "+
+			  " and C.SYSTEM_CODE = 'INTLLO' "+
+			  " AND C.TYPE_CODE LIKE 'CO-CS%'  AND C.TYPE_VALUE_1 = A.TF_CNTRY  AND C.TYPE_VALUE_2 = B.TF_TRMID "+
+			  " UNION "+
+			  " SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2,  'ST-CO' AS TF_USR3 "+
+			  " FROM TFMTB036 A, TFMTB036 B, CENT_ATOP_SYS_CODE C "+
+			  " where a.tf_cmpny = '1' "+
+			  " and a.tf_datea < current date "+
+			  " and a.tf_dateb > current date "+
+			  " and a.tf_pdfg = 'Y' "+
+			  " and b.tf_cmpny = '1' "+
+			  " and b.tf_datea < current date "+
+			  " and b.tf_dateb > current date "+
+			  " and b.tf_pdfg = 'Y' "+
+			  " and a.tf_trmid <> b.tf_trmid "+
+			  " and C.SYSTEM_CODE = 'INTLLO' "+
+			  " AND C.TYPE_CODE LIKE 'ST-CO%'  AND C.TYPE_VALUE_1 = A.TF_STATE  AND C.TYPE_VALUE_2 = B.TF_CNTRY "+
+			  " UNION "+
+			  " SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2,  'ST-CS' AS TF_USR3 "+
+			  " FROM TFMTB036 A, TFMTB036 B, CENT_ATOP_SYS_CODE C "+
+			  " where a.tf_cmpny = '1' "+
+			  " and a.tf_datea < current date "+
+			  " and a.tf_dateb > current date "+
+			  " and a.tf_pdfg = 'Y' "+
+			  " and b.tf_cmpny = '1' "+
+			  " and b.tf_datea < current date "+
+			  " and b.tf_dateb > current date "+
+			  " and b.tf_pdfg = 'Y' "+
+			  " and a.tf_trmid <> b.tf_trmid "+
+			  " and C.SYSTEM_CODE = 'INTLLO' "+
+			  " AND C.TYPE_CODE LIKE 'ST-CS%'  AND C.TYPE_VALUE_1 = A.TF_STATE  AND C.TYPE_VALUE_2 = B.TF_TRMID "+
+			  " UNION "+
+			  " SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2,  'ST-ST' AS TF_USR3 "+
+			  " FROM TFMTB036 A, TFMTB036 B, CENT_ATOP_SYS_CODE C "+
+			  " where a.tf_cmpny = '1' "+
+			  " and a.tf_datea < current date "+
+			  " and a.tf_dateb > current date "+
+			  " and a.tf_pdfg = 'Y' "+
+			  " and b.tf_cmpny = '1' "+
+			  " and b.tf_datea < current date "+
+			  " and b.tf_dateb > current date "+
+			  " and b.tf_pdfg = 'Y' "+
+			  " and a.tf_trmid <> b.tf_trmid "+
+			  " and C.SYSTEM_CODE = 'INTLLO' "+
+			  " AND C.TYPE_CODE LIKE 'ST-ST%'  AND C.TYPE_VALUE_1 = A.TF_STATE  AND C.TYPE_VALUE_2 = B.TF_STATE ";			 
+//			RuleFunctions.FdxAppLogger.info("Query 1 = " + query1);
+			Concept[] records1 = Database.queryUsingSQL(
+			  "/Concepts/HRO_DBT2/FFTA/TFMTB036",query1 ,false);
+
+//			Database.unsetConnection();
+			int serviceAdjustmentCount1 = 0;	
+			if(records1 != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query 1, number of records fetched: " +
+					records1@length);
+
+				
+				String serviceAdjustmentExtID;
+				for (int i = 0; i < records1@length; i++) {
+					Concepts.HRO_DBT2.FFTA.TFMTB036 temp  = records1[i];					
+					String currentServieCenter1 = RuleFunctions.Utils.myTrim(temp.TF_TRMID);
+					String destServieCenter1 = RuleFunctions.Utils.myTrim(temp.TF_USR1);
+					String serviceCode1 = RuleFunctions.Utils.myTrim(temp.TF_USR2);
+					String sourceCode1 = RuleFunctions.Utils.myTrim(temp.TF_USR3);				
+					if(currentServieCenter1 != null && destServieCenter1 != null && sourceCode1 != null){
+						serviceAdjustmentCount1++;
+						serviceAdjustmentExtID = RuleFunctions.OTP.extIDFunctions.generateServiceAdjustmentExtID(
+						RuleFunctions.Utils.myTrim(currentServieCenter1), RuleFunctions.Utils.myTrim(destServieCenter1),
+						RuleFunctions.Utils.myTrim(sourceCode1));
+						Concepts.OTP.ServiceAdjustment serviceAdjustment = RuleFunctions.Instance.getByExtIdByUri(serviceAdjustmentExtID, "/Concepts/OTP/ServiceAdjustment");
+						if(serviceAdjustment == null){
+							serviceAdjustment = Instance.createInstance("xslt://{{/Concepts/OTP/ServiceAdjustment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"serviceAdjustmentExtID\"/>\n    <xsl:param name=\"currentServieCenter1\"/>\n    <xsl:param name=\"destServieCenter1\"/>\n    <xsl:param name=\"serviceCode1\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$serviceAdjustmentExtID\"/>\n                </xsl:attribute>\n                <currentServiceCenter>\n                    <xsl:value-of select=\"$currentServieCenter1\"/>\n                </currentServiceCenter>\n                <destinationServiceCenter>\n                    <xsl:value-of select=\"$destServieCenter1\"/>\n                </destinationServiceCenter>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceCode1\"/>\n                </serviceCode>\n                <sourceCode>\n                    <xsl:value-of select=\"$serviceCode1\"/>\n                </sourceCode>\n                <asID>\n                    <xsl:value-of select=\"$serviceAdjustmentExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");						
+						}
+						ASFunctions.saveConcept(serviceAdjustment,RuleFunctions.Helper.getConceptTTL(serviceAdjustment));
+						// changes to improve startup perf - 3822215
+							Instance.deleteInstance(serviceAdjustment);						
+					}	
+				}
+			}
+				
+			// ******* Running Query 2
+			String query2 = 
+			" SELECT A.TF_TRMID AS TF_TRMID, B.TF_TRMID AS TF_USR1, 'PRTY' AS TF_USR2, 'GROUP' AS TF_USR3 "+
+			" FROM TFMTB036 A, TFMTB036 B,  "+
+			" CUST_CENTER_GROUP C, CUST_CENTER_GROUP D "+
+			" where a.tf_cmpny = '1' "+
+			" and a.tf_datea < current date "+
+			" and a.tf_dateb > current date "+
+			" and a.tf_pdfg = 'Y' "+
+			" and b.tf_cmpny = '1' "+
+			" and b.tf_datea < current date "+
+			" and b.tf_dateb > current date "+
+			" and b.tf_pdfg = 'Y' "+
+			" and a.tf_trmid <> b.tf_trmid "+
+			" AND C.GROUP_ID = A.TF_TRMID "+
+			" AND C.CUST_CENTER_ID = B.TF_TRMID "+
+			" AND C.SVC_LEVEL_CD = 'PRTY' "+
+			" AND D.GROUP_ID = A.TF_TRMID "+
+			" AND D.CUST_CENTER_ID = B.TF_TRMID "+
+			" AND D.SVC_LEVEL_CD = 'ECON' ";
+															
+//			RuleFunctions.FdxAppLogger.debug("Query 2 = " + query2);
+			Concept[] records2 = Database.queryUsingSQL(
+			  "/Concepts/HRO_DBT2/FFTA/TFMTB036",query2 ,false);
+
+			Database.unsetConnection();
+			int serviceAdjustmentCount2 = 0;
+			if(records2 != null){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query 2, number of records fetched: " +
+					records2@length);
+					
+
+				String serviceAdjustmentExtID2;
+				for (int i = 0; i < records2@length; i++) {
+					Concepts.HRO_DBT2.FFTA.TFMTB036 temp  = records2[i];					
+					String currentServieCenter2 = RuleFunctions.Utils.myTrim(temp.TF_TRMID);
+					String destServieCenter2 = RuleFunctions.Utils.myTrim(temp.TF_USR1);
+					String serviceCode2 = RuleFunctions.Utils.myTrim(temp.TF_USR2);
+					String sourceCode2 = RuleFunctions.Utils.myTrim(temp.TF_USR3);				
+					if(currentServieCenter2 != null && destServieCenter2 != null && sourceCode2 != null){
+						serviceAdjustmentExtID2 = RuleFunctions.OTP.extIDFunctions.generateServiceAdjustmentExtID(currentServieCenter2, destServieCenter2, sourceCode2);
+						Concepts.OTP.ServiceAdjustment serviceAdjustmentInstance = RuleFunctions.Instance.getByExtIdByUri(serviceAdjustmentExtID2, "/Concepts/OTP/ServiceAdjustment");
+						if(serviceAdjustmentInstance == null){
+							serviceAdjustmentCount2++;
+							serviceAdjustmentInstance = Instance.createInstance("xslt://{{/Concepts/OTP/ServiceAdjustment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"serviceAdjustmentExtID2\"/>\n    <xsl:param name=\"currentServieCenter2\"/>\n    <xsl:param name=\"destServieCenter2\"/>\n    <xsl:param name=\"serviceCode2\"/>\n    <xsl:param name=\"sourceCode2\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$serviceAdjustmentExtID2\"/>\n                </xsl:attribute>\n                <currentServiceCenter>\n                    <xsl:value-of select=\"$currentServieCenter2\"/>\n                </currentServiceCenter>\n                <destinationServiceCenter>\n                    <xsl:value-of select=\"$destServieCenter2\"/>\n                </destinationServiceCenter>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceCode2\"/>\n                </serviceCode>\n                <sourceCode>\n                    <xsl:value-of select=\"$sourceCode2\"/>\n                </sourceCode>\n                <asID>\n                    <xsl:value-of select=\"$serviceAdjustmentExtID2\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");						
+						}
+						ASFunctions.saveConcept(serviceAdjustmentInstance,RuleFunctions.Helper.getConceptTTL(serviceAdjustmentInstance));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(serviceAdjustmentInstance);												
+					}					
+				}
+			}
+			DateTime loadServiceAdjustmentEndTime = DateTime.now();
+			long totalLoadTime = DateTime.getTimeInMillis(loadServiceAdjustmentEndTime) - DateTime.getTimeInMillis(loadServiceAdjustmentStartTime);
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("ServiceAdjustment total: " + String.valueOfInt(serviceAdjustmentCount1 + serviceAdjustmentCount2));
+			RuleFunctions.FdxAppLogger.info("ServiceAdjustment load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("ServiceAdjustment load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			
+			records1 = null;
+			records2 = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadServiceAdjustment "  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadServiceAdjustment - Connection released to connection pool");
+			Database.unsetConnection();	
+		}
+	} //end body 
+}// end function

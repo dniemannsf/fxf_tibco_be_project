@@ -1,0 +1,40 @@
+/**
+ * @description Logic to Delete all DoorRoutes from the cache based on DoorBayRouteEvent. 
+ * All DoorRoute instances are deleted if the Door is deleted
+ * @author Sachin Joshi 31 Jan 2013
+ */
+rule Rules.OTP.deleteAllDoorRoutes {
+	attribute {
+		priority = 3;
+		forwardChain = true;
+	}
+	declare {		
+		Events.OTP.DoorBayRoute  doorBayRouteEvent;
+		Events.LocationDelete inLocationDelete;	
+	}
+	when {		
+		doorBayRouteEvent.FX_eventCode == "DoorRoute";
+		doorBayRouteEvent.FX_subEventCode == "DELETE";
+
+		//doorInstance.ID == doorBayRouteEvent.doorID;
+		//doorInstance.serviceCenterID == doorBayRouteEvent.serviceCenterID;
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.deleteAllDoorRoutes - processing DeleteDoorBayRoute event for Door Id-"+doorBayRouteEvent.doorID+", Service Center -"+doorBayRouteEvent.serviceCenterID);
+			
+		RuleFunctions.FdxAppLogger.debug("Rules.OTP.deleteAllDoorRoutes - DoorRoutes that need to be deleted :"+doorBayRouteEvent.extIDsToDelete);
+		
+		String[] extIDsArrayToDelete = String.tokenize(doorBayRouteEvent.extIDsToDelete,",");
+		for(int i=0;i< extIDsArrayToDelete@length;i++){
+			String extIdToDelete = extIDsArrayToDelete[i];
+			Concepts.OTP.DoorRoute doorRoute = Instance.getByExtId(extIdToDelete);
+			if(doorRoute != null){
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.deleteAllDoorRoutes - Deleting DoorRoute Instance :"+extIdToDelete);
+				Instance.deleteInstance(doorRoute);
+				ASFunctions.removeConcept(doorRoute);
+			}else{
+				RuleFunctions.FdxAppLogger.info("Rules.OTP.deleteAllDoorRoutes - DoorRoute Instance :"+extIdToDelete+" not found in cache for deleting.");
+			}
+		}
+	}
+}

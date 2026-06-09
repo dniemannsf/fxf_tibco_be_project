@@ -1,0 +1,41 @@
+/**
+ * @description Sorts given array in Ascending order
+ */
+String[] rulefunction RuleFunctions.Utils.sortArray {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String  hashMapName;
+	}
+	body {
+		String [] doorBayIDs = Util.HashMap.getMapKeys(hashMapName);
+
+		for(int i=0;i<doorBayIDs@length;i++){
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.sortArray- incoming Array elements are :"+doorBayIDs[i]);
+		}
+		if(doorBayIDs@length > 0){
+			// Start bubble sort
+			int j;
+			boolean flag = true;
+			String temp;
+			
+			while(flag){
+				flag=false;
+				for(j=0;j<doorBayIDs@length-1;j++){
+					if(Number.intValue(doorBayIDs[j],10) > Number.intValue(doorBayIDs[j+1],10)){
+						temp = doorBayIDs[j];
+						doorBayIDs[j] = doorBayIDs[j+1];
+						doorBayIDs[j+1] = temp;
+						flag=true;
+					}// End If
+				}// End For Loop
+			}// End While loop
+			
+			for(int i=0;i<doorBayIDs@length;i++){
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.sortArray- returning Array elements are :"+doorBayIDs[i]);
+			}			
+		}
+		return doorBayIDs;
+	}
+}

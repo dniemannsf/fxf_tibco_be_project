@@ -1,0 +1,27 @@
+/**
+ * @description check to see if keyword is in the special handling list
+ */
+boolean rulefunction RuleFunctions.VFS.isSpecialHandling {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String keyword;
+	}
+	body {
+		try{
+			String specialHandlingCds= XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/specialHandlingCodes</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+			String[] validSHCodes = String.split(specialHandlingCds,",");
+			
+			for(int i=0;i<validSHCodes@length;i++){
+				if(String.equals(String.trim(keyword), String.trim(validSHCodes[i]))){
+					return true;
+				}
+			}
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.VFS.isKeyword - Exception occured  :  ("  + e@message + ") StackTrace="+ e@stackTrace + " : keyword : (" + keyword+ ") ");
+		}
+		return false;
+	}
+}

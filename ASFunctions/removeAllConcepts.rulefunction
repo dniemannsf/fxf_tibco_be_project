@@ -1,0 +1,41 @@
+/**
+ * @description Delete array of concepts from AS metaspace.
+ */
+void rulefunction ASFunctions.removeAllConcepts {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Object[] conList;
+	}
+	body {
+		Object logger = Log.getLogger("ASFunctions.removeAllConcepts");
+		if (null == conList || conList@length == 0) {
+			Log.log(logger, "info", "No concept is specified for take-all");
+			return;
+		}
+		
+		String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "");
+		String space = ms + "." + ASUtil.getEntityType(conList[0]);
+		
+		long start = System.nanoTime();
+		try {
+			Object takeOptions = Metaspace.Space.Options.createTakeOptions();
+			Metaspace.Space.Options.setForget(takeOptions, true);
+			
+			Log.log(logger, "debug", "delete %d tuples from space %s", conList@length, space);
+			Object tupleList = Collections.List.createArrayList();
+			for (int i = 0; i < conList@length; i++) {
+				Object tuple = Metaspace.Tuple.create();
+				Concept con = conList[i];
+				//Metaspace.Tuple.putString(tuple, "extId", con@extId);
+				Metaspace.Tuple.putString(tuple, "asID", con@extId);
+				Collections.add(tupleList, tuple);
+			}
+			Metaspace.Space.takeAll(space, tupleList, takeOptions);
+		} catch (Exception e) {
+			Log.log(logger, "error", "Failed to delete list of concepts from space %s: ", e, space);
+		}
+		Stats.updateStats("AS_TAKE_ALL", 1, (System.nanoTime()-start)/1000000L);
+	}
+}

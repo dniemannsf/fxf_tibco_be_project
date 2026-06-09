@@ -1,0 +1,51 @@
+/**
+ * @description Receives UpdateTrailerLocationRS events from D/Y MT and pass them to Road MT
+ */
+void rulefunction RuleFunctions.Assignments.preProcUpdateTrailerLocationRS {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.UpdateTrailerLocationRS updateTrailerLocationRS;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.debug(updateTrailerLocationRS@payload);
+			if (updateTrailerLocationRS@payload == null){
+				//log error message if payload of MovesForDriverRS event is null
+				RuleFunctions.FdxAppLogger.error("MovesForDriverRS was null");
+			}
+			else{
+			//set JMS properties for forward movesForDriver event to Road MT 
+			    String driverType = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/ns:UpdateTrailerLocationRS/hdr/@driverType/text()",updateTrailerLocationRS,"ns=http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS,ns1=http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"));
+				String employeeID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/ns:UpdateTrailerLocationRS/hdr/@driverEmplId/text()",updateTrailerLocationRS,"ns=http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS,ns1=http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"));
+				String unitID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/ns:UpdateTrailerLocationRS/hdr/@driverEquipId/text()",updateTrailerLocationRS,"ns=http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS,ns1=http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"));
+				if(driverType != null){
+					updateTrailerLocationRS.FX_domain = "ASSIGNMENT";
+					updateTrailerLocationRS.FX_eventCode = RuleFunctions.Assignments.getFX_eventCode(driverType);
+					updateTrailerLocationRS.FX_sourceSystem = "FXF";
+					updateTrailerLocationRS.FX_subEventCode = "";
+					
+				    RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.preProcUpdateTrailerLocationRS- unitID:" +unitID+ " employeeID:" +employeeID+ " driverType:" +driverType+ " moveType:" + updateTrailerLocationRS.FX_eventCode);
+					//send out UpdateTrailerLocationRS event
+					// RuleFunctions.FdxAppLogger.debug(updateTrailerLocationRS@payload);
+					 Events.BEUpdateTrailerLocationRS updataTrailerLocationEvent = Event.createEvent("xslt://{{/Events/BEUpdateTrailerLocationRS}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"updateTrailerLocationRS\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$updateTrailerLocationRS/FX_sourceSystem\">\n                    <FX_sourceSystem>\n                        <xsl:value-of select=\"$updateTrailerLocationRS/FX_sourceSystem\"/>\n                    </FX_sourceSystem>\n                </xsl:if>\n                <xsl:if test=\"$updateTrailerLocationRS/FX_domain\">\n                    <FX_domain>\n                        <xsl:value-of select=\"$updateTrailerLocationRS/FX_domain\"/>\n                    </FX_domain>\n                </xsl:if>\n                <xsl:if test=\"$updateTrailerLocationRS/FX_eventCode\">\n                    <FX_eventCode>\n                        <xsl:value-of select=\"$updateTrailerLocationRS/FX_eventCode\"/>\n                    </FX_eventCode>\n                </xsl:if>\n                <xsl:if test=\"$updateTrailerLocationRS/FX_subEventCode\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$updateTrailerLocationRS/FX_subEventCode\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <messageID>\n                    <xsl:value-of select=\"\'126\'\"/>\n                </messageID>\n                <payload>\n                    <ns:UpdateTrailerLocationRS>\n                        <hdr>\n                            <xsl:attribute name=\"driverEmplId\">\n                                <xsl:value-of select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@driverEmplId\"/>\n                            </xsl:attribute>\n                            <xsl:if test=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@driverType\">\n                                <xsl:attribute name=\"driverType\">\n                                    <xsl:value-of select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@driverType\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@driverEquipId\">\n                                <xsl:attribute name=\"driverEquipId\">\n                                    <xsl:value-of select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@driverEquipId\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@msgId\">\n                                <xsl:attribute name=\"msgId\">\n                                    <xsl:value-of select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@msgId\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@msgInstance\">\n                                <xsl:attribute name=\"msgInstance\">\n                                    <xsl:value-of select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@msgInstance\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@sessionId\">\n                                <xsl:attribute name=\"sessionId\">\n                                    <xsl:value-of select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@sessionId\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@sourceAddr\">\n                                <xsl:attribute name=\"sourceAddr\">\n                                    <xsl:value-of select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@sourceAddr\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:attribute name=\"tmstp\">\n                                <xsl:value-of select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/hdr/@tmstp\"/>\n                            </xsl:attribute>\n                        </hdr>\n                        <status>\n                            <success>\n                                <xsl:value-of select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/status/success\"/>\n                            </success>\n                            <xsl:for-each select=\"$updateTrailerLocationRS/payload/ns:UpdateTrailerLocationRS/status/errors\">\n                                <errors>\n                                    <code>\n                                        <xsl:value-of select=\"code\"/>\n                                    </code>\n                                    <text>\n                                        <xsl:value-of select=\"text\"/>\n                                    </text>\n                                </errors>\n                            </xsl:for-each>\n                        </status>\n                    </ns:UpdateTrailerLocationRS>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+				 	 RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.preProcUpdateTrailerLocationRS- Sending UpdateTrailerLocationRS for driver:" + employeeID);
+				 	 RuleFunctions.FdxAppLogger.debug(updataTrailerLocationEvent@payload);
+				 	 RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.preProcUpdateTrailerLocationRS...SENDING....updataTrailerLocationEvent@payload"+updataTrailerLocationEvent@payload);
+				 	 Event.sendEvent(updataTrailerLocationEvent);
+				 	 RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.preProcUpdateTrailerLocationRS....After SENDING.updataTrailerLocationEvent@payload"+updataTrailerLocationEvent@payload);
+				 	
+				 	 Event.consumeEvent(updateTrailerLocationRS);
+				 	
+				}
+				else{
+				 	RuleFunctions.FdxAppLogger.error("RuleFunctions.Assignments.preProcUpdateTrailerLocationRS- Message driverType is null! unitID:" + unitID + " Cusuming event!");
+				    Event.consumeEvent(updateTrailerLocationRS);
+				}
+			}
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Assignments.preProcUpdateTrailerLocationRS - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace+ " : event payoad is : (" + updateTrailerLocationRS@payload + ") ");							
+		}		
+	}
+}

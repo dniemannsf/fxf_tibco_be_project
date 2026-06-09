@@ -1,0 +1,71 @@
+/**
+ * @description unlock a key by taking the tuple out of AS
+ */
+boolean rulefunction ASFunctions.ASUnlockWithConceptType {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		//Concepts.Common.SessionLockKey cp;
+		String lockId;
+		//Concept conkey;
+		//Event evnt;
+		String conceptType;
+		
+		
+	}
+	body {
+		//Object logger = Log.getLogger("ASFunctions.ASUnlock");
+		RuleFunctions.FdxAppLogger.info("ASFunctions.ASUnlockWithConceptType invoked..lockId"+lockId);
+		
+		if (null == conceptType || String.length(conceptType) == 0 || null == lockId || String.length(lockId) == 0) {
+			RuleFunctions.FdxAppLogger.error("ASFunctions.ASUnlockWithConceptType-  .... l!!!");
+			return false;
+		}	
+		
+		
+		String space =  null;
+		if(conceptType != null)
+		{
+		 	space = ASFunctions.getSessionLockSpaceByConceptType(conceptType);
+		}
+		else
+		{
+			RuleFunctions.FdxAppLogger.error("ASFunctions.ASUnlockWithConcepType-  conceptType is null!!!");
+			RuleFunctions.FdxAppLogger.info("ASFunctions.ASUnlockWithConcepType-  conceptType is null!!!");	
+			
+		}	
+		
+		RuleFunctions.FdxAppLogger.info("ASFunctions.ASUnlockWithConceptType ..space is.."+space);
+		
+		
+		boolean done = false;
+		long start = System.nanoTime();
+		try 
+		{
+			Object options = Metaspace.Space.Options.createTakeOptions();
+			options = Metaspace.Space.Options.setUnlock( options, true );
+			Object tuple = Metaspace.Tuple.create();
+			Metaspace.Tuple.putString( tuple, "lockId", lockId);
+			
+			
+			
+
+			Object rtnTuple = Metaspace.Space.take( space, tuple, options );
+			if ( null == rtnTuple ) 
+			{
+				//Log.log(logger, "debug", "No lock found on the key %s", lockId);
+				RuleFunctions.FdxAppLogger.info("ASFunctions.ASUnlockWithConceptType No lock found on the key ..lockId"+lockId);
+			}
+			done = true;
+		}
+		catch( Exception e ) 
+		{
+			//Log.logException(logger, "error", "Failed to unlock key %s", e, lockId);
+			RuleFunctions.FdxAppLogger.info("ASFunctions.ASUnlockWithConceptType Failed to unlock key ..lockId"+lockId+"Exception.."+e);
+		}
+		Stats.updateStats("AS_UNLOCK", 1, (System.nanoTime() - start)/1000000);
+		//Instance.deleteInstance(cp);
+		return done;
+	}
+}

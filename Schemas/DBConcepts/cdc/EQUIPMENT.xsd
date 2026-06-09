@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/equipment" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/equipment" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+   <xs:complexType name="EQUIPMENT" final="" block="extension">
+       <xs:sequence>
+             <xs:element name="UNIT_TYPE" type="xs:string" minOccurs="0"/>
+             <xs:element name="UNIT_DOMICLE_CC_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="UNIT_OWNER_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="UNIT_NO" type="xs:string" minOccurs="0"/>
+             <xs:element name="CURR_STATUS_CD" type="xs:string" minOccurs="0"/>
+             <xs:element name="CURR_STATUS_CHG_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="CURR_CC_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="CURR_LOCATION_TYPE" type="xs:string" minOccurs="0"/>
+             <xs:element name="CURR_LOCATION_CD" type="xs:string" minOccurs="0"/>
+             <xs:element name="CLOSE_TO_CC_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="CLOSE_SHIPMENT_QTY" type="xs:integer" minOccurs="0"/>
+             <xs:element name="CLOSE_PIECES_QTY" type="xs:integer" minOccurs="0"/>
+             <xs:element name="CLOSE_HU_QTY" type="xs:integer" minOccurs="0"/>
+             <xs:element name="CLOSE_WEIGHT_QTY" type="xs:integer" minOccurs="0"/>
+             <xs:element name="CLOSE_HEADLOAD_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="CLOSE_QUOTE_TYP_CD" type="xs:string" minOccurs="0"/>
+             <xs:element name="INTRPT_STAT_CD" type="xs:string" minOccurs="0"/>
+             <xs:element name="LOADED_QUAD_CODE" type="xs:string" minOccurs="0"/>
+             <xs:element name="ULT_RD_DEST_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="CUT_DT" type="xs:dateTime" minOccurs="0"/>
+             <xs:element name="CUT_TM" type="xs:string" minOccurs="0"/>
+             <xs:element name="SVC_LEVEL_CD" type="xs:string" minOccurs="0"/>
+             <xs:element name="DISP_TO_ETA_DT" type="xs:dateTime" minOccurs="0"/>
+             <xs:element name="DISP_TO_ETA_TM" type="xs:string" minOccurs="0"/>
+             <xs:element name="CLOSE_TYPE_CODE" type="xs:string" minOccurs="0"/>
+             <xs:element name="ULT_RD_DEST_TYPE" type="xs:string" minOccurs="0"/>
+             <xs:element name="CURR_CITY_ROUT1_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="CLOSE_FROM_CC_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="CURR_DRIVER_NO" type="xs:string" minOccurs="0"/>
+             <xs:element name="CURR_STATUS_DT" type="xs:dateTime" minOccurs="0"/>
+             <xs:element name="CURR_STATUS_TM" type="xs:string" minOccurs="0"/>    
+             <xs:element name="DELAY_MEMO_FLG" type="xs:string" minOccurs="0"/>           
+             <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+             <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>
+       </xs:sequence>
+    </xs:complexType>
+    <xs:element name="EQUIPMENT" type="tns:EQUIPMENT"/>
+</xs:schema>

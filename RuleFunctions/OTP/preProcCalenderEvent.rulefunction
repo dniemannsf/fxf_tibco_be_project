@@ -1,0 +1,68 @@
+/**
+ * @description processes AF_CALENDER Event 
+ * SXJ2820, 22 Jan 2013
+ * 
+ */
+ 
+void rulefunction RuleFunctions.OTP.preProcCalenderEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+		Events.OTP.Calender inCalender;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcCalenderEvent - event payoad: (" + inCalender@payload + ") ");
+				
+			inCalender.dayOFWeek = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:AF_CALENDAR/xsd3:WEEKDAYNM/text()",inCalender,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/afCalendar"));
+			inCalender.holidayCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:AF_CALENDAR/xsd3:WEEKDAYCD/text()",inCalender,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/afCalendar"));		
+			inCalender.lnHaulHolidayCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:AF_CALENDAR/xsd3:LNHAUL_HOLIDAY_CD/text()",inCalender,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/afCalendar"));		
+			String gregDate1 = XPath.executeWithEvent("/*/payload/xsd3:AF_CALENDAR/xsd3:GREG_DT/text()",inCalender,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/afCalendar");
+			inCalender.gregDate = DateTime.parseString(gregDate1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");		
+			boolean gotLock = false;
+					
+			String calenderExtID = RuleFunctions.OTP.extIDFunctions.generateCalenderExtID(inCalender.gregDate);
+			inCalender.extID = calenderExtID;
+			
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.preProcCalenderEvent-Received CALENDER event for ExtId-"+calenderExtID);
+			
+			// modified for AS Lock by 3822215
+			//Concepts.OTP.Calender calenderInstance;
+			if(RuleFunctions.Utils.lockConcept(calenderExtID,false))
+			{ // attempt local lock
+				//		calenderInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/Calender", calenderExtID);
+						gotLock = ASFunctions.ASLock(calenderExtID,1,"Calender"); //attempt remote AS lock
+			}
+			
+			//gotLock = RuleFunctions.Utils.lockConcept(calenderExtID,false);
+			if(gotLock)
+			{
+				Concepts.OTP.Calender calenderInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/Calender", calenderExtID);
+				//calenderInstance  = ASFunctions.getConceptByKey("/Concepts/OTP/Calender", calenderExtID);
+				
+				//RuleFunctions.AS.safeAssertObject(calenderInstance);
+				if(calenderInstance == null){
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcCalenderEvent-Creating new Calender Instance with ExtId-"+calenderExtID);
+					calenderInstance = Instance.createInstance("xslt://{{/Concepts/OTP/Calender}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"calenderExtID\"/>\n    <xsl:param name=\"inCalender\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$calenderExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inCalender/gregDate\">\n                    <gregorianDate>\n                        <xsl:value-of select=\"$inCalender/gregDate\"/>\n                    </gregorianDate>\n                </xsl:if>\n                <xsl:if test=\"$inCalender/dayOFWeek\">\n                    <dayOfWeek>\n                        <xsl:value-of select=\"$inCalender/dayOFWeek\"/>\n                    </dayOfWeek>\n                </xsl:if>\n                <xsl:if test=\"$inCalender/holidayCode\">\n                    <holidayCode>\n                        <xsl:value-of select=\"$inCalender/holidayCode\"/>\n                    </holidayCode>\n                </xsl:if>\n                <xsl:if test=\"$inCalender/lnHaulHolidayCode\">\n                    <linehaulDayCode>\n                        <xsl:value-of select=\"$inCalender/lnHaulHolidayCode\"/>\n                    </linehaulDayCode>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$calenderExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+				}
+				else
+				{
+					RuleFunctions.AS.safeAssertObject(calenderInstance);
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcCalenderEvent-Calender Instance exists with ExtId-"+calenderExtID+". Rule will udpate the current instance.");
+					// UPDATE WILL BE HANDLED IN RULE
+				}
+			}else {
+				// REROUTE THIS EVENT
+				if(Event.routeTo(inCalender,"/Channels/EventCalenderReroute/OutboundCalenderEvent",null) == null){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcCalenderEvent - REROUTING EVENT FAILED FOR CALENDER EVENT: (" + calenderExtID + ") Consumed Event");
+				}
+				Event.consumeEvent(inCalender);				
+			}	
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcCalenderEvent - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace+ " : event payoad is : (" + inCalender@payload + ") ");							
+		}
+			
+	}
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="RemoteRepositoriesConfiguration">
+    <remote-repository>
+      <option name="id" value="central" />
+      <option name="name" value="Central Repository" />
+      <option name="url" value="https://repo.maven.apache.org/maven2" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="7300-FXF-Dimensioning-BE" />
+      <option name="name" value="7300-FXF-Dimensioning-BE" />
+      <option name="url" value="https://nexus.prod.cloud.fedex.com:8443/nexus/repository/7300-FXF-Dimensioning-BE/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="7282-BE_Legacy_Feed" />
+      <option name="name" value="7282-BE_Legacy_Feed" />
+      <option name="url" value="https://nexus.prod.cloud.fedex.com:8443/nexus/repository/7282-BE_Legacy_Feed/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="central" />
+      <option name="name" value="Maven Central repository" />
+      <option name="url" value="https://repo1.maven.org/maven2" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="jboss.community" />
+      <option name="name" value="JBoss Community repository" />
+      <option name="url" value="https://repository.jboss.org/nexus/content/repositories/public/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="FXF_ThirdParty" />
+      <option name="name" value="FXF_ThirdParty" />
+      <option name="url" value="https://nexus.prod.cloud.fedex.com:8443/nexus/repository/FXF_ThirdParty/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="FXF-Common" />
+      <option name="name" value="FXF-Common" />
+      <option name="url" value="https://nexus.prod.cloud.fedex.com:8443/nexus/repository/FXF-Common/" />
+    </remote-repository>
+  </component>
+</project>

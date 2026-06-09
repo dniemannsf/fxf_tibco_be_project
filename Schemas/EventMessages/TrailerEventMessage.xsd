@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/TrailerEvents" 
+elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:trailer="http://www.fedex.com/xmlns/fdfr/fxfops/trailer" xmlns:trailerEventMessage="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/TrailerEvents" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/trailer" schemaLocation="../BaseTypes/TrailerType.xsd" />
+
+	<xsd:element name="trailerDetails" type="trailerEventMessage:TrailerDetails" />
+
+	<xsd:complexType name="TrailerDetails">
+		<xsd:sequence>
+			<xsd:element name="trailerDetails" type="trailer:TrailerDetailType" />
+		</xsd:sequence>
+	</xsd:complexType>
+</xsd:schema>

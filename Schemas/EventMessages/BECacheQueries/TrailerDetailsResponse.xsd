@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/TrailerDetailsResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/TrailerDetailsResponse"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="TrailerDetailsResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfTrailersReturned"/>
+				<xs:element ref="TrailerQueryResults"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="TrailerQueryResults">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="TrailerDetails" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="numberOfTrailersReturned" type="xs:int"/>
+	<xs:element name="TrailerDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="extID"/>
+				<xs:element ref="type"/>
+				<xs:element ref="ownerID"/>
+				<xs:element ref="unitID"/>
+				<xs:element ref="status"/>
+				<xs:element ref="locationExternalID"/>
+				<xs:element ref="serviceCenterID"/>
+				<xs:element ref="shipmentCount"/>
+				<xs:element ref="totalPieces"/>
+				<xs:element ref="totalHandlingUnits"/>
+				<xs:element ref="totalWeight"/>
+				<xs:element ref="headLoadServiceCenterID"/>
+				<xs:element ref="quoteType"/>
+				<xs:element ref="shopStatus"/>
+				<xs:element ref="quadCode"/>
+				<xs:element ref="destinationServiceCenterID"/>
+				<xs:element ref="cutDate"/>
+				<xs:element ref="cutTime"/>
+				<xs:element ref="serviceLevel"/>
+				<xs:element ref="dispatchToETADate"/>
+				<xs:element ref="dispatchToETATime"/>
+				<xs:element ref="DBUpdateTimestamp"/>
+				<xs:element ref="DBUpdateSequenceNumber"/>
+				<xs:element ref="offSet"/>
+				<xs:element ref="originServiceCenterID"/>
+				<xs:element ref="destinationCloseType"/>
+				<xs:element ref="oldLocationType"/>
+				<xs:element ref="driverID"/>
+				<xs:element ref="driverLastName"/>
+				<xs:element ref="driverFirstName"/>
+				<xs:element ref="ExpdteGurantdShipmentFlag"/>
+				<xs:element ref="DistressAltRouteShipmentFlag"/>
+				<xs:element ref="expedited"/>
+				<xs:element ref="guaranteed"/>
+				<xs:element ref="shipmentCountWithSameECT"/>
+				<xs:element ref="delayMemoFlag"/>
+				<xs:element ref="capacityVolFlag"/>
+				<xs:element ref="doorECT"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="extID" type="xs:string"/>
+	<xs:element name="type" type="xs:string"/>
+	<xs:element name="ownerID" type="xs:string"/>
+	<xs:element name="unitID" type="xs:string"/>
+	<xs:element name="status" type="xs:string"/>
+	<xs:element name="locationExternalID" type="xs:string"/>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="shipmentCount" type="xs:int"/>
+	<xs:element name="totalPieces" type="xs:int"/>
+	<xs:element name="totalHandlingUnits" type="xs:int"/>
+	<xs:element name="totalWeight" type="xs:int"/>
+	<xs:element name="headLoadServiceCenterID" type="xs:string"/>
+	<xs:element name="quoteType" type="xs:string"/>
+	<xs:element name="shopStatus" type="xs:string"/>
+	<xs:element name="quadCode" type="xs:string"/>
+	<xs:element name="destinationServiceCenterID" type="xs:string"/>
+	<xs:element name="cutDate" type="xs:dateTime"/>
+	<xs:element name="cutTime" type="xs:string"/>
+	<xs:element name="serviceLevel" type="xs:string"/>
+	<xs:element name="dispatchToETADate" type="xs:dateTime"/>
+	<xs:element name="dispatchToETATime" type="xs:string"/>
+	<xs:element name="DBUpdateTimestamp" type="xs:dateTime"/>
+	<xs:element name="DBUpdateSequenceNumber" type="xs:long"/>
+	<xs:element name="offSet" type="xs:int"/>
+	<xs:element name="originServiceCenterID" type="xs:string"/>
+	<xs:element name="destinationCloseType" type="xs:string"/>
+	<xs:element name="oldLocationType" type="xs:string"/>
+	<xs:element name="driverID" type="xs:string"/>
+	<xs:element name="driverLastName" type="xs:string"/>
+	<xs:element name="driverFirstName" type="xs:string"/>
+	<xs:element name="ExpdteGurantdShipmentFlag" type="xs:boolean"/>
+	<xs:element name="DistressAltRouteShipmentFlag" type="xs:boolean"/>
+	<xs:element name="expedited" type="xs:boolean"/>
+	<xs:element name="guaranteed" type="xs:boolean"/>
+	<xs:element name="shipmentCountWithSameECT" type="xs:int"/>
+	<xs:element name="delayMemoFlag" type="xs:boolean"/>
+	<xs:element name="capacityVolFlag" type="xs:boolean"/>
+	<xs:element name="doorECT" type="xs:dateTime"/>
+</xs:schema>

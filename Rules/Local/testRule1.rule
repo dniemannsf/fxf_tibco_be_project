@@ -1,0 +1,33 @@
+/**
+ * @description used to test functions in unit testing only
+ * @author sxj2820, 19 Nov 2013
+ */
+rule Rules.Local.testRule1 {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.Test testEvent;
+	}
+	when {
+		
+	}
+	then {
+			//Engine.sleep(60000);
+		     //****14 Nov 2013, Temporary Code, need to delete months property from DoorRoute concept
+			String shipmentItemCache = Cluster.DataGrid.CacheName("/Concepts/Shipment/ShipmentItem");
+			Object shipmentItemFilter = null;
+			Concept[] shipmentItems = null;
+			
+			// Search shipment Items storing shCodes for the given shipment
+			//shipmentItemFilter = 	Coherence.Filters.C_GreaterThan(Coherence.Extractors.C_IntAtomGetter(months@length),Coherence.Constants.C_IntConstant(0));
+	 		//shipmentItemFilter = 	Coherence.Filters.C_GreaterThan(Coherence.Extractors.C_IntAtomGetter("monthsCount"),Coherence.Constants.C_IntConstant(0));
+//	 		shipmentItemFilter = 	Coherence.Filters.C_Equals(Coherence.Extractors.C_IntAtomGetter("monthsCount"),Coherence.Constants.C_IntConstant(2));
+//				
+//			shipmentItems = Coherence.Query.C_CacheOnlyMode_QueryConcepts(shipmentItemCache, shipmentItemFilter, false);
+			
+			RuleFunctions.FdxAppLogger.debug("Rules.Local.testRule1 - Found "+shipmentItems@length+" shipmentItems in cache.");
+
+	}
+}

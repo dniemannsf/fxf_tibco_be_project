@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPAuditLogSchema"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/OTPAuditLogSchema"
+	 elementFormDefault="qualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="OTPAuditLog">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="inputParameters"/>
+				<xs:element ref="s1-shipmentLoadingDoors"/>
+				<xs:element ref="s2-availableDoors"/>
+				<xs:element ref="s3-doorDistanceHashSize"/>
+				<xs:element ref="otpResponse"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="inputParameters">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="trailerType"/>
+				<xs:element ref="trailerID"/>
+				<xs:element ref="OwnerID"/>
+				<xs:element ref="serviceCenter"/>
+				<xs:element ref="excludedShipments"/>
+				<xs:element ref="excludeDoorsFlag"/>
+				<xs:element ref="requestTimestamp"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="trailerID" type="xs:string"/>
+	<xs:element name="OwnerID" type="xs:string"/>
+	<xs:element name="serviceCenter" type="xs:string"/>
+	<xs:element name="requestTimestamp" type="xs:string"/>
+	<xs:element name="trailerType" type="xs:string"/>
+	<xs:element name="excludedShipments" type="xs:string"/>
+	<xs:element name="excludeDoorsFlag" type="xs:string"/>
+	<xs:element name="s1-shipmentLoadingDoors">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="shipmentDetails" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="s2-availableDoors">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="DoorDetails" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="shipmentDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="trackingID"/>
+				<xs:element ref="trackingSuffix"/>
+				<xs:element ref="handlingUnits"/>
+				<xs:element ref="loadingDoor1"/>
+				<xs:element ref="loadingDoor2"/>
+				<xs:element ref="loadingDoor3"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="trackingID" type="xs:string"/>
+	<xs:element name="trackingSuffix" type="xs:string"/>
+	<xs:element name="handlingUnits" type="xs:string"/>
+	<xs:element name="loadingDoor1" type="xs:string"/>
+	<xs:element name="loadingDoor2" type="xs:string"/>
+	<xs:element name="loadingDoor3" type="xs:string"/>
+	<xs:element name="DoorDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="doorId"/>
+				<xs:element ref="doorStatus"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="doorId" type="xs:string"/>
+	<xs:element name="doorStatus" type="xs:string"/>
+	<xs:element name="s3-doorDistanceHashSize">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfDoorDistanceEntries"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="otpResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="OptimalDoorDetails" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="OptimalDoorDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="sequenceId"/>
+				<xs:element ref="doorId"/>
+				<xs:element ref="totalRunFeet"/>
+				<xs:element ref="additionalRunFeet"/>
+				<xs:element ref="travelTime"/>
+				<xs:element ref="additionalTravelTime"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="sequenceId" type="xs:string"/>
+	<xs:element name="totalRunFeet" type="xs:string"/>
+	<xs:element name="additionalRunFeet" type="xs:string"/>
+	<xs:element name="travelTime" type="xs:string"/>
+	<xs:element name="additionalTravelTime" type="xs:string"/>
+	<xs:element name="numberOfDoorDistanceEntries" type="xs:string"/>
+</xs:schema>

@@ -1,0 +1,39 @@
+/**
+ * @description input containerExternalID returns the type of container
+ */
+String rulefunction RuleFunctions.Shipment.getContainerType {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String containerExternalID;
+	}
+	body {
+		try{
+			String containerType = "";
+			if(containerExternalID != null){
+				String[] buffer = String.split(containerExternalID,"-");
+			
+				if(buffer[0] == "TR" || buffer[0] == "TK"){
+					containerType =  buffer[0];
+				}
+				else if(buffer[1] == "DOCK"){
+					containerType =  "DOCK";	
+				}
+				else if(buffer[1] == "BAY"){
+					containerType = "BAY";
+				}
+				else{
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.getContainerType- INVALID containerExternalID="+ containerExternalID );
+				}
+			}
+			else{
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.getContainerType- containerExternalID is null");
+			}
+			return containerType;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.getContainerType- containerExternalID=("+ containerExternalID + ")  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			return "";
+		}	
+	}
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="Shipment" description="Event used to publish out shipment details" GUID="584F8B14-1614-092E-F578-28B58BCE566A" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:shipment&quot;/&gt;" ttlUnits="Seconds">
+  <extendedProperties/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/ShipmentEventMessage"/>
+  <registryImportEntries location="Schemas\EventMessages\ShipmentEventMessage.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/ShipmentEventMessage"/>
+  <expiryAction name="Shipment_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="shipment" type="/Events/Shipment"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

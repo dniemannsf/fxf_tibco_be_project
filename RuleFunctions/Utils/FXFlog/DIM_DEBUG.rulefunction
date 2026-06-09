@@ -1,0 +1,14 @@
+/**
+ * @description Custom DEBUG logger for Demisioning process
+ */
+void rulefunction RuleFunctions.Utils.FXFlog.DIM_DEBUG {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String logMessage;
+	}
+	body {
+		RuleFunctions.FdxCustomLogger.debug("DIM_DEBUG",logMessage);
+	}
+}

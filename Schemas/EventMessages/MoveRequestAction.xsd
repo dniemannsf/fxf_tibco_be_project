@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/MoveRequestAction" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/MoveRequestAction" elementFormDefault="unqualified">
+
+    <complexType name="moveRequestAction">
+    	<sequence>
+    		<element name="moveID" type="int" minOccurs="1"/>
+    		<element name="moveAction" type="int" minOccurs="1"/>
+    	</sequence>
+    </complexType>
+    
+    <element name="moveAction" type="tns:moveRequestAction"/>
+</schema>

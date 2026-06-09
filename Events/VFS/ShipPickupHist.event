@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/VFS/" folder="/Events/VFS/" name="ShipPickupHist" description="Event created when shipment is confirmed" GUID="51ADA301-AE62-A28E-5750-DC47C739C846" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:SHIP_PICKUP_HIST&quot;/&gt;" ttl="10" ttlUnits="Seconds" channelURI="/Channels/InVFS" destinationName="InShipPickupHist">
+  <extendedProperties/>
+  <properties name="trackingId" ownerProjectName="DockOperations" ownerPath="/Events/VFS/ShipPickupHist"/>
+  <properties name="trackingSuffixId" ownerProjectName="DockOperations" ownerPath="/Events/VFS/ShipPickupHist"/>
+  <properties name="specHandling1" ownerProjectName="DockOperations" ownerPath="/Events/VFS/ShipPickupHist"/>
+  <properties name="specHandling2" ownerProjectName="DockOperations" ownerPath="/Events/VFS/ShipPickupHist"/>
+  <properties name="specHandling3" ownerProjectName="DockOperations" ownerPath="/Events/VFS/ShipPickupHist"/>
+  <properties name="CMQuoteCd" ownerProjectName="DockOperations" ownerPath="/Events/VFS/ShipPickupHist"/>
+  <properties name="CMOptionCd" ownerProjectName="DockOperations" ownerPath="/Events/VFS/ShipPickupHist"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/cdc/SHIP_PICKUP_HIST"/>
+  <registryImportEntries location="Schemas/DBConcepts/cdc/SHIP_PICKUP_HIST.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/SHIP_PICKUP_HIST"/>
+  <expiryAction name="ShipPickupHist_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="shippickuphist" type="/Events/VFS/ShipPickupHist"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

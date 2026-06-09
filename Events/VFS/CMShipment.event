@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmi:version="2.0" namespace="/Events/VFS/" folder="/Events/VFS/" name="CMShipment" description="Capacity Management shipment event " GUID="9C1E8A64-3884-9DA9-9EE2-A677F8FC10E3" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:CMShipment&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/OutVFS" destinationName="OutboundCMShipment">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/VFS/CMShipment"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/VFS/CMShipment"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/VFS/CMShipment"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/VFS/CMShipment"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/vfs/CMShipment"/>
+  <registryImportEntries location="Schemas/EventMessages/VFS/CMShipment.xsd" namespace="http://www.fedex.com/xmlns/fdfr/vfs/CMShipment"/>
+  <expiryAction name="CMShipment_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="cmshipment" type="/Events/VFS/CMShipment"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

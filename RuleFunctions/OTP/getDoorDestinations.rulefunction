@@ -1,0 +1,175 @@
+/**
+ * @description Takes input serviceCenterID,typeCode,routeType,and stringRouteIDs and returns a String array of doorIDs in which the DoorRoutes routeIDS match the input stringIDs;
+ */
+String [] rulefunction RuleFunctions.OTP.getDoorDestinations {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+		String typeCode;
+		String routeType;
+		String routeID;
+		String incomingRequestChannel;
+	}
+	body {
+		
+	// New Active Spaces query code rlb0506 1/30/2014	
+	/*	String queryString = "select c" +
+		    					" from /Concepts/OTP/DoorRoute as c" +
+		    					" where c.serviceCenterID = \"" +serviceCenterID+"\""+
+		    					" and c.routeType = \"" +routeType+"\""+
+		    					" and c.routeID = \"" +routeID+"\""+
+		    					" and c.typeCode =\"" +typeCode+"\";";
+		    
+		Object doorRouteList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		*/
+		Object doorRouteList = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute","serviceCenterID = \"" + serviceCenterID + "\" and routeType = \"" + routeType + "\" and routeID = \"" + routeID + "\" and typeCode = \"" + typeCode + "\"",-1);
+		
+		Concept[] doorRoutes = Concept[Query.Util.sizeOfList(doorRouteList)] {};
+		int ndx = 0;
+		
+		if(Query.Util.sizeOfList(doorRouteList) > 0){
+			while(Query.Util.sizeOfList(doorRouteList) > 0){
+			doorRoutes[ndx] = Query.Util.removeFromList(doorRouteList, 0);
+				ndx++;
+			}
+		}
+		else{
+			doorRoutes = null;
+		}
+		
+		
+		if(doorRoutes != null){
+			//found door routes now lets see if we have matches on the routeIDs
+			String [] doorDestinations= String[doorRoutes@length] {};
+
+			//********************************* Loop thru DoorRoutes that have matching routeIDs at position 1
+			int position1Index=0;
+			String [] doorDestinationsPos1 = String[doorRoutes@length] {};			
+			for(int i=0; i < doorRoutes@length; i++){
+				Concepts.OTP.DoorRoute doorRoute = doorRoutes[i];
+				if(doorRoute.positionSequence == 1){
+					if(routeID == doorRoute.routeID){
+						//found routeID match so store it in doorIDs array
+						doorDestinationsPos1[position1Index] = doorRoute.doorID;
+						position1Index++;
+					} 
+//					if(index == 3){
+//						//get up to 3 doors that are loading routeID
+//						break;
+//					}				
+				}
+			}
+			//If there are more than 1 Doors having matching routeIDs at position 1, we need to sort them numerically on DoorIDs. i.e. 1.10, 2.76....BE returns it as 1.76,2.10 
+			if(doorDestinationsPos1@length > 1){
+				Util.HashMap.createMap("doorRoutesPosition1");
+				for(int i=0;i<doorDestinationsPos1@length;i++){
+					if(doorDestinationsPos1[i] != null){
+						Util.HashMap.put("doorRoutesPosition1",doorDestinationsPos1[i],doorDestinationsPos1[i]);
+					}
+				}
+				doorDestinationsPos1 = RuleFunctions.Utils.sortArray("doorRoutesPosition1");				
+			}
+			Util.HashMap.deleteMap("doorRoutesPosition1");
+			//********************************* Position 1 Loop done
+
+			//********************************* Loop thru DoorRoutes that have matching routeIDs at position 2
+			int position2Index=0;
+			String [] doorDestinationsPos2 = String[doorRoutes@length] {};			
+			for(int i=0; i < doorRoutes@length; i++){
+				Concepts.OTP.DoorRoute doorRoute = doorRoutes[i];
+				if(doorRoute.positionSequence == 2){
+					if(routeID == doorRoute.routeID){
+						//found routeID match so store it in doorIDs array
+						doorDestinationsPos2[position2Index] = doorRoute.doorID;
+						position2Index++;
+					} 			
+				}
+			}
+			//If there are more than 1 Doors having matching routeIDs at position 2, we need to sort them numerically on DoorIDs. i.e. 1.10, 2.76....BE returns it as 1.76,2.10 
+			if(doorDestinationsPos2@length > 1){
+				Util.HashMap.createMap("doorRoutesPosition2");
+				for(int i=0;i<doorDestinationsPos2@length;i++){
+					if(doorDestinationsPos2[i] != null){
+						Util.HashMap.put("doorRoutesPosition2",doorDestinationsPos2[i],doorDestinationsPos2[i]);
+					}
+				}
+				doorDestinationsPos2 = RuleFunctions.Utils.sortArray("doorRoutesPosition2");				
+			}
+			Util.HashMap.deleteMap("doorRoutesPosition2");
+			//********************************* Position 2 Loop done
+
+			//********************************* Loop thru DoorRoutes that have matching routeIDs at position 2
+			int position3Index=0;
+			String [] doorDestinationsPos3 = String[doorRoutes@length] {};			
+			for(int i=0; i < doorRoutes@length; i++){
+				Concepts.OTP.DoorRoute doorRoute = doorRoutes[i];
+				if(doorRoute.positionSequence == 3){
+					if(routeID == doorRoute.routeID){
+						//found routeID match so store it in doorIDs array
+						doorDestinationsPos3[position3Index] = doorRoute.doorID;
+						position3Index++;
+					} 				
+				}
+			}
+			//If there are more than 1 Doors having matching routeIDs at position 3, we need to sort them numerically on DoorIDs. i.e. 1.10, 2.76....BE returns it as 1.76,2.10 
+			if(doorDestinationsPos3@length > 1){
+				Util.HashMap.createMap("doorRoutesPosition3");
+				for(int i=0;i<doorDestinationsPos3@length;i++){
+					if(doorDestinationsPos3[i] != null){
+						Util.HashMap.put("doorRoutesPosition3",doorDestinationsPos3[i],doorDestinationsPos3[i]);
+					}
+				}
+				doorDestinationsPos3 = RuleFunctions.Utils.sortArray("doorRoutesPosition3");				
+			}
+			Util.HashMap.deleteMap("doorRoutesPosition3");
+			//********************************* Position 3 Loop done
+
+			//********************************* Now fill up the return array by going over 3 SORTED arrays we got from Positions 1,2,3
+			// 29 May 2013, added routeID & routeType with DoorID in the final output
+			int index = 0;
+			for(int i=0; i < doorDestinationsPos1@length; i++){
+				if(doorDestinationsPos1[i] != null){
+					RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getDoorDestinations-Returning this Door destination position 1 :"+doorDestinationsPos1[i],incomingRequestChannel);
+					//doorDestinations[index] = "D" + doorDestinationsPos1[i];
+					doorDestinations[index] = "D" + doorDestinationsPos1[i]+":"+routeID+":" +routeType;
+					index++;				
+				}
+				if(index == 3){
+					//get up to 3 doors that are loading routeID
+					break;
+				}				
+			}
+			for(int i=0; i < doorDestinationsPos2@length; i++){
+				if(doorDestinationsPos2[i] != null){
+					RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getDoorDestinations-Returning this Door destination position 2 :"+doorDestinationsPos2[i],incomingRequestChannel);
+					//doorDestinations[index] = "D" + doorDestinationsPos2[i];
+					doorDestinations[index] = "D" + doorDestinationsPos2[i]+":"+routeID+":" +routeType;
+					index++;				
+				}
+				if(index == 3){
+					//get up to 3 doors that are loading routeID
+					break;
+				}				
+			}
+			for(int i=0; i < doorDestinationsPos3@length; i++){
+				if(doorDestinationsPos3[i] != null){
+					RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.OTP.getDoorDestinations-Returning this Door destination position 3 :"+doorDestinationsPos3[i],incomingRequestChannel);
+					//doorDestinations[index] = "D" + doorDestinationsPos3[i];
+					doorDestinations[index] = "D" + doorDestinationsPos3[i]+":"+routeID+":" +routeType;
+					index++;				
+				}
+				if(index == 3){
+					//get up to 3 doors that are loading routeID
+					break;
+				}				
+			}
+			
+			
+			return doorDestinations;
+		}
+		return null;
+		
+	}
+}

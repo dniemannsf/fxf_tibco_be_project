@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="Kronos" description="Kronos event update published from Kronos app" GUID="B14C2BD0-8A80-1AEA-2178-D8BFC9CCE981" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:timeclkPunchHist&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInKronos" destinationName="InboundKronosUpdate">
+  <extendedProperties/>
+  <properties name="employeeID" ownerProjectName="DockOperations" ownerPath="/Events/Kronos"/>
+  <properties name="beginDayTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/Kronos"/>
+  <properties name="punchTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Events/Kronos"/>
+  <properties name="punchTypeCode" ownerProjectName="DockOperations" ownerPath="/Events/Kronos"/>
+  <properties name="currentRoleCode" ownerProjectName="DockOperations" ownerPath="/Events/Kronos"/>
+  <properties name="punchShiftCode" ownerProjectName="DockOperations" ownerPath="/Events/Kronos"/>
+  <properties name="punchShiftDescription" ownerProjectName="DockOperations" ownerPath="/Events/Kronos"/>
+  <properties name="manualPunchFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/Kronos"/>
+  <properties name="inPunchOutPunchFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/Kronos"/>
+  <properties name="action" ownerProjectName="DockOperations" ownerPath="/Events/Kronos"/>
+  <properties name="inMealOutMealFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Events/Kronos"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://fedex.eden.kronos.messaging/TimeclkPunchHist"/>
+  <registryImportEntries location="Schemas\DBConcepts\KRONOS\Kronos.xsd" namespace="http://fedex.eden.kronos.messaging/TimeclkPunchHist"/>
+  <expiryAction name="Kronos_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="kronos" type="/Events/Kronos"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

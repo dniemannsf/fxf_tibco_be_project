@@ -1,0 +1,138 @@
+/**
+ * @description Load ShipmentItem records from DB2 
+ */
+void rulefunction RuleFunctions.Startup.loadShipmentItems {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		//RuleFunctions.Utils.lockConcept("loadStats",false);
+		RuleFunctions.FdxAppLogger.info("ShipmentItems load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		DateTime loadShipmentItemStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadShipmentItems - starting to initialize ShipmentItem concepts *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);	
+		
+		try {
+			Concept[] records = null;
+			if(dbOwner == "PROD"){
+				//Application is running in the production envrironment. So we want to pull data from production database using production query.
+				RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+				  records = Database.queryUsingSQL(
+				  "/Concepts/HRO_DBT2/FFTA/SHIPMENT_ITEM",
+				  "SELECT D.FK_PRO_NUMBER, D.FK_SUFFIX_NUMBER, D.LINE_NUMBER, D.KEYWORD_CODE  " +
+				  "FROM  SHIPMENT_LOCATION A,  SHIPMENT B, EQUIPMENT C, SHIPMENT_ITEM D " +
+				  "WHERE A.FK_PRO_NUMBER = B.PRO_NUMBER   " +
+				  "AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NUMBER  " +
+				  "AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID  " +
+				  "AND A.FK_UNIT_NUMBER = C.UNIT_NO   " +
+				  "AND A.FK_UNIT_TYPE = C.UNIT_TYPE  " +
+				  "AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID   " +
+				  "AND B.ACT_DELIVERY_TSP = '0001-01-01-00.00.00'  " +
+				  "AND C.CURR_CC_ID " + serviceCenters + " " +
+				  "AND A.FK_PRO_NUMBER = D.FK_PRO_NUMBER   " +
+				  "AND A.FK_SUFFIX_NUMBER = D.FK_SUFFIX_NUMBER " +  
+				  "AND D.TYPE_CODE = 'K' " +
+				  "AND D.KEYWORD_CODE IN (SELECT  tf_keywd from tfmtb030 " +
+				  "where tf_cmpny = '1' " +
+				  "and  outbound_door_flg = 'Y' " +
+				  "and tf_expdt > current date)  " +
+					"WITH UR",
+					false);					
+			}
+			else{
+				//Application is running in the TEST/QA envrironment. So we want to pull data from TEST/QA database using TEST/QA specific query.
+				RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+				RuleFunctions.FdxAppLogger.info("Days are " + days);	
+				  records = Database.queryUsingSQL(
+				  "/Concepts/HRO_DBT2/FFTA/SHIPMENT_ITEM",
+				  "SELECT D.FK_PRO_NUMBER, D.FK_SUFFIX_NUMBER, D.LINE_NUMBER, D.KEYWORD_CODE  " +
+				  "FROM  SHIPMENT_LOCATION A,  SHIPMENT B, EQUIPMENT C, SHIPMENT_ITEM D " +
+				  "WHERE A.FK_PRO_NUMBER = B.PRO_NUMBER   " +
+				  "AND A.FK_SUFFIX_NUMBER = B.SUFFIX_NUMBER  " +
+				  "AND A.FK_UNIT_OWNER_ID = C.UNIT_OWNER_ID  "+
+				  "AND A.FK_UNIT_NUMBER = C.UNIT_NO   " +
+				  "AND A.FK_UNIT_TYPE = C.UNIT_TYPE  " +
+				  "AND A.FK_UNIT_DOM_CC_ID = C.UNIT_DOMICLE_CC_ID   "+
+				  "AND B.ACT_DELIVERY_TSP = '0001-01-01-00.00.00'  " +
+				  "AND A.ACTIVITY_TIMESTAMP "+ days +" " +
+				  "AND C.CURR_CC_ID " + serviceCenters + " " +
+				  "AND A.FK_PRO_NUMBER = D.FK_PRO_NUMBER   " +
+				  "AND A.FK_SUFFIX_NUMBER = D.FK_SUFFIX_NUMBER " +  
+				  "AND D.TYPE_CODE = 'K' " +
+				  "AND D.KEYWORD_CODE IN (SELECT  tf_keywd from tfmtb030 " +
+				  "where tf_cmpny = '1' " +
+				  "and  outbound_door_flg = 'Y' " +
+				  "and tf_expdt > current date)  " +
+					"WITH UR",
+					false);					
+			}
+
+			RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+				records@length);
+			int shipmentItemCount = 0;
+			
+			// Temporarry Code, to be commented 
+//			Concepts.Shipment.ShipmentItem[] sampleArray = Concepts.Shipment.ShipmentItem[8]{};	
+			for (int i = 0; i < records@length; i++) {			
+				// Temp Code
+//				int monthsCount = 0;
+				
+				Concepts.HRO_DBT2.FFTA.SHIPMENT_ITEM temp  = records[i];
+		
+				String proNumber = String.trim(temp.FK_PRO_NUMBER);
+				String suffix = String.trim(temp.FK_SUFFIX_NUMBER);
+				//String lineNumber = String.trim(temp.LINE_NUMBER);
+				String specialHandlingCode = String.trim(temp.KEYWORD_CODE);
+								
+				// Check for the ShipmentItem concept. If it doesn't exist, create it
+				String shipmentItemExternalID = RuleFunctions.Shipment.generateShipmentItemExtId(RuleFunctions.Utils.myTrim(proNumber), 
+				RuleFunctions.Utils.myTrim(suffix), RuleFunctions.Utils.myTrim(specialHandlingCode));
+					
+				//Concepts.Shipment.Shipment shipment = Cluster.DataGrid.CacheLoadConceptByExtId(shipmentExternalID,false);
+				Concepts.Shipment.ShipmentItem shipmentItem = RuleFunctions.Instance.getByExtIdByUri(shipmentItemExternalID, "/Concepts/Shipment/ShipmentItem");
+				if (shipmentItem == null) {
+					//create shipment concept
+					shipmentItemCount++;
+					shipmentItem  = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentItem}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentItemExternalID\"/>\n    <xsl:param name=\"proNumber\"/>\n    <xsl:param name=\"suffix\"/>\n    <xsl:param name=\"specialHandlingCode\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentItemExternalID\"/>\n                </xsl:attribute>\n                <trackingID>\n                    <xsl:value-of select=\"$proNumber\"/>\n                </trackingID>\n                <trackingIDSuffix>\n                    <xsl:value-of select=\"$suffix\"/>\n                </trackingIDSuffix>\n                <specialHandlingCode>\n                    <xsl:value-of select=\"$specialHandlingCode\"/>\n                </specialHandlingCode>\n                <asID>\n                    <xsl:value-of select=\"$shipmentItemExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					ASFunctions.saveConcept(shipmentItem,RuleFunctions.Helper.getConceptTTL(shipmentItem));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(shipmentItem);
+				}
+				else{
+					ASFunctions.saveConcept(shipmentItem,RuleFunctions.Helper.getConceptTTL(shipmentItem));
+					// changes to improve startup perf - 3822215
+					Instance.deleteInstance(shipmentItem);
+				}
+			}
+
+			DateTime loadShipmentItemEndTime = DateTime.now();
+			long totalLoadTime1 = DateTime.getTimeInMillis(loadShipmentItemEndTime) - DateTime.getTimeInMillis(loadShipmentItemStartTime);
+			
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("Shipment Item total: " + String.valueOfInt(shipmentItemCount));
+			RuleFunctions.FdxAppLogger.info("Shipment Item load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("Shipment Item load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime1),"mm:ss"));	
+						
+			RuleFunctions.FdxAppLogger.info("=============================================");
+
+			
+		records = null;
+		} catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadShipmentItems" + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadShipmentItems - Connection released to connection pool");
+			Database.unsetConnection();	
+		}
+	}
+}

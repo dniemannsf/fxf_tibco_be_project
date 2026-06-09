@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayDetailsRequest"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayDetailsRequest"
+	 elementFormDefault="unqualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="BayDetailsRequest">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="ServiceCenterID" maxOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ServiceCenterID" type="xs:string"/>
+</xs:schema>

@@ -1,0 +1,190 @@
+/**
+ * @description 
+ */
+String[] rulefunction RuleFunctions.Utils.FXFSort.doorBaySort {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String strObject;
+		String objectType;
+		String incomingRequestChannel;		
+	}
+	body {
+		//RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.Utils.FXFSort.doorBaySort : " + strObject, incomingRequestChannel);
+		int index = 0;
+		if(objectType == "DOOR"){
+			// Input strings represent door objects
+			//String[] doors = String[] {};
+			String[] doors = null;
+			
+			if(String.contains(strObject,",")){
+				// have more than one door so apply split to get String departTimestamp-doorID values in array
+				doors = String.split(strObject,","); 
+			}
+			else{
+				//Only have one door. So set position 0 of door array equal the strObject.
+				doors = String[] {""};
+				doors[0] = strObject; 
+			}
+			
+			int numberOfDoors = doors@length;
+			//RuleFunctions.Utils.FXFlog.logOTPInfo("RuleFunctions.Utils.FXFSort.doorBaySort: Doors array length" + doors@length, incomingRequestChannel);
+			String[] doorDestinations = String[numberOfDoors] {};
+			String temp = null;
+			boolean sort = true;
+			
+			if(numberOfDoors == 0){
+				// no doors to process return null
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.FXFSort.doorBaySort- No Doors to process. exit function");
+				
+				return null;
+			}
+			else if(numberOfDoors == 1){
+				// Only have one door so return it
+			   	doorDestinations[0] = "D" + String.substringAfter(doors[0],";");
+			   	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Utils.FXFSort.doorBaySort- Only one door: " + doorDestinations[0]);
+			   	
+				return doorDestinations;
+			}
+			else if(numberOfDoors > 1){
+				// have more than one door so sort doors by departure time and door number
+				//for debug purpose only 
+				for(int l=0;l < doors@length;l++){
+					//printing out sorted array
+					//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.doorBaySort- PRE-SORTED position" +String.valueOfInt(l) +" "+ doors[l],incomingRequestChannel);
+					
+				}
+								
+				for( int i=0; i < doors@length-1; i++){
+					for(int k=1; k < doors@length; k++){
+						if(BEDateTimeAfter(DateTime.parseString(String.substringBefore(doors[i],";"),"yyyy-MM-dd HH:mm") ,DateTime.parseString(String.substringBefore(doors[k],";"),"yyyy-MM-dd HH:mm") )){
+							// need to swap positions in array
+							temp = doors[i];
+							doors[i] = doors[k];
+							doors[k] = temp;
+						}
+						else if(BEDateTimeEquals(DateTime.parseString(String.substringBefore(doors[i],";"),"yyyy-MM-dd HH:mm") ,DateTime.parseString(String.substringBefore(doors[k],";"),"yyyy-MM-dd HH:mm") )){
+							// dates are equal so we need to sort by door number.
+							if(Number.valueOfString(String.substringAfter(doors[k],";"),10) < Number.valueOfString(String.substringAfter(doors[i],";"),10)){
+								// need to swap doors 
+								temp = doors[i];
+								doors[i] = doors[k];
+								doors[k] = temp;
+							}
+						}
+					}
+				}
+				
+				//for debug purpose only 
+				for(int l=0;l < doors@length;l++){
+					//printing out sorted array
+					//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.doorBaySort- TIMESTAMP-SORTED position" +String.valueOfInt(l) +" "+ doors[l],incomingRequestChannel);
+					
+				}
+				
+				/*Now make sure doors with same depart time are sorted by door number; Cases first sort may have missed*/
+			
+				for( int i=0; i < doors@length-1; i++){
+					for(int k=i+1; k < doors@length; k++){ // 25 APR 2013, SXJ2820...fixed this for defect 7036...added k=i+1 instead of k=1
+						 if(BEDateTimeEquals(DateTime.parseString(String.substringBefore(doors[i],";"),"yyyy-MM-dd HH:mm") ,DateTime.parseString(String.substringBefore(doors[k],";"),"yyyy-MM-dd HH:mm") )){
+							// dates are equal so we need to sort by door number.
+							//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.doorBaySort pos: " + k +" value: " + Number.valueOfString(String.substringAfter(doors[k],";"),10) + " pos: " + i +" value: " + Number.valueOfString(String.substringAfter(doors[i],";"),10),incomingRequestChannel);
+							if(Number.valueOfString(String.substringAfter(doors[k],";"),10) < Number.valueOfString(String.substringAfter(doors[i],";"),10)){
+								// need to swap doors 
+								//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.doorBaySort swap " + Number.valueOfString(String.substringAfter(doors[k],";"),10) +" and " +Number.valueOfString(String.substringAfter(doors[i],";"),10),incomingRequestChannel);
+								temp = doors[i];
+								doors[i] = doors[k];
+								doors[k] = temp;
+							}
+						}
+					}
+				}
+				
+				for(int l=0;l < doors@length;l++){
+					//printing out sorted array
+					doorDestinations[l] = "D" + String.substringAfter(doors[l],";");
+					index++;
+					//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.doorBaySort- TIMESTAMP-DOOR-SORTED position" +String.valueOfInt(l) +" "+ doors[l], incomingRequestChannel);
+					if(index == 3){
+					 break;
+					}
+				}
+				return doorDestinations;
+			}
+			return null;
+		}
+		
+		/*Sort bays */
+		if(objectType == "BAY"){
+			// Input strings represent door objects
+			String[] bays = null;
+			
+			if(String.contains(strObject,",")){
+				bays = String.split(strObject,","); 
+			}
+			else{
+				bays = String[1] {};
+				bays[0] = strObject; 
+			}
+			
+			int numberOfBays = bays@length;
+			String[] bayDestinations = String[numberOfBays] {};
+			String temp = null;
+			boolean sort = true;
+			
+			if(numberOfBays == 0){
+				// no bays to process return null
+				//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.doorBaySort- No Bays to process.", incomingRequestChannel);
+				return null;
+			}
+			else if(numberOfBays == 1){
+				// Only have one bay so return it
+			   	//bayDestinations[0] = "B-" + String.substringAfter(bays[0],"-");
+			   	bayDestinations[0] = "B" + (bays[0]);
+			   	//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.doorBaySort- Only one door: " + bayDestinations[0], incomingRequestChannel);
+			   	
+				return bayDestinations;
+			}
+			else if(numberOfBays > 1){
+				// have more than one bay so sort bays by bay number
+				//for debug purpose only 
+				for(int l=0;l < bays@length;l++){
+					//printing out sorted array
+					//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.doorBaySort- BAY PRE-SORTED position" +String.valueOfInt(l) +" "+ bays[l], incomingRequestChannel);
+					
+				}
+								
+				
+				for( int i=0; i < bays@length-1; i++){
+						for(int k=1; k < bays@length; k++){
+						// Sort by bay number.
+						//if(Number.valueOfString(String.substringAfter(bays[k],"-"),10) < Number.valueOfString(String.substringAfter(bays[i],"-"),10)){
+						// Commented above by SXJ2820, 2 APR 2013
+						if(Number.valueOfString(bays[k],10) < Number.valueOfString(bays[i],10)){
+							// need to swap doors 
+							temp = bays[i];
+							bays[i] = bays[k];
+							bays[k] = temp;
+						}
+					}
+				}
+				
+				for(int l=0;l < bays@length;l++){
+					//printing out sorted array
+					//bayDestinations[l] = "B-" + String.substringBefore(bays[l],"-");
+					// Commented above by SXJ2820, 2 APR 2013
+					bayDestinations[l] = "B" + bays[l];
+					index++;
+					//RuleFunctions.Utils.FXFlog.logOTPDebug("RuleFunctions.Utils.FXFSort.doorBaySort- BAY SORTED position" +String.valueOfInt(l) +" "+ bays[l], incomingRequestChannel);
+					if(index == 3){
+					 break;
+					}
+				}
+				return bayDestinations;
+			}
+			return null;
+		}
+		return null;
+	}
+}

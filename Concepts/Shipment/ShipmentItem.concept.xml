@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Shipment/" folder="/Concepts/Shipment/" name="ShipmentItem" description="BE shipment Item model used to store information in cache about a FedEx shipmentItem" GUID="9923B2B1-3F17-135F-1437-BCA97F2A669B" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="trackingID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="trackingIDSuffix" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="lineNumber" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="specialHandlingCode" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/Shipment"/>
+  <properties name="natllMtrFrtClass" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentItem"/>
+  <properties name="fbClassRatingCd" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentItem"/>
+  <properties name="nMFCSubClassCd" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentItem"/>
+  <properties name="dimensionProperties" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/Shipment/ShipmentItem"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Shipment/ShipmentItem"/>
+</element:Concept>

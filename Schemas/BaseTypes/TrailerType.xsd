@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/trailer"
+	elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:door="http://www.fedex.com/xmlns/fdfr/fxfops/alert/door"
+	xmlns:common="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes"
+	xmlns:shipment="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/ShipmentTypes"
+	xmlns:trailer="http://www.fedex.com/xmlns/fdfr/fxfops/trailer">
+
+	<xsd:import
+		namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes"
+		schemaLocation="CommonTypes.xsd" />
+
+	<xsd:import
+		namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/ShipmentTypes"
+		schemaLocation="ShipmentTypes.xsd" />
+	<xsd:complexType name="TrailerIDType" final="" block="extension">
+		<xsd:sequence>
+			<xsd:element name="trailerUnitID" type="xsd:string"	minOccurs="1" />
+			<xsd:element name="trailerOwnerID" type="xsd:string" minOccurs="1" />
+			<xsd:element name="trailerSubType" type="xsd:string" minOccurs="0" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TrailerDetailType" final=""
+		block="extension">
+		<xsd:sequence>
+			<xsd:element name="status" type="xsd:string" minOccurs="1" />
+			<xsd:element name="location" type="common:LocationType"
+				minOccurs="0" />
+			<xsd:element name="earliestCutTime" type="xsd:dateTime"
+				minOccurs="0" />
+			<xsd:element name="estimatedArrivalTime" type="xsd:dateTime"
+				minOccurs="0" />
+			<xsd:element name="serviceType" type="xsd:string"
+				minOccurs="0" />
+			<xsd:element name="headLoad" type="xsd:string" minOccurs="0" />
+			<xsd:element name="quadCode" type="xsd:string" minOccurs="0" />
+			<xsd:element name="destinationServiceCenter" type="xsd:string"
+				minOccurs="0" />
+			<xsd:element name="destinationCloseType" type="xsd:string"
+				minOccurs="0" />
+			<xsd:element name="originServiceCenter" type="xsd:string"
+				minOccurs="0" />
+			<xsd:element name="driverId" type="xsd:string"
+				minOccurs="0" />
+			<xsd:element name="driverLastName" type="xsd:string"
+				minOccurs="0" />
+			<xsd:element name="driverFirstName" type="xsd:string"
+				minOccurs="0" />								
+			<xsd:element name="startActivityDate" type="xsd:dateTime"
+				minOccurs="0" />			
+			<xsd:element name="shipmentSummary" type="shipment:ShipmentSummaryType" />
+			<xsd:element name="trailerID" type="trailer:TrailerIDType" />
+
+			<xsd:element name="expdteGurantdShipmentFlag" type="xsd:boolean"
+				minOccurs="0" />			
+			<xsd:element name="expedited" type="xsd:boolean"
+				minOccurs="0" />
+			<xsd:element name="guaranteed" type="xsd:boolean"
+				minOccurs="0" />								
+			<xsd:element name="distressAltRouteShipmentFlag" type="xsd:boolean"
+				minOccurs="0" />
+			<xsd:element name="shipmentCountWithSameECT" type="xsd:int"
+				minOccurs="0" />																						
+		</xsd:sequence>
+	</xsd:complexType>
+</xsd:schema>

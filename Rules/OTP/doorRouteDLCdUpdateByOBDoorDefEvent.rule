@@ -1,0 +1,65 @@
+/**
+ * @description Updates door routes delay code when processing OB Door Defintion FOUND DID NOT NEED. Depricated!!!!
+ * @author LALIT751894LT3
+ */
+rule Rules.OTP.doorRouteDLCdUpdateByOBDoorDefEvent {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.OTP.ObDoorDefinition inObDoorDefinition; 
+		Concepts.OTP.DoorRoute doorRoute; 
+	}
+	when {
+		inObDoorDefinition.serviceCenter == doorRoute.serviceCenterID;
+		inObDoorDefinition.doorID == doorRoute.doorID;
+		inObDoorDefinition.typeCode == "SD";	
+	}
+	then {
+		//RLB0506 ADD 15May2014 SD Code
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.doorRouteDLCdUpdateByOBDoorDefEvent: Processing ObDoorDef Event for DoorID/DoorRouteExtId/ActionCode/routeID :"+inObDoorDefinition.doorID+"/"+doorRoute.asID+"/"+inObDoorDefinition.actionCode +"/"+ doorRoute.routeID); 
+		try{
+			if(doorRoute != null){ 
+				String obDoorExtID = RuleFunctions.OTP.extIDFunctions.generateOBDoorExtID(inObDoorDefinition.serviceCenter, inObDoorDefinition.doorID, inObDoorDefinition.lineDest, inObDoorDefinition.lineDestType, inObDoorDefinition.typeCode, inObDoorDefinition.routeID);
+				int codeCount = 0;					
+				Concepts.OTP.OBDoorDefinition oBDoorDef = Instance.getByExtId(obDoorExtID);
+				
+				if(inObDoorDefinition.actionCode == "ADD"){
+					// Need to check if doorRoute.delaycodes is empty or not and then append this value to existing value
+					//DoorRoute.delayCodes arrayr is empty
+					if(doorRoute.delayCodes@length == 0){
+						
+						doorRoute.delayCodes[doorRoute.delayCodes@length] = inObDoorDefinition.routeID;
+						codeCount = doorRoute.delayCodes@length;
+						doorRoute.delayCodeCount = codeCount;
+						RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteDLCdUpdateByOBDoorDefEvent- Added " +inObDoorDefinition.routeID+ " to DoorRoute: "+doorRoute.asID+ " ArrayCnt: " +doorRoute.delayCodeCount);
+						
+					}
+					else{
+						//DoorRoute.delayCodes is not empty so need to append the OBDoorDef routeID
+						doorRoute.delayCodes[doorRoute.delayCodes@length] = inObDoorDefinition.routeID;
+						codeCount = doorRoute.delayCodes@length;
+						doorRoute.delayCodeCount = codeCount;
+						oBDoorDef.routeID = oBDoorDef.routeID +","+ doorRoute.routeID;
+						RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteDLCdUpdateByOBDoorDefEvent- Added " +inObDoorDefinition.routeID+ " to DoorRoute: "+doorRoute.asID+ " ArrayCnt: " +doorRoute.delayCodeCount);
+						
+					}
+					
+				}else if(inObDoorDefinition.actionCode == "DELETE"){
+					//Need to remove delay code from doorRoute.delayCodes property
+					if(Instance.PropertyArray.removeString(doorRoute.delayCodes,inObDoorDefinition.routeID)){
+						codeCount = doorRoute.delayCodes@length;
+						doorRoute.delayCodeCount = codeCount;
+						RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteDLCdUpdateByOBDoorDefEvent- Deleted " +inObDoorDefinition.routeID+ " from DoorRoute "+doorRoute.asID+ " ArrayCnt: " +doorRoute.delayCodeCount);
+					}
+					else{
+						RuleFunctions.FdxAppLogger.debug("Rules.OTP.doorRouteDLCdUpdateByOBDoorDefEvent- DelayCode : "+inObDoorDefinition.routeID +" does not exist for the DoorRoute extId "+doorRoute.asID);
+					}
+				}
+			}
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.OTP.doorRouteDLCdUpdateByOBDoorDefEvent-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace + inObDoorDefinition@extId +" "+ inObDoorDefinition@payload);
+		}
+	}
+}

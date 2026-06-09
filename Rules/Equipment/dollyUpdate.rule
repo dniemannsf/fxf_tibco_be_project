@@ -1,0 +1,104 @@
+/**
+ * @description Rule used to update cache and send out dolly event when a dolly Equipment event is received into BE
+ * @author LAOIT751894LT
+ */
+rule Rules.Equipment.dollyUpdate {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.Equipment inEquipment;
+		Concepts.Equipment.Dolly dolly;
+	}
+	when {
+		inEquipment.unitType == "CV";
+		inEquipment.unitID == dolly.unitID;
+		inEquipment.ownerID == dolly.ownerID;
+	}
+	then {
+		try{
+		  	RuleFunctions.FdxAppLogger.info("Rules.Equipment.dollyUpdate- RTC Processing dolly update. Updating cache for unitID: (" + inEquipment.unitID + ") OwnerID: (" + inEquipment.ownerID +  ") status: (" + inEquipment.status +  ") locationType: (" + inEquipment.locationType +  ") locationCode: (" + inEquipment.locationCode + ") ");
+			//String updateTimeStamp1= XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/DB_LOAD_TSP/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+			//DateTime updateTimeStamp = DateTime.parseString(updateTimeStamp1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+			long updateSequenceNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+		   
+		   	DateTime updateTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inEquipment/payload/xsd3:EQUIPMENT/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/equipment\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inEquipment</variable>\n    </variables>\n</xpath>");
+			if (dolly.DBUpdateTimestamp == null
+					|| dolly.DBUpdateTimestamp < updateTimeStamp
+					|| (dolly.DBUpdateTimestamp == updateTimeStamp
+						&& dolly.DBUpdateSequenceNumber < updateSequenceNumber)){
+							
+				String statusDate1= XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_STATUS_DT/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment");
+				DateTime statusDate = DateTime.parseString(statusDate1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+				String statusTime = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:EQUIPMENT/CURR_STATUS_TM/text()",inEquipment,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/equipment"));
+				String oldExternalLocationId = RuleFunctions.Location.getLocationExtID(dolly.serviceCenterID,dolly.locationType,dolly.locationCode);
+				String dollyExternalLocationID = RuleFunctions.Location.getLocationExtID(inEquipment.serviceCenterID,inEquipment.locationType,inEquipment.locationCode);
+				boolean publishEvent = false;
+				
+				//check to see if dolly has new location or dolly status has changed. 
+				if(inEquipment.status != dolly.status ){
+					//Dolly has changed status
+					dolly.status = inEquipment.status;
+					dolly.activityTimestamp = RuleFunctions.Utils.dateTimeMerge(statusDate,statusTime);
+					publishEvent = true;
+				}
+				
+				if(dolly.locationType != null){
+					
+					//Dolly is in new location
+					String oldLocationType = RuleFunctions.Utils.FXFString.copyString(dolly.locationType);
+					//String oldLocationCode = RuleFunctions.Utils.FXFString.copyString(dolly.locationCode);
+					String oldServiceCenterID = RuleFunctions.Utils.FXFString.copyString(dolly.serviceCenterID);
+					
+					//Update location properties in Dolly concept
+				   	dolly.oldLocationType = oldLocationType;
+					dolly.oldLocationCode = oldLocationType;
+					dolly.oldServiceCenterID = oldServiceCenterID;
+					dolly.locationExternalID = dollyExternalLocationID;
+					dolly.locationType = inEquipment.locationType;
+					dolly.locationCode = inEquipment.locationCode;
+					dolly.serviceCenterID = inEquipment.serviceCenterID;
+					dolly.activityTimestamp = RuleFunctions.Utils.dateTimeMerge(statusDate,statusTime);
+					publishEvent = true;			
+				
+				}
+				else{
+					// for new equipment to cache. we need to add the dolly and set to old location equal to current location
+					//Update location properties in Dolly concept
+				   	dolly.oldLocationType = inEquipment.locationType;
+					dolly.oldLocationCode = inEquipment.locationCode;
+					dolly.oldServiceCenterID = inEquipment.serviceCenterID;
+					dolly.locationExternalID = dollyExternalLocationID;
+					dolly.locationType = inEquipment.locationType;
+					dolly.locationCode = inEquipment.locationCode;
+					dolly.serviceCenterID = inEquipment.serviceCenterID;
+					dolly.activityTimestamp = RuleFunctions.Utils.dateTimeMerge(statusDate,statusTime);
+					publishEvent = true;		
+				}
+				
+				if(publishEvent){
+					//Either location or status of dolly changed so we need to publish the event. So we only publish messages that we are interested in.
+					Events.BEEquipment dollyEvent = Event.createEvent("xslt://{{/Events/BEEquipment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/EquipmentEvent\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"dolly\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;EQUIPMENT&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;DOLLY&quot;\"/>\n                </FX_eventCode>\n                <xsl:if test=\"$dolly/locationType\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$dolly/locationType\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <xsl:if test=\"$dolly/oldServiceCenterID\">\n                    <fromServiceCenterId>\n                        <xsl:value-of select=\"$dolly/oldServiceCenterID\"/>\n                    </fromServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$dolly/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$dolly/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <payload>\n                    <ns:equipment>\n                        <currLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$dolly/locationType\"/>\n                            </locationName>\n                            <xsl:if test=\"$dolly/locationCode\">\n                                <locationCode>\n                                    <xsl:value-of select=\"$dolly/locationCode\"/>\n                                </locationCode>\n                            </xsl:if>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$dolly/serviceCenterID\"/>\n                            </serviceCenterID>\n                        </currLocation>\n                        <dolly>\n                            <xsl:if test=\"$dolly/status\">\n                                <status>\n                                    <xsl:value-of select=\"$dolly/status\"/>\n                                </status>\n                            </xsl:if>\n                            <tmstp>\n                                <xsl:value-of select=\"$dolly/activityTimestamp\"/>\n                            </tmstp>\n                            <unitId>\n                                <xsl:value-of select=\"$dolly/unitID\"/>\n                            </unitId>\n                            <xsl:if test=\"$dolly/ownerID\">\n                                <unitOwnerId>\n                                    <xsl:value-of select=\"$dolly/ownerID\"/>\n                                </unitOwnerId>\n                            </xsl:if>\n                        </dolly>\n                        <oldLocation>\n                            <locationName>\n                                <xsl:value-of select=\"$dolly/oldLocationType\"/>\n                            </locationName>\n                            <xsl:if test=\"$dolly/oldLocationCode\">\n                                <locationCode>\n                                    <xsl:value-of select=\"$dolly/oldLocationCode\"/>\n                                </locationCode>\n                            </xsl:if>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$dolly/oldServiceCenterID\"/>\n                            </serviceCenterID>\n                        </oldLocation>\n                        <type>\n                            <xsl:value-of select=\"&quot;CV&quot;\"/>\n                        </type>\n                    </ns:equipment>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+					
+					RuleFunctions.FdxAppLogger.info("Rules.Equipment.dollyUpdate- RTC Sending dolly event for " + dolly.asID + " oldLocation:" + oldExternalLocationId +  " currLocation:" + dolly.locationExternalID + " status:" +dolly.status); 
+					RuleFunctions.FdxAppLogger.debug(dollyEvent@payload);
+					RuleFunctions.FdxAppLogger.info("Rules.Equipment.dollyUpdate Equipment: SENDING ..dollyEvent@payload.." + dollyEvent@payload);
+					Event.sendEvent(dollyEvent);
+					//Event.consumeEvent(dollyEvent);
+					RuleFunctions.FdxAppLogger.info("Rules.Equipment.dollyUpdate Equipment: AFTER SENDING ..dollyEvent@payload.." + dollyEvent@payload);
+				}
+			}
+			else{
+			// remove out of sequence  remember to remove
+				RuleFunctions.FdxAppLogger.info("Rules.Equipment.dollyUpdate - Equipment event for (" + inEquipment.unitID + ") OwnerID: (" + inEquipment.ownerID +  ") status: (" + inEquipment.status + ") has stale data. Consuming dolly the event ");
+				Event.consumeEvent(inEquipment);
+			}
+				
+		}
+		catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.Equipment.dollyUpdate  -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}	
+	
+	}
+}

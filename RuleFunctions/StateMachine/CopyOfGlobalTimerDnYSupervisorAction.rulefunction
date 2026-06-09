@@ -1,0 +1,100 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.StateMachine.CopyOfGlobalTimerDnYSupervisorAction {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body 
+	{
+		
+		try
+		{
+			RuleFunctions.Utils.FXFlog.DIM_INFO("....DockOperations SupervisorAction GlobalTimer RuleFunction....");
+			
+			long currentTimeinMillis = System.currentTimeMillis();
+		
+			String queryString ="select supaction from /Concepts/People/SupervisorAction as supaction  " +
+								" where supaction.SM_LOGGEDIN_TIMEOUT < " + currentTimeinMillis  +
+								" and supaction.SM_STATE != \"LOGGED-OFF\" " +
+								" order by supaction@id desc;";
+							
+								//+  " and nfmc.active != true" +
+								//" order by nfmc@id desc;";
+								//+  " and nfmc.active = false
+		
+			Object resultList = Query.Util.executeInDynamicQuerySession(queryString, null, true);
+			//TestData.Concepts.NMFCCode[] resultList = Query.Util.executeInDynamicQuerySession(queryString, null, true);
+		
+        	RuleFunctions.Utils.FXFlog.DIM_INFO("SupervisorActionStateMod Retrieved [" + Query.Util.sizeOfList(resultList) + "]  using [" + queryString + "]");
+        	RuleFunctions.Utils.FXFlog.DIM_INFO("NO. OF TIMED OUT  SUPERVISORACTION CONCEPTS ::"+Query.Util.sizeOfList(resultList));
+		
+			while(Query.Util.sizeOfList(resultList) > 0)
+			{
+			
+				Concepts.People.SupervisorAction supactrecord = Query.Util.removeFromList(resultList, 0);
+				
+						
+				Cluster.DataGrid.CacheLoadEntity(supactrecord);
+				
+				RuleFunctions.Utils.FXFlog.DIM_INFO("SupervisorActionStateMod - Gloabal Timer Rule - Before becomeing Active from Gloabal Timer Rule for SupervisorAction supactrecord@extId is "+ supactrecord@extId + " supactrecord.SupervisorId is.. "+supactrecord.SupervisorId +"Instance State : supactrecord.SM_STATE .."+ supactrecord.SM_STATE + "..supactrecord.ServiceCentreId .."+supactrecord.ServiceCentreId);
+				
+				if(supactrecord@extId != null)
+				{			
+					boolean gotLock = RuleFunctions.Utils.lockConcept(supactrecord@extId,false);
+					
+					if(gotLock)
+					{				
+						RuleFunctions.Utils.FXFlog.DIM_INFO("SupAutoLogOffStateMod - GlobalTimer - Got the Lock and Before becomeing Active from Gloabal Timer Rule for NMFC nmfcrecord@extId is "+ supactrecord@extId + " nmfcrecord.code is.. "+supactrecord.SupervisorId +"Instance State : supactrecord.SM_STATE .."+ supactrecord.SM_STATE + "..supactrecord.ServiceCentreId .."+supactrecord.ServiceCentreId);
+						
+						RuleFunctions.FdxAppLogger.info("Concepts.People.AutoLogOffStateModel - Timeout Action LoggedIn to LoggedOff for : " + supactrecord.SupervisorId + " @ " + DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm") );
+						//Create other FX properties - review comment from Robert 11/11/2013
+						Events.SupervisorAction.BESupervisorLogAction BEsupActn = Event.createEvent("xslt://{{/Events/SupervisorAction/BESupervisorLogAction}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"supactrecord\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$supactrecord/SupervisorId\">\n                    <SupervisorId>\n                        <xsl:value-of select=\"$supactrecord/SupervisorId\"/>\n                    </SupervisorId>\n                </xsl:if>\n                <xsl:if test=\"$supactrecord/LoginTimestamp\">\n                    <LoggedInTimestamp>\n                        <xsl:value-of select=\"$supactrecord/LoginTimestamp\"/>\n                    </LoggedInTimestamp>\n                </xsl:if>\n                <AutoLogoffAtTimestamp>\n                    <xsl:value-of select=\"current-dateTime()\"/>\n                </AutoLogoffAtTimestamp>\n                <LoggedInFlag>\n                    <xsl:value-of select=\"false()\"/>\n                </LoggedInFlag>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'SUPERVISOR_ACTION\'\"/>\n                </FX_eventCode>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"\'SUPERVISOR\'\"/>\n                </FX_domain>\n                <xsl:if test=\"$supactrecord/ServiceCentreId\">\n                    <ServiceCentreId>\n                        <xsl:value-of select=\"$supactrecord/ServiceCentreId\"/>\n                    </ServiceCentreId>\n                </xsl:if>\n                <payload>\n                    <ns:SupervisorAction>\n                        <hdr>\n                            <xsl:attribute name=\"driverEmplId\">\n                                <xsl:value-of select=\"$supactrecord/SupervisorId\"/>\n                            </xsl:attribute>\n                            <xsl:attribute name=\"msgId\">\n                                <xsl:value-of select=\"$globalVariables/Connections/JMS-FXF/MessageId/SupervisorActionMsgId\"/>\n                            </xsl:attribute>\n                            <xsl:attribute name=\"tmstp\">\n                                <xsl:value-of select=\"current-dateTime()\"/>\n                            </xsl:attribute>\n                        </hdr>\n                        <serviceCenterId>\n                            <xsl:value-of select=\"$supactrecord/ServiceCentreId\"/>\n                        </serviceCenterId>\n                        <employeeId>\n                            <xsl:value-of select=\"$supactrecord/SupervisorId\"/>\n                        </employeeId>\n                        <xsl:if test=\"$supactrecord/LoginTimestamp\">\n                            <loginTmstp>\n                                <xsl:value-of select=\"$supactrecord/LoginTimestamp\"/>\n                            </loginTmstp>\n                        </xsl:if>\n                        <autologOffAtTmstp>\n                            <xsl:value-of select=\"current-dateTime()\"/>\n                        </autologOffAtTmstp>\n                        <loggedInFlg>\n                            <xsl:value-of select=\"false()\"/>\n                        </loggedInFlg>\n                    </ns:SupervisorAction>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+
+						//Events.SupervisorAction.BESupervisorLogAction supAction = Event.createEvent("xslt://");
+						RuleFunctions.FdxAppLogger.debug(BEsupActn@payload);
+						//Send outbound event to MT
+						Event.sendEvent(BEsupActn);
+						//Set the login time as null
+						supactrecord.LoginTimestamp=null;
+						supactrecord.LoggedInFlag=false;
+						
+						
+						supactrecord.SM_STATE = "LOGGED-OFF";
+						
+
+
+
+						
+						RuleFunctions.Utils.FXFlog.DIM_INFO("SupAutoLogOffStateMod - Got the Lock and LoginTimestamp is null from Gloabal Timer Rule for SupervisorAction supactrecord@extId is "+ supactrecord@extId + " supactrecord.SupervisorId is.. "+supactrecord.SupervisorId +"Instance State : supactrecord.SM_STATE .."+ supactrecord.SM_STATE + "..supactrecord.ServiceCentreId .."+supactrecord.ServiceCentreId);
+					}
+					else
+					{
+						RuleFunctions.Utils.FXFlog.DIM_INFO("SupAutoLogOffStateMod - Gloabal Timer Rule - Lock failed for SupervisorAction supactrecord@extId is "+ supactrecord@extId + " supactrecord.SupervisorId is.. "+supactrecord.SupervisorId +"Instance State : supactrecord.SM_STATE .."+ supactrecord.SM_STATE + "..supactrecord.ServiceCentreId .."+supactrecord.ServiceCentreId);
+					}
+				}
+				else
+				{
+					RuleFunctions.Utils.FXFlog.DIM_INFO("SupAutoLogOffStateMod - Gloabal Timer Rule for SupervisorAction supactrecord@extId is Null :: "+ supactrecord@extId + " supactrecord.SupervisorId is.. "+supactrecord.SupervisorId +"Instance State : supactrecord.SM_STATE .."+ supactrecord.SM_STATE + "..supactrecord.ServiceCentreId .."+supactrecord.ServiceCentreId);
+				}
+						
+				//Event.sendEvent(Event.createEvent("xslt://{{/TestData/Events/StateMachine/NMFCTimeoutEvt}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"c\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$c/@extId\">\n                    <nMFCExtID>\n                        <xsl:value-of select=\"$c/@extId\"/>\n                    </nMFCExtID>\n                </xsl:if>\n                <retryCount>\n                    <xsl:value-of select=\"1\"/>\n                </retryCount>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>"));
+		    	RuleFunctions.Utils.FXFlog.DIM_INFO("SupAutoLogOffStateMod - After Loggedoff from Gloabal Timer Rule for SupervisorAction supactrecord@extId is "+ supactrecord@extId + " supactrecord.SupervisorId is.. "+supactrecord.SupervisorId +"Instance State : supactrecord.SM_STATE .."+ supactrecord.SM_STATE + "..supactrecord.ServiceCentreId .."+supactrecord.ServiceCentreId);
+		    	
+						
+			}				
+		
+			RuleFunctions.Utils.FXFlog.DIM_INFO("GlobalTimer Retrieving SupervisorAction Timedout events is completed ");
+			
+		}
+		catch(Exception e)
+		{
+			RuleFunctions.FdxAppLogger.error("Concepts.People.SupAutoLogOffStateMod - GlobalTimerDnYSupervisorAction - Rule - GlobalTimerLoggedIn Timeout Action  -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+		
+		
+	}
+}

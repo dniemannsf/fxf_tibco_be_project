@@ -1,0 +1,29 @@
+/**
+ * @description 
+ */
+boolean rulefunction RuleFunctions.Startup.InitialLoadComplete 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		
+	}
+	body 
+	{
+	  	while (RuleFunctions.AS.Common.getSessionLockConceptByLockKey("LOAD-COMPLETE") == null) 
+	  	{
+			RuleFunctions.FdxAppLogger.info(Engine.engineName() +" waiting for initial load to complete. Max time needed 10 minutes");
+			Engine.sleep(60000);
+	  	}
+	  	// Support: resume input destinations (startup RF finished) 
+	  	String[] sChannels = Channel.getAllDestinations();
+        for (int i=0;i<sChannels@length;i++) {
+                Channel.resumeDestination(sChannels[i]);
+        }
+        RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.InitialLoadComplete - Input destinations enabled");
+	  	return true;
+	}
+}

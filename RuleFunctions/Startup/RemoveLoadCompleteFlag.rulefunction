@@ -1,0 +1,22 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.Startup.RemoveLoadCompleteFlag {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		
+		if(RuleFunctions.AS.Common.deleteTuple("LOAD-COMPLETE","SessionLock","lockId"))
+		{
+			RuleFunctions.FdxAppLogger.info("LOAD-COMPLETE FLAG REMOVED");
+		}
+		else
+		{
+			RuleFunctions.FdxAppLogger.info("NO LOAD-COMPLETE FLAG FOUND! MUST BE COLD START!");
+		}
+	}
+}

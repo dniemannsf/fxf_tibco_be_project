@@ -1,0 +1,14 @@
+/**
+ * @description Take a DateTime and returns a "yyyy-MM-dd HH:mm" formated DateTime
+ */
+DateTime rulefunction RuleFunctions.Utils.BEFormatDateTime {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime date;
+	}
+	body {
+		return DateTime.parseString(DateTime.format(date,"yyyy-MM-dd HH:mm"),"yyyy-MM-dd HH:mm");
+	}
+}

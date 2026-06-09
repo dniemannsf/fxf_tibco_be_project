@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/CommonConcepts/" folder="/Concepts/CommonConcepts/" name="SpecialShipments" description="Special Type concept used to return multiple values from a function" GUID="56B5FBD0-F8A2-CD4A-4339-904DAC1D517F" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="Expedite" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/CommonConcepts/SpecialShipments"/>
+  <properties name="guaranteed" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/CommonConcepts/SpecialShipments"/>
+  <properties name="alternateRouteDistressed" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/CommonConcepts/SpecialShipments"/>
+  <properties name="capacityVolFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/CommonConcepts/SpecialShipments"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/CommonConcepts/SpecialShipments"/>
+</element:Concept>

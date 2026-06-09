@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Common/" folder="/Concepts/Common/" name="SessionLockKey" description="" GUID="5F3FD0CC-A975-4A4A-3ED1-76DE4926215A" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="lockId" ownerProjectName="DockOperations" ownerPath="/Concepts/Common/SessionLockKey"/>
+  <properties name="lockSpace" ownerProjectName="DockOperations" ownerPath="/Concepts/Common/SessionLockKey"/>
+</element:Concept>

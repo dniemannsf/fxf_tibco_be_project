@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="SetDepartStartEndTimestamp" description="Used to send event to a preprocessor to set the depart start and end timestamps on shipment route concept after ther startup is complete" GUID="3D5F97E6-3F47-9C51-B7D6-79F748356F5F" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundSetDepartStartEndTmstp">
+  <extendedProperties/>
+  <properties name="dispatchServiceCenterID" ownerProjectName="DockOperations" ownerPath="/Events/OTP/SetDepartStartEndTimestamp"/>
+  <properties name="cycleCode" ownerProjectName="DockOperations" ownerPath="/Events/OTP/SetDepartStartEndTimestamp"/>
+  <properties name="departDateTime" ownerProjectName="DockOperations" ownerPath="/Events/OTP/SetDepartStartEndTimestamp"/>
+  <properties name="shipmentRouteExternalID" ownerProjectName="DockOperations" ownerPath="/Events/OTP/SetDepartStartEndTimestamp"/>
+  <expiryAction name="SetDepartStartEndTimestamp_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="setdepartstartendtimestamp" type="/Events/OTP/SetDepartStartEndTimestamp"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

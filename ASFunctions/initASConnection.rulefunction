@@ -1,0 +1,59 @@
+/**
+ * @description 
+ */
+void rulefunction ASFunctions.initASConnection {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		Object logger = Log.getLogger("ASFunctions.initASConnection");
+		String discoveryURL = System.getGlobalVariableAsString("Connections/AS/DiscoveryURL", "");
+		String memberName = System.getGlobalVariableAsString("Connections/AS/MemberName", "");
+		String listenURL = System.getGlobalVariableAsString("Connections/AS/ListenURL", "");
+		String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "");
+		
+		
+		
+		try {
+			
+			// suspend all the channels
+		 	String[] sChannels = Channel.getAllDestinations();
+        	for (int i=0;i<sChannels@length;i++) {
+                Channel.suspendDestination(sChannels[i]);
+        	}       
+       		 RuleFunctions.FdxAppLogger.info("ASFunctions.initASConnection - Input destinations disabled");
+		
+			//
+			
+			Object def = Metaspace.MemberDef.create();
+						
+			//Metaspace.MemberDef.setDiscovery(def, discoveryURL);
+			//Metaspace.MemberDef.setMemberName(def, memberName);
+			//Metaspace.MemberDef.setListen(def, listenURL);
+						
+			Metaspace.MemberDef.setRemoteDiscovery(def, discoveryURL);
+           	Metaspace.MemberDef.setMemberName(def, Engine.engineName()+DateTime.getTimeInMillis(DateTime.now()));
+			
+			Metaspace.connect(ms, def);
+			while (!ASFunctions.spacesAreReady()) {
+				long waitSec = 10;
+				//Log.log(logger, "info", "Wait %d seconds for EMS metaspace ...", waitSec);
+				RuleFunctions.FdxAppLogger.info("Wait " +waitSec+ " seconds for DockOperations metaspace ...");
+				Engine.sleep(waitSec * 1000);
+			}
+		} catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Error in connecting to "+ms+" spaces " + e@stackTrace);
+			try{
+				Metaspace.close(ms);
+			}
+			catch(Exception e1){
+				RuleFunctions.FdxAppLogger.error("Error in closing to "+ms+" spaces " + e1@stackTrace);
+			}
+			Engine.shutdown(true);
+			// Log.logException(logger, "error", "Failed to connect to %s metaspace", e, ms);
+		}
+	}
+}

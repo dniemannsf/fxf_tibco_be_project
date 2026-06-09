@@ -1,0 +1,27 @@
+/**
+ * @description Given String parameter returns true if the String is in the CMOptions list
+ */
+boolean rulefunction RuleFunctions.VFS.isCMOption {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String cmOption;
+	}
+	body {
+		try{
+			String cmOptions = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/VFS/CMOptions</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+			String[] validCMOptions = String.split(cmOptions,",");
+			
+			for(int i=0;i<validCMOptions@length;i++){
+				if(String.equals(String.trim(cmOption), String.trim(validCMOptions[i]))){
+					return true;
+				}
+			}
+			
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.VFS.isCMOption - Exception occured  :  ("  + e@message + ") StackTrace="+ e@stackTrace + " : cmOption : (" + cmOption+ ") ");
+		}
+		return false;
+	}
+}

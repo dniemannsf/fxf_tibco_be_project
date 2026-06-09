@@ -1,0 +1,14 @@
+/**
+ * @description Take a String and returns a "HH:mm:SS" formated DateTime
+ */
+DateTime rulefunction RuleFunctions.OTP.getServiceCenterDateTimeFromString {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String timeString;
+	}
+	body {
+		return DateTime.parseString(timeString, "HH:mm:ss");
+	}
+}

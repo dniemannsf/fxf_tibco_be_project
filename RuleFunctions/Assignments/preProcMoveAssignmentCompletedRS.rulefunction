@@ -1,0 +1,52 @@
+/**
+ * @description receives MoveAssignmentCompletedRS events and passes it on to PND or ROAD MT
+ */
+void rulefunction RuleFunctions.Assignments.preProcMoveAssignmentCompletedRS {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.MoveAssignmentCompletedRS moveAssignmentCompletedRS;
+		
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.debug(moveAssignmentCompletedRS@payload);
+			
+			if (moveAssignmentCompletedRS@payload == null){
+				//log error message if payload of MoveAssignmentCompletedRS event is null
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Assignments.preProcMoveAssignmentCompletedRS- MovesAssignmentCompletedRS was null");
+			}
+			else{
+			//set JMS properties for forward MoveAssignmentCompletedRS event to Road or PND MT 
+			    String driverType = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/ns:MoveAssignmentCompletedRS/hdr/@driverType/text()",moveAssignmentCompletedRS,"ns=http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentCompletedRS,ns1=http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType,ns2=http://fedex.eden.messaging/EdenDockYardEvents/basetypes/statusType"));
+				String employeeID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/ns:MoveAssignmentCompletedRS/hdr/@driverEmplId/text()",moveAssignmentCompletedRS,"ns=http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentCompletedRS,ns1=http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType,ns2=http://fedex.eden.messaging/EdenDockYardEvents/basetypes/statusType"));
+				String unitID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/ns:MoveAssignmentCompletedRS/hdr/@driverEquipId/text()",moveAssignmentCompletedRS,"ns=http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentCompletedRS,ns1=http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType,ns2=http://fedex.eden.messaging/EdenDockYardEvents/basetypes/statusType"));
+				if(driverType != null){
+					moveAssignmentCompletedRS.FX_domain = "ASSIGNMENT";
+					moveAssignmentCompletedRS.FX_eventCode = RuleFunctions.Assignments.getFX_eventCode(driverType);
+					moveAssignmentCompletedRS.FX_sourceSystem = "FXF";
+					moveAssignmentCompletedRS.FX_subEventCode = "";
+					
+				    RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.preProcMoveAssignmentCompletedRS- unitID:" +unitID+ " employeeID:" +employeeID+ " driverType:" +driverType+ " moveType:" + moveAssignmentCompletedRS.FX_eventCode);
+					//send out MoveAssignmentCompletedRS event
+					 Events.BEMoveAssignmentCompletedRS moveAssignmentCompletedEvent = Event.createEvent("xslt://{{/Events/BEMoveAssignmentCompletedRS}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentCompletedRS\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"moveAssignmentCompletedRS\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$moveAssignmentCompletedRS/FX_sourceSystem\">\n                    <FX_sourceSystem>\n                        <xsl:value-of select=\"$moveAssignmentCompletedRS/FX_sourceSystem\"/>\n                    </FX_sourceSystem>\n                </xsl:if>\n                <xsl:if test=\"$moveAssignmentCompletedRS/FX_domain\">\n                    <FX_domain>\n                        <xsl:value-of select=\"$moveAssignmentCompletedRS/FX_domain\"/>\n                    </FX_domain>\n                </xsl:if>\n                <xsl:if test=\"$moveAssignmentCompletedRS/FX_eventCode\">\n                    <FX_eventCode>\n                        <xsl:value-of select=\"$moveAssignmentCompletedRS/FX_eventCode\"/>\n                    </FX_eventCode>\n                </xsl:if>\n                <xsl:if test=\"$moveAssignmentCompletedRS/FX_subEventCode\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$moveAssignmentCompletedRS/FX_subEventCode\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <messageID>\n                    <xsl:value-of select=\"\'122\'\"/>\n                </messageID>\n                <payload>\n                    <ns:MoveAssignmentCompletedRS>\n                        <hdr>\n                            <xsl:attribute name=\"driverEmplId\">\n                                <xsl:value-of select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@driverEmplId\"/>\n                            </xsl:attribute>\n                            <xsl:if test=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@driverType\">\n                                <xsl:attribute name=\"driverType\">\n                                    <xsl:value-of select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@driverType\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@driverEquipId\">\n                                <xsl:attribute name=\"driverEquipId\">\n                                    <xsl:value-of select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@driverEquipId\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@msgId\">\n                                <xsl:attribute name=\"msgId\">\n                                    <xsl:value-of select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@msgId\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@msgInstance\">\n                                <xsl:attribute name=\"msgInstance\">\n                                    <xsl:value-of select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@msgInstance\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@sessionId\">\n                                <xsl:attribute name=\"sessionId\">\n                                    <xsl:value-of select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@sessionId\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:if test=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@sourceAddr\">\n                                <xsl:attribute name=\"sourceAddr\">\n                                    <xsl:value-of select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@sourceAddr\"/>\n                                </xsl:attribute>\n                            </xsl:if>\n                            <xsl:attribute name=\"tmstp\">\n                                <xsl:value-of select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/hdr/@tmstp\"/>\n                            </xsl:attribute>\n                        </hdr>\n                        <status>\n                            <success>\n                                <xsl:value-of select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/status/success\"/>\n                            </success>\n                            <xsl:for-each select=\"$moveAssignmentCompletedRS/payload/ns:MoveAssignmentCompletedRS/status/errors\">\n                                <errors>\n                                    <code>\n                                        <xsl:value-of select=\"code\"/>\n                                    </code>\n                                    <text>\n                                        <xsl:value-of select=\"text\"/>\n                                    </text>\n                                </errors>\n                            </xsl:for-each>\n                        </status>\n                    </ns:MoveAssignmentCompletedRS>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+				 	 RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.preProcMoveAssignmentCompletedRS- Sending MoveAssignmentCompletedRS for driver:" + employeeID);
+				 	 RuleFunctions.FdxAppLogger.debug(moveAssignmentCompletedEvent@payload);
+				 	 RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.preProcMoveAssignmentCompletedRS..SENDING moveAssignmentCompletedEvent@payload:.."+moveAssignmentCompletedEvent@payload);
+				 	 Event.sendEvent(moveAssignmentCompletedEvent);
+				 	
+				 	 Event.consumeEvent(moveAssignmentCompletedRS);
+				 	 RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.preProcMoveAssignmentCompletedRS..After SENDING moveAssignmentCompletedEvent@payload:.."+moveAssignmentCompletedEvent@payload);
+				 	
+				}
+				else{
+				 	RuleFunctions.FdxAppLogger.error("RuleFunctions.Assignments.preProcMoveAssignmentCompletedRS- Message driverType is null! unitID:" + unitID + " Cusuming event!");
+				    Event.consumeEvent(moveAssignmentCompletedRS);
+				}			
+			}
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Assignments.preProcMoveAssignmentCompletedRS - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace+ " : event payoad is : (" + moveAssignmentCompletedRS@payload + ") ");							
+		}		
+	}
+}

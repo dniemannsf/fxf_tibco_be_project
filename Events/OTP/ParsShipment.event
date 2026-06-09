@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/OTP/" folder="/Events/OTP/" name="ParsShipment" description="Event for inbound PARS_SHIPMENT feed" GUID="27B14DB0-7745-4BE1-4C9E-427D2C366A2E" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx2:PARS_SHIPMENT&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYInParsShipment" destinationName="InboundParsShipmentUpdate">
+  <extendedProperties/>
+  <properties name="proSuffixNumber" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ParsShipment"/>
+  <properties name="internationalFlag" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ParsShipment"/>
+  <properties name="cargoAdminFlag" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ParsShipment"/>
+  <properties name="curentStage" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ParsShipment"/>
+  <properties name="proNumber" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ParsShipment"/>
+  <properties name="extID" ownerProjectName="DockOperations" ownerPath="/Events/OTP/ParsShipment"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx2" namespace="http://www.fedex.com/xmlns/fdfr/cdc/parsShipment"/>
+  <registryImportEntries location="Schemas\DBConcepts\cdc\PARS_SHIPMENT.xsd" namespace="http://www.fedex.com/xmlns/fdfr/cdc/parsShipment"/>
+  <expiryAction name="ObDoorDefinition_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="obdoordefinition" type="/Events/OTP/ObDoorDefinition"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

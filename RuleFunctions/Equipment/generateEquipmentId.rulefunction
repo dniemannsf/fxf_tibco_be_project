@@ -1,0 +1,20 @@
+/**
+ * @returns a String equipment external ID for trailers, dollies and tractors 
+ */
+String rulefunction RuleFunctions.Equipment.generateEquipmentId {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String unitType;
+		String unit;
+		String owner;
+		
+	}
+	body {
+		if(owner == null || owner@length == 0)
+			return unitType + "-" + unit;
+		else
+		return unitType + "-" + unit + "-" + owner;
+	}
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry exported="true" kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry exported="true" kind="con" path="BE_CLASSPATH_CONTAINER"/>
+	<classpathentry kind="src" path="JavaSrc"/>
+	<classpathentry kind="lib" path="C:/mavenrepo/.m2/com/tibco/be/as-common/2.4/as-common-2.4.jar"/>
+	<classpathentry kind="lib" path="C:/mavenrepo/.m2/com/tibco/be/as-common/2.4/SaxHandler.jar"/>
+	<classpathentry kind="output" path="JavaBin"/>
+</classpath>

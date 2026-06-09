@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TractorType"
+	xmlns:tractor="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TractorType"
+	elementFormDefault="unqualified" xmlns:common="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes">
+	<xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes" schemaLocation="CommonTypes.xsd"></xsd:import>
+
+	<xsd:complexType name="TractorType">
+		<xsd:sequence>			
+			<xsd:element name="status" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="tmstp" type="xsd:dateTime" maxOccurs="1" minOccurs="1"/>
+			<xsd:element name="unitId" type="xsd:string" maxOccurs="1" minOccurs="1"/>
+			<xsd:element name="unitOwnerId" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<xsd:element name="unitSubType" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+</xsd:schema>

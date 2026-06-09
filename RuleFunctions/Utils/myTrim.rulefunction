@@ -1,0 +1,24 @@
+/**
+ * @description Checks string value to see if its null before trying to trim to avoid null excepts
+ */
+String rulefunction RuleFunctions.Utils.myTrim {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		 String value;
+	}
+	body {
+		if(value != null){
+			String trimmedValue = String.trim(value);
+			if(String.length(trimmedValue) == 0){
+				// added to make sure all spaces inputs are changed to nulls to be consistent.
+				return null;
+			}
+			else{
+				return trimmedValue;
+			}
+		}
+	    else return value;
+	}
+}

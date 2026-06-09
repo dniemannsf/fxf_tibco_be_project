@@ -1,0 +1,53 @@
+/**
+ * @description Retrieve array of concepts from AS metaspace by list of extIds.
+ */
+Object rulefunction ASFunctions.getAllConcepts {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String conceptUrl;
+		String[] extIds;
+	}
+	body {
+		Object logger = Log.getLogger("ASFunctions.getAllConcepts");
+		if (null == extIds || extIds@length == 0) {
+			Log.log(logger, "info", "No extId is specified for get-all");
+			return null;
+		}
+		int lastSlash = String.lastIndexOfString(conceptUrl, 0, "/");
+		String spaceName = String.substring(conceptUrl, lastSlash+1, String.length(conceptUrl));
+		Log.log(logger, "info", "Retrieve %d concepts of type %s from space %s", extIds@length, conceptUrl, spaceName);
+		String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "");
+		String space = ms + "." + spaceName;
+		
+		Object resultList = Collections.List.createArrayList();
+		long start = System.nanoTime();
+		try {
+			Object keyList = Collections.List.createArrayList();
+			for (int i = 0; i < extIds@length; i++) {
+				Object keyTuple = Metaspace.Tuple.create();
+				Metaspace.Tuple.put(keyTuple, "extId", extIds[i]);
+				Collections.add(keyList, keyTuple);
+			}
+			Object tupleList = Metaspace.Space.getAll(space, keyList);
+			if (tupleList != null) {
+				Object iter = Collections.iterator(tupleList);
+				while (Collections.Iterator.hasNext(iter)) {
+					Object spaceResult = Collections.Iterator.next(iter);
+					if (!Metaspace.Space.Result.hasError(spaceResult)) {
+						Object result = ASUtil.tupleToEntity(Metaspace.Space.Result.getTuple(spaceResult), conceptUrl, null);
+						Collections.add(resultList, result);
+					}
+				}
+			} else {
+				Log.log(logger, "warn", "No result returned");
+			}
+		}
+		catch (Exception e) {
+			Log.log(logger, "error", "Failed to retrieve concepts of type %s from AS", e, conceptUrl);
+		}
+		Stats.updateStats("AS_GET_ALL", 1, (System.nanoTime()-start)/1000000L);
+		return resultList;
+	}
+}

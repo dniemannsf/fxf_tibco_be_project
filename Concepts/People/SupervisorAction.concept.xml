@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/People/" folder="/Concepts/People/" name="SupervisorAction" description="for autlogoff" GUID="79F4D4AE-FC0B-8356-BEAB-F500828BC5AF" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="SupervisorId" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SupervisorAction"/>
+  <properties name="LoginTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/SupervisorAction"/>
+  <properties name="AutoLogoffAtTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/People/SupervisorAction"/>
+  <properties name="LoggedInFlag" ownerProjectName="DockOperations" type="boolean" ownerPath="/Concepts/People/SupervisorAction"/>
+  <properties name="MinsToLogoff" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/People/SupervisorAction"/>
+  <properties name="ServiceCentreId" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SupervisorAction"/>
+  <properties name="SM_STATE" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SupervisorAction"/>
+  <properties name="SM_LOGGEDIN_TIMEOUT" ownerProjectName="DockOperations" type="long" ownerPath="/Concepts/People/SupervisorAction"/>
+  <properties name="state" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SupervisorAction"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/People/SupervisorAction"/>
+</element:Concept>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/" folder="/Events/" name="BEWorkerShift" description="WorkerShift event sent to DY MT" GUID="834587EE-C46B-8FF3-C91B-405FAAEC1563" ownerProjectName="DockOperations" superEventPath="" payloadString="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&#10;&#10;&lt;payload ref=&quot;pfx:workerShift&quot;/&gt;" ttlUnits="Seconds" channelURI="/Channels/DYOutWorkAssignment" destinationName="OutboundWorkerAssignmentEvents">
+  <extendedProperties/>
+  <properties name="FX_sourceSystem" ownerProjectName="DockOperations" ownerPath="/Events/BEWorkerShift"/>
+  <properties name="FX_domain" ownerProjectName="DockOperations" ownerPath="/Events/BEWorkerShift"/>
+  <properties name="FX_eventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEWorkerShift"/>
+  <properties name="FX_subEventCode" ownerProjectName="DockOperations" ownerPath="/Events/BEWorkerShift"/>
+  <properties name="toServiceCenterId" ownerProjectName="DockOperations" ownerPath="/Events/BEWorkerShift"/>
+  <namespaceEntries prefix="xsd" namespace="http://www.w3.org/2001/XMLSchema"/>
+  <namespaceEntries prefix="pfx" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift"/>
+  <registryImportEntries location="Schemas\EventMessages\WorkerShift.xsd" namespace="http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift"/>
+  <expiryAction name="BEWorkerShift_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="beworkershift" type="/Events/BEWorkerShift"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

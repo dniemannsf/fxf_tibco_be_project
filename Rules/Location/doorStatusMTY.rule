@@ -1,0 +1,67 @@
+/**
+ * @description change a doors status to empty. Sends out empty Door event
+ * @author LAOIT751894LT
+ */
+rule Rules.Location.doorStatusMTY {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.LocationMaster location;
+		Concepts.Location.Door door;
+	}
+	when {
+		location.locationTypeCode == "DOOR";
+		door.serviceCenterID == location.serviceCenter;
+		door.ID == location.locationCode;
+		location.activityCode == "MTY";		
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.doorStatusMTY : processing MTY Door Event for Door ID :"+location.serviceCenter+"-"+location.locationCode);
+//May 18, 2012  Richard Miller  UserStory 14, add Mapped startActivityDate 
+		
+		String statusStartDate1 = XPath.executeWithEvent("/*/payload/xsd3:LOCATION_MASTER/ACTIVITY_START_DT/text()",location,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster");
+		DateTime statusStartDate = DateTime.parseString(statusStartDate1,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+		String statusStartTime = XPath.executeWithEvent("/*/payload/xsd3:LOCATION_MASTER/ACTIVITY_START_TM/text()",location,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster");
+		DateTime startActivityDate = RuleFunctions. Utils.dateTimeMerge(statusStartDate,statusStartTime);		
+		door.startActivityDate = startActivityDate;
+		//send Empty door update
+		if(door.trailerExternalID == null || door.trailerExternalID == ""){
+//			boolean sendDoorHistoryEvent = false;
+//			//rlb0506 US489 added 2/10/2014 Send DoorHistoryEvent to DY MT. 
+			
+//			if(location.activityCode == "MTY"){
+//				sendDoorHistoryEvent = true;
+//			}
+			door.changeID = RuleFunctions.Utils.myTrim(location.changeID);
+			door.status = "MTY";
+			RuleFunctions.FdxAppLogger.info("Rules.doorStatusMTY - Sending DOOR EVENT - door:(" + door.ID + ") status:(MTY)");
+			Events.Door doorEvent = Event.createEvent("xslt://{{/Events/Door}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorEvents\" xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorType\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"ns1 xsl ns xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"location\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:param name=\"startActivityDate\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/SourceDomain\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;FACILITY&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;DOOR&quot;\"/>\n                </FX_eventCode>\n                <xsl:if test=\"$location/action\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$location/action\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <xsl:if test=\"$door/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$door/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$door/ID\">\n                    <doorID>\n                        <xsl:value-of select=\"$door/ID\"/>\n                    </doorID>\n                </xsl:if>\n                <payload>\n                    <ns:doorStatus>\n                        <doorDetails>\n                            <xsl:if test=\"$location/action\">\n                                <action>\n                                    <xsl:value-of select=\"$location/action\"/>\n                                </action>\n                            </xsl:if>\n                            <xsl:if test=\"$location/cityRoute1Id\">\n                                <cityRoute1Id>\n                                    <xsl:value-of select=\"$location/cityRoute1Id\"/>\n                                </cityRoute1Id>\n                            </xsl:if>\n                            <xsl:if test=\"$location/cityRoute2Id\">\n                                <cityRoute2Id>\n                                    <xsl:value-of select=\"$location/cityRoute2Id\"/>\n                                </cityRoute2Id>\n                            </xsl:if>\n                            <xsl:if test=\"$location/cityRoute3Id\">\n                                <cityRoute3Id>\n                                    <xsl:value-of select=\"$location/cityRoute3Id\"/>\n                                </cityRoute3Id>\n                            </xsl:if>\n                            <doorID>\n                                <xsl:value-of select=\"$door/ID\"/>\n                            </doorID>\n                            <doorStatus>\n                                <xsl:value-of select=\"$door/status\"/>\n                            </doorStatus>\n                            <xsl:if test=\"$location/roadDest1ID\">\n                                <roadDest1ID>\n                                    <xsl:value-of select=\"$location/roadDest1ID\"/>\n                                </roadDest1ID>\n                            </xsl:if>\n                            <xsl:if test=\"$location/roadDest1Type\">\n                                <roadDest1Type>\n                                    <xsl:value-of select=\"$location/roadDest1Type\"/>\n                                </roadDest1Type>\n                            </xsl:if>\n                            <xsl:if test=\"$location/roadDest1DefFlag\">\n                                <roadDest1DefFlag>\n                                    <xsl:value-of select=\"$location/roadDest1DefFlag\"/>\n                                </roadDest1DefFlag>\n                            </xsl:if>\n                            <xsl:if test=\"$location/roadDest2ID\">\n                                <roadDest2ID>\n                                    <xsl:value-of select=\"$location/roadDest2ID\"/>\n                                </roadDest2ID>\n                            </xsl:if>\n                            <xsl:if test=\"$location/roadDest2Type\">\n                                <roadDest2Type>\n                                    <xsl:value-of select=\"$location/roadDest2Type\"/>\n                                </roadDest2Type>\n                            </xsl:if>\n                            <xsl:if test=\"$location/roadDest2DefFlag\">\n                                <roadDest2DefFlag>\n                                    <xsl:value-of select=\"$location/roadDest2DefFlag\"/>\n                                </roadDest2DefFlag>\n                            </xsl:if>\n                            <xsl:if test=\"$location/roadDest3ID\">\n                                <roadDest3ID>\n                                    <xsl:value-of select=\"$location/roadDest3ID\"/>\n                                </roadDest3ID>\n                            </xsl:if>\n                            <xsl:if test=\"$location/roadDest3Type\">\n                                <roadDest3Type>\n                                    <xsl:value-of select=\"$location/roadDest3Type\"/>\n                                </roadDest3Type>\n                            </xsl:if>\n                            <xsl:if test=\"$location/roadDest3DefFlag\">\n                                <roadDest3DefFlag>\n                                    <xsl:value-of select=\"$location/roadDest3DefFlag\"/>\n                                </roadDest3DefFlag>\n                            </xsl:if>\n                            <ultimateDestinationID>\n                                <xsl:value-of select=\"$location/ultRoadDestID\"/>\n                            </ultimateDestinationID>\n                            <ultimateDestinationType>\n                                <xsl:value-of select=\"if (string-length($location/ultRoadDestCD)>1) then tib:right($location/ultRoadDestCD,1) else $location/ultRoadDestCD\"/>\n                            </ultimateDestinationType>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$location/serviceCenter\"/>\n                            </serviceCenterID>\n                            <startActivityDate>\n                                <xsl:value-of select=\"$startActivityDate\"/>\n                            </startActivityDate>\n                        </doorDetails>\n                    </ns:doorStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+			RuleFunctions.FdxAppLogger.debug("Rules.doorStatusMTY - Sending door event payload: " + doorEvent@payload);
+			RuleFunctions.FdxAppLogger.info("Rules.doorStatusMTY - SENDING ..doorEvent@payload.." + doorEvent@payload);
+			Event.sendEvent(doorEvent);
+			RuleFunctions.FdxAppLogger.info("Rules.doorStatusMTY - AFTER SENDING ..doorEvent@payload.." + doorEvent@payload);
+			
+			
+//			//rlb0506 US489 added 2/10/2014 Send DoorHistoryEvent to DY MT. 
+			if(location.oldActivityCode == "NOT"){
+				
+				// convert local service center startActivityDate to GMT
+				String statusStartDate2 = XPath.executeWithEvent("/*/payload/xsd3:LOCATION_MASTER/ACTIVITY_START_DT/text()",location,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster");
+				DateTime statusStartDt = DateTime.parseString(statusStartDate2,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+				String statusStartTm = XPath.executeWithEvent("/*/payload/xsd3:LOCATION_MASTER/ACTIVITY_START_TM/text()",location,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster");
+				DateTime startActivityDt = RuleFunctions. Utils.dateTimeMerge(statusStartDt,statusStartTm);	
+				door.startActivityInGMT = RuleFunctions.Utils.FXFDateTime.getServiceCenterGMTTime(location.serviceCenter,startActivityDt);
+				
+				RuleFunctions.FdxAppLogger.info("Rules.Location.doorStatusMTY- Send event for change status from NOT to MTY for door: " + door.ID + " startActLocalTmstmp: " + DateTime.format(door.startActivityDate,"MM-dd-yyyy HH:mm:ss")+ " startActGMTmstmp: " + DateTime.format(door.startActivityInGMT,"MM-dd-yyyy HH:mm:ss") + " status: " + door.status  + " changeID: " + door.changeID);
+				Events.DoorHistory doorHistoryEvent = Event.createEvent("xslt://{{/Events/DoorHistory}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorHistoryEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;FACILITY&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;HISTORY&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"&quot;ADD&quot;\"/>\n                </FX_subEventCode>\n                <payload>\n                    <ns:doorHistory>\n                        <doorID>\n                            <xsl:value-of select=\"$door/ID\"/>\n                        </doorID>\n                        <doorStatus>\n                            <xsl:value-of select=\"$door/status\"/>\n                        </doorStatus>\n                        <serviceCenterID>\n                            <xsl:value-of select=\"$door/serviceCenterID\"/>\n                        </serviceCenterID>\n                        <startActivtyTmstp>\n                            <xsl:value-of select=\"$door/startActivityInGMT\"/>\n                        </startActivtyTmstp>\n                        <xsl:if test=\"$door/changeID\">\n                            <userID>\n                                <xsl:value-of select=\"$door/changeID\"/>\n                            </userID>\n                        </xsl:if>\n                    </ns:doorHistory>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+				RuleFunctions.FdxAppLogger.debug(doorHistoryEvent@payload);
+				RuleFunctions.FdxAppLogger.info("Rules.doorStatusMTY - SENDING ..doorHistoryEvent@payload.." + doorHistoryEvent@payload);
+				Event.sendEvent(doorHistoryEvent);
+				RuleFunctions.FdxAppLogger.info("Rules.doorStatusMTY - AFTER SENDING ..doorHistoryEvent@payload.." + doorHistoryEvent@payload);	
+			}
+		}
+		
+	}
+}

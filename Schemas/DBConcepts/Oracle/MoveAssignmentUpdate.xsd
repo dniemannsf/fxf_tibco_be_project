@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema
+	targetNamespace="http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate"
+	elementFormDefault="unqualified"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:hd="http://www.fedex.com/xmlns/fdfr/fxfops/headerType"
+	xmlns:mv="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType"
+	xmlns:tns="http://fedex.eden.messaging/EdenDockYardEvents/moveAssignmentUpdate"
+	xmlns:pref="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType">
+
+	<xsd:import
+		namespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"
+		schemaLocation="../../BaseTypes/HeaderType.xsd" />
+
+	<xsd:import namespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/moveType" schemaLocation="../../BaseTypes/MoveAssignmentType.xsd"></xsd:import>
+	<xsd:element name="MoveAssignmentUpdate"
+		type="tns:MoveAssignmentUpdate" />
+
+	<xsd:complexType name="MoveAssignmentUpdate">
+		<xsd:sequence>
+			<xsd:element name="hdr" type="pref:headerType" minOccurs="1"
+				maxOccurs="1" />
+			<xsd:element name="moveAssignment"
+				type="mv:moveAssignmentType" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+</xsd:schema>

@@ -1,0 +1,17 @@
+/**
+ * @description unlocks concept
+ */
+void rulefunction RuleFunctions.Utils.unlockConcept {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String externalID;	
+		boolean localOnly;
+	}
+	body {
+				
+		Cluster.DataGrid.UnLock(externalID,localOnly);
+	    
+	}
+}

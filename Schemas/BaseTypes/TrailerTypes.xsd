@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TrailerTypes"
+	elementFormDefault="unqualified" xmlns:shipment="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/ShipmentTypes" 
+	xmlns:trailer="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TrailerTypes">
+	
+
+    <xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/ShipmentTypes" schemaLocation="ShipmentTypes.xsd"></xsd:import>
+    
+    <xsd:complexType name="TrailerType">
+	   <xsd:sequence>
+	   	<xsd:element name="capacityVolFlag" type="xsd:boolean" maxOccurs="1" minOccurs="0"/>
+	   	<xsd:element name="destinationCloseType" type="xsd:string" />
+	   	<xsd:element name="delayMemoFlg" type="xsd:boolean"
+	   		maxOccurs="1" minOccurs="0" />
+	   	<xsd:element name="destinationServiceCenter"
+	   		type="xsd:string" />
+	   	<xsd:element name="distressAltRouteShipmentFlag"
+	   		type="xsd:boolean" />
+	   	<xsd:element name="doorECT" type="xsd:dateTime" maxOccurs="1"
+	   		minOccurs="0" />
+	   	<xsd:element name="driverFirstName" type="xsd:string" />
+	   	<xsd:element name="driverId" type="xsd:string" />
+	   	<xsd:element name="driverLastName" type="xsd:string" />
+	   	<xsd:element name="earliestCutTime" type="xsd:dateTime" />
+	   	<xsd:element name="estimatedArrivalTime" type="xsd:dateTime" />
+	   	<xsd:element name="expedited" type="xsd:boolean" />
+	   	<xsd:element name="guaranteed" type="xsd:boolean" />
+	   	<xsd:element name="headLoad" type="xsd:string" />
+	   	<xsd:element name="originServiceCenter" type="xsd:string" />
+	   	<xsd:element name="quadCode" type="xsd:string" />
+	   	<xsd:element name="serviceType" type="xsd:string" />
+	   	<xsd:element name="shipmenCountWithSameECT" type="xsd:int" />
+	   	<xsd:element name="shipmentSummary"
+	   		type="shipment:ShipmentSummaryType" />
+	   	<xsd:element name="startActivityDate" type="xsd:dateTime" />
+	   	<xsd:element name="status" type="xsd:string" />
+	   	<xsd:element name="unitId" type="xsd:string" maxOccurs="1"
+	   		minOccurs="1" />
+	   	<xsd:element name="unitOwner" type="xsd:string" />
+	   	<xsd:element name="unitSubType" type="xsd:string" />
+
+	   
+	   </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

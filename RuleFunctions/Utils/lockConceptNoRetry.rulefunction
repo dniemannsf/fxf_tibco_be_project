@@ -1,0 +1,19 @@
+/**
+ * @description locks concept and if fails to lock does not retry.
+ */
+boolean rulefunction RuleFunctions.Utils.lockConceptNoRetry {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String externalID;	
+		boolean localOnly;
+	}
+	body {
+		int timeToWait = 200;
+		boolean gotLock = false;
+								
+		gotLock = Cluster.DataGrid.Lock(externalID, timeToWait, localOnly);
+		return gotLock;
+	}
+}

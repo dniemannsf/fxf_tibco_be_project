@@ -1,0 +1,100 @@
+/**
+ * @description read database table supervisor_profile and initialize the concept for autologoff and start statemachine
+ */
+void rulefunction RuleFunctions.Startup.loadSupervisorProfile {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		
+
+		RuleFunctions.FdxAppLogger.info("Supervisor profile for autologoff load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//register the statemachine timeout callback preproc for the AutoLogOffStateMod
+		//Cluster.registerStateMachineTimeoutCallback("/Concepts/People/SupervisorAction","/RuleFunctions/SupervisorAction/PreProcAutologOffSMTimeout");
+		
+		DateTime loadSupervisorStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadSupervisorProfile - starting to initialize Supervisor Action concepts *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/EDENDYDB");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/EDENDYDB"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		
+		try {
+			Concept[] records = null;
+		
+				//pull data from  database using below query, fetch only the supervisors who are already logged in.
+				
+				records = Database.queryUsingSQL(
+					"/Concepts/People/SUPERVISOR_PROFILE",
+					"SELECT A.PROFILE_ID, " +
+					"A.PROFILE_TYPE_FLG, " +
+			  		"A.ADDED_TMSTP, " +
+					"A.SUPERVISOR_ID, " +
+					"A.SERVICE_CENTER_ID, " +
+					"A.SHIFT_ID, " +
+					"A.SUPERVISOR_PROFILE_NM, " +
+					"A.ACTIVE_BEGIN_TMSTP, " +
+					"A.ACTIVE_END_TMSTP, " +
+					"A.ACTIVE_FLG, " +
+					"A.SUPERVISOR_LOGGED_IN_FLG, " +
+					"A.LOGIN_TOKEN " +					
+					"FROM " + "SUPERVISOR_PROFILE A WHERE A.SUPERVISOR_LOGGED_IN_FLG ='Y'",
+					false);	
+
+		
+			RuleFunctions.FdxAppLogger.info("*********Executed the query, number of records fetched: " + 
+				records@length);
+				
+			for (int i = 0; i < records@length; i++) {
+				Concepts.People.SUPERVISOR_PROFILE temp  = records[i];
+		
+				String SupervisorId = String.trim(temp.SUPERVISOR_ID);
+				//create Supervisor ExtID
+				String SupExtId=RuleFunctions.SupervisorAction.CreateSupExtId(SupervisorId);
+				String LoggedInFlag = String.trim(temp.SUPERVISOR_LOGGED_IN_FLG);
+				DateTime LoggedInTime = temp.ACTIVE_BEGIN_TMSTP;
+				DateTime AutoLogOffAtTime = temp.ACTIVE_END_TMSTP;
+				String ServiceCentreId=String.trim(temp.SERVICE_CENTER_ID);
+				String State = "Start";
+				
+				
+				Concepts.People.SupervisorAction Sup = RuleFunctions.Instance.getByExtIdByUri(SupExtId, "/Concepts/People/SupervisorAction");
+					if(Sup == null){
+						//Verify the minsTOlogoffTime inside mapper on any error
+
+						Sup = Instance.createInstance("xslt://{{/Concepts/People/SupervisorAction}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"LoggedInTime\"/>\n    <xsl:param name=\"TimePastLogin\"/>\n    <xsl:param name=\"Hour\"/>\n    <xsl:param name=\"LoggedInFlag\"/>\n    <xsl:param name=\"SupExtId\"/>\n    <xsl:param name=\"SupervisorId\"/>\n    <xsl:param name=\"isLoggedin\"/>\n    <xsl:param name=\"AutoLogOffAtTime\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"Days\"/>\n    <xsl:param name=\"Mins\"/>\n    <xsl:param name=\"tologoff\"/>\n    <xsl:param name=\"ServiceCentreId\"/>\n    <xsl:param name=\"State\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:variable name=\"TimePastLogin\" select=\"current-dateTime()-$LoggedInTime\"/>\n                <xsl:variable name=\"Days\" select=\"if(string-length(substring-before(substring-after($TimePastLogin, \'P\'), \'D\'))>0)&#xA;then&#xA;number(substring-before(substring-after($TimePastLogin, \'P\'), \'D\'))&#xA;else&#xA;0\"/>\n                <xsl:variable name=\"Hour\" select=\"if(string-length(substring-before(substring-after($TimePastLogin, \'T\'), \'H\'))>0)&#xA;then&#xA;number(substring-before(substring-after($TimePastLogin, \'T\'), \'H\'))&#xA;else&#xA;0\"/>\n                <xsl:variable name=\"Mins\" select=\"if($Hour>0)&#xA;then&#xA;(&#xA;if(string-length(substring-before(substring-after($TimePastLogin, \'H\'), \'M\'))>0)&#xA;then&#xA;number(substring-before(substring-after($TimePastLogin, \'H\'), \'M\'))&#xA;else&#xA;0 )&#xA;else&#xA;(&#xA;if(string-length(substring-before(substring-after($TimePastLogin, \'T\'), \'M\'))>0)&#xA;then&#xA;number(substring-before(substring-after($TimePastLogin, \'T\'), \'M\'))&#xA;else&#xA;0 )&#xA;&#xA;\"/>\n                <xsl:variable name=\"isLoggedin\" select=\"if(upper-case(tib:trim($LoggedInFlag))=&quot;Y&quot;)&#xA;then&#xA;true()&#xA;else&#xA;false()\"/>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$SupExtId\"/>\n                </xsl:attribute>\n                <SupervisorId>\n                    <xsl:value-of select=\"$SupervisorId\"/>\n                </SupervisorId>\n                <xsl:if test=\"$isLoggedin=true()\">\n                    <LoginTimestamp>\n                        <xsl:value-of select=\"$LoggedInTime\"/>\n                    </LoginTimestamp>\n                </xsl:if>\n                <AutoLogoffAtTimestamp>\n                    <xsl:value-of select=\"$AutoLogOffAtTime\"/>\n                </AutoLogoffAtTimestamp>\n                <LoggedInFlag>\n                    <xsl:value-of select=\"$isLoggedin\"/>\n                </LoggedInFlag>\n                <xsl:variable name=\"tologoff\" select=\"$globalVariables/ApplicationConfiguration/WaitTimes/AutoLogOffInterval&#xA;-&#xA;(($Days*1440)+($Hour*60)+($Mins))\"/>\n                <MinsToLogoff>\n                    <xsl:value-of select=\"if($tologoff&lt;0 or upper-case(number($tologoff))=\'NAN\')&#xA;then&#xA;1&#xA;else&#xA;$tologoff\"/>\n                </MinsToLogoff>\n                <ServiceCentreId>\n                    <xsl:value-of select=\"$ServiceCentreId\"/>\n                </ServiceCentreId>\n                <state>\n                    <xsl:value-of select=\"$State\"/>\n                </state>\n                <asID>\n                    <xsl:value-of select=\"$SupExtId\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+						ASFunctions.saveConcept(Sup,RuleFunctions.Helper.getConceptTTL(Sup));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(Sup);
+					}
+					else{
+						ASFunctions.saveConcept(Sup,RuleFunctions.Helper.getConceptTTL(Sup));
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(Sup);
+					}
+			}
+			DateTime loadSupervisorEndTime = DateTime.now();
+			long totalLoadTime1 = DateTime.getTimeInMillis(loadSupervisorEndTime) - DateTime.getTimeInMillis(loadSupervisorStartTime);
+			
+			RuleFunctions.FdxAppLogger.info("=============================================");
+			RuleFunctions.FdxAppLogger.info("Supervisor total concepts created: " + String.valueOfInt(records@length));
+			RuleFunctions.FdxAppLogger.info("Supervisor profile load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+			RuleFunctions.FdxAppLogger.info("Supervisor profile load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime1),"mm:ss"));	
+						
+			RuleFunctions.FdxAppLogger.info("=============================================");
+
+		records = null;
+		} catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadSupervisorProfile" + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadSupervisorProfile - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}
+	}
+}

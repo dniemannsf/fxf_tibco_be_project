@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/locationMaster" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/cdc/locationMaster" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+      <xs:complexType name="LOCATION_MASTER" final="" block="extension">
+          <xs:sequence>
+             <xs:element name="CUST_CENTER_ID" type="xs:string" minOccurs="0"/>
+             <xs:element name="LOCATION_CODE" type="xs:string" minOccurs="0"/>
+             <xs:element name="LOCATION_TYPE_CODE" type="xs:string" minOccurs="0"/>
+             <xs:element name="LOCATION_DESC" type="xs:string" minOccurs="0"/>
+             <xs:element name="ACTIVITY_CODE" type="xs:string" minOccurs="0"/>
+             <xs:element name="ACTIVITY_START_DT" type="xs:dateTime" minOccurs="0"/>
+             <xs:element name="ACTIVITY_START_TM" type="xs:string" minOccurs="0"/>
+             <xs:element name="ACTIVITY_END_DATE" type="xs:dateTime" minOccurs="0"/>
+	  		 <xs:element name="ACTIVITY_END_TIME" type="xs:string" minOccurs="0"/>
+	  		 <xs:element name="LAST_PRO_NUMBER" type="xs:string" minOccurs="0"/>
+	  		 <xs:element name="LAST_SUFFIX_NUMBER" type="xs:string" minOccurs="0"/>
+	  		 <xs:element name="LAST_DEST_TERMID" type="xs:string" minOccurs="0"/>
+	  		 <xs:element name="LAST_SCAN_DATE" type="xs:dateTime" minOccurs="0"/>
+	  		 <xs:element name="LAST_SCAN_TIME" type="xs:string" minOccurs="0"/>
+	  		 <xs:element name="STATIC_ROUTE_FLAG" type="xs:string" minOccurs="0"/>
+	  		 <xs:element name="DOOR_PLACEMENT_CD" type="xs:string" minOccurs="0"/>
+             <xs:element name="CITY_ROUTE1_ID" type="xs:string" minOccurs="0"/>
+			 <xs:element name="CITY_ROUTE2_ID" type="xs:string" minOccurs="0"/>
+			 <xs:element name="CITY_ROUTE3_ID" type="xs:string" minOccurs="0"/>
+			 <xs:element name="CHANGE_ID" type="xs:string" minOccurs="0"/> 
+			 <xs:element name="CHANGE_DATE" type="xs:dateTime" minOccurs="0"/>
+			 <xs:element name="CHANGE_TIME" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST1_ID" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST1_CODE" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST1_DEF_FLG" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST2_ID" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST2_CODE" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST2_DEF_FLG" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST3_ID" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST3_CODE" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST3_DEF_FLG" type="xs:string" minOccurs="0"/>	
+			 <xs:element name="ROAD_DEST1_OR1_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST1_OR2_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST1_OR3_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST2_OR1_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST2_OR2_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST2_OR3_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST3_OR1_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST3_OR2_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ROAD_DEST3_OR3_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="DEPART_CYCLE_CODE" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ULT_ROAD_DEST_ID" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ULT_ROAD_DEST_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ACT_LINE_DEST_FLAG" type="xs:string" minOccurs="0"/>
+			 <xs:element name="CUT_DATE" type="xs:dateTime" minOccurs="0"/>				 
+			 <xs:element name="CUT_TIME" type="xs:string" minOccurs="0"/>
+			 <xs:element name="RD_DEST1_SVC_LV_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="RD_DEST2_SVC_LV_CD" type="xs:string" minOccurs="0"/>				 
+			 <xs:element name="RD_DEST3_SVC_LV_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ZONE_MAX_SLOTS_NBR" type="xs:integer" minOccurs="0"/>
+			 <xs:element name="SLOT_SPECIFIC_FLG" type="xs:string" minOccurs="0"/>
+			 <xs:element name="ZONE_SHOP_STAT_FLG" type="xs:string" minOccurs="0"/>
+			 <xs:element name="NON_SPEC_OCCUP_NBR" type="xs:integer" minOccurs="0"/>
+			 <xs:element name="SVC_LEVEL_CD" type="xs:string" minOccurs="0"/>
+			 <xs:element name="DEF_TYPE_CD_DESC" type="xs:string" minOccurs="0"/>
+			 <xs:element name="DB_LOAD_TSP" type="xs:dateTime" minOccurs="0"/>
+             <xs:element name="LOAD_SEQ_NBR" type="xs:integer" minOccurs="0"/>
+			 <xs:element name="DELT_FLG" type="xs:string" minOccurs="0"/> 		
+          </xs:sequence>
+    </xs:complexType>
+    <xs:element name="LOCATION_MASTER" type="tns:LOCATION_MASTER"/>
+</xs:schema>

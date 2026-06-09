@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorType" 
+elementFormDefault="unqualified" 
+xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+xmlns:trailer="http://www.fedex.com/xmlns/fdfr/fxfops/trailer" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xmlns:doordetails="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/DoorType">    
+    <xsd:complexType name="DoorType">
+    	<xsd:sequence>
+    		<xsd:element name="action" type="xsd:string" maxOccurs="1"	minOccurs="0" />	
+    		<xsd:element name="cityRoute1Id" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="cityRoute2Id" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="cityRoute3Id" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="doorID" type="xsd:string" />
+    		<xsd:element name="doorStatus" type="xsd:string" />
+    		<xsd:element name="roadDest1ID" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="roadDest1Type" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="roadDest1DefFlag" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="roadDest2ID" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="roadDest2Type" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="roadDest2DefFlag" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="roadDest3ID" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="roadDest3Type" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="roadDest3DefFlag" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="ultimateDestinationID" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="ultimateDestinationType" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+    		<xsd:element name="serviceCenterID" type="xsd:string" />
+    		<xsd:element name="startActivityDate" type="xsd:dateTime" />
+    	</xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

@@ -1,0 +1,76 @@
+/**
+ * @description take equipmentID and query move equipment concepts and returns array of moveId if a move equipment is associated with equipment. returns null if no move equipment is found
+ */
+int[] rulefunction RuleFunctions.Assignments.queryMoveEquipment {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String equipmentExternalID;
+	}
+	body {
+	
+			// US394 10-17-2012
+			
+			// get the unitID the unitOwnerID from equipmentExternalID String
+			String unitID, unitOwnerID = null;
+			Object resultList;
+			String temp = String.substringAfter(equipmentExternalID,"-");
+			if(String.contains(temp,"-")){
+				unitID = String.substringBefore(temp,"-");
+				unitOwnerID =  String.substringAfter(temp,"-");
+			}
+			else{
+				unitID = temp;
+				unitOwnerID = null;
+			}
+	
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Assignments.queryMoveEquipment-  equipment:" + equipmentExternalID+ "  unitID:" + unitID  +  " unitOwnerID:" + unitOwnerID);
+		    
+			// New Active Spaces query code rlb0506 1/30/2014
+			if(unitOwnerID != null){
+			/*	queryString = "select c" +
+		    				" from /Concepts/Assignments/MoveEquipment as c" +
+		    				" where c.trailerID = \"" +unitID+ "\"" +
+		    				" and c.trailerOwnerID = \"" +unitOwnerID+"\";";
+		    */
+		    	//resultList = ASFunctions.executeQuery("/Concepts/Assignments/MoveEquipment"," trailerID = '" + unitID + "' and trailerOwnerID = '" + unitOwnerID + "'",-1);			
+		    	resultList = ASFunctions.executeQuery("/Concepts/Assignments/MoveEquipment"," trailerID = \"" + unitID + "\" and trailerOwnerID = \"" + unitOwnerID + "\"",-1);
+			}
+			else{
+			/*	queryString = "select c" +
+		    				" from /Concepts/Assignments/MoveEquipment as c" +
+		    				" where c.trailerID = \"" +unitID+"\";";
+		    */
+				//resultList = ASFunctions.executeQuery("/Concepts/Assignments/MoveEquipment"," trailerID = '" + unitID + "'",-1);	
+				resultList = ASFunctions.executeQuery("/Concepts/Assignments/MoveEquipment"," trailerID = \"" + unitID + "\"",-1);
+			}
+			
+			//Active spaces query call
+			//Object resultList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+				    		    
+			int listSize = Query.Util.sizeOfList(resultList);
+			int ndx = 0;
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.queryMoveEquipment- # of MAs found for " + equipmentExternalID+ "  is " + listSize);
+			
+			//cycle thru and load the moveassignments ids into array
+			if(listSize !=0){
+				int[] moveAssignmentIDs= int[listSize] {};
+				while(Query.Util.sizeOfList(resultList) > 0){
+					Concepts.Assignments.MoveEquipment c = Query.Util.removeFromList(resultList, 0);
+			    	
+			    	moveAssignmentIDs[ndx] = c.moveAssignmentID;
+			    	RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.queryMoveEquipment- returned moveAssignmentID " + String.valueOfInt(moveAssignmentIDs[ndx]) + " for unit " + equipmentExternalID);
+			    	ndx++;
+				}
+				return moveAssignmentIDs;
+			}
+			else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Assignments.queryMoveEquipment- No move assignment were returned from query for unit " + equipmentExternalID);
+			}
+			
+			// no move was found for trailer in question return null
+			return null;
+			
+	}
+}

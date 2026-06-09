@@ -1,0 +1,142 @@
+/**
+ * @description processes incoming shipmentItem events from DB2. creates shipmentItem concept
+ * in cache if it does not exist
+ */
+void rulefunction RuleFunctions.Shipment.preProcShipmentItemEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.ShipmentItem inShipmentItem;
+	}
+	body {
+		try{
+			
+			//RuleFunctions.FdxAppLogger.debug(inShipmentItem@payload);
+			//RuleFunctions.FdxAppLogger.debug(inShipmentItem@payload);
+			
+			
+			if(inShipmentItem@payload == null){
+				Event.consumeEvent(inShipmentItem);
+				//RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentItemEvent - inShipmentItem payload was NULL  Consummed inShipmentItem Event ");
+			}
+			else{
+				
+				inShipmentItem.trackingID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_ITEM/FK_PRO_NUMBER/text()",inShipmentItem,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentItem"));
+				inShipmentItem.trackingSuffix = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_ITEM/FK_SUFFIX_NUMBER/text()",inShipmentItem,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentItem"));
+				inShipmentItem.specialHandlingCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_ITEM/KEYWORD_CODE/text()",inShipmentItem,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentItem"));
+				inShipmentItem.DBUpdateSequencNumber = XPath.evalAsLong("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentItem/payload/xsd3:SHIPMENT_ITEM/LOAD_SEQ_NBR</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentItem\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentItem</variable>\n    </variables>\n</xpath>");
+				//String DBUpdateTimestamp = XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_ITEM/DB_LOAD_TSP/text()",inShipmentItem,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentItem");
+				//inShipmentItem.DBUpdateTimestamp = DateTime.parseString(DBUpdateTimestamp,  "yyyy-MM-dd'T'HH:mm:ss.SSS");
+				inShipmentItem.deleteFlag = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:SHIPMENT_ITEM/DELT_FLG/text()",inShipmentItem,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/shipmentItem"));
+			
+			
+				inShipmentItem.DBUpdateTimestamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inShipmentItem/payload/xsd3:SHIPMENT_ITEM/DB_LOAD_TSP</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/shipmentItem\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inShipmentItem</variable>\n    </variables>\n</xpath>");
+				
+				String shipmentItemExternalID = RuleFunctions.Shipment.generateShipmentItemExtId(RuleFunctions.Utils.myTrim(inShipmentItem.trackingID),RuleFunctions.Utils.myTrim(inShipmentItem.trackingSuffix), RuleFunctions.Utils.myTrim(inShipmentItem.specialHandlingCode));
+				if(inShipmentItem.specialHandlingCode != null && RuleFunctions.VFS.isKeyword(inShipmentItem.specialHandlingCode)){
+					boolean gotShipItemLock = false;
+					boolean gotLock = false;
+					
+					// modified for AS Lock by 3822215
+					//Concepts.Shipment.ShipmentItem shipmentItem;
+					
+					if(RuleFunctions.Utils.lockConcept(shipmentItemExternalID,false))
+					{ // attempt local lock
+						//shipmentItem = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentItem", shipmentItemExternalID);
+						gotShipItemLock = ASFunctions.ASLock(shipmentItemExternalID,1,"ShipmentItem"); //attempt remote AS lock
+						
+					}							
+					
+					// create shipmentItem concept	
+					//gotShipItemLock = RuleFunctions.Utils.lockConcept(shipmentItemExternalID,false);
+					if(gotShipItemLock){
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentItemEvent- Got lock for shipmentItem:" + shipmentItemExternalID);
+						
+						if(RuleFunctions.VFS.isSpecialHandling(inShipmentItem.specialHandlingCode))
+						{
+							Concepts.Shipment.ShipmentItem shipmentItem = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentItem", shipmentItemExternalID);
+							
+							//RuleFunctions.AS.safeAssertObject(shipmentItem);
+							
+							if(shipmentItem == null){
+								shipmentItem = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentItem}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentItemExternalID\"/>\n    <xsl:param name=\"inShipmentItem\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentItemExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inShipmentItem/trackingID\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipmentItem/trackingID\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentItem/trackingSuffix\">\n                    <trackingIDSuffix>\n                        <xsl:value-of select=\"$inShipmentItem/trackingSuffix\"/>\n                    </trackingIDSuffix>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentItem/specialHandlingCode\">\n                    <specialHandlingCode>\n                        <xsl:value-of select=\"$inShipmentItem/specialHandlingCode\"/>\n                    </specialHandlingCode>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$shipmentItemExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentItemEvent - Creating New ShipmentItem : (" +shipmentItemExternalID+ ") ");
+							}
+							else {
+								RuleFunctions.AS.safeAssertObject(shipmentItem);
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentItemEvent - ShipmentItem already exists : (" +shipmentItemExternalID+ ") ");
+							}
+						}
+						else{
+							
+							ASFunctions.ASUnlockWithConceptType(shipmentItemExternalID,"ShipmentItem");
+							RuleFunctions.Utils.unlockConcept(shipmentItemExternalID,false);
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentItemEvent - Not on specialhandling list : (" +shipmentItemExternalID+ ") shCode: " + inShipmentItem.specialHandlingCode);
+						}
+						
+						//rlb0506 US587 17Feb2014 Don't need to create concept; only need to set shipment.capacityVolFlag and conSubset values 
+						
+						if(inShipmentItem.specialHandlingCode == "CONT" ||	RuleFunctions.VFS.isCMOption(inShipmentItem.specialHandlingCode)){
+							// lock shipment for update
+							String shipmentExternalID = RuleFunctions.Shipment.generateShipmentExtId(RuleFunctions.Utils.myTrim(inShipmentItem.trackingID),RuleFunctions.Utils.myTrim(inShipmentItem.trackingSuffix));
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentItemEvent- Locking shipment: " + shipmentExternalID+ " to set CM properties.");
+							
+							// modified for AS Lock by 3822215
+							//Concepts.Shipment.Shipment shipment;
+							if(RuleFunctions.Utils.lockConcept(shipmentExternalID,false))
+							{ // attempt local lock
+								//shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+								gotLock = ASFunctions.ASLock(shipmentExternalID,1,"Shipment"); //attempt remote AS lock
+								
+							}
+							
+							//gotLock = RuleFunctions.Utils.lockConcept(shipmentExternalID,false);
+							if(gotLock){
+								Concepts.Shipment.Shipment shipment = ASFunctions.getConceptByKey("/Concepts/Shipment/Shipment", shipmentExternalID);
+								
+								//RuleFunctions.AS.safeAssertObject(shipment);
+								
+								if(shipment == null)
+								{
+									ASFunctions.ASUnlockWithConceptType(shipmentExternalID,"Shipment");
+									RuleFunctions.Utils.unlockConcept(shipmentExternalID,false);
+									
+									RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentItemEvent- Shipment: " + shipmentExternalID+ " NOT in cache for keyword CONT. Creating CONT event");
+								 	Events.LocalEvents.CONT contEvent = Event.createEvent("xslt://{{/Events/LocalEvents/CONT}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inShipmentItem\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$inShipmentItem/trackingID\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipmentItem/trackingID\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentItem/trackingSuffix\">\n                    <trackingSuffixID>\n                        <xsl:value-of select=\"$inShipmentItem/trackingSuffix\"/>\n                    </trackingSuffixID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentItem/specialHandlingCode\">\n                    <specialHandlingCode>\n                        <xsl:value-of select=\"$inShipmentItem/specialHandlingCode\"/>\n                    </specialHandlingCode>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentItem/deleteFlag\">\n                    <deleteFlag>\n                        <xsl:value-of select=\"$inShipmentItem/deleteFlag\"/>\n                    </deleteFlag>\n                </xsl:if>\n                <sourceSystem>\n                    <xsl:value-of select=\"&quot;FBE&quot;\"/>\n                </sourceSystem>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+									Event.assertEvent(contEvent);
+								}
+								else
+								{
+									RuleFunctions.FdxAuditLog.info("RuleFunctions.Shipment.preProcShipmentItemEvent BEFORE ASSERTING SHIPMENT");
+									RuleFunctions.AS.safeAssertObject(shipment);
+									//RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.preProcShipmentItemEvent- Shipment: " + shipmentExternalID+ " IS in cache to set capacityVolFlag to true.");
+								}	
+							}
+							else{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentItemEvent - Unable to lockConcept shipmentExtID: (" + shipmentExternalID + ")...Creating CONT event to wait 10 seconds for shipment event to be created");
+								Events.LocalEvents.CONT contEvent = Event.createEvent("xslt://{{/Events/LocalEvents/CONT}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inShipmentItem\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$inShipmentItem/trackingID\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipmentItem/trackingID\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentItem/trackingSuffix\">\n                    <trackingSuffixID>\n                        <xsl:value-of select=\"$inShipmentItem/trackingSuffix\"/>\n                    </trackingSuffixID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentItem/specialHandlingCode\">\n                    <specialHandlingCode>\n                        <xsl:value-of select=\"$inShipmentItem/specialHandlingCode\"/>\n                    </specialHandlingCode>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentItem/deleteFlag\">\n                    <deleteFlag>\n                        <xsl:value-of select=\"$inShipmentItem/deleteFlag\"/>\n                    </deleteFlag>\n                </xsl:if>\n                <sourceSystem>\n                    <xsl:value-of select=\"&quot;FBE&quot;\"/>\n                </sourceSystem>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+								Event.assertEvent(contEvent);
+							}
+						}
+					}
+					else{
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentItemEvent - Unable to lockConcept shipmentItemExtID: (" + shipmentItemExternalID + ")...Rerouting Event ");
+						if(Event.routeTo(inShipmentItem,"/Channels/DYInShipmentItem/InboundShipmentItemUpdate",null) == null){
+							RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentItemEvent - REROUTING EVENT FAILED FOR SHIPMENT ITEM: (" + shipmentItemExternalID + ") Consumed Event");
+						}
+						Event.consumeEvent(inShipmentItem);
+					}
+					
+				}
+				else{
+					RuleFunctions.FdxAppLogger.debug("RuleFunctions.Shipment.preProcShipmentItemEvent - (" + inShipmentItem.trackingID + ")...Keyword "+ inShipmentItem.specialHandlingCode+ " not in keyword list. consuming event");
+					Event.consumeEvent(inShipmentItem);
+				}
+			}
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.preProcShipmentItemEvent - Exception occured while processing ShipmentItem event :  ("  + e@message + ") StackTrace="+ e@stackTrace + " : event payoad is : (" + inShipmentItem@payload + ") ");
+		}
+		
+	}
+}

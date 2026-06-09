@@ -1,0 +1,24 @@
+/**
+ * @description UPdates Calender Concept in cache with the data from incoming event 
+ * @author Sachin Joshi Jan 21, 2013
+ */
+rule Rules.OTP.calenderUpdate {
+	attribute {
+		priority = 3;
+		forwardChain = true;
+	}
+	declare {		
+		Events.OTP.Calender inCalender;		
+	}
+	when {		
+		
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.calenderUpdate - processing Calender Update event for extID-"+inCalender.extID);
+		Concepts.OTP.Calender calenderInstance= Instance.getByExtId(inCalender.extID);
+		calenderInstance.gregorianDate = inCalender.gregDate;
+		calenderInstance.dayOfWeek = inCalender.dayOFWeek;
+		calenderInstance.holidayCode = inCalender.holidayCode;
+		calenderInstance.linehaulDayCode = inCalender.lnHaulHolidayCode;
+	}
+}

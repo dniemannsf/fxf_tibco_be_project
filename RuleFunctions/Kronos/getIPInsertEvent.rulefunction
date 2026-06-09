@@ -1,0 +1,27 @@
+/**
+ * @description searches for and IP insert event
+ */
+Event[] rulefunction RuleFunctions.Kronos.getIPInsertEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+	//	String employeeID;
+	//	long sequenceNumber;
+	}
+	body {
+		try{
+			
+//			String kronosCache = Cluster.DataGrid.CacheName("/Events/KronosManual_IP");
+//			Object kronosFilter =  Coherence.Filters.C_And(Coherence.Filters.C_And(Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("employeeID"), Coherence.Constants.C_StringConstant(employeeID)),Coherence.Filters.C_Equals(Coherence.Extractors.C_StringAtomGetter("punchTypeCode"), Coherence.Constants.C_StringConstant("IP"))),Coherence.Filters.C_GreaterThan(Coherence.Extractors.C_LongAtomGetter("sequenceNumber"), Coherence.Constants.C_LongConstant(sequenceNumber)));
+//			Event[] kronosEvents  = Coherence.Query.C_QueryEvents(kronosCache,kronosFilter,false);
+//			RuleFunctions.FdxAppLogger.info("Kronos.getManualKronosEvents- Returned " + kronosEvents@length +" IP events for employee " +employeeID +"with sequenceNumber greater than " + String.valueOfLong(sequenceNumber));
+//			return kronosEvents;
+		    Event[] kronosEvents =  null;
+			return kronosEvents;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Kronos.preProcKronosManual_IM-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			return null;
+		}
+	}
+}

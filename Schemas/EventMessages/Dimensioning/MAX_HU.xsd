@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"  
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/dim/MAX_HU" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/dim/MAX_HU"  
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+    <xs:complexType name="MAX_HU" final="" block="extension">
+       <xs:sequence>
+           <xs:element name="changeId" type="xs:string" minOccurs="0"/>
+           <xs:element name="maxHU" type="xs:integer" minOccurs="0"/>
+           <xs:element name="changeTimestamp" type="xs:dateTime" minOccurs="0"/>
+         </xs:sequence>
+    </xs:complexType>
+    <xs:element name="MAX_HU" type="tns:MAX_HU"/>
+</xs:schema>

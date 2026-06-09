@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<repository xmlns="http://www.tibco.com/xmlns/repo/types/2002">
+    <globalVariables>
+        <globalVariable>
+            <name>offShore</name>
+            <value>PR,HI,VI</value>
+            <type>String</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description>Offshore locations</description>
+            <constraint/>
+            <modTime>1410455753408</modTime>
+        </globalVariable>
+        <globalVariable>
+            <name>dailyDimResetHour</name>
+            <value>12</value>
+            <type>Integer</type>
+            <deploymentSettable>true</deploymentSettable>
+            <serviceSettable>false</serviceSettable>
+            <description/>
+            <constraint/>
+            <modTime>1417729592220</modTime>
+        </globalVariable>
+    </globalVariables>
+</repository>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?><event:SimpleEvent xmlns:event="http:///com/tibco/cep/designtime/core/model/event" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:designtime="http:///com/tibco/cep/designtime/core/model/designtime_ontology.ecore" xmi:version="2.0" namespace="/Events/LocalEvents/" folder="/Events/LocalEvents/" name="BayDoorRouteDelete" description="Event sent to preprocBayDoorRouteDelete when a door or bay is deleted from service center. Need to clean up cache for OTP" GUID="BEA81C3F-51C8-35FA-CF33-30DD22E8207F" ownerProjectName="DockOperations" superEventPath="" ttlUnits="Seconds" channelURI="/Channels/Local" destinationName="InboundBayDoorRouteDelete">
+  <extendedProperties/>
+  <properties name="locationType" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/BayDoorRouteDelete"/>
+  <properties name="locationExternalID" ownerProjectName="DockOperations" ownerPath="/Events/LocalEvents/BayDoorRouteDelete"/>
+  <expiryAction name="BayDoorRouteDelete_expiryAction" ownerProjectName="DockOperations" actionText="" conditionText="">
+    <symbols>
+      <symbolList idName="baydoorroutedelete" type="/Events/LocalEvents/BayDoorRouteDelete"/>
+    </symbols>
+  </expiryAction>
+</event:SimpleEvent>

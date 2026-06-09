@@ -1,0 +1,120 @@
+/**
+ * @description Checks for ECON doors
+ */
+String[] rulefunction RuleFunctions.OTP.getRoadECONDoors {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.Shipment.Shipment shipment;
+		Concepts.Shipment.ShipmentRoute shipmentRoute;
+		DateTime serviceCenterLocalTimestamp;
+		String serviceCenterID;
+		String incomingRequestChannel;
+	}
+	body {
+		try{
+			String validDoors = null;
+//			String doorRouteCache = Cluster.DataGrid.CacheName("/Concepts/OTP/DoorRoute");
+			String routeType = null;
+			
+		// New Active Spaces query code rlb0506 1/30/2014		
+			/*	queryString = "select c" +
+    					" from /Concepts/OTP/CUST_CENTER_GROUP as c" +
+    					" where c.GROUP_ID = \"" +serviceCenterID+ "\""+
+    					" and c.CUST_CENTER_ID = \"" +shipment.destinationServiceCenterID+"\"" +
+    					" and c.SVC_LEVEL_CD = \"ECON\";";
+
+			Object centerGroups = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			*/
+			Object centerGroups = ASFunctions.executeQuery("/Concepts/OTP/CUST_CENTER_GROUP","GROUP_ID = '" + serviceCenterID + "' and CUST_CENTER_ID = '" + shipment.destinationServiceCenterID + "' and SVC_LEVEL_CD = 'ECON'",-1);
+			
+			//If an entry is found, check for any doors with an ECON trailer loading.  If false, exit check for ECON trailer.
+			if(Query.Util.sizeOfList(centerGroups) > 0){
+				routeType = "G";
+				
+			// New Active Spaces query code rlb0506 1/30/2014		
+				/*queryString = "select c" +
+    					" from /Concepts/OTP/DoorRoute as c" +
+    					" where c.serviceCenterID = \"" +shipmentRoute.dispatchServiceCenterID+ "\""+
+    					" and c.typeCode = \"ROAD\"" +
+    					" and c.routeID = \"" +shipmentRoute.dispatchServiceCenterID+ "\""+
+    					" and c.routeType = \"UG\""  +
+    					" and c.serviceCode = \"ECON\";";
+    					
+//				Concept[] econDoorRoutes = Coherence.Query.C_CacheOnlyMode_QueryConcepts(doorRouteCache, econDoorRouteFilter, false);	
+				Object econDoorRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+				*/
+				Object econDoorRoutes = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute","serviceCenterID = \"" + shipmentRoute.dispatchServiceCenterID + "\" and typeCode = \"ROAD\" and routeID = \"" + shipmentRoute.dispatchServiceCenterID + "\" and routeType = \"UG\" and serviceCode = \"ECON\"",-1);
+				
+				if(Query.Util.sizeOfList(econDoorRoutes) > 0){// got results. Now filter Date of DoorRoute.departTimestamp = date of ShipmentRoute.departTimestamp
+					while(Query.Util.sizeOfList(econDoorRoutes) > 0){
+						Concepts.OTP.DoorRoute doorRoute = Query.Util.removeFromList(econDoorRoutes, 0);
+						if(BEDateTimeEquals(doorRoute.departTimestamp,shipmentRoute.departTimestamp)){
+							if(validDoors == null){
+								validDoors = DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") +";"+ doorRoute.doorID;
+							}
+							else{
+								validDoors = validDoors +","+ DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") +";"+ doorRoute.doorID;
+							}
+						}
+					}
+				}
+				if(validDoors != null){//Found at least one valid door route thant meets ECON criteria
+					//Sort and return validDoorRoutes;
+					//return	RuleFunctions.Utils.FXFSort.doorBaySort(validDoors,"DOOR");
+					String[] sortedDoors = RuleFunctions.Utils.FXFSort.doorBaySort(validDoors,"DOOR", incomingRequestChannel);
+					for(int i=0;i<sortedDoors@length;i++){
+						sortedDoors[i] = sortedDoors[i]+":"+shipmentRoute.routeID+":"+shipmentRoute.routeType; 
+					}
+					return sortedDoors;
+				}
+				else{
+                    routeType = "H";
+					
+			// New Active Spaces query code rlb0506 1/30/2014		
+			/*	queryString = "select c" +
+    					" from /Concepts/OTP/DoorRoute as c" +
+    					" where c.serviceCenterID = \"" +shipmentRoute.dispatchServiceCenterID+ "\""+
+    					" and c.typeCode = \"ROAD\"" +
+    					" and c.routeID = \"" +shipmentRoute.dispatchServiceCenterID+ "\""+
+    					" and c.routeType = \"UH\""  +
+    					" and c.serviceCode = \"ECON\";";
+    					
+//					econDoorRoutes = Coherence.Query.C_CacheOnlyMode_QueryConcepts(doorRouteCache, econDoorRouteFilter, false);	
+					econDoorRoutes = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+					*/
+					econDoorRoutes = ASFunctions.executeQuery("/Concepts/OTP/DoorRoute","serviceCenterID = \"" + shipmentRoute.dispatchServiceCenterID + "\" and typeCode = \"ROAD\" and routeID = \"" + shipmentRoute.dispatchServiceCenterID + "\" and routeType = \"UH\" and serviceCode = \"ECON\"",-1);
+					
+					if(Query.Util.sizeOfList(econDoorRoutes) > 0){// got results. Now filter Date of DoorRoute.departTimestamp = date of ShipmentRoute.departTimestamp
+						while(Query.Util.sizeOfList(econDoorRoutes) > 0){
+							Concepts.OTP.DoorRoute doorRoute =  Query.Util.removeFromList(econDoorRoutes, 0);
+							if(BEDateTimeEquals(doorRoute.departTimestamp,shipmentRoute.departTimestamp)){
+								if(validDoors == null){
+									validDoors = DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") +";"+ doorRoute.doorID;
+								}
+								else{
+									validDoors = validDoors +","+ DateTime.format(doorRoute.departTimestamp,"yyyy-MM-dd HH:mm") +";"+ doorRoute.doorID;
+								}
+							}
+						}
+					}
+					//Sort and return validDoorRoutes;
+					if (validDoors != null){
+					 	//return	RuleFunctions.Utils.FXFSort.doorBaySort(validDoors,"DOOR");
+					 	String[] sortedDoors = RuleFunctions.Utils.FXFSort.doorBaySort(validDoors,"DOOR", incomingRequestChannel);
+						for(int i=0;i<sortedDoors@length;i++){
+							sortedDoors[i] = sortedDoors[i]+":"+shipmentRoute.routeID+":" +routeType; 
+						}
+						return sortedDoors;
+					}
+					return null;// no doors were found return null	
+				}
+			}
+			return null;
+			}catch (Exception e) {
+			RuleFunctions.Utils.FXFlog.logOTPError("RuleFunctions.OTP.getRoadECONDoors -  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace,incomingRequestChannel);
+			}
+		return null;	
+	}
+}

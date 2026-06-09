@@ -1,0 +1,42 @@
+/**
+ * @description Handles the incoming event for Bay Add, Delete operations. Updates Cache & send same event out.
+ * @author LAOIT751894LT
+ */
+rule Rules.Location.bayAddDelete {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.Bay bayEvent;
+		//Concepts.Location.Bay bayInstance;
+	}
+	when {
+		//bayInstance.bayID == bayEvent.bayID;
+		//bayInstance.serviceCenterID == bayEvent.serviceCenterID;
+	}
+	then {
+			RuleFunctions.FdxAppLogger.info("Rules.Location.bayAddDelete : processing Bay event with bayID-"+bayEvent.bayID+" , SC Id-"+bayEvent.toServiceCenterId+", subEventCode-"+bayEvent.FX_subEventCode);
+			RuleFunctions.FdxAppLogger.info("Rules.Location.bayAddDelete : processing Bay event with bayID-Received "+bayEvent);
+			// search for bay in cache & load it
+			String locationExternalID = RuleFunctions.Location.generateDoorBayYardExtId(bayEvent.toServiceCenterId, 
+						bayEvent.FX_eventCode,bayEvent.bayID);						
+			Concepts.Location.Bay bayInstance = Instance.getByExtId(locationExternalID);	
+			
+			RuleFunctions.FdxAppLogger.info("Rules.Location.bayAddDelete :bayInstance..>"+bayInstance+"..bayEvent.FX_subEventCode..>"+bayEvent.FX_subEventCode+"bayID-->"+bayEvent.bayID);
+					
+			if(bayInstance != null && bayEvent.FX_subEventCode == "DELETE"){
+				RuleFunctions.FdxAppLogger.info("Rules.Location.bayAddDelete - Found Bay in cache for delete operation  - BayExt ID: (" +locationExternalID + ") ");
+				RuleFunctions.OTP.queryDoorBayRoutesToDelete(bayInstance.serviceCenterID,"BAY",bayInstance.bayID);
+				RuleFunctions.FdxAppLogger.info("Rules.Location.bayAddDelete - Found Bay in cache for delete operation  - BayExt ID: (" +locationExternalID + ") ");
+				Instance.deleteInstance(bayInstance);
+				ASFunctions.removeConcept(bayInstance);
+			}	
+			if(bayEvent.FX_subEventCode == "DELETE" || bayEvent.FX_subEventCode == "ADD"){
+				//RuleFunctions.FdxAppLogger.debug("Rules.bayAddDelete - sending out bay delete event: " + bayEvent@payload);
+				//RuleFunctions.FdxAppLogger.info("Rules.bayAddDelete - sending out bay delete event:..SENDING .. bayEvent@payload.." + bayEvent@payload);
+				Event.sendEvent(bayEvent);	
+				RuleFunctions.FdxAppLogger.info("Rules.Location.bayAddDelete - sending out bay delete event:..AFTER SENDING .. bayEvent@payload.." + bayEvent@payload);
+			}				
+	}
+}

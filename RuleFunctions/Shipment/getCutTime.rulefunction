@@ -1,0 +1,46 @@
+/**
+ * @description input DepartTime ;Returns CutTime
+ */
+DateTime rulefunction RuleFunctions.Shipment.getCutTime {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime departTime;
+	}
+	body {
+		int hour = DateTime.getHour(departTime);
+		int minute = DateTime.getMinute(departTime);
+		int cutTimeHour;
+		int cutTimeMinute;
+		if(minute == 0){
+			cutTimeHour = hour - 1;
+			cutTimeMinute = 30;
+		}
+		else if(minute < 30 && hour == 0){
+			cutTimeHour = 23;
+			cutTimeMinute = 60 - minute;
+		}
+		else if(minute < 30 && hour != 0){
+			cutTimeHour = hour -1;
+			cutTimeMinute = 60 - minute;
+		}
+		else if(minute == 30 && hour == 0){
+			cutTimeHour = 24;
+			cutTimeMinute = 0;
+		}
+		else{
+			cutTimeHour = hour;
+			cutTimeMinute = minute - 30;
+		}
+		
+		String strCutDateHour = String.valueOfInt(cutTimeHour);
+		String strCutDateMinute = String.valueOfInt(cutTimeMinute);
+		String strCutTime = strCutDateHour+":"+strCutDateMinute+":"+"00";
+		DateTime cutTime = DateTime.parseString(strCutTime,"HH:mm");
+		
+		//RuleFunctions.FdxAppLogger.debug("CutTime:" + DateTime.format(cutTime,"HH:mm"));
+		return cutTime;
+		
+	}
+}

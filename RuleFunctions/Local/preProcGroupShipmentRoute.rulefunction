@@ -1,0 +1,102 @@
+/**
+ * @description Locks/Creates group shipment routes from a shipment route event
+ */
+void rulefunction RuleFunctions.Local.preProcGroupShipmentRoute {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.LocalEvents.GroupShipmentRoute inShipmentRoute;
+	}
+	body {
+		try{
+			
+			String shipmentRouteExternalID = RuleFunctions.Shipment.generateShipmentRouteEXTID(inShipmentRoute.dispatchOriginServiceCenterID,inShipmentRoute.trackingID,inShipmentRoute.trackingSuffixID,"G");
+							
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProcGroupShipmentRoute - Processing ShipmentRoute event for : " + shipmentRouteExternalID);
+			if(inShipmentRoute.retryCount <= 10){
+					//Try to lock Group shipmentRouteExternalID 
+					
+					// modified for AS Lock by 3822215
+					boolean gotLock = false;
+					//Concepts.Shipment.ShipmentRoute shipmentRoute ;
+					if(RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false))
+					{ // attempt local lock
+						//shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+						gotLock = ASFunctions.ASLock(shipmentRouteExternalID,1,"ShipmentRoute"); //attempt remote AS lock
+					}
+					//boolean gotLock = RuleFunctions.Utils.lockConcept(shipmentRouteExternalID,false);
+					
+					if(gotLock){
+						
+						Concepts.Shipment.ShipmentRoute shipmentRoute = ASFunctions.getConceptByKey("/Concepts/Shipment/ShipmentRoute", shipmentRouteExternalID);
+						RuleFunctions.AS.safeAssertObject(shipmentRoute);
+						if(shipmentRoute == null)
+						{
+
+
+// debug for nullpointer by 3822215
+//RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProcGroupShipmentRoute..3822215 Printing for Nullpointer");
+
+							DateTime[] startAndEndDateArray = RuleFunctions.OTP.generateDepartStartEndTmstps(RuleFunctions.Utils.myTrim(inShipmentRoute.dispatchOriginServiceCenterID),
+																					RuleFunctions.Utils.myTrim(inShipmentRoute.cycleCode),
+																				DateTime.parseString(inShipmentRoute.departDateTimeStringFormat,"MM-dd-yyyy HH:mm:ss"));
+							DateTime departStartDatetime = startAndEndDateArray[0];
+							DateTime departEndDatetime = startAndEndDateArray[1];
+							
+							//Get ServiceCode
+							String serviceCode  = null;
+							serviceCode  = RuleFunctions.OTP.getServiceCode(inShipmentRoute.dispatchOriginServiceCenterID, 
+																								inShipmentRoute.groupDestinationServiceCenterID,
+																								"G",
+																								inShipmentRoute.trackingID,
+																								inShipmentRoute.trackingSuffixID);
+																								
+							if(serviceCode == null || serviceCode == "")
+							{
+								//could not get service code from shipment b/c it was probably not created yet. 
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcGroupShipmentRoute- Not yet able to get serviceCode for " + shipmentRouteExternalID + " Creating SetShipRouteServiceCdWait event");
+								Events.LocalEvents.SetShipRouteServiceCdWait setShipRouteServiceCdWait = Event.createEvent("xslt://{{/Events/LocalEvents/SetShipRouteServiceCdWait}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inShipmentRoute\"/>\n    <xsl:param name=\"shipmentRouteExternalID\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <xsl:if test=\"$inShipmentRoute/trackingID\">\n                    <shipmentTrackingID>\n                        <xsl:value-of select=\"$inShipmentRoute/trackingID\"/>\n                    </shipmentTrackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/trackingSuffixID\">\n                    <shipmentTrackingSuffixID>\n                        <xsl:value-of select=\"$inShipmentRoute/trackingSuffixID\"/>\n                    </shipmentTrackingSuffixID>\n                </xsl:if>\n                <shipmentRouteExtID>\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </shipmentRouteExtID>\n                <xsl:if test=\"$inShipmentRoute/dispatchOriginServiceCenterID\">\n                    <currentServiceCenter>\n                        <xsl:value-of select=\"$inShipmentRoute/dispatchOriginServiceCenterID\"/>\n                    </currentServiceCenter>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/groupDestinationServiceCenterID\">\n                    <destinationServiceCenter>\n                        <xsl:value-of select=\"$inShipmentRoute/groupDestinationServiceCenterID\"/>\n                    </destinationServiceCenter>\n                </xsl:if>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+								Event.assertEvent(setShipRouteServiceCdWait);
+							}
+							else
+							{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcGroupShipmentRoute: Got serviceCode: " + serviceCode+ " for " + shipmentRouteExternalID);
+							}
+
+
+							
+							//create new Group shipment route concept
+							shipmentRoute = Instance.createInstance("xslt://{{/Concepts/Shipment/ShipmentRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"shipmentRouteExternalID\"/>\n    <xsl:param name=\"inShipmentRoute\"/>\n    <xsl:param name=\"serviceCode\"/>\n    <xsl:param name=\"departStartDatetime\"/>\n    <xsl:param name=\"departEndDatetime\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inShipmentRoute/trackingID\">\n                    <trackingID>\n                        <xsl:value-of select=\"$inShipmentRoute/trackingID\"/>\n                    </trackingID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/trackingSuffixID\">\n                    <trackingIDSuffix>\n                        <xsl:value-of select=\"$inShipmentRoute/trackingSuffixID\"/>\n                    </trackingIDSuffix>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/cutDate\">\n                    <cutDate>\n                        <xsl:value-of select=\"$inShipmentRoute/cutDate\"/>\n                    </cutDate>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/cutTime\">\n                    <cutTime>\n                        <xsl:value-of select=\"$inShipmentRoute/cutTime\"/>\n                    </cutTime>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/dispatchOriginServiceCenterID\">\n                    <dispatchServiceCenterID>\n                        <xsl:value-of select=\"$inShipmentRoute/dispatchOriginServiceCenterID\"/>\n                    </dispatchServiceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/properDestinationServiceCenterID\">\n                    <properDestinationServiceCenterID>\n                        <xsl:value-of select=\"$inShipmentRoute/properDestinationServiceCenterID\"/>\n                    </properDestinationServiceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/groupDestinationServiceCenterID\">\n                    <groupDestinationServiceCenterID>\n                        <xsl:value-of select=\"$inShipmentRoute/groupDestinationServiceCenterID\"/>\n                    </groupDestinationServiceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/hubDestinationServiceCenterID\">\n                    <hubDestinationServiceCenterID>\n                        <xsl:value-of select=\"$inShipmentRoute/hubDestinationServiceCenterID\"/>\n                    </hubDestinationServiceCenterID>\n                </xsl:if>\n                <routeType>\n                    <xsl:value-of select=\"&quot;G&quot;\"/>\n                </routeType>\n                <xsl:if test=\"$inShipmentRoute/groupDestinationServiceCenterID\">\n                    <routeID>\n                        <xsl:value-of select=\"$inShipmentRoute/groupDestinationServiceCenterID\"/>\n                    </routeID>\n                </xsl:if>\n                <xsl:if test=\"$inShipmentRoute/earliestCutTimestamp\">\n                    <earliestCutTimestamp>\n                        <xsl:value-of select=\"$inShipmentRoute/earliestCutTimestamp\"/>\n                    </earliestCutTimestamp>\n                </xsl:if>\n                <serviceCode>\n                    <xsl:value-of select=\"$serviceCode\"/>\n                </serviceCode>\n                <xsl:if test=\"$inShipmentRoute/cycleCode\">\n                    <cycleCode>\n                        <xsl:value-of select=\"$inShipmentRoute/cycleCode\"/>\n                    </cycleCode>\n                </xsl:if>\n                <departStartTimestamp>\n                    <xsl:value-of select=\"$departStartDatetime\"/>\n                </departStartTimestamp>\n                <departEndTimestamp>\n                    <xsl:value-of select=\"$departEndDatetime\"/>\n                </departEndTimestamp>\n                <xsl:if test=\"$inShipmentRoute/departDateTime\">\n                    <departTimestamp>\n                        <xsl:value-of select=\"$inShipmentRoute/departDateTime\"/>\n                    </departTimestamp>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$shipmentRouteExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+				
+						
+						}
+						else
+						{
+							RuleFunctions.AS.safeAssertObject(shipmentRoute);
+						}
+				
+				
+							
+					}
+					else{
+						inShipmentRoute.retryCount++;
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcGroupShipmentRoute- Lock failed on: " + shipmentRouteExternalID + ". Rerouting event. retryCnt: " +inShipmentRoute.retryCount );
+						//Reroute shipment event back to InboundProperShipmentRoute local queue for processing
+						if(Event.routeTo(inShipmentRoute,"/Channels/Local/InboundGroupShipmentRoute",null) == null){
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcGroupShipmentRoute- FAILED REROUTING EVENT (" + shipmentRouteExternalID + ") to "+  "InboundGroupShipmentRoute queue." + " Consumed Event");
+						}
+						Event.consumeEvent(inShipmentRoute);	
+					}
+//				}
+			}
+			else{
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcGroupShipmentRoute- Consuming " + shipmentRouteExternalID + " event. retryCount= " +inShipmentRoute.retryCount); 
+				Event.consumeEvent(inShipmentRoute);
+			}
+			
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcGroupShipmentRoute- EXCEPTION OCCURED while processing  Group Shipment route event :" + inShipmentRoute.trackingID + "-" +inShipmentRoute.trackingSuffixID + " ("  + e@message + ") : StackTrace="+ e@stackTrace + " : event payoad is : (" + inShipmentRoute@payload + ") ");
+		}
+	}
+}

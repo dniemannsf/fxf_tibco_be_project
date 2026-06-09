@@ -1,0 +1,12 @@
+
+{
+java:S1149±"_Replace the synchronized class "StringBuffer" by an unsynchronized one such as "StringBuilder".(íú™§úÿÿÿÿ
+a
+java:S1124›"EReorder the modifiers to comply with the Java Language Specification.(ËþÀúùÿÿÿÿ
+@
+java:S2140Â"*Use "java.util.Random.nextLong()" instead.(íÇ‚2
+F	java:S106Ä"+Replace this use of System.out by a logger.(¾ÞÛ‹ûÿÿÿÿ
+@	java:S106Í"+Replace this use of System.out by a logger.(ðËÒ@
+A	java:S106Î"+Replace this use of System.out by a logger.(ŒÑ‹Ë
+F	java:S106Õ"+Replace this use of System.out by a logger.(á„ä®ÿÿÿÿÿ
+A	java:S106Ö"+Replace this use of System.out by a logger.(ŒÑ‹Ë

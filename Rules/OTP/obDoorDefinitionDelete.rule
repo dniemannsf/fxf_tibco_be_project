@@ -1,0 +1,23 @@
+/**
+ * @description Deletes ObDoorDefinition Concept from cache 
+ * @author Sachin Joshi Jan 21, 2013
+ */
+rule Rules.OTP.obDoorDefinitionDelete {
+	attribute {
+		priority = 3;
+		forwardChain = true;
+	}
+	declare {		
+		Events.OTP.ObDoorDefinition inObDoorDefinition;		
+	}
+	when {		
+		inObDoorDefinition.actionCode == "DELETE";
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.obDoorDefinitionDelete - processing ObDoorDefinition Delete event for extID-"+inObDoorDefinition.extIDToDelete);
+		Concepts.OTP.OBDoorDefinition obDoorDefToDelete = Instance.getByExtId(inObDoorDefinition.extIDToDelete);
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.obDoorDefinitionDelete - Deleting ObDoorDefinition Instance :"+inObDoorDefinition.extIDToDelete); 
+		Instance.deleteInstance(obDoorDefToDelete);
+		ASFunctions.removeConcept(obDoorDefToDelete);
+	}
+}

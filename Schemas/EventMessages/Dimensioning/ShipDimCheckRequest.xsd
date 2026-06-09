@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs = "http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ShipDimCheckRequest" 
+xmlns  = "http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ShipDimCheckRequest" 
+elementFormDefault="qualified"
+attributeFormDefault="unqualified">
+<xs:element name="ShipDimCheckRequest">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="serviceCenterID" maxOccurs="1" minOccurs="1"/>
+				<xs:element ref="trackingID" minOccurs="1" maxOccurs="1"/>
+				<xs:element ref="trackingSuffixID" minOccurs="1" maxOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="serviceCenterID" type="xs:string"/>
+	<xs:element name="trackingID" type="xs:string"/>
+	<xs:element name="trackingSuffixID" type="xs:string"/>
+	
+</xs:schema>

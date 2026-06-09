@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift"
+		elementFormDefault="unqualified"
+	xmlns:beht="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"
+	xmlns:wst="http://www.fedex.com/xmlns/fdfr/fxfops/WorkerShift"
+	xmlns:Q1="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/WorkerShiftType">
+
+
+
+	<import
+		namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/WorkerShiftType"
+		schemaLocation="../BaseTypes/WorkerShiftType.xsd">
+	</import>
+	<import namespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType" schemaLocation="../BaseTypes/HeaderType.xsd"></import>
+	<complexType name="WorkerShift">
+		<sequence>
+			<element name="hdr" type="beht:headerType" minOccurs="1"
+				maxOccurs="1" />
+			<element name="workerShiftType" type="Q1:workerShiftType"
+				minOccurs="0" maxOccurs="unbounded" />
+		</sequence>
+	</complexType>
+
+	<element name="workerShift" type="wst:WorkerShift" />
+</schema>

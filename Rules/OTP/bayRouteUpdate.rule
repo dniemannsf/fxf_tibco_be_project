@@ -1,0 +1,57 @@
+/**
+ * @description Updates Bay concept for the BayRouteIDs for the associated Bay
+ * @author SXJ2820
+ */
+rule Rules.OTP.bayRouteUpdate {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.LocationMaster inLocationMaster;
+		Concepts.Location.Bay bay;
+	}
+	when {
+		//location.activityCode == "DLV";
+		//inLocationMaster.locationTypeCode == "BAY";
+		bay.serviceCenterID == inLocationMaster.serviceCenter;
+		bay.bayID == inLocationMaster.locationCode;
+		
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.bayRouteUpdate :  processing Location Master Event for Bay ID :"+inLocationMaster.serviceCenter+"-"+inLocationMaster.locationTypeCode +"-"+ inLocationMaster.locationCode); 
+		
+		//DateTime statusStartDate = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$location/payload/xsd2:LOCATION_MASTER/ACTIVITY_START_DT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>location</variable>\n    </variables>\n</xpath>");
+		//String statusStartTime = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$location/payload/xsd2:LOCATION_MASTER/ACTIVITY_START_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>location</variable>\n    </variables>\n</xpath>");
+		//DateTime startActivityDate = RuleFunctions. Utils.dateTimeMerge(statusStartDate,statusStartTime);		
+		
+		bay.route1Id = RuleFunctions.Utils.myTrim(inLocationMaster.cityRoute1Id);
+		bay.route1Type = RuleFunctions.Utils.myTrim(inLocationMaster.cityRoute1Type);
+		
+		bay.route2Id = RuleFunctions.Utils.myTrim(inLocationMaster.cityRoute2Id);
+		bay.route2Type = RuleFunctions.Utils.myTrim(inLocationMaster.cityRoute2Type);
+		
+		bay.route3Id = RuleFunctions.Utils.myTrim(inLocationMaster.cityRoute3Id);	
+		bay.route3Type = RuleFunctions.Utils.myTrim(inLocationMaster.cityRoute3Type);
+		
+		bay.roadDestination1ID = 	RuleFunctions.Utils.myTrim(inLocationMaster.roadDest1ID);
+		bay.roadDestination1Type = 	RuleFunctions.Utils.myTrim(inLocationMaster.roadDest1Type);
+		bay.service1Code = RuleFunctions.Utils.myTrim(inLocationMaster.roadDest1ServiceCode);
+
+		bay.roadDestination2ID = 	RuleFunctions.Utils.myTrim(inLocationMaster.roadDest2ID);
+		bay.roadDestination2Type = 	RuleFunctions.Utils.myTrim(inLocationMaster.roadDest2Type);
+		bay.service2Code = RuleFunctions.Utils.myTrim(inLocationMaster.roadDest2ServiceCode);
+		
+		bay.roadDestination3ID = 	RuleFunctions.Utils.myTrim(inLocationMaster.roadDest3ID);
+		bay.roadDestination3Type = 	RuleFunctions.Utils.myTrim(inLocationMaster.roadDest3Type);
+		bay.service3Code = RuleFunctions.Utils.myTrim(inLocationMaster.roadDest3ServiceCode);		
+
+		// SEND Bay update event
+		Events.Bay bayEvent = Event.createEvent("xslt://{{/Events/Bay}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayEvent\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"bay\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;FACILITY&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;BAY&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"&quot;UPDATE&quot;\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$bay/serviceCenterID\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$bay/serviceCenterID\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$bay/bayID\">\n                    <bayID>\n                        <xsl:value-of select=\"$bay/bayID\"/>\n                    </bayID>\n                </xsl:if>\n                <payload>\n                    <ns:bay>\n                        <serviceCenterID>\n                            <xsl:value-of select=\"$bay/serviceCenterID\"/>\n                        </serviceCenterID>\n                        <ID>\n                            <xsl:value-of select=\"$bay/bayID\"/>\n                        </ID>\n                        <action>\n                            <xsl:value-of select=\"&quot;UPDATE&quot;\"/>\n                        </action>\n                        <shipmentCount>\n                            <xsl:value-of select=\"$bay/shipmentCount\"/>\n                        </shipmentCount>\n                        <totalWeight>\n                            <xsl:value-of select=\"$bay/totalWeight\"/>\n                        </totalWeight>\n                        <totalHandlingUnits>\n                            <xsl:value-of select=\"$bay/totalHandlingUnits\"/>\n                        </totalHandlingUnits>\n                        <xsl:if test=\"$bay/route1Id\">\n                            <cityRouteId1>\n                                <xsl:value-of select=\"$bay/route1Id\"/>\n                            </cityRouteId1>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/route1Type\">\n                            <cityRouteType1>\n                                <xsl:value-of select=\"$bay/route1Type\"/>\n                            </cityRouteType1>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/route2Id\">\n                            <cityRouteId2>\n                                <xsl:value-of select=\"$bay/route2Id\"/>\n                            </cityRouteId2>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/route2Type\">\n                            <cityRouteType2>\n                                <xsl:value-of select=\"$bay/route2Type\"/>\n                            </cityRouteType2>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/route3Id\">\n                            <cityRouteId3>\n                                <xsl:value-of select=\"$bay/route3Id\"/>\n                            </cityRouteId3>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/route3Type\">\n                            <cityRouteType3>\n                                <xsl:value-of select=\"$bay/route3Type\"/>\n                            </cityRouteType3>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/roadDestination1ID\">\n                            <roadRouteId1>\n                                <xsl:value-of select=\"$bay/roadDestination1ID\"/>\n                            </roadRouteId1>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/roadDestination1Type\">\n                            <roadRouteType1>\n                                <xsl:value-of select=\"$bay/roadDestination1Type\"/>\n                            </roadRouteType1>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/service1Code\">\n                            <roadServiceCode1>\n                                <xsl:value-of select=\"$bay/service1Code\"/>\n                            </roadServiceCode1>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/roadDestination2ID\">\n                            <roadRouteId2>\n                                <xsl:value-of select=\"$bay/roadDestination2ID\"/>\n                            </roadRouteId2>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/roadDestination2Type\">\n                            <roadRouteType2>\n                                <xsl:value-of select=\"$bay/roadDestination2Type\"/>\n                            </roadRouteType2>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/service2Code\">\n                            <roadServiceCode2>\n                                <xsl:value-of select=\"$bay/service2Code\"/>\n                            </roadServiceCode2>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/roadDestination3ID\">\n                            <roadRouteId3>\n                                <xsl:value-of select=\"$bay/roadDestination3ID\"/>\n                            </roadRouteId3>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/roadDestination3Type\">\n                            <roadRouteType3>\n                                <xsl:value-of select=\"$bay/roadDestination3Type\"/>\n                            </roadRouteType3>\n                        </xsl:if>\n                        <xsl:if test=\"$bay/service3Code\">\n                            <roadServiceCode3>\n                                <xsl:value-of select=\"$bay/service3Code\"/>\n                            </roadServiceCode3>\n                        </xsl:if>\n                    </ns:bay>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+		RuleFunctions.FdxAppLogger.debug("Rules.OTP.bayRouteUpdate- RTC " +bayEvent@payload);
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.bayRouteUpdate- RTC SENDING event " + bay.asID);
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.bayRouteUpdate- RTC SENDING ..bayEvent@payload.." +bayEvent@payload);
+		Event.sendEvent(bayEvent);
+		RuleFunctions.FdxAppLogger.info("Rules.OTP.bayRouteUpdate- RTC AFTER SENDING ..bayEvent@payload.." +bayEvent@payload);				
+	}
+}

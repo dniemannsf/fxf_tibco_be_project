@@ -1,0 +1,488 @@
+/**
+ * @description process new location event coming in from the Inbound_Location_Master_Event queue
+ * used to create doors and bay concepts in cache
+ */
+void rulefunction RuleFunctions.Location.preProcLocationEvent 
+{
+	attribute 
+	{
+		validity = ACTION;
+	}
+	scope 
+	{
+		Events.LocationMaster inLocation;
+	}
+	body 
+	{
+		
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent  Received");
+			if(inLocation@payload == null)
+			{
+				Event.consumeEvent(inLocation);
+				RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.preProcLocationEvent - payload was NULL! Consummed inLocation Event!!");
+			}
+			else
+			{
+			
+				try
+				{
+					//11-8-2012 added for no message alert processing. rlb0506
+					boolean monitorLocationMasterFlag = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/NoMessageAlert/MonitorLocationMasterQueue</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+					
+					if(monitorLocationMasterFlag)
+					{
+						
+						// modified for AS Lock by 3822215
+						//Concepts.NoMessageAlert.LocationMasterOK locationMasterOK;
+						RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent  Received..if(monitorLocationMasterFlag)");
+						boolean locationMasterOKLock = false;
+						if(RuleFunctions.Utils.lockConceptNoRetry("LocationMasterQueue",false))
+						{ // attempt local lock
+							locationMasterOKLock = ASFunctions.ASLock("LocationMasterQueue",1,"LocationMasterOK"); //attempt remote AS lock
+						}
+						
+						
+						//boolean locationMasterOKLock = RuleFunctions.Utils.lockConceptNoRetry("LocationMasterQueue",false);
+						if(locationMasterOKLock)
+						{
+							// load LocationMasterOK concept if it exist if not create it. 
+							Concepts.NoMessageAlert.LocationMasterOK locationMasterOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/LocationMasterOK", "LocationMasterQueue");
+							//locationMasterOK = ASFunctions.getConceptByKey("/Concepts/NoMessageAlert/LocationMasterOK", "LocationMasterQueue");
+							//RuleFunctions.AS.safeAssertObject(locationMasterOK);
+							if(locationMasterOK == null)
+							{
+								Instance.createInstance("xslt://{{/Concepts/NoMessageAlert/LocationMasterOK}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;LocationMasterQueue&quot;\"/>\n                </xsl:attribute>\n                <asID>\n                    <xsl:value-of select=\"&quot;LocationMasterQueue&quot;\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+								RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent  Received..creating LocationMasterOK");
+							}
+							else
+							{
+								RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent  locationMasterOK already there..asserting");
+								RuleFunctions.AS.safeAssertObject(locationMasterOK);
+							}
+						}
+					}
+						
+						//RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent-Received Location event with SC-"+inLocation.serviceCenter+"TypeCode-"+inLocation.locationTypeCode+" ,locationCode-"+inLocation.locationCode);
+			
+			
+						
+						//inLocation.serviceCenter = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/CUST_CENTER_ID/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.locationCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/LOCATION_CODE/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.locationTypeCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/LOCATION_TYPE_CODE/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.activityCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ACTIVITY_CODE/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.activityStartTm = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ACTIVITY_START_TM/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.activityStartDt = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd5:LOCATION_MASTER/ACTIVITY_START_DT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"www.tibco.com/be/ontology/Concepts/Location\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://www.freight.fedex.com/Eden/Dock\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>");
+						inLocation.serviceCenter = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd5:LOCATION_MASTER/CUST_CENTER_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"www.tibco.com/be/ontology/Concepts/Location\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://www.freight.fedex.com/Eden/Dock\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.locationCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd5:LOCATION_MASTER/LOCATION_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"www.tibco.com/be/ontology/Concepts/Location\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://www.freight.fedex.com/Eden/Dock\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.locationTypeCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd5:LOCATION_MASTER/LOCATION_TYPE_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"www.tibco.com/be/ontology/Concepts/Location\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://www.freight.fedex.com/Eden/Dock\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.activityCode = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd5:LOCATION_MASTER/ACTIVITY_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"www.tibco.com/be/ontology/Concepts/Location\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://www.freight.fedex.com/Eden/Dock\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.activityStartDt = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd5:LOCATION_MASTER/ACTIVITY_START_DT</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"www.tibco.com/be/ontology/Concepts/Location\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://www.freight.fedex.com/Eden/Dock\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>");	
+						inLocation.activityStartTm = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd5:LOCATION_MASTER/ACTIVITY_START_TM</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"www.tibco.com/be/ontology/Concepts/Location\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd4\"/>\n        <namespace URI=\"http://www.freight.fedex.com/Eden/Dock\" pfx=\"xsd3\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd5\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						
+						
+						inLocation.sequenceNumber = XPath.evalAsInt("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/sequenceNumber</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"www.tibco.com/be/ontology/Concepts/Location\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>");
+						inLocation.updatedTimeStamp = XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/updatedTimeStamp</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"www.tibco.com/be/ontology/Concepts/Location\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>");
+							
+
+						
+						// 6Nov2012,SXJ2820 changed for OTP City Routing requirements, US 418
+					   //	inLocation.cityRoute1Id = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/CITY_ROUTE1_ID/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						// inLocation.cityRoute2Id = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/CITY_ROUTE2_ID/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						// inLocation.cityRoute3Id = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/CITY_ROUTE3_ID/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						// 14Dec2012, SXJ2820 added for US 419
+						//inLocation.roadDest1ID		= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ROAD_DEST1_ID/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.roadDest1Type	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ROAD_DEST1_CODE/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.roadDest1ServiceCode	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/RD_DEST1_SVC_LV_CD/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.roadDest1DefFlag	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ROAD_DEST1_DEF_FLG/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));				
+						
+						//inLocation.roadDest2ID		= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ROAD_DEST2_ID/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.roadDest2Type	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ROAD_DEST2_CODE/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.roadDest2ServiceCode	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/RD_DEST2_SVC_LV_CD/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.roadDest2DefFlag	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ROAD_DEST2_DEF_FLG/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));				
+										
+						//inLocation.roadDest3ID		= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ROAD_DEST3_ID/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.roadDest3Type	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ROAD_DEST3_CODE/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.roadDest3ServiceCode	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/RD_DEST3_SVC_LV_CD/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.roadDest3DefFlag	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ROAD_DEST3_DEF_FLG/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));				
+										
+						//inLocation.ultRoadDestID	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ULT_ROAD_DEST_ID/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.ultRoadDestCD	= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/ULT_ROAD_DEST_CD/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.serviceCode		= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/SVC_LEVEL_CD/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.departCycle		= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/DEPART_CYCLE_CODE/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.cutDate		= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd2:LOCATION_MASTER/DEPART_CYCLE_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						//inLocation.cutTime		= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd2:LOCATION_MASTER/CUT_TIME</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						//String CUT_TIME = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/CUT_TIME/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+						//inLocation.cutDateTimestamp = RuleFunctions.Utils.dateTimeMerge(
+						//								XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/CUT_DATE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"),
+						//								CUT_TIME
+						//								);
+						
+					//    inLocation.cutDateTimestamp = RuleFunctions.Utils.dateTimeMerge(
+						//								XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/CUT_DATE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"),
+						//								RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/CUT_TIME</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"))
+						//								);
+						
+						//inLocation.changeID		= RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/CHANGE_ID/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));
+				
+						//   DateTime startActivityDate = RuleFunctions.Utils.dateTimeMerge(inLocation.activityStartDt,inLocation.activityStartTm);    
+						
+						//   String deleteFlag = 					RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd5:LOCATION_MASTER/DELT_FLG/text()",inLocation,"xsd5=http://www.fedex.com/xmlns/fdfr/cdc/locationMaster"));    
+						
+						// 6Nov2012,SXJ2820 changed for OTP City Routing requirements, US 418
+						inLocation.cityRoute1Id = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/CITY_ROUTE1_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.cityRoute2Id = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/CITY_ROUTE2_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.cityRoute3Id = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/CITY_ROUTE3_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						// 14Dec2012, SXJ2820 added for US 419
+						inLocation.roadDest1ID		= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ROAD_DEST1_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.roadDest1Type	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ROAD_DEST1_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.roadDest1ServiceCode	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/RD_DEST1_SVC_LV_CD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.roadDest1DefFlag	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ROAD_DEST1_DEF_FLG</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));				
+						
+						inLocation.roadDest2ID		= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ROAD_DEST2_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.roadDest2Type	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ROAD_DEST2_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.roadDest2ServiceCode	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/RD_DEST2_SVC_LV_CD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.roadDest2DefFlag	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ROAD_DEST2_DEF_FLG</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));				
+										
+						inLocation.roadDest3ID		= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ROAD_DEST3_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.roadDest3Type	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ROAD_DEST3_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.roadDest3ServiceCode	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/RD_DEST3_SVC_LV_CD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.roadDest3DefFlag	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ROAD_DEST3_DEF_FLG</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));				
+						inLocation.ultRoadDestID	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ULT_ROAD_DEST_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.ultRoadDestCD	= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/ULT_ROAD_DEST_CD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.serviceCode		= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/SVC_LEVEL_CD</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.departCycle		= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/DEPART_CYCLE_CODE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+						inLocation.cutDateTimestamp = RuleFunctions.Utils.dateTimeMerge(
+														XPath.evalAsDateTime("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/CUT_DATE</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"),
+														RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/CUT_TIME</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"))
+														);
+						inLocation.changeID		= RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/CHANGE_ID</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));
+				
+						DateTime startActivityDate = RuleFunctions.Utils.dateTimeMerge(inLocation.activityStartDt,inLocation.activityStartTm);    
+						
+						String deleteFlag = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$inLocation/payload/xsd3:LOCATION_MASTER/DELT_FLG</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc\" pfx=\"xsd2\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n        <namespace URI=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" pfx=\"xsd3\"/>\n    </namespaces>\n    <variables>\n        <variable>inLocation</variable>\n    </variables>\n</xpath>"));    
+				
+						
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationEvent Payyload (" + inLocation@payload + ") ");
+					 
+						if (inLocation.serviceCenter != null && inLocation.locationTypeCode != null  && inLocation.locationCode != null && deleteFlag != "D")
+						{
+							if(inLocation.locationTypeCode == "BAY")
+							{
+								inLocation.locationCode = String.substringAfter(inLocation.locationCode,"B");
+							}
+							//String locationExternalID = RuleFunctions.Location.generateDoorBayYardExtId(RuleFunctions.Utils.myTrim(inLocation.serviceCenter), 
+							String locationExternalID = RuleFunctions.Location.generateDoorBayYardExtId(inLocation.serviceCenter, 
+									inLocation.locationTypeCode,inLocation.locationCode);
+							
+							
+							RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent - LocationExternalID: (" + locationExternalID + ") ");
+									
+							if(inLocation.locationTypeCode == "DOOR"  && inLocation.activityCode != null  && RuleFunctions.Utils.FXFMath.isDigit(inLocation.locationCode))
+							{
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationEvent - Service Center: (" + inLocation.serviceCenter + ")  Door: (" + inLocation.locationCode + ") status: (" + inLocation.activityCode + ") ");				
+								
+								// modified for AS Lock by 3822215
+								boolean gotLock = false;
+								if(RuleFunctions.Utils.lockConcept(locationExternalID,false))
+								{ // attempt local lock
+									
+									gotLock = ASFunctions.ASLock(locationExternalID,1,"Door"); //attempt remote AS lock
+									
+								}
+								
+								//gotLock = RuleFunctions.Utils.lockConcept(locationExternalID,false);
+								if (gotLock)
+								{
+									Concepts.Location.Door door = ASFunctions.getConceptByKey("/Concepts/Location/Door", locationExternalID);
+									
+									//RuleFunctions.AS.safeAssertObject(door);
+									if(door == null)
+									{
+										door = Instance.createInstance("xslt://{{/Concepts/Location/Door}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd tib xsi\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"locationExternalID\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"startActivityDate\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$locationExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <ID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </ID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/activityCode\">\n                    <status>\n                        <xsl:value-of select=\"$inLocation/activityCode\"/>\n                    </status>\n                </xsl:if>\n                <startActivityDate>\n                    <xsl:value-of select=\"$startActivityDate\"/>\n                </startActivityDate>\n                <xsl:if test=\"$inLocation/updatedTimeStamp\">\n                    <DBUpdateTimestamp>\n                        <xsl:value-of select=\"$inLocation/updatedTimeStamp\"/>\n                    </DBUpdateTimestamp>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/sequenceNumber\">\n                    <DBUpdateSequenceNumber>\n                        <xsl:value-of select=\"$inLocation/sequenceNumber\"/>\n                    </DBUpdateSequenceNumber>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute1Id\">\n                    <route1Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute1Id\"/>\n                    </route1Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute2Id\">\n                    <route2Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute2Id\"/>\n                    </route2Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute3Id\">\n                    <route3Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute3Id\"/>\n                    </route3Id>\n                </xsl:if>\n                <roadDestination1ID>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST1_ID)\"/>\n                </roadDestination1ID>\n                <roadDestination1Type>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST1_CODE)\"/>\n                </roadDestination1Type>\n                <roadDestination2ID>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST2_ID)\"/>\n                </roadDestination2ID>\n                <roadDestination2Type>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST2_CODE)\"/>\n                </roadDestination2Type>\n                <roadDestination3ID>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST3_ID)\"/>\n                </roadDestination3ID>\n                <roadDestination3Type>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST3_CODE)\"/>\n                </roadDestination3Type>\n                <ultimateDestinationID>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ULT_ROAD_DEST_ID)\"/>\n                </ultimateDestinationID>\n                <ultimateDestinationType>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ULT_ROAD_DEST_CD)\"/>\n                </ultimateDestinationType>\n                <xsl:if test=\"$inLocation/cutDateTimestamp\">\n                    <cutTimestamp>\n                        <xsl:value-of select=\"$inLocation/cutDateTimestamp\"/>\n                    </cutTimestamp>\n                </xsl:if>\n                <serviceCode>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/SVC_LEVEL_CD)\"/>\n                </serviceCode>\n                <cycleCode>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/DEPART_CYCLE_CODE)\"/>\n                </cycleCode>\n                <asID>\n                    <xsl:value-of select=\"$locationExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationEvent - Build Door Concept - Service Center: (" + inLocation.serviceCenter + ") Door: (" + inLocation.locationCode + ") status: (" + inLocation.activityCode + ") ");				
+										inLocation.action = "ADD";
+									}
+									else
+									{
+										RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent.. Before asserting Door..locationExternalID-->"+locationExternalID);
+										RuleFunctions.AS.safeAssertObject(door);
+										inLocation.action = "UPDATE";
+										inLocation.oldActivityCode = door.status;
+									}
+									// 6Nov2012, SXJ2820, changes for DoorRoute, BayRoute
+									// updated 16NOV2012
+									if(inLocation.activityCode == "DLV" && door.doorRouteCount == 0)
+									{ // Door is placed into DLV status
+																
+										RuleFunctions.OTP.createDoorRoutesForCityRouting(door,inLocation.serviceCenter, inLocation.locationTypeCode, inLocation.cityRoute1Id, inLocation.cityRoute2Id, inLocation.cityRoute3Id);
+																		
+									} 
+									else if(inLocation.activityCode == "DLV" && door.status == "DLV")
+									{ // Door already in DLV but routeIDs are updated
+										// Check if any of the routeIDs have changed
+										
+										if(inLocation.cityRoute1Id != door.route1Id || inLocation.cityRoute2Id != door.route2Id || inLocation.cityRoute3Id != door.route3Id)
+										{
+					
+											
+											// Create new DoorRoutes if any
+											RuleFunctions.OTP.createDoorRoutesForCityRouting(door,inLocation.serviceCenter, inLocation.locationTypeCode, inLocation.cityRoute1Id, inLocation.cityRoute2Id, inLocation.cityRoute3Id);
+								
+											// Lock the DoorRoutes for deletion that are no longer valid 
+											String doorRoutesToDelete = RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion(inLocation.serviceCenter,
+																															 inLocation.locationCode,
+																															 inLocation.activityCode,
+																															 (inLocation.cityRoute1Id+1),
+																															 (inLocation.cityRoute2Id+2),
+																															 (inLocation.cityRoute3Id+3),
+																															 "DoorRoute",
+																															 "UPDATE",
+																															 "CITY");
+		
+											if(String.tokenize(doorRoutesToDelete, ",")@length > 0)
+											{ 
+											// IF there is atleast 1 DoorRoute To delete, send DoorDelete event
+												// Send an event to delete existing DoorRoutes and then create new DoorRoutes.
+												RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent - Sending event for deleting these DoorRoutes "+doorRoutesToDelete);
+												Events.OTP.DoorBayRoute doorRouteDeleteOldCreateNew = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"doorRoutesToDelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'DoorRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute1Id\">\n                    <inRoute1Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute1Id\"/>\n                    </inRoute1Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute2Id\">\n                    <inRoute2Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute2Id\"/>\n                    </inRoute2Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute3Id\">\n                    <inRoute3Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute3Id\"/>\n                    </inRoute3Id>\n                </xsl:if>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$doorRoutesToDelete\"/>\n                </extIDsToDelete>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;CITY&quot;\"/>\n                </typeCode>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$inLocation/locationCode\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+												Event.assertEvent(doorRouteDeleteOldCreateNew);
+											}									
+										}
+										
+									} 
+									else if(door.doorRouteCount > 0  && inLocation.activityCode != "DLV")
+									{ // If the Door is removed from DLV status
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationEvent - For Door# "+ door.ID +" Status is changed from "+ door.status +" to :"+inLocation.activityCode);
+		
+										// Lock the DoorRoutes for deletion that are no longer valid 
+										String doorRoutesToDelete = RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion(inLocation.serviceCenter,
+																														 inLocation.locationCode,
+																														 inLocation.activityCode,
+																														 (inLocation.cityRoute1Id+1),
+																														 (inLocation.cityRoute2Id+2),
+																														 (inLocation.cityRoute3Id+3),
+																														 "DoorRoute",
+																														 "UPDATE",
+																														 "CITY");
+		
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationEvent- Door RoutesToDelete : "+doorRoutesToDelete);
+										if(String.tokenize(doorRoutesToDelete, ",")@length > 0)
+										{
+											 // IF there is atleast 1 DoorRoute To delete, send DoorDelete event
+											// Send an event to delete existing DoorRoutes and then create new DoorRoutes.
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent - Sending event for deleting these DoorRoutes "+doorRoutesToDelete);
+											Events.OTP.DoorBayRoute doorRouteDeleteOldCreateNew = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"doorRoutesToDelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;DoorRoute&quot;\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"&quot;DELETE&quot;\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute1Id\">\n                    <inRoute1Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute1Id\"/>\n                    </inRoute1Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute2Id\">\n                    <inRoute2Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute2Id\"/>\n                    </inRoute2Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute3Id\">\n                    <inRoute3Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute3Id\"/>\n                    </inRoute3Id>\n                </xsl:if>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$doorRoutesToDelete\"/>\n                </extIDsToDelete>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;CITY&quot;\"/>\n                </typeCode>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$inLocation/locationCode\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+											Event.assertEvent(doorRouteDeleteOldCreateNew);
+										}
+									}
+									//14Dec2012, added by SXJ2820....for US 419
+									//if(inLocation.activityCode == "LOA" && door.status != "LOA") // Door is placed into LOA status
+									if(inLocation.activityCode == "LOA" && door.roadRoutesCount == 0)
+									{
+										 // Door is placed into LOA status
+										// Check if any of the 12 properties have changed.
+	
+											int numberOfDoorROutesCreated = RuleFunctions.OTP.createDoorRoutesForRoadRouting(inLocation);
+	
+										
+									
+									}
+									else if(inLocation.activityCode == "LOA" && door.roadRoutesCount > 0)
+									{ // Door is already into LOA status and got the event for LOA status
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationEvent- In Door Placed LOA and already in LOA : Here 8.5 ");
+										// Check if any of the 12 properties have changed.
+										if(inLocation.roadDest1ID != door.roadDestination1ID ||
+											inLocation.roadDest1Type != door.roadDestination1Type ||
+											inLocation.roadDest2ID != door.roadDestination2ID ||
+											inLocation.roadDest2Type != door.roadDestination2Type ||
+											inLocation.roadDest3ID != door.roadDestination3ID ||
+											inLocation.roadDest3Type != door.roadDestination3Type ||
+											inLocation.ultRoadDestID != door.ultimateDestinationID ||
+											inLocation.ultRoadDestCD != door.ultimateDestinationType ||
+											inLocation.serviceCode != door.serviceCode ||
+											inLocation.departCycle != door.cycleCode ||
+											inLocation.cutDateTimestamp != door.cutTimestamp){
+																				
+											//Delete current DoorRoutes for Road
+											String roadDoorRoutesToDelete =  RuleFunctions.OTP.queryDoorRoutes(inLocation.serviceCenter,inLocation.locationCode,"ROAD");
+											String[] arrayroadDoorRoutesToDelete = String.tokenize(roadDoorRoutesToDelete, ",");
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent - Tokenize array length for RoadDoorRoutes Strings "+arrayroadDoorRoutesToDelete@length);
+											
+											if(arrayroadDoorRoutesToDelete@length > 0){ // IF there is atleast 1 DoorRoute To delete, send DoorDelete event
+												// Send an event to delete existing DoorRoutes .
+												RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent - Sending event for deleting these RoadDoorRoutes "+roadDoorRoutesToDelete);
+												Events.OTP.DoorBayRoute doorRouteToDelete = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"roadDoorRoutesToDelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'DoorRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$roadDoorRoutesToDelete\"/>\n                </extIDsToDelete>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$inLocation/locationCode\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+												Event.assertEvent(doorRouteToDelete);
+											}
+											//Create new DoorRoutes For Road Routing
+												// New DoorRoutes will be created in a rulefunction that is invoked after deletion of DoorRoutes in Rules.doorRouteDelete Rule								
+										}
+									}else if(inLocation.activityCode != "LOA" && door.roadRoutesCount >0)
+									{ // Door is removed from LOA status
+										//Delete current DoorRoutes for Road
+										String roadDoorRoutesToDelete =  RuleFunctions.OTP.queryDoorRoutes(inLocation.serviceCenter,inLocation.locationCode,"ROAD");
+										if(String.tokenize(roadDoorRoutesToDelete, ",")@length > 0){ // IF there is atleast 1 DoorRoute To delete, send DoorDelete event
+											// Send an event to delete existing DoorRoutes .
+											RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent - Sending event for deleting these RoadDoorRoutes "+roadDoorRoutesToDelete);
+											Events.OTP.DoorBayRoute doorRouteToDelete = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"roadDoorRoutesToDelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'DoorRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$roadDoorRoutesToDelete\"/>\n                </extIDsToDelete>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;ROAD&quot;\"/>\n                </typeCode>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$inLocation/locationCode\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+											Event.assertEvent(doorRouteToDelete);
+										}							
+									}
+									
+									
+							}
+							else{
+									if(Event.routeTo(inLocation,"/Channels/EventLocationMasterReroute/OutboundLocationEvent",null) == null)
+									{
+										RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.preProcLocationEvent - REROUTING EVENT FAILED FOR DOOR : (" + locationExternalID + ") Consumed Event");
+									}
+									Event.consumeEvent(inLocation);
+									
+								}
+						}
+						else if(inLocation.locationTypeCode == "BAY")
+						{
+								
+		
+						
+												// modified for AS Lock by 3822215
+								//Concepts.Location.Bay bay;
+								boolean bayLock = false;
+								if(RuleFunctions.Utils.lockConcept(locationExternalID,false))
+								{ // attempt local lock
+									//bay = ASFunctions.getConceptByKey("/Concepts/Location/Bay", locationExternalID);
+									bayLock = ASFunctions.ASLock(locationExternalID,1,"Bay"); //attempt remote AS lock
+								}	
+								
+								//gotLock = RuleFunctions.Utils.lockConcept(locationExternalID,false);
+								if (bayLock)
+								{
+									Concepts.Location.Bay bay = ASFunctions.getConceptByKey("/Concepts/Location/Bay", locationExternalID);
+									//bay = ASFunctions.getConceptByKey("/Concepts/Location/Bay", locationExternalID);
+									//RuleFunctions.AS.safeAssertObject(bay);
+									//String bayCode = String.substringAfter(inLocation.locationCode,"B");
+									boolean bayJustCreated = false;
+									if(bay == null)
+									{							
+										//bay need to be created							
+										RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationEvent - Creating bay (" + locationExternalID + ") ");
+										bay = Instance.createInstance("xslt://{{/Concepts/Location/Bay}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/cdc/locationMaster\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:tib=\"http://www.tibco.com/bw/xslt/custom-functions\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd tib\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"locationExternalID\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$locationExternalID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <bayID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </bayID>\n                </xsl:if>\n                <shipmentCount>\n                    <xsl:value-of select=\"0\"/>\n                </shipmentCount>\n                <totalPieces>\n                    <xsl:value-of select=\"0\"/>\n                </totalPieces>\n                <totalWeight>\n                    <xsl:value-of select=\"0\"/>\n                </totalWeight>\n                <totalHandlingUnits>\n                    <xsl:value-of select=\"0\"/>\n                </totalHandlingUnits>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute1Id\">\n                    <route1Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute1Id\"/>\n                    </route1Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute2Id\">\n                    <route2Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute2Id\"/>\n                    </route2Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute3Id\">\n                    <route3Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute3Id\"/>\n                    </route3Id>\n                </xsl:if>\n                <roadDestination1ID>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST1_ID)\"/>\n                </roadDestination1ID>\n                <roadDestination1Type>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST1_CODE)\"/>\n                </roadDestination1Type>\n                <roadDestination2ID>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST2_ID)\"/>\n                </roadDestination2ID>\n                <roadDestination2Type>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST2_CODE)\"/>\n                </roadDestination2Type>\n                <roadDestination3ID>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST3_ID)\"/>\n                </roadDestination3ID>\n                <roadDestination3Type>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/ROAD_DEST3_CODE)\"/>\n                </roadDestination3Type>\n                <service1Code>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/RD_DEST1_SVC_LV_CD)\"/>\n                </service1Code>\n                <service2Code>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/RD_DEST2_SVC_LV_CD)\"/>\n                </service2Code>\n                <service3Code>\n                    <xsl:value-of select=\"tib:trim($inLocation/payload/ns:LOCATION_MASTER/RD_DEST3_SVC_LV_CD)\"/>\n                </service3Code>\n                <asID>\n                    <xsl:value-of select=\"$locationExternalID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+										inLocation.action = "ADD";
+										bayJustCreated = true;
+										
+									 }
+									 else
+									 {
+										RuleFunctions.AS.safeAssertObject(bay);
+										inLocation.action = "UPDATE";
+									 }
+									 // 14 NOV 2012,  US 418, Check if any of the routeIDs have changed and create BayRoutes
+									 if(inLocation.cityRoute1Id != bay.route1Id || inLocation.cityRoute2Id != bay.route2Id || inLocation.cityRoute3Id != bay.route3Id || bayJustCreated){
+										// Create new BayRoutes if any
+											RuleFunctions.OTP.createBayRoutesForCityRouting(bay,
+																							inLocation.serviceCenter,
+																							inLocation.locationTypeCode, 
+																							inLocation.cityRoute1Id,
+																							inLocation.cityRoute2Id,
+																							inLocation.cityRoute3Id,
+																							inLocation);
+							
+											// Lock existing BayRoutes before Deleting them in rule
+											String bayRoutesToDelete = RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion(inLocation.serviceCenter, 
+																															 inLocation.locationCode,
+																															 inLocation.activityCode,
+																															 (inLocation.cityRoute1Id+1),
+																															 (inLocation.cityRoute2Id+2),
+																															 (inLocation.cityRoute3Id+3),
+																															 "BayRoute",
+																															 "UPDATE",
+																															 "CITY");																								 
+		
+											if(String.tokenize(bayRoutesToDelete, ",")@length > 0){ // IF there is atleast 1 DoorRoute To delete, send DoorDelete event
+												// Send an event to delete existing DoorRoutes and then create new DoorRoutes.
+												RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent - Sending event for deleting these BayRoutes "+bayRoutesToDelete);
+												Events.OTP.DoorBayRoute bayRouteDelete = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"bayRoutesToDelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'BayRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute1Id\">\n                    <inRoute1Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute1Id\"/>\n                    </inRoute1Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute2Id\">\n                    <inRoute2Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute2Id\"/>\n                    </inRoute2Id>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/cityRoute3Id\">\n                    <inRoute3Id>\n                        <xsl:value-of select=\"$inLocation/cityRoute3Id\"/>\n                    </inRoute3Id>\n                </xsl:if>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$bayRoutesToDelete\"/>\n                </extIDsToDelete>\n                <typeCode>\n                    <xsl:value-of select=\"&quot;CITY&quot;\"/>\n                </typeCode>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$inLocation/locationCode\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+												Event.assertEvent(bayRouteDelete);
+											}																 													
+									 }
+											
+									// 30 Jan 2013, US 419, Check if any of the 9 columns have changed, in that case create delete all bay routes, create 1-3 bayroutes
+									 if(inLocation.roadDest1ID != bay.roadDestination1ID || 
+										 inLocation.roadDest1Type != bay.roadDestination1Type || 
+										inLocation.roadDest2ID != bay.roadDestination2ID ||
+										inLocation.roadDest2Type != bay.roadDestination2Type ||
+										inLocation.roadDest3ID != bay.roadDestination3ID ||
+										inLocation.roadDest3Type != bay.roadDestination3Type ||
+										inLocation.rdDest1SvcLvCD != bay.service1Code ||
+										inLocation.rdDest2SvcLvCD != bay.service2Code ||
+										inLocation.rdDest3SvcLvCD != bay.service3Code)
+									{
+										
+										RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent  - BayRoute ROAD to be deleted instances in cache :14A");
+										// Delete all existing BayRoutes of type ROAD
+											String bayRoutesToDelete = RuleFunctions.OTP.lockDoorBayRouteConceptsForDeletion(inLocation.serviceCenter,
+																																 inLocation.locationCode,
+																																 "", // activity code
+																																 "", // route1 ID
+																																 "", // route2 ID
+																																 "", // route3 ID
+																																 "BayRoute",
+																																 "DELETE",
+																																 "ROAD");
+											
+											//if(String.tokenize(bayRoutesToDelete, ",")@length > 0){ // IF there is atleast 1 BayRoute To delete, send BayRoute Delete event
+												RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationEvent  - BayRoute ROAD to be deleted instances in cache :"+bayRoutesToDelete);
+												//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Location.preProcLocationDeleteEvent - Creating event for deleting BayRoutes for associated Bay "+locationdelete.locationCode);
+												Events.OTP.DoorBayRoute doorBayRouteEvent = Event.createEvent("xslt://{{/Events/OTP/DoorBayRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorRouteEvents\" version=\"1.0\" exclude-result-prefixes=\"xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:param name=\"bayRoutesToDelete\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_eventCode>\n                    <xsl:value-of select=\"\'BayRoute\'\"/>\n                </FX_eventCode>\n                <FX_subEventCode>\n                    <xsl:value-of select=\"\'DELETE\'\"/>\n                </FX_subEventCode>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <serviceCenterID>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </serviceCenterID>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <doorID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </doorID>\n                </xsl:if>\n                <extIDsToDelete>\n                    <xsl:value-of select=\"$bayRoutesToDelete\"/>\n                </extIDsToDelete>\n                <typeCode>\n                    <xsl:value-of select=\"\'ROAD\'\"/>\n                </typeCode>\n                <payload>\n                    <ns:doorBayRouteStatus>\n                        <doorBayRouteDetails>\n                            <serviceCenterID>\n                                <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                            </serviceCenterID>\n                            <doorBayID>\n                                <xsl:value-of select=\"$inLocation/locationCode\"/>\n                            </doorBayID>\n                            <typeCode>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </typeCode>\n                            <routeID>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeID>\n                            <routeType>\n                                <xsl:value-of select=\"\'\'\"/>\n                            </routeType>\n                        </doorBayRouteDetails>\n                    </ns:doorBayRouteStatus>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+												Event.assertEvent(doorBayRouteEvent);					
+											//}
+										 
+										// Create new BayRoutes if any
+											// New DoorRoutes will be created in a rulefunction that is invoked after deletion of BayRoutes in Rules.doorRouteDelete Rule
+											
+										
+									}
+									Events.Bay bayEvent = Event.createEvent("xslt://{{/Events/Bay}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:ns1=\"http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/BayType\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:ns=\"http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayEvent\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"ns1 xsl ns xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"globalVariables\"/>\n    <xsl:param name=\"inLocation\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <FX_sourceSystem>\n                    <xsl:value-of select=\"$globalVariables/ApplicationConfiguration/Properties/sourceSystem\"/>\n                </FX_sourceSystem>\n                <FX_domain>\n                    <xsl:value-of select=\"&quot;FACILITY&quot;\"/>\n                </FX_domain>\n                <FX_eventCode>\n                    <xsl:value-of select=\"&quot;BAY&quot;\"/>\n                </FX_eventCode>\n                <xsl:if test=\"$inLocation/action\">\n                    <FX_subEventCode>\n                        <xsl:value-of select=\"$inLocation/action\"/>\n                    </FX_subEventCode>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/serviceCenter\">\n                    <toServiceCenterId>\n                        <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                    </toServiceCenterId>\n                </xsl:if>\n                <xsl:if test=\"$inLocation/locationCode\">\n                    <bayID>\n                        <xsl:value-of select=\"$inLocation/locationCode\"/>\n                    </bayID>\n                </xsl:if>\n                <payload>\n                    <ns:bay>\n                        <serviceCenterID>\n                            <xsl:value-of select=\"$inLocation/serviceCenter\"/>\n                        </serviceCenterID>\n                        <ID>\n                            <xsl:value-of select=\"$inLocation/locationCode\"/>\n                        </ID>\n                        <action>\n                            <xsl:value-of select=\"\'ADD\'\"/>\n                        </action>\n                        <shipmentCount>\n                            <xsl:value-of select=\"0\"/>\n                        </shipmentCount>\n                        <totalWeight>\n                            <xsl:value-of select=\"0\"/>\n                        </totalWeight>\n                        <totalHandlingUnits>\n                            <xsl:value-of select=\"0\"/>\n                        </totalHandlingUnits>\n                        <xsl:if test=\"$inLocation/cityRoute1Id\">\n                            <cityRouteId1>\n                                <xsl:value-of select=\"$inLocation/cityRoute1Id\"/>\n                            </cityRouteId1>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/cityRoute1Type\">\n                            <cityRouteType1>\n                                <xsl:value-of select=\"$inLocation/cityRoute1Type\"/>\n                            </cityRouteType1>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/cityRoute2Id\">\n                            <cityRouteId2>\n                                <xsl:value-of select=\"$inLocation/cityRoute2Id\"/>\n                            </cityRouteId2>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/cityRoute2Type\">\n                            <cityRouteType2>\n                                <xsl:value-of select=\"$inLocation/cityRoute2Type\"/>\n                            </cityRouteType2>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/cityRoute3Id\">\n                            <cityRouteId3>\n                                <xsl:value-of select=\"$inLocation/cityRoute3Id\"/>\n                            </cityRouteId3>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/cityRoute3Type\">\n                            <cityRouteType3>\n                                <xsl:value-of select=\"$inLocation/cityRoute3Type\"/>\n                            </cityRouteType3>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/roadDest1ID\">\n                            <roadRouteId1>\n                                <xsl:value-of select=\"$inLocation/roadDest1ID\"/>\n                            </roadRouteId1>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/roadDest1Type\">\n                            <roadRouteType1>\n                                <xsl:value-of select=\"$inLocation/roadDest1Type\"/>\n                            </roadRouteType1>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/rdDest1SvcLvCD\">\n                            <roadServiceCode1>\n                                <xsl:value-of select=\"$inLocation/rdDest1SvcLvCD\"/>\n                            </roadServiceCode1>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/roadDest2ID\">\n                            <roadRouteId2>\n                                <xsl:value-of select=\"$inLocation/roadDest2ID\"/>\n                            </roadRouteId2>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/roadDest2Type\">\n                            <roadRouteType2>\n                                <xsl:value-of select=\"$inLocation/roadDest2Type\"/>\n                            </roadRouteType2>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/rdDest2SvcLvCD\">\n                            <roadServiceCode2>\n                                <xsl:value-of select=\"$inLocation/rdDest2SvcLvCD\"/>\n                            </roadServiceCode2>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/roadDest3ID\">\n                            <roadRouteId3>\n                                <xsl:value-of select=\"$inLocation/roadDest3ID\"/>\n                            </roadRouteId3>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/roadDest3Type\">\n                            <roadRouteType3>\n                                <xsl:value-of select=\"$inLocation/roadDest3Type\"/>\n                            </roadRouteType3>\n                        </xsl:if>\n                        <xsl:if test=\"$inLocation/rdDest3SvcLvCD\">\n                            <roadServiceCode3>\n                                <xsl:value-of select=\"$inLocation/rdDest3SvcLvCD\"/>\n                            </roadServiceCode3>\n                        </xsl:if>\n                    </ns:bay>\n                </payload>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");
+									Event.assertEvent(bayEvent);
+									//Event.consumeEvent(inLocation);
+								
+								}
+								else
+								{
+									RuleFunctions.FdxAppLogger.info("RuleFunctions.Location.preProcLocationEvent - Unable to lockConcept locationExternalID: (" + locationExternalID + ")  ");
+									if(Event.routeTo(inLocation,"/Channels/EventLocationMasterReroute/OutboundLocationEvent",null) == null)
+									{
+										RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.preProcLocationEvent - REROUTING EVENT FAILED FOR BAY: (" + locationExternalID + ") Consumed Event");
+									}
+									Event.consumeEvent(inLocation);
+									//ASFunctions.ASUnlockWithConceptType(locationExternalID,"Bay");
+									//RuleFunctions.Utils.unlockConcept(locationExternalID,false);
+								}
+						}
+						else if (inLocation.locationTypeCode == "YARD")
+						{
+							// As Yard Add, Update & Delete are handled in preProcLocationDeleteEvent.rulefunction, 
+							// we will just consume the Yard related events coming on this queue. 
+							Event.consumeEvent(inLocation);
+							//ASFunctions.ASUnlockWithConceptType(locationExternalID,"Door");
+							//ASFunctions.ASUnlockWithConceptType(locationExternalID,"Bay");
+							//RuleFunctions.Utils.unlockConcept(locationExternalID,false);
+						}
+					}
+					else
+					{
+					
+						Event.consumeEvent(inLocation);
+						
+						
+					}
+				}
+				catch(Exception e)
+				{
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Location.preProcLocationEvent - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace + " : event payoad is : (" + inLocation@payload + ") ");
+				}
+			
+		}
+	}		
+	
+}

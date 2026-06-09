@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ManifestDestinationCheckRequest"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ManifestDestinationCheckRequest"
+	 elementFormDefault="unqualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="ManifestDestinationCheckRequest">
+		<xs:complexType/>
+	</xs:element>
+	<xs:element name="request">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="clientId"/>
+				<xs:element ref="serviceCenterId"/>
+				<xs:element ref="unitId"/>
+				<xs:element ref="unitOwner"/>
+				<xs:element ref="unitType"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="clientId" type="xs:string"/>
+	<xs:element name="serviceCenterId" type="xs:string"/>
+	<xs:element name="unitId" type="xs:string"/>
+	<xs:element name="unitOwner" type="xs:string"/>
+	<xs:element name="unitType" type="xs:string"/>
+</xs:schema>

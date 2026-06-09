@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes" 
+elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+xmlns:common="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/CommonTypes">
+            
+      <xsd:complexType name="LocationType" final="" block="extension">
+            <xsd:sequence>
+            	<xsd:element name="locationName" type="xsd:string" minOccurs="1" />
+            	<xsd:element name="locationCode" type="xsd:string" minOccurs="0" />
+            	<xsd:element name="geoLocation" type="common:GeoLocationType" minOccurs="0" />
+            	<xsd:element name="serviceCenterID" type="xsd:string"></xsd:element>
+            </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="GeoLocationType" final="" block="extension">
+            <xsd:sequence>
+                  <xsd:element name="latitude" type="xsd:double" minOccurs="1" />
+                  <xsd:element name="longitude" type="xsd:double" minOccurs="1" />
+            </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="GeoArea">
+      	<xsd:sequence>
+      		<xsd:element name="BoundaryLocation" type="common:GeoLocationType" maxOccurs="unbounded" minOccurs="1"/>
+      	</xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="ShipmentLocationType" final="" block="extension">
+      	<xsd:sequence>
+      		<xsd:element name="currContainerType" type="xsd:string"/>
+      		<xsd:element name="currContainerId" type="xsd:string"/>
+      		<xsd:element name="currContainerOwnerId" type="xsd:string"/>
+      		<xsd:element name="currServiceCenterId" type="xsd:string"/>
+      		<xsd:element name="oldContainerType" type="xsd:string"/>
+      		<xsd:element name="oldContainerId" type="xsd:string"/>
+      		<xsd:element name="oldContainerOwnerId" type="xsd:string"/>
+      		<xsd:element name="oldServiceCenterId" type="xsd:string"/>
+      	</xsd:sequence>
+      </xsd:complexType>
+</xsd:schema>

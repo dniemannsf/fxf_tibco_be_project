@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorHistoryEvents"
+	elementFormDefault="unqualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:DoorHistMessage="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/DoorHistoryEvents">
+
+
+	<xsd:complexType name="DoorHistory">
+		<xsd:sequence>
+			<!--ID of door -->
+			<xsd:element name="doorID" type="xsd:string" maxOccurs="1"
+				minOccurs="1" />
+			<!--status of door -->
+			<xsd:element name="doorStatus" type="xsd:string"
+				maxOccurs="1" minOccurs="1" />
+			
+			<!--service center in which door resides-->
+			<xsd:element name="serviceCenterID" type="xsd:string"
+				maxOccurs="1" minOccurs="1" />
+			<!--time when activity change took place -->
+			<xsd:element name="startActivtyTmstp" type="xsd:dateTime"
+				maxOccurs="1" minOccurs="1" />
+			<!--ID of unit occupying door -->
+			<xsd:element name="unitID" type="xsd:string" maxOccurs="1"
+				minOccurs="0" />
+			<!--Owner ID of unit occupying door -->
+			<xsd:element name="unitOwnerID" type="xsd:string"
+				maxOccurs="1" minOccurs="0" />
+			<!--type of unit occupying door -->
+			<xsd:element name="unitType" type="xsd:string" maxOccurs="1"
+				minOccurs="0" />
+				<!--user's first name -->	
+			<!--user's ID -->
+			<xsd:element name="userID" type="xsd:string" maxOccurs="1" minOccurs="0"/>
+			<!--user's last name -->	
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="doorHistory" type="DoorHistMessage:DoorHistory" />
+</xsd:schema>

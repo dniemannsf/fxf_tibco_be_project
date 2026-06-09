@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/StartUp/" folder="/Concepts/StartUp/" name="Inference1CacheStats" description="used to evaluate loading stats on start up" GUID="410C20E5-6072-454D-48AD-57A9C4397CF7" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="loadStartTime" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/StartUp/Inference1CacheStats"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/StartUp/Inference1CacheStats"/>
+</element:Concept>

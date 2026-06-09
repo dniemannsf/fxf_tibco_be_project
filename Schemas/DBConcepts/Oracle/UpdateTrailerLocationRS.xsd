@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema
+	targetNamespace="http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS"
+	elementFormDefault="unqualified"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:hd="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"
+	xmlns:st="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/statusType"
+	xmlns:tns="http://fedex.eden.messaging/EdenDockYardEvents/updateTrailerLocationRS">
+
+
+
+	<xsd:import
+		namespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"
+		schemaLocation="../../BaseTypes/HeaderType.xsd">
+	</xsd:import>
+
+	<xsd:import namespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/statusType" schemaLocation="../../BaseTypes/StatusType.xsd"></xsd:import>
+	<xsd:annotation>
+		<xsd:appinfo>EdenDYMidTier</xsd:appinfo>
+		<xsd:documentation xml:lang="en">
+			This Schema defines the attributes for the response when a
+			hostler updates a trailer's location.
+		</xsd:documentation>
+	</xsd:annotation>
+	<xsd:element name="UpdateTrailerLocationRS"
+		type="tns:UpdateTrailerLocationRS" />
+
+	<xsd:complexType name="UpdateTrailerLocationRS">
+		<xsd:sequence>
+			<xsd:element name="hdr" type="hd:headerType" minOccurs="1"
+				maxOccurs="1" />
+			<xsd:element name="status" type="st:statusType"
+				minOccurs="1" maxOccurs="1" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+</xsd:schema>

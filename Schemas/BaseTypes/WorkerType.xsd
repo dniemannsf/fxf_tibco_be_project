@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/WorkerType" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/alert/worker" elementFormDefault="unqualified">
+	<complexType name="WorkerType">
+		<xsd:sequence>
+			<xsd:element name="ID" type="xsd:string" />
+			<xsd:element name="onDuty" type="xsd:boolean" />
+			<xsd:element name="shiftID" type="xsd:string" />
+			<xsd:element name="serviceCenterID" type="xsd:string" />
+			<xsd:element name="status" type="xsd:string" />
+			<xsd:element name="jobCode" type="xsd:string" />
+			<xsd:element name="lastEvent" type="xsd:string" />
+			<xsd:element name="lastEventStartTime" type="xsd:dateTime" />
+			<xsd:element name="availabilityStartTime" type="xsd:dateTime" />
+			<xsd:element name="startTime" type="xsd:dateTime" />
+			<xsd:element name="firstName" type="xsd:string" />
+			<xsd:element name="lastName" type="xsd:string" />
+		</xsd:sequence>
+	</complexType>
+</schema>

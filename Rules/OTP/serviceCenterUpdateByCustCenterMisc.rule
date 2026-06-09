@@ -1,0 +1,99 @@
+/**
+ * @description Updates ServiceCenter Concept in cache with the data from incoming CUST_CENTER_MISC event
+ * @author Sachin Joshi Jan 23, 2013
+ */
+rule Rules.OTP.serviceCenterUpdateByCustCenterMisc {
+	attribute {
+		priority = 3;
+		forwardChain = true;
+	}
+	declare {		
+		Events.OTP.CUST_CENTER_MISC inCUST_CENTER_MISC;		
+	}
+	when {		
+		
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.serviceCenterUpdateByCustCenterMisc - processing ServiceCenter Update event for extID-"+inCUST_CENTER_MISC.serviceCenter);
+		Concepts.OTP.ServiceCenter serviceCenterInstance= Instance.getByExtId(inCUST_CENTER_MISC.serviceCenter);
+	
+		String sysCodeExtID;
+		Concepts.OTP.SysCode sysCodeInstance = null;
+		
+		// ******* SETTING AM START TIME, Either from Event or from AM SysCode ******* 
+		String amStartTime_event = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_MISC/LH_AM_START_TIME/text()",inCUST_CENTER_MISC,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc"));
+		if(amStartTime_event == "00:00:00"){
+			sysCodeExtID = RuleFunctions.OTP.extIDFunctions.generateSyCodeExtID("LHRCYCLE","AM");
+			sysCodeInstance = Instance.getByExtId(sysCodeExtID);
+			if(sysCodeInstance != null){
+				serviceCenterInstance.amStartTime= sysCodeInstance.startTime;
+			}			
+		}else{
+			serviceCenterInstance.amStartTime = RuleFunctions.OTP.getServiceCenterDateTimeFromString(amStartTime_event);
+		}
+
+
+		// ******* SETTING AM END  TIME, Either from Event or from AM SysCode *******		 
+		String amEndTime_event = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_MISC/LH_AM_END_TIME/text()",inCUST_CENTER_MISC,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc"));
+		if(amEndTime_event == "00:00:00"){
+			sysCodeExtID = RuleFunctions.OTP.extIDFunctions.generateSyCodeExtID("LHRCYCLE","AM");
+			sysCodeInstance = Instance.getByExtId(sysCodeExtID);
+			if(sysCodeInstance != null){
+				serviceCenterInstance.amEndTime = sysCodeInstance.endTime;
+			}			
+		}else{
+			serviceCenterInstance.amEndTime = RuleFunctions.OTP.getServiceCenterDateTimeFromString(amEndTime_event);
+		}
+
+		// ******* SETTING PM START TIME, Either from Event or from PM SysCode *******
+		String pmStartTime_event = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_MISC/LH_PM_START_TIME/text()",inCUST_CENTER_MISC,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc"));
+		if(pmStartTime_event == "00:00:00"){
+			sysCodeExtID = RuleFunctions.OTP.extIDFunctions.generateSyCodeExtID("LHRCYCLE","PM");
+			sysCodeInstance = Instance.getByExtId(sysCodeExtID);
+			if(sysCodeInstance != null){
+				serviceCenterInstance.pmStartTime = sysCodeInstance.startTime;
+			}			
+		}else{
+			serviceCenterInstance.pmStartTime = RuleFunctions.OTP.getServiceCenterDateTimeFromString(pmStartTime_event);
+		}
+		 
+		 
+		// ******* SETTING PM END  TIME, Either from Event or from PM SysCode ******* 
+		String pmEndTime_event = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_MISC/LH_PM_END_TIME/text()",inCUST_CENTER_MISC,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc"));
+		if(pmEndTime_event == "00:00:00"){
+			sysCodeExtID = RuleFunctions.OTP.extIDFunctions.generateSyCodeExtID("LHRCYCLE","PM");
+			sysCodeInstance = Instance.getByExtId(sysCodeExtID);
+			if(sysCodeInstance != null){
+				serviceCenterInstance.pmEndTime = sysCodeInstance.endTime;
+			}			
+		}else{
+			serviceCenterInstance.pmEndTime = RuleFunctions.OTP.getServiceCenterDateTimeFromString(pmEndTime_event);
+		}
+
+		
+		// ******* SETTING HUB START TIME, Either from Event or from HUB SysCode *******
+		String hubStartTime_event = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_MISC/LH_HUB_START_TIME/text()",inCUST_CENTER_MISC,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc"));
+		if(hubStartTime_event == "00:00:00"){
+			sysCodeExtID = RuleFunctions.OTP.extIDFunctions.generateSyCodeExtID("LHRCYCLE","HUB");
+			sysCodeInstance = Instance.getByExtId(sysCodeExtID);
+			if(sysCodeInstance != null){
+				serviceCenterInstance.hubStartTime = sysCodeInstance.startTime;
+			}			
+		}else{
+			serviceCenterInstance.pmStartTime = RuleFunctions.OTP.getServiceCenterDateTimeFromString(pmStartTime_event);
+		}
+		 
+		
+		// ******* SETTING HUB END TIME, Either from Event or from HUB SysCode ******* 
+		String hubEndTime_event = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_MISC/LH_HUB_END_TIME/text()",inCUST_CENTER_MISC,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterMisc"));
+		if(hubEndTime_event == "00:00:00"){
+			sysCodeExtID = RuleFunctions.OTP.extIDFunctions.generateSyCodeExtID("LHRCYCLE","HUB");
+			sysCodeInstance = Instance.getByExtId(sysCodeExtID);
+			if(sysCodeInstance != null){
+				serviceCenterInstance.hubEndTime = sysCodeInstance.endTime;
+			}			
+		}else{
+			serviceCenterInstance.hubEndTime = RuleFunctions.OTP.getServiceCenterDateTimeFromString(hubEndTime_event);
+		}
+	}
+}

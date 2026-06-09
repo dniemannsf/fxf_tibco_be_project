@@ -1,0 +1,9 @@
+
+_
+java:S42011"IRemove this unnecessary null check; "instanceof" returns false for nulls.(÷Æâ‚
+g
+java:S3776;"RRefactor this method to reduce its Cognitive Complexity from 17 to the 15 allowed.(ºƒç
+h
+java:S3776f"RRefactor this method to reduce its Cognitive Complexity from 35 to the 15 allowed.(‰‰¡´
+‹
+java:S6541f"≈A "Brain Method" was detected. Refactor it to reduce at least one of the following metrics: LOC from 69 to 64, Complexity from 15 to 14, Nesting Level from 3 to 2, Number of Variables from 11 to 6.(‰‰¡´

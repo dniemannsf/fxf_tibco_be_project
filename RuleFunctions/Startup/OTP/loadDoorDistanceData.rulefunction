@@ -1,0 +1,146 @@
+/**
+ * @description Loads data from Door Distance Table in DB2
+ * @author SXJ2820 
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadDoorDistanceData {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		//Concepts.StartUp.Inference1CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference1CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf1loadStats&quot;\"/>\n                </xsl:attribute>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+	
+		RuleFunctions.FdxAppLogger.info("CACHE LOAD STARTED: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		RuleFunctions.FdxAppLogger.info("Door Distance load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		String schedulerName = String.substringBefore(Engine.engineName(),".") + "-DataCleanUp";//Create unique scheduler name using the Engine name. 
+		//Cluster.createScheduler(schedulerName,120000,1000); //used for deleting old CenterCycleRange concepts and rebuilding door distance hash maps on sundays
+		 
+		
+		String cleanDay = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/DataCleanUp/dayOfWeek</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		boolean isCleanEnabled = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/DataCleanUp/Enabled</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("CleanUp Enabled:" + isCleanEnabled);
+		if(isCleanEnabled){RuleFunctions.FdxAppLogger.info("Clean Day:" + cleanDay );}
+		
+		DateTime loadDoorDistanceStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadDoorDistanceData - loading Door Distance Table *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		
+	
+		//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {
+			Concept[] records1 = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE",
+				"SELECT distinct CC_ID " +
+				"FROM DOCK_DOOR_DISTANCE " +
+				"WHERE CC_ID IN (SELECT TF_TRMID " +
+				"FROM TFMTB036 " +
+				"WHERE TF_CMPNY = '1'" +
+				"AND TF_DATEB > CURRENT DATE) "+			 
+				"AND CC_ID " + serviceCenters + " ",
+				//"AND CUST_CENTER_ID IN ('MCN', 'SBO', 'CGT', 'BMM', 'NSL','BHM', 'JOP', 'HRU') " +
+				//"ORDER BY LOCATION_CODE " +
+				//"WITH UR ",
+				false);
+				
+				               
+			Concept[] records2 = Database.queryUsingSQL(
+				"/Concepts/HRO_DBT2/FFTA/DOCK_DOOR_DISTANCE",
+				"SELECT CC_ID, FROM_DOOR_NBR,TO_DOOR_NBR, DISTANCE_FT " +
+				"FROM DOCK_DOOR_DISTANCE " +
+				"WHERE CC_ID IN (SELECT TF_TRMID " +
+				"FROM TFMTB036 " +
+				"WHERE TF_CMPNY = '1'" +
+				"AND TF_DATEB > CURRENT DATE) " +			
+				"AND CC_ID " + serviceCenters + " ",
+				//"AND CUST_CENTER_ID IN ('MCN', 'SBO', 'CGT', 'BMM', 'NSL','BHM', 'JOP', 'HRU') " +
+				//"ORDER BY LOCATION_CODE " +
+				//"WITH UR ",
+				false);
+				
+			
+			
+			if(records1 != null && records2 != null ){
+				RuleFunctions.FdxAppLogger.info("*********Executed the query, number of serviceCeters fetched: " + 
+					records1@length + "***** Number Of DockDoorDistance Records fetched: "+records2@length);
+					
+			int ServiceCenterCount,DoorDistanceRecordCount = 0;
+
+				for (int i = 0; i < records1@length; i++) {
+					Concepts.HRO_DBT2.FFTA.DOCK_DOOR_DISTANCE temp1  = records1[i];
+					if(temp1.CC_ID != null && String.length(String.trim(temp1.CC_ID)) > 0){
+						ServiceCenterCount++;
+						String serviceCenterID = String.trim(temp1.CC_ID);
+						// Call Custom Function to initialize Hashmap instance for every Service Cehter found
+						JavaCustomFunctions.initializeSCMap(serviceCenterID);
+						//OTPFunctions.initializeSCMap(serviceCenterID);
+						//RuleFunctions.FdxAppLogger.info("+++++ loadDoorDistanceData: Creating map for SCID : "+serviceCenterID);
+					}				
+				}			
+			
+				for (int i = 0; i < records2@length; i++) {
+					Concepts.HRO_DBT2.FFTA.DOCK_DOOR_DISTANCE temp2  = records2[i];
+					if(temp2.CC_ID != null){
+						DoorDistanceRecordCount++; 
+						String serviceCenterID = String.trim(temp2.CC_ID ); 
+						int FromDoor = temp2.FROM_DOOR_NBR;
+						int ToDoor = temp2.TO_DOOR_NBR;
+						int DistanceInFeet = temp2.DISTANCE_FT;
+						
+						JavaCustomFunctions.setValueInMap(serviceCenterID,(FromDoor+"-"+ToDoor), DistanceInFeet);		
+					}
+				}
+				DateTime loadDoorDistanceEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadDoorDistanceEndTime) - DateTime.getTimeInMillis(loadDoorDistanceStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				RuleFunctions.FdxAppLogger.info("total door distance records : "+String.valueOfInt(DoorDistanceRecordCount));
+				RuleFunctions.FdxAppLogger.info("Door Distance load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("Door Distance load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				
+				boolean cleanEnabled = XPath.evalAsBoolean("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/DataCleanUp/Enabled</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+				if(cleanEnabled){
+					//Get day of the week scheduler is set to run from global variable.
+					String cleanDayOfWeek = RuleFunctions.Utils.myTrim(XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/DataCleanUp/dayOfWeek</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>"));
+					String sCurrentSysTime = DateTime.format(DateTime.now(),"EEE, yyyy-MM-dd hh:mm:ss.SSS aa Z");
+			    	String currentDayOfWeek = String.toUpperCase(String.substringBefore(sCurrentSysTime,","));//Get day of week startup was ran
+			    
+					//Create event to check in 6 days since we are starting the engine on clean day
+					if(currentDayOfWeek == cleanDayOfWeek){	
+						Events.SchedulerEvents.SixDayWaitCheck sixDayCheck = Event.createEvent("xslt://{{/Events/SchedulerEvents/SixDayWaitCheck}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"schedulerName\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <engineStarted>\n                    <xsl:value-of select=\"true()\"/>\n                </engineStarted>\n                <schedulerId>\n                    <xsl:value-of select=\"$schedulerName\"/>\n                </schedulerId>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>"); //used for deleting old CenterCycleRange concepts and rebuilding door distance hash maps on sundays
+						RuleFunctions.FdxAuditLog.info("Startup.loadDoorDistanceData- " + schedulerName+ ": Create/assert 6 day wait event to check next on " + DateTime.format(DateTime.addDay(DateTime.now(),6),"MM-dd-yyyy HH:mm:ss"));
+						Event.assertEvent(sixDayCheck);
+					}
+					else{
+						//Create OneHrWaitCheck event to check  to see if clean should run again in an hour
+						Events.SchedulerEvents.OneHrWaitCheck oneHrCheck = Event.createEvent("xslt://{{/Events/SchedulerEvents/OneHrWaitCheck}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"schedulerName\"/>\n    <xsl:template match=\"/\">\n        <createEvent>\n            <event>\n                <engineStarted>\n                    <xsl:value-of select=\"true()\"/>\n                </engineStarted>\n                <schedulerId>\n                    <xsl:value-of select=\"$schedulerName\"/>\n                </schedulerId>\n            </event>\n        </createEvent>\n    </xsl:template>\n</xsl:stylesheet>");//used for deleting old CenterCycleRange concepts and rebuilding door distance hash maps on sundays
+						RuleFunctions.FdxAuditLog.info("Startup.loadDoorDistanceData- " + schedulerName+ ": Create/assert 1 hour wait event to check next on " + DateTime.format(DateTime.addHour(DateTime.now(), 1),"MM-dd-yyyy HH:mm:ss"));
+						Event.assertEvent(oneHrCheck);
+					}
+					
+				}
+				else{
+					RuleFunctions.FdxAuditLog.info("Startup.loadDoorDistanceData- Clean not enabled.");
+					
+				}
+			} // end if 
+			
+			    
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured########loadDoorDistanceData"  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+			
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadDoorDistanceData - Connection released to connection pool");
+			Database.unsetConnection();	
+				
+		}		
+	}
+}

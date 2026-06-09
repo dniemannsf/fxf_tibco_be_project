@@ -1,0 +1,57 @@
+/**
+ * @description Preprocessor that adds delay and status codes to door routes
+ */
+void rulefunction RuleFunctions.Local.preProcSetDelayStatusCodes {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.OTP.setDelayStatusCodes inSetDelayStatusCds;		
+		
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Local.preProcSetDelayStatusCodes- " + inSetDelayStatusCds.doorRouteExtId + " " + inSetDelayStatusCds.routeID + " "+ inSetDelayStatusCds.routeType );
+			
+			// modified for AS Lock by 3822215
+			boolean gotLock = false;
+			
+			//Concept c;
+			if(RuleFunctions.Utils.lockConcept(inSetDelayStatusCds.doorRouteExtId,false))
+			{ // attempt local lock
+			 	//c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", inSetDelayStatusCds.doorRouteExtId);
+				gotLock = ASFunctions.ASLock(inSetDelayStatusCds.doorRouteExtId,1,"DoorRoute"); //attempt remote AS lock
+			}
+					
+			//boolean gotLock = RuleFunctions.Utils.lockConcept(inSetDelayStatusCds.doorRouteExtId,false);
+				
+			 if(gotLock)
+			 {
+			 	Concept c = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", inSetDelayStatusCds.doorRouteExtId);
+				//RuleFunctions.AS.safeAssertObject(c);
+				//need to implement AS Unlock 
+				if(c == null)
+				{
+					ASFunctions.ASUnlockWithConceptType(inSetDelayStatusCds.doorRouteExtId,"DoorRoute");
+					RuleFunctions.Utils.unlockConcept(inSetDelayStatusCds.doorRouteExtId,false);
+					
+				}
+				else
+				{
+					RuleFunctions.AS.safeAssertObject(c);
+				}
+				
+			 }		 
+			 else{
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.Local.preProcSetDelayStatusCodes-  lock failed on doorRoute(" +inSetDelayStatusCds.doorRouteExtId+ ") rerouting event ");
+				if(Event.routeTo(inSetDelayStatusCds,"/Channels/Local/InboundSetDelayStatusCodes",null) == null){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcSetDelayStatusCodes- REROUTING setDelayStatusCodes EVENT FAILED FOR: (" +inSetDelayStatusCds.doorRouteExtId+ ") ");
+				}
+				Event.consumeEvent(inSetDelayStatusCds);
+			 }
+		
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Local.preProcSetDelayStatusCodes-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}

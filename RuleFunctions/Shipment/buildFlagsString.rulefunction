@@ -1,0 +1,86 @@
+/**
+ * @description Function checks flag on shipments concept and returns a Business String representation
+ */
+String rulefunction RuleFunctions.Shipment.buildFlagsString {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.Shipment.Shipment shipment;
+	}
+	body {
+		try{
+			String allFlags = null;
+			// check for hazmat
+			if(shipment.hazmatFlag){
+				allFlags = "H";
+			}
+			
+			//check for poison
+			if(shipment.poisonFlag){
+				if(allFlags == null){
+					allFlags = "P";
+				}
+				else{
+					allFlags = allFlags + "P";
+				}
+			}
+			
+			//check for food stuff
+			if(shipment.foodFlag){
+				if(allFlags == null){
+					allFlags = "E";
+				}
+				else{
+					allFlags = allFlags + "E";
+				}
+			}
+			
+			//check for freezable 
+			if(shipment.freezableFlag){
+				if(allFlags == null){
+					allFlags = "F";
+				}
+				else{
+					allFlags = allFlags + "F";
+				}
+			}
+			
+			// check for HOT/RUSH shipment
+			if(shipment.hotFlag){
+				if(allFlags == null){
+					allFlags = "R";
+				}
+				else{
+					allFlags = allFlags + "R";
+				}
+			}
+			
+			// check for double stack directions
+			if(shipment.doubleStackFlag){
+				if(allFlags == null){
+					allFlags = "S";
+				}
+				else{
+					allFlags = allFlags + "S";
+				}
+			}
+			
+			//check for shrink wrapped 
+			if(shipment.shrinkWrapFlag){
+				if(allFlags == null){
+					allFlags = "W";
+				}
+				else{
+					allFlags = allFlags + "W";
+				}
+			}
+			
+			// RuleFunctions.FdxAppLogger.info("RuleFunctions.Shipment.buildFlagsString- Returned: " + allFlags);
+			return allFlags;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.Shipment.buildFlagsString-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+			return null;
+		}	
+	}
+}

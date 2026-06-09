@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/TractorEvent"
+	xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/TractorEventMessage"
+	elementFormDefault="unqualified" xmlns:tractor="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TractorType"
+    xmlns:tem="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/TractorEvent">
+	<xsd:import namespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/TractorType" schemaLocation="../BaseTypes/TractorType.xsd"/>
+
+	<xsd:element name="tractor" type="tractor:TractorType"/>
+</xsd:schema>

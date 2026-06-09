@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ShipmentItemRequest"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/ShipmentItemRequest"
+	 elementFormDefault="unqualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="shipmentItemRequest">
+		<xs:complexType/>
+	</xs:element>
+</xs:schema>

@@ -1,0 +1,38 @@
+/**
+ * @description Retrieve a concept from AS metaspace by its primary key.
+ */
+Event rulefunction ASFunctions.getEventByKey {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String eventUrl;
+		String extId;
+	}
+	body {
+		Object logger = Log.getLogger("ASFunctions.getEventByKey");
+		int lastSlash = String.lastIndexOfString(eventUrl, 0, "/");
+		String spaceName = String.substring(eventUrl, lastSlash+1, String.length(eventUrl));
+		Log.log(logger, "info", "Retrieve event %s from space %s by extId=%s", eventUrl, spaceName, extId);
+		
+		Event result = null;
+		long start = System.nanoTime();
+		try {
+			String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "");
+			Object keyTuple = Metaspace.Tuple.create();
+			Metaspace.Tuple.put(keyTuple, "extId", extId);
+			String space = ms + "." + spaceName;
+			Object resultTuple = Metaspace.Space.get(space, keyTuple);
+			if (resultTuple != null) {
+				result = ASUtil.tupleToEntity(resultTuple, eventUrl, null);
+			} else {
+				Log.log(logger, "warn", "EventUrl %s is not a valid persistent type", eventUrl);
+			}
+		}
+		catch (Exception e) {
+			Log.log(logger, "error", "Failed to retrieve concept %s from AS", e, eventUrl);
+		}
+		Stats.updateStats("AS_GET", 1, (System.nanoTime()-start)/1000000L);
+		return result;
+	}
+}

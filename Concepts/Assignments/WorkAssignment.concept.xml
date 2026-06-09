@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/Assignments/" folder="/Concepts/Assignments/" name="WorkAssignment" description="Concept for saving work assignments in Cache. This concept is not yet being used. Will update comments in future when it is fully implemented" GUID="28ABFD43-E501-FC15-46BF-3F187EBEF625" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="workAssignmentID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="createdTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="supervisorID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="workerExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="trailerExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="doorExternalID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="priorityNbr" ownerProjectName="DockOperations" type="int" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="acceptedTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="startedTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="completedTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="cancelFlag" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="cancelRequestTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="cancelAcceptTimestamp" ownerProjectName="DockOperations" type="DateTime" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="cancelReason" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="instruction" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="serviceCenterID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="currentStatus" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="employeeFirstName" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="employeeLastName" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/Assignments/WorkAssignment"/>
+</element:Concept>

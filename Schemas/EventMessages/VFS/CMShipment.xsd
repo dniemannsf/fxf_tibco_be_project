@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+xmlns:tns="http://www.fedex.com/xmlns/fdfr/vfs/CMShipment" 
+targetNamespace="http://www.fedex.com/xmlns/fdfr/vfs/CMShipment" 
+elementFormDefault="unqualified" attributeFormDefault="unqualified">
+<!-- sourceSystem = FBE or PICKUP_HIST -->
+<!-- subSetCode = TLX or TLA or TLS or EXCL -->
+<!-- action = action performed on subSetCode: "D" for delete; "I" for insert ; "U" for update -->
+    <xs:complexType name="CMShipment" final="" block="extension">
+        <xs:sequence>
+        	<xs:element name="action" type="xs:string" minOccurs="0"/>
+            <xs:element name="sourceSystem" type="xs:string" minOccurs="0"/>
+            <xs:element name="subSetCode" type="xs:string" minOccurs="0"/>
+            <xs:element name="timestamp" type="xs:dateTime" minOccurs="0"/>
+            <xs:element name="trackingId" type="xs:string" minOccurs="0"/>
+            <xs:element name="trackingSuffixId" type="xs:string" minOccurs="0"/>
+         </xs:sequence>
+    </xs:complexType>
+    <xs:element name="CMShipment" type="tns:CMShipment"/>
+</xs:schema>

@@ -1,0 +1,15 @@
+/**
+ * @description Creates extId for DoorDefiniton concept
+ */
+String rulefunction RuleFunctions.Assignments.generateFutureDoorDefExtId {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String moveEquipmentId;
+		
+	}
+	body {
+		return "FUTURE-DOOR-DEF-"+moveEquipmentId;
+	}
+}

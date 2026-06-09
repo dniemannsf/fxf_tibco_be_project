@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	 xmlns="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayDetailsResponse"
+	 targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/Messages/BayDetailsResponse"
+	 elementFormDefault="unqualified"
+	 attributeFormDefault="unqualified">
+	<xs:element name="BayDetailsResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="numberOfBaysReturned"/>
+				<xs:element ref="BayQueryResults"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="numberOfBaysReturned" type="xs:int"/>
+	<xs:element name="BayQueryResults">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="bayDetails" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="bayDetails">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="extID"/>
+				<xs:element ref="bayID"/>
+				<xs:element ref="shipmentCount"/>
+				<xs:element ref="totalPieces"/>
+				<xs:element ref="totalHandlingUnits"/>
+				<xs:element ref="totalWeight"/>
+				<xs:element ref="roadDest1ID" minOccurs="0"/>
+				<xs:element ref="roadDest1Group" minOccurs="0"/>
+				<xs:element ref="roadDest1serviceLevel" minOccurs="0"/>
+				<xs:element ref="roadDest2ID" minOccurs="0"/>
+				<xs:element ref="roadDest2Group" minOccurs="0"/>
+				<xs:element ref="roadDest2serviceLevel" minOccurs="0"/>
+				<xs:element ref="roadDest3ID" minOccurs="0"/>
+				<xs:element ref="roadDest3Group" minOccurs="0"/>
+				<xs:element ref="roadDest3serviceLevel" minOccurs="0"/>
+				<xs:element ref="cityDest1ID" minOccurs="0"/>
+				<xs:element ref="cityDest1Group" minOccurs="0"/>
+				<xs:element ref="cityDest2ID" minOccurs="0"/>
+				<xs:element ref="cityDest2Group" minOccurs="0"/>
+				<xs:element ref="cityDest3ID" minOccurs="0"/>
+				<xs:element ref="cityDest3Group" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="bayID" type="xs:string"/>
+	<xs:element name="shipmentCount" type="xs:int"/>
+	<xs:element name="totalHandlingUnits" type="xs:int"/>
+	<xs:element name="totalWeight" type="xs:int"/>
+	<xs:element name="roadDest1ID" type="xs:string"/>
+	<xs:element name="roadDest1Group" type="xs:string"/>
+	<xs:element name="roadDest1serviceLevel" type="xs:string"/>
+	<xs:element name="roadDest2ID" type="xs:string"/>
+	<xs:element name="roadDest2Group" type="xs:string"/>
+	<xs:element name="roadDest2serviceLevel" type="xs:string"/>
+	<xs:element name="roadDest3ID" type="xs:string"/>
+	<xs:element name="roadDest3Group" type="xs:string"/>
+	<xs:element name="roadDest3serviceLevel" type="xs:string"/>
+	<xs:element name="cityDest1ID" type="xs:string"/>
+	<xs:element name="cityDest1Group" type="xs:string"/>
+	<xs:element name="cityDest2ID" type="xs:string"/>
+	<xs:element name="cityDest2Group" type="xs:string"/>
+	<xs:element name="cityDest3ID" type="xs:string"/>
+	<xs:element name="cityDest3Group" type="xs:string"/>
+	<xs:element name="totalPieces" type="xs:int"/>
+	<xs:element name="extID" type="xs:string"/>
+</xs:schema>

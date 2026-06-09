@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+    targetNamespace="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/OTPAuditType" 
+    xmlns:tns="http://www.fedex.com/xmlns/fdfr/fxfops/BaseTypes/OTPAuditType" elementFormDefault="unqualified">
+    
+   <xsd:complexType name="otpAuditType">
+       <xsd:sequence>
+	   <xsd:element name="trailerId" type="xsd:string" maxOccurs="1" minOccurs="1"/>
+	   <xsd:element name="trailerOwnerId" type="xsd:string" maxOccurs="1" minOccurs="1"/>
+	   <xsd:element name="requestTimestamp" type="xsd:dateTime" maxOccurs="1" minOccurs="1"/>
+	   <xsd:element name="trailerType" type="xsd:string" />
+       <xsd:element name="serviceCenter" type="xsd:string" />
+       <xsd:element name="excludedShipments" type="xsd:string" minOccurs="0"/>
+	   <xsd:element name="excludeDoors" type="xsd:boolean" minOccurs="1" />
+       <xsd:element name="nbrDoorDistanceEntries" type="xsd:int" />
+	   <xsd:element name="nbrOtpDoorsReturned" type="xsd:int" />
+ 	   <xsd:element name="otpShipmentDoor" type="tns:otpShipmentDoorType" maxOccurs="unbounded"/>
+ 	   <xsd:element name="otpAvailableLocation" type="tns:otpAvailableLocationType" maxOccurs="unbounded"/>
+ 	   <!--   <xsd:element name="otpResponse" type="tns:otpResponseType" maxOccurs="unbounded"/> -->
+       </xsd:sequence>
+   </xsd:complexType>
+   
+   <xsd:complexType name="otpShipmentDoorType">
+   	   <xsd:sequence>
+   	   <xsd:element name="trackingId" type="xsd:string" maxOccurs="1" minOccurs="1" />
+   	   <xsd:element name="trackingSuffix" type="xsd:string"/>
+   	   <xsd:element name="handlingUnits" type="xsd:int" />
+   	   <xsd:element name="loadingLoc1" type="xsd:string"/>
+   	   <xsd:element name="loadingLoc2" type="xsd:string"/>
+   	   <xsd:element name="loadingLoc3" type="xsd:string"/>
+	   </xsd:sequence>
+   </xsd:complexType>
+
+   <xsd:complexType name="otpAvailableLocationType">
+   	   <xsd:sequence>
+   	   <xsd:element name="locationId" type="xsd:string" maxOccurs="1" minOccurs="1" />
+   	   <xsd:element name="locationStatus" type="xsd:string"/>
+	   </xsd:sequence>
+   </xsd:complexType>
+   
+   
+   <xsd:complexType name="otpResponseType">
+   	   <xsd:sequence>
+   	   <xsd:element name="sequence" type="xsd:int" maxOccurs="1" minOccurs="1" />
+   	   <xsd:element name="doorId" type="xsd:string"/>
+   	   <xsd:element name="totalRunFeet" type="xsd:int" />
+   	   <xsd:element name="additionalRunFeet" type="xsd:int"/>
+   	   <xsd:element name="travelMinutes" type="xsd:int"/>
+   	   <xsd:element name="additionalTravelMinutes" type="xsd:int"/>
+	   </xsd:sequence>
+   </xsd:complexType>
+   
+   <xsd:element name="otpAuditType" type="tns:otpAuditType"/>
+</xsd:schema>

@@ -1,0 +1,57 @@
+/**
+ * @description Queries a container to see if there is a  special shipping alternate routing or distressed shipment on board
+ */
+Concepts.CommonConcepts.SpecialShipments rulefunction RuleFunctions.Equipment.queryContainerAltRtDistressSpecialShippng {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String containerExternalID;
+	}
+	body {
+		Concepts.CommonConcepts.SpecialShipments specialShipmentFlagForTrailer = Instance.createInstance("xslt://{{/Concepts/CommonConcepts/SpecialShipments}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <Expedite>\n                    <xsl:value-of select=\"false()\"/>\n                </Expedite>\n                <guaranteed>\n                    <xsl:value-of select=\"false()\"/>\n                </guaranteed>\n                <alternateRouteDistressed>\n                    <xsl:value-of select=\"false()\"/>\n                </alternateRouteDistressed>\n                <capacityVolFlag>\n                    <xsl:value-of select=\"false()\"/>\n                </capacityVolFlag>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		
+		if(String.substringBefore(containerExternalID,"-") == "TR" || String.substringBefore(containerExternalID,"-") == "TK"){
+			
+				//Get all shipment concepts that are in the container that corresponds to containerExternalID
+				
+			// New Active Spaces query code rlb0506 1/30/2014	
+			/*	String queryString = "select c" +
+		    					" from /Concepts/Shipment/Shipment as c" +
+		    					" where c.containerExternalID = \"" +containerExternalID+"\";";
+			
+			//Active Spaces query call
+			Object resultList = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			*/
+			Object resultList = ASFunctions.executeQuery("/Concepts/Shipment/Shipment","containerExternalID = \"" + containerExternalID + "\"",-1);	
+				
+			if(Query.Util.sizeOfList(resultList) > 0){
+				while(Query.Util.sizeOfList(resultList) > 0){
+					Concepts.Shipment.Shipment ship = Query.Util.removeFromList(resultList, 0);
+							if(ship.quoteType == "E" || ship.quoteType == "F"){
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerForSpecialShipping - Found Expedite shipment " +ship.trackingID+ "-" +ship.trackingIDSuffix+ " on trailer "+containerExternalID);
+								specialShipmentFlagForTrailer.Expedite = true;
+							}							
+													
+							if(ship.quoteType == "A" || ship.quoteType == "G"){
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerForSpecialShipping - Found Guaranteed shipment " +ship.trackingID+ "-" +ship.trackingIDSuffix+ " on trailer "+containerExternalID);
+								specialShipmentFlagForTrailer.guaranteed = true;
+							}	
+							
+							if(ship.distressedFlag || ship.alternateRouteFlag){
+								//shipment is distressed or has alternate routing so return true out of fuction.
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerAltRoutingDistressShipment - Returning special shipment flags distressedFlag"+ship.distressedFlag+", alternateRoutingFlag="+ship.alternateRouteFlag+" on trailer "+containerExternalID);
+							   specialShipmentFlagForTrailer.alternateRouteDistressed = true;
+							}
+							//rlb0506 US587 17Feb2014 
+							if(ship.capacityVolFlag ){
+								RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerAltRtDistressSpecialShippng - Found capacity volume shipment " +ship.trackingID+ "-" +ship.trackingIDSuffix+ " on trailer "+containerExternalID);
+								specialShipmentFlagForTrailer.capacityVolFlag = true;
+							}		
+						}
+					}
+			}
+		RuleFunctions.FdxAppLogger.debug("RuleFunctions.Equipment.queryContainerForSpecialShipping - Returning special shipment flags expedite="+specialShipmentFlagForTrailer.Expedite+", Guaranteed="+specialShipmentFlagForTrailer.guaranteed+" altRouteDistressed= "+ specialShipmentFlagForTrailer.alternateRouteDistressed + " for trailer "+containerExternalID);
+		return specialShipmentFlagForTrailer;
+	}
+}

@@ -1,0 +1,14 @@
+/**
+ * @ creates extId for customer concept for each service center
+ */
+String rulefunction RuleFunctions.Location.generateCustomerExtId {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String serviceCenterID;
+	}
+	body {
+		return serviceCenterID + "-CUST";
+	}
+}

@@ -1,0 +1,57 @@
+/**
+ * @description 
+ */
+void rulefunction RuleFunctions.AS.Common.putSessionLock {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String lockId;
+		int ttl;
+		int maxTryCount;
+		boolean setLock;
+		
+	}
+	body {
+			long start = System.nanoTime();
+		try {
+			Object tuple = Metaspace.Tuple.create();
+			Metaspace.Tuple.putString( tuple, "lockId", lockId);
+		    Metaspace.Tuple.putDateTime( tuple, "lockTsp", DateTime.parseLong(System.currentTimeMillis()));
+		    Metaspace.Tuple.putLong( tuple, "createTime", System.currentTimeMillis());
+			Object putOptions = Metaspace.Space.Options.createPutOptions();
+			int lockWait = System.getGlobalVariableAsInt("Connections/AS/FXF_LEGACY/Lock/commonWaitTmInMilliseconds", 100);
+			String space = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "DockOperations")+ ".SessionLock";
+			putOptions = Metaspace.Space.Options.setLock( putOptions, setLock );
+			putOptions = Metaspace.Space.Options.setTTL( putOptions, ttl);
+			Metaspace.Space.Options.setLockWait(putOptions, lockWait);
+			
+			for ( int tryNumber = 0; tryNumber < maxTryCount; tryNumber++ ) {
+				// Extra logging for later tries
+				if ( 2*tryNumber > maxTryCount ) {
+					RuleFunctions.FdxAppLogger.info( "AS.Common.putSessionLock "+lockId+ " was tried " +tryNumber+ " times");
+				}
+	
+				try {
+					// Put the info tuple into the space.  If a prior lock on the lock key expired instead of being released,
+					// its info tuple will still be in the space and will be returned by the put.
+					
+					Object existing = Metaspace.Space.put( space, tuple, putOptions );
+					
+					if (existing == null) {
+						RuleFunctions.FdxAppLogger.info("AS.Common.putSessionLock: " +lockId+ " "+(System.nanoTime()-start)/1000000L + " ms  ");
+						
+					}
+					break;
+				}
+				catch( Exception err ) {
+					RuleFunctions.FdxAppLogger.info("Failed to acquire lock on " +lockId+" " + err);
+				}
+			}
+		}
+		catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("AS.Common.putSessionLock " +e@stackTrace );
+			
+		}
+	}
+}

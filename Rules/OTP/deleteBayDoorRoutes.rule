@@ -1,0 +1,41 @@
+/**
+ * @description Deletes bay/door routes associated with a door or bay being deleted
+ * @author LAOIT751894LT
+ */
+rule Rules.OTP.deleteBayDoorRoutes {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.LocalEvents.BayDoorRouteDelete bayDoorRouteDelete;
+		
+	}
+	when {
+		
+	}
+	then {
+		try{
+			RuleFunctions.FdxAppLogger.info("Rules.OTP.deleteBayDoorRoutes- Need to delete " + bayDoorRouteDelete.locationExternalID );
+			 if(bayDoorRouteDelete.locationType == "DOOR"){
+			 	Concepts.OTP.DoorRoute doorRoute = Instance.getByExtId(bayDoorRouteDelete.locationExternalID);
+			 	if(doorRoute != null){
+			 		RuleFunctions.FdxAppLogger.info("Rules.OTP.deleteBayDoorRoutes- Deleted " + bayDoorRouteDelete.locationExternalID );
+			 		Instance.deleteInstance(doorRoute);
+			 		ASFunctions.removeConcept(doorRoute);
+			 	}
+			 }
+			 
+			 if(bayDoorRouteDelete.locationType == "BAY"){
+			 	Concepts.OTP.BayRoute bayRoute = Instance.getByExtId(bayDoorRouteDelete.locationExternalID);
+			 	if(bayRoute != null){
+			 		RuleFunctions.FdxAppLogger.info("Rules.OTP.deleteBayDoorRoutes- Deleted " + bayDoorRouteDelete.locationExternalID );
+			 		Instance.deleteInstance(bayRoute);
+			 		ASFunctions.removeConcept(bayRoute);
+			 	}
+			 }
+		 }catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.OTP.deleteBayDoorRoutes-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}

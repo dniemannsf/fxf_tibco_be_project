@@ -1,0 +1,106 @@
+/**
+ * @description 
+ */
+String rulefunction RuleFunctions.AS.Common.getSessionLockName {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concept consessoinkey;
+	}
+	body {
+			String space = "SessionLock";
+			
+				
+		if(consessoinkey instanceof Concepts.Shipment.Shipment)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".ShipmentSessionLock";
+		}
+		else if(consessoinkey instanceof Concepts.Shipment.ShipmentItem)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".ShipmentItemSessionLock";
+		}					
+		else if(consessoinkey instanceof Concepts.Shipment.ShipmentRoute)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".ShipmentRouteSessionLock";
+		}
+		else if(consessoinkey instanceof Concepts.Equipment.Trailer)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".TrailerSessionLock";
+		}
+		else if (consessoinkey instanceof Concepts.Equipment.Tractor)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".TractorSessionLock";
+		}
+		else if (consessoinkey instanceof Concepts.Equipment.Dolly)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".DollySessionLock";
+		} 
+		else if (consessoinkey instanceof Concepts.NoMessageAlert.EquipmentOK)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".EquipmentOKSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.Assignments.MoveEquipment)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".MoveEquipmentSessionLock";
+		}	
+		else if (consessoinkey  instanceof Concepts.Location.Bay)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".BaySessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.Location.City)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".CitySessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.Location.CustomerLocation)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".CustomerLocationSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.Location.Dock)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".DockSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.Location.Door)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".DoorSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.Location.Enroute)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".EnrouteSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.Location.Yard)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".YardSessionLock";
+		}
+		else if(consessoinkey instanceof Concepts.People.SupervisorAction  || consessoinkey instanceof Concepts.People.WorkerShift || consessoinkey instanceof Concepts.People.Worker)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".PeopleSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.OTP.Calender)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".CalenderSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.OTP.CUST_CENTER_GROUP)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".CustCenterGroupSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.OTP.OBDoorDefinition)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".OBDoorDefinitionSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.OTP.DoorRoute)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".DoorRouteSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.OTP.BayRoute)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".BayRouteSessionLock";
+		}
+		else if (consessoinkey  instanceof Concepts.OTP.ServiceCenter)
+		{
+			space =  System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "") + ".ServiceCenterSessionLock";
+		}
+			
+		return space;
+	}
+}

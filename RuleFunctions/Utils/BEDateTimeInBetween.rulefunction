@@ -1,0 +1,24 @@
+/**
+ * @description takes timestamp1, timestamp2,timestamp3 as parameters. If timestamp1 is in between timestamp2 & timestamp3, then this function returns true.
+ * 11Feb 2013, SXJ2820 
+ */
+boolean rulefunction RuleFunctions.Utils.BEDateTimeInBetween {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		DateTime timestamp1;
+		DateTime timestamp2;
+		DateTime timestamp3;
+	}
+	body {
+		long longTimestamp1 = DateTime.getTimeInMillis(timestamp1);
+		long longTimestamp2 = DateTime.getTimeInMillis(timestamp2);
+		long longTimestamp3 = DateTime.getTimeInMillis(timestamp3);
+		
+		if(longTimestamp1 > longTimestamp2 && longTimestamp1 < longTimestamp3){
+			return true;
+		}
+		return false;
+	}
+}

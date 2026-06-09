@@ -1,0 +1,95 @@
+/**
+ * @description processes CUST_CENTER_GROUP Event and updates CustCenterGroup concept  
+ * SXJ2820, 29 Jan 2013
+ * 
+ */
+ 
+void rulefunction RuleFunctions.OTP.preProcCustCenterGroupEvent {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Events.OTP.CustCenterGroup inCustCenterGroup;
+	}
+	body {
+		try{
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcCustCenterGroupEvent - event payoad: (" + inCustCenterGroup@payload + ") ");
+	
+			inCustCenterGroup.changeUserID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_GROUP/CHANGE_USERID/text()",inCustCenterGroup,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterGroup"));
+			inCustCenterGroup.groupID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_GROUP/GROUP_ID/text()",inCustCenterGroup,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterGroup"));
+			inCustCenterGroup.serviceCenterID = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_GROUP/CUST_CENTER_ID/text()",inCustCenterGroup,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterGroup"));		
+			inCustCenterGroup.serviceCode = RuleFunctions.Utils.myTrim(XPath.executeWithEvent("/*/payload/xsd3:CUST_CENTER_GROUP/SVC_LEVEL_CD/text()",inCustCenterGroup,"xsd3=http://www.fedex.com/xmlns/fdfr/cdc/custCenterGroup"));		
+					
+			boolean gotLock = false;				
+			String custCenterGroupExtID = RuleFunctions.OTP.extIDFunctions.generateCustCenterGroupExtID(RuleFunctions.Utils.myTrim(inCustCenterGroup.groupID), 
+			RuleFunctions.Utils.myTrim(inCustCenterGroup.serviceCenterID), 
+			RuleFunctions.Utils.myTrim(inCustCenterGroup.serviceCode));
+			inCustCenterGroup.extID = custCenterGroupExtID;
+			
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcCustCenterGroupEvent-Received CUST_CENTER_GROUP event for custCenterGroupExtID-"+custCenterGroupExtID);
+			
+			//Concepts.OTP.CUST_CENTER_GROUP custCenterGroupECONInstance;
+			// modified for AS Lock by 3822215
+				//	Concepts.OTP.CUST_CENTER_GROUP custCenterGroupInstance;
+			if(RuleFunctions.Utils.lockConcept(custCenterGroupExtID,false))
+			{ // attempt local lock
+			//custCenterGroupInstance = ASFunctions.getConceptByKey("/Concepts/OTP/CUST_CENTER_GROUP", custCenterGroupExtID);
+				gotLock = ASFunctions.ASLock(custCenterGroupExtID,1,"CUST_CENTER_GROUP"); //attempt remote AS lock
+			}
+					
+			//gotLock = RuleFunctions.Utils.lockConcept(custCenterGroupExtID,false);
+			if(gotLock)
+			{
+				if(inCustCenterGroup.changeUserID == "*DELETE*")
+				{ // DELETE Event....Delete CustCenterGroup concept in Rule
+					inCustCenterGroup.action = "DELETE";
+					// CustCenterGroup instance will be deleted in rule
+					// Rule will also look for ServiceAdjustment instance with extID=groupID-serviceCenterID-GROUP-SA, if one exists then will delete that too
+				}
+				else
+				{ ///if not equal to DELETE, consider it as ADD event
+					inCustCenterGroup.action = "ADD";
+					Concepts.OTP.CUST_CENTER_GROUP custCenterGroupInstance = ASFunctions.getConceptByKey("/Concepts/OTP/CUST_CENTER_GROUP", custCenterGroupExtID);
+					//RuleFunctions.AS.safeAssertObject(custCenterGroupInstance);
+					if(custCenterGroupInstance == null)
+					{
+						custCenterGroupInstance = Instance.createInstance("xslt://{{/Concepts/OTP/CUST_CENTER_GROUP}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"custCenterGroupExtID\"/>\n    <xsl:param name=\"inCustCenterGroup\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$custCenterGroupExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inCustCenterGroup/groupID\">\n                    <GROUP_ID>\n                        <xsl:value-of select=\"$inCustCenterGroup/groupID\"/>\n                    </GROUP_ID>\n                </xsl:if>\n                <xsl:if test=\"$inCustCenterGroup/serviceCenterID\">\n                    <CUST_CENTER_ID>\n                        <xsl:value-of select=\"$inCustCenterGroup/serviceCenterID\"/>\n                    </CUST_CENTER_ID>\n                </xsl:if>\n                <xsl:if test=\"$inCustCenterGroup/changeUserID\">\n                    <CHANGE_USERID>\n                        <xsl:value-of select=\"$inCustCenterGroup/changeUserID\"/>\n                    </CHANGE_USERID>\n                </xsl:if>\n                <xsl:if test=\"$inCustCenterGroup/serviceCode\">\n                    <SVC_LEVEL_CD>\n                        <xsl:value-of select=\"$inCustCenterGroup/serviceCode\"/>\n                    </SVC_LEVEL_CD>\n                </xsl:if>\n                <asID>\n                    <xsl:value-of select=\"$custCenterGroupExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+					}
+					else
+					{
+						RuleFunctions.AS.safeAssertObject(custCenterGroupInstance);
+					}
+					
+					String custCenterGrpECONExitID = RuleFunctions.OTP.extIDFunctions.generateCustCenterGroupExtID(RuleFunctions.Utils.myTrim(inCustCenterGroup.groupID), RuleFunctions.Utils.myTrim(inCustCenterGroup.serviceCenterID), "ECON"); 
+					String custCenterGrpPRTYExitID = RuleFunctions.OTP.extIDFunctions.generateCustCenterGroupExtID(RuleFunctions.Utils.myTrim(inCustCenterGroup.groupID), RuleFunctions.Utils.myTrim(inCustCenterGroup.serviceCenterID), "PRTY");
+					
+					Concepts.OTP.CUST_CENTER_GROUP custCenterGroupECONInstance = ASFunctions.getConceptByKey("/Concepts/OTP/CUST_CENTER_GROUP", custCenterGrpECONExitID);
+					custCenterGroupECONInstance = ASFunctions.getConceptByKey("/Concepts/OTP/CUST_CENTER_GROUP", custCenterGrpECONExitID);
+					//RuleFunctions.AS.safeAssertObject(custCenterGroupECONInstance);
+					Concepts.OTP.CUST_CENTER_GROUP custCenterGroupPRTYInstance = ASFunctions.getConceptByKey("/Concepts/OTP/CUST_CENTER_GROUP", custCenterGrpPRTYExitID);
+					//RuleFunctions.AS.safeAssertObject(custCenterGroupPRTYInstance);
+					
+					if(custCenterGroupECONInstance != null && custCenterGroupPRTYInstance != null)
+					{
+						RuleFunctions.AS.safeAssertObject(custCenterGroupECONInstance);
+						RuleFunctions.AS.safeAssertObject(custCenterGroupPRTYInstance);
+						
+						String serviceAdjustmentExtID = RuleFunctions.OTP.extIDFunctions.generateServiceAdjustmentExtID(inCustCenterGroup.groupID, inCustCenterGroup.serviceCenterID, "GROUP");
+						Concepts.OTP.ServiceAdjustment serviceAdjustmentInstance = Instance.createInstance("xslt://{{/Concepts/OTP/ServiceAdjustment}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"serviceAdjustmentExtID\"/>\n    <xsl:param name=\"inCustCenterGroup\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$serviceAdjustmentExtID\"/>\n                </xsl:attribute>\n                <xsl:if test=\"$inCustCenterGroup/groupID\">\n                    <currentServiceCenter>\n                        <xsl:value-of select=\"$inCustCenterGroup/groupID\"/>\n                    </currentServiceCenter>\n                </xsl:if>\n                <xsl:if test=\"$inCustCenterGroup/serviceCenterID\">\n                    <destinationServiceCenter>\n                        <xsl:value-of select=\"$inCustCenterGroup/serviceCenterID\"/>\n                    </destinationServiceCenter>\n                </xsl:if>\n                <serviceCode>\n                    <xsl:value-of select=\"&quot;PRTY&quot;\"/>\n                </serviceCode>\n                <sourceCode>\n                    <xsl:value-of select=\"&quot;GROUP&quot;\"/>\n                </sourceCode>\n                <asID>\n                    <xsl:value-of select=\"$serviceAdjustmentExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+	
+					}
+				}// End ADD
+			}else {
+				// REROUTE THIS EVENT
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.preProcCustCenterGroupEvent - Unable to lock CustCenterGroup ExtId : (" + custCenterGroupExtID + ") for creating new instace. Rerouting event.");
+				if(Event.routeTo(inCustCenterGroup,"/Channels/EventCustCenterGroupReroute/OutboundCustCenterGroupEvent",null) == null){
+					RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcCustCenterGroupEvent - REROUTING EVENT FAILED FOR CustCenterGroup EVENT: (" + custCenterGroupExtID + ") Consumed Event");
+				}
+				Event.consumeEvent(inCustCenterGroup);				
+			}
+		}catch(Exception e){
+			RuleFunctions.FdxAppLogger.error("RuleFunctions.OTP.preProcCustCenterGroupEvent - Exception Occured : Message ("  + e@message + ") : StackTrace="+ e@stackTrace+ " : event payoad is : (" + inCustCenterGroup@payload + ") ");							
+		}
+				
+	}
+}

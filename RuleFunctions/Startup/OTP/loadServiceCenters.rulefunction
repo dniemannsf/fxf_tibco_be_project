@@ -1,0 +1,149 @@
+/**
+ * @description Loads current Door routes for Road routing from DB2
+ * @author SXJ2820
+ */
+void rulefunction RuleFunctions.Startup.OTP.loadServiceCenters {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		
+	}
+	body {
+		//Concepts.StartUp.Inference2CacheStats cacheStats = Instance.createInstance("xslt://{{/Concepts/StartUp/Inference2CacheStats}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"&quot;inf2loadStats&quot;\"/>\n                </xsl:attribute>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+		
+		RuleFunctions.FdxAppLogger.info("ServiceCenters load start: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+		//cacheStats.loadStartTime = DateTime.now();
+		
+		DateTime loadServiceCentersStartTime = DateTime.now();
+		RuleFunctions.FdxAppLogger.info("**************** inside loadServiceCenters  *****");
+		Database.setCurrentConnection("/SharedResources/JDBCConnections/ACCOPS");
+		RuleFunctions.FdxAppLogger.info("database status: " + Database.getConnectionStatus("/SharedResources/JDBCConnections/ACCOPS"));
+		//String dbOwner = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/TableOwner</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");		
+		String serviceCenters = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ServiceCenters</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		//String days = XPath.evalAsString("xpath://<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xpath>\n    <expr>$globalVariables/ApplicationConfiguration/ShipmentRouteDaysBack</expr>\n    <namespaces>\n        <namespace URI=\"http://www.w3.org/1999/XSL/Transform\" pfx=\"xsl\"/>\n        <namespace URI=\"http://www.w3.org/2001/XMLSchema\" pfx=\"xsd\"/>\n    </namespaces>\n    <variables>\n        <variable>globalVariables</variable>\n    </variables>\n</xpath>");
+		RuleFunctions.FdxAppLogger.info("Centers are " + serviceCenters);
+		try {	
+			Concept[] records = null;
+//		if(dbOwner == "PROD"){
+			//RuleFunctions.FdxAppLogger.info("DBOwner= " + dbOwner);
+			String query =
+				"  select X.tf_trmid as TF_TRMID, X.tf_tzone as TF_TZONE, X.gmt_offset_qty as GMT_OFFSET_QTY, X.tf_state as TF_STATE,  X.tf_cntry as TF_CNTRY, "+
+				" case "+
+				"  when X.lh_am_start_time > '00.00.00' then  X.lh_am_start_time "+
+				"  else X.am_start_time "+
+				" end as LH_AM_START_TIME,	"+
+				" case "+
+				"  when X.lh_am_end_time > '00.00.00' then  X.lh_am_end_time "+
+				"  else X.am_end_time "+
+				"  end as LH_AM_END_TIME, "+
+				"  case "+
+				"  when X.lh_pm_start_time > '00.00.00' then  X.lh_pm_start_time "+
+				"  else X.pm_start_time "+
+				"  end as LH_PM_START_TIME, "+
+				"  case "+
+				"  when X.lh_pm_end_time > '00.00.00' then  X.lh_pm_end_time "+
+				"  else X.pm_end_time "+
+				"  end as LH_PM_END_TIME, "+
+				"  case "+
+				"  when X.lh_hub_start_time > '00.00.00' then  X.lh_hub_start_time "+
+				"  else X.hub_start_time "+
+				"  end as LH_HUB_START_TIME, "+
+				"  case "+
+				"  when X.lh_hub_end_time > '00.00.00' then  X.lh_hub_end_time "+
+				"  else X.hub_end_time "+
+				"  end as LH_HUB_END_TIME "+
+				"  from "+
+				" (select T.tf_trmid , T.tf_tzone , T.gmt_offset_qty , T.tf_state , T.tf_cntry , "+
+				"  CM.lh_am_start_time , CM.lh_am_end_time , CM.lh_pm_start_time , "+
+				"  CM.lh_pm_end_time , CM.lh_hub_start_time , CM.lh_hub_end_time , "+
+				"  time('00.00.00') + int(substr(AM.tf_fld1v,7,2)) hours + int(substr(AM.tf_fld1v,9,2)) minutes as am_start_time, "+
+				"  time('00.00.00') + int(substr(AM.tf_fld2v,7,2)) hours + int(substr(AM.tf_fld2v,9,2)) minutes as am_end_time, "+
+				"  time('00.00.00') + int(substr(PM.tf_fld1v,7,2)) hours + int(substr(PM.tf_fld1v,9,2)) minutes as pm_start_time, "+
+				"  time('00.00.00') + int(substr(PM.tf_fld2v,7,2)) hours + int(substr(PM.tf_fld2v,9,2)) minutes as pm_end_time, "+
+				"  time('00.00.00') + int(substr(HUB.tf_fld1v,7,2)) hours + int(substr(HUB.tf_fld1v,9,2)) minutes as hub_start_time, "+
+				"  time('00.00.00') + int(substr(HUB.tf_fld2v,7,2)) hours + int(substr(HUB.tf_fld2v,9,2)) minutes as hub_end_time "+
+				"  from tfmtb036 T "+
+				" left outer join cust_center_misc CM "+
+				"  on (CM.customer_center_id = T.tf_trmid) "+
+				"  left outer join tfmtb027 AM "+
+				"  on (AM.tf_cmpny = '1' "+
+				"  and AM.tf_ctltyp = 'D' "+
+				"  and AM.tf_recid = 'LHRCYCLE' "+
+				"  and AM.tf_key = 'AM') "+
+				"  left outer join tfmtb027 PM "+
+				"  on (PM.tf_cmpny = '1' "+
+				"  and PM.tf_ctltyp = 'D' "+
+				"  and PM.tf_recid = 'LHRCYCLE' "+
+				"  and PM.tf_key = 'PM') "+
+				"  left outer join tfmtb027 HUB "+
+				"  on (HUB.tf_cmpny = '1' "+
+				"  and HUB.tf_ctltyp = 'D' "+
+				"  and HUB.tf_recid = 'LHRCYCLE' "+
+				"  and HUB.tf_key = 'HUB') "+
+				"  where T.tf_cmpny = '1' "+
+				"  and T.tf_datea <= current date + 8 days "+
+				"  and T.tf_dateb > current date "+
+				"  and T.tf_pdfg = 'Y' "+
+				"  ) as X ";							
+//			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadServiceCenters: Query is -" + query);
+			records = Database.queryUsingSQL("/Concepts/HRO_DBT2/FFTA/TFMTB036",query, false);
+//		}		
+
+RuleFunctions.FdxAppLogger.debug("*********Executed the query, number of records fetched: outside if(records != null.." +records@length);
+
+			if(records != null){
+RuleFunctions.FdxAppLogger.debug("*********Executed the query, number of records fetched: " +records@length);
+
+				int serviceCenterCount = 0;
+				String serviceCenterExtID;
+				for (int i = 0; i < records@length; i++) 
+				{
+RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.OTP.loadServiceCenters inside for loop..records@length"+records@length);					
+					Concepts.HRO_DBT2.FFTA.TFMTB036 temp  = records[i];
+					
+					String serviceCenter = RuleFunctions.Utils.myTrim(temp.TF_TRMID);
+					String timeZone = RuleFunctions.Utils.myTrim(temp.TF_TZONE);
+					double gmtOffset = temp.GMT_OFFSET_QTY;
+					String centerState = RuleFunctions.Utils.myTrim(temp.TF_STATE);
+					String centerCountry = RuleFunctions.Utils.myTrim(temp.TF_CNTRY);
+					DateTime amStartTime= RuleFunctions.OTP.getServiceCenterDateTimeFromString(temp.LH_AM_START_TIME);
+					DateTime amEndTime= RuleFunctions.OTP.getServiceCenterDateTimeFromString(temp.LH_AM_END_TIME);
+					DateTime pmStartTime= RuleFunctions.OTP.getServiceCenterDateTimeFromString(temp.LH_PM_START_TIME);
+					DateTime pmEndTime= RuleFunctions.OTP.getServiceCenterDateTimeFromString(temp.LH_PM_END_TIME);
+					DateTime hubStartTime= RuleFunctions.OTP.getServiceCenterDateTimeFromString(temp.LH_HUB_START_TIME);
+					DateTime hubEndTime= RuleFunctions.OTP.getServiceCenterDateTimeFromString(temp.LH_HUB_END_TIME);
+
+					//RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.OTP.loadServiceCenters: amStartTime - "+amStartTime);
+					
+					if(serviceCenter != null){
+						serviceCenterCount++;
+						serviceCenterExtID = RuleFunctions.OTP.extIDFunctions.generateServiceCenterExtID(RuleFunctions.Utils.myTrim(serviceCenter)); //CGT, SGF
+						Concepts.OTP.ServiceCenter serviceCenterInstance = Instance.createInstance("xslt://{{/Concepts/OTP/ServiceCenter}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"serviceCenterExtID\"/>\n    <xsl:param name=\"serviceCenter\"/>\n    <xsl:param name=\"timeZone\"/>\n    <xsl:param name=\"gmtOffset\"/>\n    <xsl:param name=\"centerState\"/>\n    <xsl:param name=\"centerCountry\"/>\n    <xsl:param name=\"amStartTime\"/>\n    <xsl:param name=\"amEndTime\"/>\n    <xsl:param name=\"pmStartTime\"/>\n    <xsl:param name=\"pmEndTime\"/>\n    <xsl:param name=\"hubStartTime\"/>\n    <xsl:param name=\"hubEndTime\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$serviceCenterExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$serviceCenter\"/>\n                </serviceCenterID>\n                <timeZone>\n                    <xsl:value-of select=\"$timeZone\"/>\n                </timeZone>\n                <GMTOffset>\n                    <xsl:value-of select=\"$gmtOffset\"/>\n                </GMTOffset>\n                <centerState>\n                    <xsl:value-of select=\"$centerState\"/>\n                </centerState>\n                <centerCountry>\n                    <xsl:value-of select=\"$centerCountry\"/>\n                </centerCountry>\n                <amStartTime>\n                    <xsl:value-of select=\"$amStartTime\"/>\n                </amStartTime>\n                <amEndTime>\n                    <xsl:value-of select=\"$amEndTime\"/>\n                </amEndTime>\n                <pmStartTime>\n                    <xsl:value-of select=\"$pmStartTime\"/>\n                </pmStartTime>\n                <pmEndTime>\n                    <xsl:value-of select=\"$pmEndTime\"/>\n                </pmEndTime>\n                <hubStartTime>\n                    <xsl:value-of select=\"$hubStartTime\"/>\n                </hubStartTime>\n                <hubEndTime>\n                    <xsl:value-of select=\"$hubEndTime\"/>\n                </hubEndTime>\n                <asID>\n                    <xsl:value-of select=\"$serviceCenterExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");							
+						ASFunctions.saveConcept(serviceCenterInstance,RuleFunctions.Helper.getConceptTTL(serviceCenterInstance));
+
+RuleFunctions.FdxAppLogger.debug("RuleFunctions.Startup.OTP.loadServiceCenters SAVED CONCEPT");
+						// changes to improve startup perf - 3822215
+						Instance.deleteInstance(serviceCenterInstance);
+					}					
+				}
+				DateTime loadServiceCentersEndTime = DateTime.now();
+				long totalLoadTime = DateTime.getTimeInMillis(loadServiceCentersEndTime) - DateTime.getTimeInMillis(loadServiceCentersStartTime);
+				RuleFunctions.FdxAppLogger.info("=============================================");
+				//RuleFunctions.FdxAppLogger.info("Service Centers total: " + String.valueOfInt(doorRouteCount));
+				RuleFunctions.FdxAppLogger.info("Service Centers  load complete: " +DateTime.format(DateTime.now(),"yyyy-MM-dd HH:mm"));
+				RuleFunctions.FdxAppLogger.info("Service Centers  load time lapse  = " + DateTime.format(DateTime.parseLong(totalLoadTime),"mm:ss"));	
+				RuleFunctions.FdxAppLogger.info("=============================================");
+			}
+			records = null;
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("#############Exception occured######## loadServiceCenters "  + e@message);
+    		RuleFunctions.FdxAppLogger.error("StackTrace="+e@stackTrace);
+		}
+		finally{
+			//releases connection back to connection pool
+			RuleFunctions.FdxAppLogger.info("RuleFunctions.Startup.loadServiceCenters - Connection released to connection pool");
+			Database.unsetConnection();					
+		}
+	}
+}

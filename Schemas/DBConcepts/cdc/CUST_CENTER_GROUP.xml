@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:CUST_CENTER_GROUP xmlns:tns="http://www.fedex.com/xmlns/fdfr/cdc/custCenterGroup" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fedex.com/xmlns/fdfr/cdc/custCenterGroup CUST_CENTER_GROUP.xsd ">
+  <GROUP_ID>GROUP_ID</GROUP_ID>
+  <CUST_CENTER_ID>CUST_CENTER_ID</CUST_CENTER_ID>
+  <CHANGE_USERID>CHANGE_USERID</CHANGE_USERID>
+  <CHANGE_DATE>2001-12-31T12:00:00</CHANGE_DATE>
+  <CHANGE_TIME>CHANGE_TIME</CHANGE_TIME>
+  <SVC_LEVEL_CD>SVC_LEVEL_CD</SVC_LEVEL_CD>
+  <DB_LOAD_TSP>2001-12-31T12:00:00</DB_LOAD_TSP>
+  <LOAD_SEQ_NBR>0</LOAD_SEQ_NBR>
+</tns:CUST_CENTER_GROUP>

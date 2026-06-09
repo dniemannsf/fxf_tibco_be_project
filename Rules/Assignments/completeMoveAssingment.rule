@@ -1,0 +1,25 @@
+/**
+ * @description Deletes move assignment from cache when move status is "CP"
+ * @author LAOIT751894LT
+ */
+rule Rules.Assignments.completeMoveAssingment {
+	attribute {
+		priority = 6;
+		forwardChain = true;
+	}
+	declare {
+		Concepts.Assignments.MoveAssignment moveAssignment;
+	}
+	when {
+		moveAssignment.moveStatus == "CP";
+	}
+	then {
+		try{
+		// Delete move assignment instance from cache
+			RuleFunctions.FdxAppLogger.info("Rules.Assignments.completeMoveAssingment- Deleting serviceCenterID: (" + moveAssignment.serviceCenterID + ")  moveAssignmentID: (" + String.valueOfInt(moveAssignment.moveAssignmentID) + ") from cache");
+			RuleFunctions.Assignments.deleteMoveAssignment(moveAssignment);
+		}catch (Exception e) {
+			RuleFunctions.FdxAppLogger.error("Rules.Assignments.completeMoveAssingment-  Exception occured message:  ("  + e@message + ") StackTrace="+ e@stackTrace);
+		}
+	}
+}

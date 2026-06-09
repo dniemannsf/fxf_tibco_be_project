@@ -1,0 +1,25 @@
+/**
+ * @description Updates ServiceCenter Concept in cache with the data from incoming event
+ * @author Sachin Joshi Jan 23, 2013
+ */
+rule Rules.OTP.serviceCenterUpdateByTFMTB036 {
+	attribute {
+		priority = 3;
+		forwardChain = true;
+	}
+	declare {		
+		Events.OTP.TFTMTB036 inTFTMTB036;		
+	}
+	when {		
+		
+	}
+	then {
+		RuleFunctions.FdxAppLogger.info("Rules.serviceCenterUpdate - processing ServiceCenter Update event for extID-"+inTFTMTB036.serviceCenter);
+		Concepts.OTP.ServiceCenter serviceCenterInstance= Instance.getByExtId(inTFTMTB036.serviceCenter);
+		//serviceCenterInstance.serviceCenterID = inTFTMTB036.serviceCenter;
+		serviceCenterInstance.timeZone = inTFTMTB036.timeZone;
+		serviceCenterInstance.GMTOffset= inTFTMTB036.gmtOffset;
+		serviceCenterInstance.centerState = inTFTMTB036.centerState;
+		serviceCenterInstance.centerCountry = inTFTMTB036.centerCountry;
+	}
+}

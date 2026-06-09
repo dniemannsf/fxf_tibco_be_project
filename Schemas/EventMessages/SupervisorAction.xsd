@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:hd="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"
+	xmlns:tns="http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction"
+	targetNamespace="http://fedex.eden.messaging/EdenDockYardEvents/SupervisorAction"
+	elementFormDefault="unqualified" attributeFormDefault="unqualified">
+	<xsd:import schemaLocation="../BaseTypes/HeaderType.xsd" namespace="http://fedex.eden.messaging/EdenDockYardEvents/basetypes/headerType"></xsd:import>
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">
+			This Schema defines the format of the Login and Logoff
+			Events received by BE from Mid-Tier and also for the
+			Auto-Log off Event sent from BE to Mid-Tier
+		</xsd:documentation>
+		<xsd:appinfo>EdenDYBE</xsd:appinfo>
+	</xsd:annotation>
+	<xsd:element name="SupervisorAction" type="tns:SupervisorAction" />
+	<xsd:complexType name="SupervisorAction">
+		<xsd:sequence>
+			<xsd:element name="hdr" type="hd:headerType" minOccurs="0" />
+			<xsd:element name="serviceCenterId" type="xsd:string"
+				minOccurs="1" maxOccurs="1" />
+			<xsd:element name="employeeId" type="xsd:string" />
+			<xsd:element name="loginTmstp" type="xsd:dateTime"
+				minOccurs="0" />
+			<xsd:element name="autologOffAtTmstp" type="xsd:dateTime"
+				minOccurs="0" />
+			<xsd:element name="loggedInFlg" type="xsd:boolean"
+				minOccurs="0" />
+		</xsd:sequence>
+	</xsd:complexType>
+</xsd:schema>

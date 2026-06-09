@@ -1,0 +1,19 @@
+/**
+ * @description creates id for shipment concept
+ */
+String rulefunction RuleFunctions.Shipment.generateShipmentExtId {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String proNumber;
+		String suffix;
+	}
+	body {
+		
+		
+		return proNumber + "-" + suffix;
+		
+		// return "SHIPMENT-" + proNumber + "-" + suffix;
+	}
+}

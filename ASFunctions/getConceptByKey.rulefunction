@@ -1,0 +1,62 @@
+/**
+ * @description Retrieve a concept from AS metaspace by its primary key.
+ */
+Concept rulefunction ASFunctions.getConceptByKey {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		String conceptUrl;
+		//String extId;
+		String asID;
+	}
+	body {
+		if (null == asID || null ==conceptUrl || String.length(String.trim(conceptUrl)) == 0 || String.length(String.trim(asID)) == 0){
+			RuleFunctions.FdxAppLogger.info("ASFunctions.getConceptByKey.. asID or conceptUrl is null or empty asID" + asID + " conceptUrl: " + conceptUrl);
+			return null;
+		}
+		
+		Object logger = Log.getLogger("ASFunctions.getConceptByKey");
+		int lastSlash = String.lastIndexOfString(conceptUrl, 0, "/");
+		String spaceName = String.substring(conceptUrl, lastSlash+1, String.length(conceptUrl));
+		//Log.log(logger, "info", "Retrieve concept %s from space %s by extId=%s", conceptUrl, spaceName, extId);
+		
+		Concept result = null;
+		long start = System.nanoTime();
+		try 
+		{
+			Concept con = Instance.getByExtIdByUri(asID,conceptUrl);
+			
+			//RuleFunctions.FdxAppLogger.info("ASFunctions.getConceptByKey extId " + extId +" conceptUrl"+conceptUrl+" spaceName"+spaceName);
+			
+			if(con == null )
+			{
+				String ms = System.getGlobalVariableAsString("Connections/AS/MetaspaceName", "");
+				Object keyTuple = Metaspace.Tuple.create();
+				//Metaspace.Tuple.put(keyTuple, "extId", extId);
+				Metaspace.Tuple.put(keyTuple, "asID", asID);
+				String space = ms + "." + spaceName;
+				Object resultTuple = Metaspace.Space.get(space, keyTuple);
+				
+				if (resultTuple != null) 
+				{
+					result = ASUtil.tupleToEntity(resultTuple, conceptUrl, null);
+				} else 
+				{
+					//Log.log(logger, "warn", "ConceptUrl %s is not a valid persistent type", conceptUrl);
+				}
+			}
+			else{
+				//we want to return null when concept is found in memory because we know another thread is currently processing.
+			 result = null;
+			}	
+			
+		}
+		catch (Exception e) {
+			RuleFunctions.FdxAppLogger.info("ASFunctions.getConceptByKey.. asID or conceptUrl exception occured" + asID + " conceptUrl: " + conceptUrl + " Exception: " + e@stackTrace);
+			//Log.log(logger, "error", "Failed to retrieve concept %s from AS", e, conceptUrl);
+		}
+		Stats.updateStats("AS_GET", 1, (System.nanoTime()-start)/1000000L);
+		return result;
+	}
+}

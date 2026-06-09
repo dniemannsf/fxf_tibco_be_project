@@ -1,0 +1,214 @@
+/**
+ * @description creates a DoorRoute instances for associated Door based upon input parameters
+ * @author 14NOV2012, SXJ2820
+ */
+void rulefunction RuleFunctions.OTP.createDoorRoutesForCityRouting {
+	attribute {
+		validity = ACTION;
+	}
+	scope {
+		Concepts.Location.Door door;		
+		String inServiceCenterId;
+		String inLocationType;
+		String inRoute1Id;
+		String inRoute2Id;
+		String inRoute3Id;
+	}
+	body {
+		RuleFunctions.FdxAppLogger.info("RuleFunctions.OTP.createDoorRoutesForCityRouting - Creating DoorRoutes for DoorID : "+door.ID);
+		
+		// Query cache for OBDoor Concepts
+//		String oBDoorCache = Cluster.DataGrid.CacheName("/Concepts/OTP/OBDoorDefinition");
+		Object obDoorEDConcepts = null;
+		Object obDoorERConcepts = null;
+		
+		if(String.length(inRoute1Id) > 0){
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting - Inside condition for :"+inRoute1Id+"-"+inServiceCenterId);
+			String doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteExtID(RuleFunctions.Utils.myTrim(inServiceCenterId),RuleFunctions.Utils.myTrim(inLocationType), RuleFunctions.Utils.myTrim(door.ID), RuleFunctions.Utils.myTrim(inRoute1Id), 1); // DoorExtId example CGT-DOOR-012-MON12
+			Concepts.OTP.DoorRoute doorRouteInstance = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", doorRouteExtID);
+			RuleFunctions.AS.safeAssertObject(doorRouteInstance);
+			if(doorRouteInstance == null){ // If DoorRoute instance is NOT FOUND in Cache for Route1ID, then create it
+				
+				
+				
+				// modified for AS Lock by 3822215
+					boolean lockDoorRoute = false;
+					/*if(RuleFunctions.Utils.lockConcept(doorRouteExtID,false))
+					{ // attempt local lock
+						lockDoorRoute = ASFunctions.ASLock(doorRouteExtID,1,doorRouteInstance); //attempt remote AS lock
+					}*/
+					
+				
+				lockDoorRoute = RuleFunctions.Utils.lockConcept(doorRouteExtID, false);
+				if(lockDoorRoute){				
+						if(inRoute1Id == inServiceCenterId){
+							doorRouteInstance = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inServiceCenterId\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:param name=\"inRoute1Id\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$inServiceCenterId\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$door/ID\">\n                    <doorID>\n                        <xsl:value-of select=\"$door/ID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"\'CITY\'\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$inRoute1Id\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"\'CENTER\'\"/>\n                </routeType>\n                <positionSequence>\n                    <xsl:value-of select=\"1\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");								
+						}else{
+									
+							// Query cache for OBDoor Concepts of typeCode ED
+	
+					// New Active Spaces query code rlb0506 1/30/2014	
+					/*	String queryString = "select c" +
+		    					" from /Concepts/OTP/OBDoorDefinition as c" +
+		    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+		    					" and c.routeID = \"" +inRoute1Id+ "\""+
+		    					" and c.typeCode = \"ED\""+
+		    					" and c.doorID = \"" +door.ID+ "\";";
+		    			
+		    			obDoorEDConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);	
+    					*/
+    					obDoorEDConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoute1Id + "\" and typeCode = \"ED\" and doorID = \"" + door.ID + "\"",-1);
+    					
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting-found "+ Query.Util.sizeOfList(obDoorEDConcepts) +" # of OBDoorDef concepts in cache with route1ID of '"+inRoute1Id+"'and type code ED for servicecenter/Door "+inServiceCenterId+"/"+door.ID);
+					// Old Coherence query code rlb0506 1/30/2014
+	
+					// New Active Spaces query code rlb0506 1/30/2014	
+					/*	 queryString = "select c" +
+		    					" from /Concepts/OTP/OBDoorDefinition as c" +
+		    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+		    					" and c.routeID = \"" +inRoute1Id+ "\""+
+		    					" and c.typeCode = \"ER\""+
+		    					" and c.doorID = \"" +door.ID+ "\";";
+		    			
+		    			obDoorERConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+		    			*/
+		    			obDoorERConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoute1Id + "\" and typeCode = \"ER\" and doorID = \"" + door.ID + "\"",-1);
+		    			
+						RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting-found "+ Query.Util.sizeOfList(obDoorERConcepts) +" # of OBDoorDef concepts in cache with route1ID of '"+inRoute1Id+"'and type code ER for servicecenter/Door "+inServiceCenterId+"/"+door.ID);							
+
+							if(Query.Util.sizeOfList(obDoorEDConcepts) == 0 && Query.Util.sizeOfList(obDoorERConcepts) == 0){							
+								doorRouteInstance = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inServiceCenterId\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:param name=\"inRoute1Id\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$inServiceCenterId\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$door/ID\">\n                    <doorID>\n                        <xsl:value-of select=\"$door/ID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"\'CITY\'\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$inRoute1Id\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"\'ROUTE\'\"/>\n                </routeType>\n                <positionSequence>\n                    <xsl:value-of select=\"1\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							}						
+						}									
+				}//end for Lock DoorRoute				
+			}else{ 
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting - DoorRoute "+ doorRouteExtID +" exists in Cache. No action needed.");
+			}
+		}// end if for route1ID
+		
+		if(String.length(inRoute2Id) > 0){
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting - Inside condition for :"+inRoute2Id+"-"+inServiceCenterId);
+			String doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteExtID(RuleFunctions.Utils.myTrim(inServiceCenterId), RuleFunctions.Utils.myTrim(inLocationType), RuleFunctions.Utils.myTrim(door.ID), RuleFunctions.Utils.myTrim(inRoute2Id), 2); // DoorExtId example CGT-DOOR-012-MON12
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting - Created ExtdID:"+doorRouteExtID);
+			Concepts.OTP.DoorRoute doorRouteInstance = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", doorRouteExtID);
+			RuleFunctions.AS.safeAssertObject(doorRouteInstance);
+			if(doorRouteInstance == null){ // If DoorRoute instance is NOT FOUND in Cache for Route1ID, then create it			
+				// modified for AS Lock by 3822215
+				boolean lockDoorRoute = false;
+				/*if(RuleFunctions.Utils.lockConcept(doorRouteExtID,false))
+				{ // attempt local lock
+					lockDoorRoute = ASFunctions.ASLock(doorRouteExtID,1,doorRouteInstance); //attempt remote AS lock
+				}*/
+				
+				
+				lockDoorRoute = RuleFunctions.Utils.lockConcept(doorRouteExtID, false);									
+				if(lockDoorRoute){
+						if(inRoute2Id == inServiceCenterId){
+							doorRouteInstance = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inServiceCenterId\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:param name=\"inRoute2Id\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$inServiceCenterId\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$door/ID\">\n                    <doorID>\n                        <xsl:value-of select=\"$door/ID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"\'CITY\'\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$inRoute2Id\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"\'CENTER\'\"/>\n                </routeType>\n                <positionSequence>\n                    <xsl:value-of select=\"2\"/>\n                </positionSequence>\n                <delayCodeCount>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </delayCodeCount>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");								
+						}else{
+							// Query cache for OBDoor Concepts of typeCode ED
+							
+						// New Active Spaces query code rlb0506 1/30/2014	
+						/*	 String queryString = "select c" +
+							 		" from /Concepts/OTP/OBDoorDefinition as c" +
+			    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+			    					" and c.routeID = \"" +inRoute2Id+ "\""+
+			    					" and c.typeCode = \"ED\""+
+			    					" and c.doorID = \"" +door.ID+ "\";";
+			    			
+			    			obDoorEDConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			    			*/
+			    			obDoorEDConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoute2Id + "\" and typeCode = \"ED\" and doorID = \"" + door.ID + "\"",-1);	
+		    			
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting-found "+ Query.Util.sizeOfList(obDoorEDConcepts) +" # of OBDoorDef concepts in cache with route2ID of '"+inRoute2Id+"'and type code ED for servicecenter/Door "+inServiceCenterId+"/"+door.ID);
+
+							// Query cache for OBDoor Concepts of typeCode ER
+
+							// New Active Spaces query code rlb0506 1/30/2014	
+							/* 	queryString = "select c" +
+							 		" from /Concepts/OTP/OBDoorDefinition as c" +
+			    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+			    					" and c.routeID = \"" +inRoute2Id+ "\""+
+			    					" and c.typeCode = \"ER\""+
+			    					" and c.doorID = \"" +door.ID+ "\";";
+			    			
+			    			obDoorERConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			    			*/
+			    			obDoorERConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoute2Id + "\" and typeCode = \"ER\" and doorID = \"" + door.ID + "\"",-1);	
+		    			
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting-found "+ Query.Util.sizeOfList(obDoorERConcepts) +" # of OBDoorDef concepts in cache with route2ID of '"+inRoute2Id+"'and type code ER for servicecenter/Door "+inServiceCenterId+"/"+door.ID);
+
+							if(Query.Util.sizeOfList(obDoorEDConcepts) == 0 && Query.Util.sizeOfList(obDoorERConcepts) == 0){	
+								doorRouteInstance = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inServiceCenterId\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:param name=\"inRoute2Id\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$inServiceCenterId\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$door/ID\">\n                    <doorID>\n                        <xsl:value-of select=\"$door/ID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"\'CITY\'\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$inRoute2Id\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"\'ROUTE\'\"/>\n                </routeType>\n                <positionSequence>\n                    <xsl:value-of select=\"2\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							}						
+						}													
+				}//end for Lock DoorRoute
+			}else{ 
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting - DoorRoute "+ doorRouteExtID +" exists in Cache. No action needed.");
+			}						
+		}// end if for route2ID
+		
+		if(String.length(inRoute3Id) > 0){
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting - Inside condition for :"+inRoute3Id+"-"+inServiceCenterId);
+			String doorRouteExtID = RuleFunctions.OTP.extIDFunctions.generateDoorBayRouteExtID(RuleFunctions.Utils.myTrim(inServiceCenterId), RuleFunctions.Utils.myTrim(inLocationType), RuleFunctions.Utils.myTrim(door.ID), RuleFunctions.Utils.myTrim(inRoute3Id), 3); // DoorExtId example CGT-DOOR-012-MON12
+			RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting - Created ExtdID:"+doorRouteExtID);
+			Concepts.OTP.DoorRoute doorRouteInstance = ASFunctions.getConceptByKey("/Concepts/OTP/DoorRoute", doorRouteExtID);
+			RuleFunctions.AS.safeAssertObject(doorRouteInstance);
+			if(doorRouteInstance == null){ // If DoorRoute instance is NOT FOUND in Cache for Route1ID, then create it			
+				
+				
+				// modified for AS Lock by 3822215
+					boolean lockDoorRoute = false;
+					/*if(RuleFunctions.Utils.lockConcept(doorRouteExtID,false))
+					{ // attempt local lock
+						lockDoorRoute = ASFunctions.ASLock(doorRouteExtID,1,doorRouteInstance); //attempt remote AS lock
+					}*/
+				
+				lockDoorRoute = RuleFunctions.Utils.lockConcept(doorRouteExtID, false);									
+				if(lockDoorRoute){
+						if(inRoute3Id == inServiceCenterId){
+							doorRouteInstance = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inServiceCenterId\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:param name=\"inRoute3Id\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$inServiceCenterId\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$door/ID\">\n                    <doorID>\n                        <xsl:value-of select=\"$door/ID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"\'CITY\'\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$inRoute3Id\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"\'CENTER\'\"/>\n                </routeType>\n                <positionSequence>\n                    <xsl:value-of select=\"3\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");								
+						}else{
+							// Query cache for OBDoor Concepts of typeCode ED
+
+						// New Active Spaces query code rlb0506 1/30/2014	
+						/*	 String queryString = "select c" +
+							 		" from /Concepts/OTP/OBDoorDefinition as c" +
+			    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+			    					" and c.routeID = \"" +inRoute3Id+ "\""+
+			    					" and c.typeCode = \"ED\""+
+			    					" and c.doorID = \"" +door.ID+ "\";";
+			    			
+			    			obDoorEDConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			    			*/
+			    			obDoorEDConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoute3Id + "\" and typeCode = \"ED\" and doorID = \"" + door.ID + "\"",-1);
+			    				
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting-found "+ Query.Util.sizeOfList(obDoorEDConcepts) +" # of OBDoorDef concepts in cache with route3ID of '"+inRoute3Id+"'and type code ED for servicecenter/Door "+inServiceCenterId+"/"+door.ID);
+
+							// Query cache for OBDoor Concepts of typeCode ER
+
+							// New Active Spaces query code rlb0506 1/30/2014	
+							/* 	queryString = "select c" +
+							 		" from /Concepts/OTP/OBDoorDefinition as c" +
+			    					" where c.serviceCenter = \"" +inServiceCenterId+ "\""+
+			    					" and c.routeID = \"" +inRoute3Id+ "\""+
+			    					" and c.typeCode = \"ER\""+
+			    					" and c.doorID = \"" +door.ID+ "\";";
+			    			
+			    			obDoorERConcepts = Query.Util.executeInDynamicQuerySession(queryString, null, false);
+			    			*/
+			    			obDoorERConcepts = ASFunctions.executeQuery("/Concepts/OTP/OBDoorDefinition","serviceCenter = \"" + inServiceCenterId + "\" and routeID = \"" + inRoute3Id + "\" and typeCode = \"ER\" and doorID = \"" + door.ID + "\"",-1);
+			    			
+							RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting-found "+ Query.Util.sizeOfList(obDoorERConcepts) +" # of OBDoorDef concepts in cache with route3ID of '"+inRoute3Id+"'and type code ER for servicecenter/Door "+inServiceCenterId+"/"+door.ID);
+
+							if(Query.Util.sizeOfList(obDoorEDConcepts) == 0 && Query.Util.sizeOfList(obDoorERConcepts) == 0){
+								doorRouteInstance = Instance.createInstance("xslt://{{/Concepts/OTP/DoorRoute}}<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" version=\"1.0\" exclude-result-prefixes=\"xsl xsd\">\n    <xsl:output method=\"xml\"/>\n    <xsl:param name=\"doorRouteExtID\"/>\n    <xsl:param name=\"inServiceCenterId\"/>\n    <xsl:param name=\"door\"/>\n    <xsl:param name=\"inRoute3Id\"/>\n    <xsl:template match=\"/\">\n        <createObject>\n            <object>\n                <xsl:attribute name=\"extId\">\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </xsl:attribute>\n                <serviceCenterID>\n                    <xsl:value-of select=\"$inServiceCenterId\"/>\n                </serviceCenterID>\n                <xsl:if test=\"$door/ID\">\n                    <doorID>\n                        <xsl:value-of select=\"$door/ID\"/>\n                    </doorID>\n                </xsl:if>\n                <typeCode>\n                    <xsl:value-of select=\"\'CITY\'\"/>\n                </typeCode>\n                <routeID>\n                    <xsl:value-of select=\"$inRoute3Id\"/>\n                </routeID>\n                <routeType>\n                    <xsl:value-of select=\"\'ROUTE\'\"/>\n                </routeType>\n                <positionSequence>\n                    <xsl:value-of select=\"3\"/>\n                </positionSequence>\n                <asID>\n                    <xsl:value-of select=\"$doorRouteExtID\"/>\n                </asID>\n            </object>\n        </createObject>\n    </xsl:template>\n</xsl:stylesheet>");
+							}						
+						}				
+				}//end for Lock DoorRoute
+			}else{ 
+				RuleFunctions.FdxAppLogger.debug("RuleFunctions.OTP.createDoorRoutesForCityRouting - DoorRoute "+ doorRouteExtID +" exists in Cache. No action needed.");
+			}
+		}// end if for CITY_ROUTE3_ID			
+	}
+}

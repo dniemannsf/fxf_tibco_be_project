@@ -1,0 +1,29 @@
+/**
+ * @description 
+ * @author LALIT3822215LT
+ */
+rule Rules.StateMachine.GlobalTimerRule {
+	attribute {
+		priority = 5;
+		forwardChain = true;
+	}
+	declare {
+		Events.StateMachine.GlobalTimer  globaltimer;
+	}
+	when {
+		
+	}
+	then 
+	{
+		
+						
+			RuleFunctions.FdxAppLogger.info("....GlobalTimerRule....RunTime : "+globaltimer@scheduledTime);
+				
+						
+			RuleFunctions.FdxAppLogger.info("Calling GlobalTimer for DnY Supervisor action");
+			RuleFunctions.StateMachine.GlobalTimerDnYSupervisorAction(globaltimer);		
+			
+			
+		
+	}
+}

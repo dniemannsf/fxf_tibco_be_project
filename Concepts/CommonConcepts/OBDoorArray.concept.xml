@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element:Concept xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:element="http:///com/tibco/cep/designtime/core/model/element" namespace="/Concepts/CommonConcepts/" folder="/Concepts/CommonConcepts/" name="OBDoorArray" description="Temp concept to hold all OBDoor Definitions from the loadOBDoorDefinition startup to use later in the loadDoorRouteRoad startup." GUID="A0CD2CD1-06A8-3ED2-A112-34FBDED75A33" ownerProjectName="DockOperations" superConceptPath="" autoStartStateMachine="true">
+  <extendedProperties/>
+  <properties name="OBDoorDefExtId" ownerProjectName="DockOperations" array="true" ownerPath="/Concepts/CommonConcepts/OBDoorArray"/>
+  <properties name="asID" ownerProjectName="DockOperations" ownerPath="/Concepts/CommonConcepts/OBDoorArray"/>
+</element:Concept>
